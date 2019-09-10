@@ -1,0 +1,178 @@
+// slAPI.cpp
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "osdep.h"
+#include <sl3API.h>
+
+static const char *g_sSQLiteDLLNames = "libsqlite3" SHARED_OBJ_EXT;
+
+/*virtual */
+void sl3API::LoadAPI()
+{
+	this->sqlite3_open = (sqlite3_open_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_open16");
+#else
+		"sqlite3_open");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_open != NULL, _TSA("sqlite3_open"));
+	this->sqlite3_open_v2 = (sqlite3_open_v2_t)::dlsym(m_hLibrary, "sqlite3_open_v2");
+	this->sqlite3_libversion = (sqlite3_libversion_t)::dlsym(m_hLibrary, "sqlite3_libversion"); SALibraryFuncionAssert(this->sqlite3_libversion != NULL, _TSA("sqlite3_libversion"));
+	this->sqlite3_libversion_number = (sqlite3_libversion_number_t)::dlsym(m_hLibrary, "sqlite3_libversion_number"); SALibraryFuncionAssert(this->sqlite3_libversion_number != NULL, _TSA("sqlite3_libversion_number"));
+	this->sqlite3_errcode = (sqlite3_errcode_t)::dlsym(m_hLibrary, "sqlite3_errcode"); SALibraryFuncionAssert(this->sqlite3_errcode != NULL, _TSA("sqlite3_errcode"));
+	this->sqlite3_errmsg = (sqlite3_errmsg_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_errmsg16");
+#else
+		"sqlite3_errmsg");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_errmsg != NULL, _TSA("sqlite3_errmsg"));
+	this->sqlite3_close = (sqlite3_close_t)::dlsym(m_hLibrary, "sqlite3_close"); SALibraryFuncionAssert(this->sqlite3_close != NULL, _TSA("sqlite3_close"));
+	this->sqlite3_exec = (sqlite3_exec_t)::dlsym(m_hLibrary, "sqlite3_exec"); SALibraryFuncionAssert(this->sqlite3_exec != NULL, _TSA("sqlite3_exec"));
+	this->sqlite3_prepare = (sqlite3_prepare_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_prepare16_v2");
+#else
+		"sqlite3_prepare_v2");
+#endif
+	if( NULL == this->sqlite3_prepare )
+		this->sqlite3_prepare = (sqlite3_prepare_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+			"sqlite3_prepare16");
+#else
+			"sqlite3_prepare");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_prepare != NULL, _TSA("sqlite3_prepare"));
+	this->sqlite3_bind_parameter_index = (sqlite3_bind_parameter_index_t)::dlsym(m_hLibrary, "sqlite3_bind_parameter_index"); SALibraryFuncionAssert(this->sqlite3_bind_parameter_index != NULL, _TSA("sqlite3_bind_parameter_index"));
+	this->sqlite3_column_count = (sqlite3_column_count_t)::dlsym(m_hLibrary, "sqlite3_column_count"); SALibraryFuncionAssert(this->sqlite3_column_count != NULL, _TSA("sqlite3_column_count"));
+	this->sqlite3_column_name = (sqlite3_column_name_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_column_name16");
+#else
+		"sqlite3_column_name");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_column_name != NULL, _TSA("sqlite3_column_name"));
+	this->sqlite3_column_type = (sqlite3_column_type_t)::dlsym(m_hLibrary, "sqlite3_column_type"); SALibraryFuncionAssert(this->sqlite3_column_type != NULL, _TSA("sqlite3_column_type"));
+	this->sqlite3_column_bytes = (sqlite3_column_bytes_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_column_bytes16");
+#else
+		"sqlite3_column_bytes");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_column_bytes != NULL, _TSA("sqlite3_column_bytes"));
+	this->sqlite3_step = (sqlite3_step_t)::dlsym(m_hLibrary, "sqlite3_step"); SALibraryFuncionAssert(this->sqlite3_step != NULL, _TSA("sqlite3_step"));
+	this->sqlite3_db_handle = (sqlite3_db_handle_t)::dlsym(m_hLibrary, "sqlite3_db_handle"); SALibraryFuncionAssert(this->sqlite3_db_handle != NULL, _TSA("sqlite3_db_handle"));
+	this->sqlite3_reset = (sqlite3_reset_t)::dlsym(m_hLibrary, "sqlite3_reset"); SALibraryFuncionAssert(this->sqlite3_reset != NULL, _TSA("sqlite3_reset"));
+	this->sqlite3_clear_bindings = (sqlite3_clear_bindings_t)::dlsym(m_hLibrary, "sqlite3_clear_bindings"); SALibraryFuncionAssert(this->sqlite3_clear_bindings != NULL, _TSA("sqlite3_clear_bindings"));
+	this->sqlite3_finalize = (sqlite3_finalize_t)::dlsym(m_hLibrary, "sqlite3_finalize"); SALibraryFuncionAssert(this->sqlite3_finalize != NULL, _TSA("sqlite3_finalize"));
+	this->sqlite3_interrupt = (sqlite3_interrupt_t)::dlsym(m_hLibrary, "sqlite3_interrupt"); SALibraryFuncionAssert(this->sqlite3_interrupt != NULL, _TSA("sqlite3_interrupt"));
+	this->sqlite3_changes = (sqlite3_changes_t)::dlsym(m_hLibrary, "sqlite3_changes"); SALibraryFuncionAssert(this->sqlite3_changes != NULL, _TSA("sqlite3_changes"));
+	this->sqlite3_column_int64 = (sqlite3_column_int64_t)::dlsym(m_hLibrary, "sqlite3_column_int64"); SALibraryFuncionAssert(this->sqlite3_column_int64 != NULL, _TSA("sqlite3_column_int64"));
+	this->sqlite3_column_double = (sqlite3_column_double_t)::dlsym(m_hLibrary, "sqlite3_column_double"); SALibraryFuncionAssert(this->sqlite3_column_double != NULL, _TSA("sqlite3_column_double"));
+	this->sqlite3_column_blob = (sqlite3_column_blob_t)::dlsym(m_hLibrary, "sqlite3_column_blob"); SALibraryFuncionAssert(this->sqlite3_column_blob != NULL, _TSA("sqlite3_column_blob"));
+	this->sqlite3_column_text = (sqlite3_column_text_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_column_text16");
+#else
+		"sqlite3_column_text");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_column_text != NULL, _TSA("sqlite3_column_text"));
+	this->sqlite3_bind_blob = (sqlite3_bind_blob_t)::dlsym(m_hLibrary, "sqlite3_bind_blob"); SALibraryFuncionAssert(this->sqlite3_bind_blob != NULL, _TSA("sqlite3_bind_blob"));
+	this->sqlite3_bind_double = (sqlite3_bind_double_t)::dlsym(m_hLibrary, "sqlite3_bind_double"); SALibraryFuncionAssert(this->sqlite3_bind_double != NULL, _TSA("sqlite3_bind_double"));
+	this->sqlite3_bind_int = (sqlite3_bind_int_t)::dlsym(m_hLibrary, "sqlite3_bind_int"); SALibraryFuncionAssert(this->sqlite3_bind_int != NULL, _TSA("sqlite3_bind_int"));
+	this->sqlite3_bind_int64 = (sqlite3_bind_int64_t)::dlsym(m_hLibrary, "sqlite3_bind_int64"); SALibraryFuncionAssert(this->sqlite3_bind_int64 != NULL, _TSA("sqlite3_bind_int64"));
+	this->sqlite3_bind_null = (sqlite3_bind_null_t)::dlsym(m_hLibrary, "sqlite3_bind_null"); SALibraryFuncionAssert(this->sqlite3_bind_null != NULL, _TSA("sqlite3_bind_null"));
+	this->sqlite3_bind_text = (sqlite3_bind_text_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_bind_text16");
+#else
+		"sqlite3_bind_text");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_bind_text != NULL, _TSA("sqlite3_bind_text"));
+
+	this->sqlite3_busy_handler = (sqlite3_busy_handler_t)::dlsym(m_hLibrary, "sqlite3_busy_handler"); SALibraryFuncionAssert(this->sqlite3_busy_handler != NULL, _TSA("sqlite3_busy_handler"));
+	this->sqlite3_busy_timeout = (sqlite3_busy_timeout_t)::dlsym(m_hLibrary, "sqlite3_busy_timeout"); SALibraryFuncionAssert(this->sqlite3_busy_timeout != NULL, _TSA("sqlite3_busy_timeout"));
+	this->sqlite3_threadsafe = (sqlite3_threadsafe_t)::dlsym(m_hLibrary, "sqlite3_threadsafe"); SALibraryFuncionAssert(this->sqlite3_threadsafe != NULL, _TSA("sqlite3_threadsafe"));
+	this->sqlite3_last_insert_rowid = (sqlite3_last_insert_rowid_t)::dlsym(m_hLibrary, "sqlite3_last_insert_rowid"); SALibraryFuncionAssert(this->sqlite3_last_insert_rowid != NULL, _TSA("sqlite3_last_insert_rowid"));
+
+	this->sqlite3_column_decltype = (sqlite3_column_decltype_t)::dlsym(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_column_decltype16");
+#else
+		"sqlite3_column_decltype");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_column_decltype != NULL, _TSA("sqlite3_column_decltype"));
+
+	this->sqlite3_backup_init = (sqlite3_backup_init_t)::dlsym(m_hLibrary, "sqlite3_backup_init");
+	this->sqlite3_backup_step = (sqlite3_backup_step_t)::dlsym(m_hLibrary, "sqlite3_backup_step");
+	this->sqlite3_backup_finish = (sqlite3_backup_finish_t)::dlsym(m_hLibrary, "sqlite3_backup_finish");
+	this->sqlite3_backup_remaining = (sqlite3_backup_remaining_t)::dlsym(m_hLibrary, "sqlite3_backup_remaining");
+	this->sqlite3_backup_pagecount = (sqlite3_backup_pagecount_t)::dlsym(m_hLibrary, "sqlite3_backup_pagecount");
+
+	this->sqlite3_table_column_metadata = (sqlite3_table_column_metadata_t)::dlsym(m_hLibrary, "sqlite3_table_column_metadata");
+	this->sqlite3_column_database_name = (sqlite3_column_database_name_t)::dlsym(m_hLibrary, "sqlite3_column_database_name");
+	this->sqlite3_column_table_name = (sqlite3_column_table_name_t)::dlsym(m_hLibrary, "sqlite3_column_table_name");
+	this->sqlite3_column_origin_name = (sqlite3_column_origin_name_t)::dlsym(m_hLibrary, "sqlite3_column_origin_name");
+
+	this->sqlite3_column_value = (sqlite3_column_value_t)::dlsym(m_hLibrary, "sqlite3_column_value");
+	this->sqlite3_value_type = (sqlite3_value_type_t)::dlsym(m_hLibrary, "sqlite3_value_type");
+
+	this->sqlite3_update_hook = (sqlite3_update_hook_t)::dlsym(m_hLibrary, "sqlite3_update_hook");
+
+	this->sqlite3_load_extension = (sqlite3_load_extension_t)::dlsym(m_hLibrary, "sqlite3_load_extension");
+    this->sqlite3_enable_load_extension = (sqlite3_enable_load_extension_t)::dlsym(m_hLibrary, "sqlite3_enable_load_extension");
+
+    this->sqlite3_key = (sqlite3_key_t)::dlsym(m_hLibrary, "sqlite3_key");
+    this->sqlite3_rekey = (sqlite3_rekey_t)::dlsym(m_hLibrary, "sqlite3_rekey");
+
+	this->sqlite3_free = (sqlite3_free_t)::dlsym(m_hLibrary, "sqlite3_free");
+
+	this->sqlite3_memory_used = (sqlite3_memory_used_t)::dlsym(m_hLibrary, "sqlite3_memory_used");
+	this->sqlite3_memory_highwater = (sqlite3_memory_highwater_t)::dlsym(m_hLibrary, "sqlite3_memory_highwater");
+}
+
+/*virtual */
+void sl3API::InitializeClient(const SAOptions *pOptions)
+{
+	SACriticalSectionScope scope(&m_loaderMutex);
+
+	if (!m_hLibrary)
+	{
+		SAString sErrorMessage, sLibName, sLibsList = pOptions->Option(_TSA("SQLITE.LIBS"));
+		if (0 == sLibsList.CompareNoCase(_TSA("STATIC")))
+		{
+			LoadStaticAPI();
+
+			m_hLibrary = SQLAPI_STATIC_LIB_HANDLE;
+		}
+		else
+		{
+			if (sLibsList.IsEmpty())
+				sLibsList = g_sSQLiteDLLNames;
+
+			m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY);
+			if (!m_hLibrary)
+				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
+
+			LoadAPI();
+		}
+	}
+}
+
+/*virtual */
+void sl3API::UnInitializeClient(const SAPI *pSAPI)
+{
+	SACriticalSectionScope scope(&m_loaderMutex);
+
+	if (!pSAPI->isUnloadAPI())
+		return;
+
+	ResetAPI();
+
+	if (m_hLibrary && m_hLibrary != SQLAPI_STATIC_LIB_HANDLE)
+	{
+		::dlclose(m_hLibrary);
+		m_hLibrary = NULL;
+	}
+}

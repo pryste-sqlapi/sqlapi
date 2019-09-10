@@ -1,0 +1,176 @@
+// ibAPI.cpp
+//
+//////////////////////////////////////////////////////////////////////
+
+#include "osdep.h"
+#include <ibAPI.h>
+
+static const SAChar *g_sIB_DLLNames =
+#ifdef SA_64BIT
+	_TSA("ibclient64.dll;fbclient.dll;gds32.dll");
+#else
+	_TSA("gds32.dll;fbclient.dll");
+#endif
+
+/*virtual */
+void ibAPI::LoadAPI()
+{
+	this->isc_attach_database = (isc_attach_database_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_attach_database");	SALibraryFuncionAssert(this->isc_attach_database != NULL, _TSA("isc_attach_database"));
+	this->isc_array_gen_sdl = (isc_array_gen_sdl_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_array_gen_sdl");	SALibraryFuncionAssert(this->isc_array_gen_sdl != NULL, _TSA("isc_array_gen_sdl"));
+	this->isc_array_get_slice = (isc_array_get_slice_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_array_get_slice");	SALibraryFuncionAssert(this->isc_array_get_slice != NULL, _TSA("isc_array_get_slice"));
+	this->isc_array_lookup_bounds = (isc_array_lookup_bounds_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_array_lookup_bounds");	SALibraryFuncionAssert(this->isc_array_lookup_bounds != NULL, _TSA("isc_array_lookup_bounds"));
+	this->isc_array_lookup_desc = (isc_array_lookup_desc_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_array_lookup_desc");	SALibraryFuncionAssert(this->isc_array_lookup_desc != NULL, _TSA("isc_array_lookup_desc"));
+	this->isc_array_set_desc = (isc_array_set_desc_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_array_set_desc");	SALibraryFuncionAssert(this->isc_array_set_desc != NULL, _TSA("isc_array_set_desc"));
+	this->isc_array_put_slice = (isc_array_put_slice_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_array_put_slice");	SALibraryFuncionAssert(this->isc_array_put_slice != NULL, _TSA("isc_array_put_slice"));
+	this->isc_blob_default_desc = (isc_blob_default_desc_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_blob_default_desc");	SALibraryFuncionAssert(this->isc_blob_default_desc != NULL, _TSA("isc_blob_default_desc"));
+	this->isc_blob_gen_bpb = (isc_blob_gen_bpb_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_blob_gen_bpb");	SALibraryFuncionAssert(this->isc_blob_gen_bpb != NULL, _TSA("isc_blob_gen_bpb"));
+	this->isc_blob_info = (isc_blob_info_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_blob_info");	SALibraryFuncionAssert(this->isc_blob_info != NULL, _TSA("isc_blob_info"));
+	this->isc_blob_lookup_desc = (isc_blob_lookup_desc_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_blob_lookup_desc");	SALibraryFuncionAssert(this->isc_blob_lookup_desc != NULL, _TSA("isc_blob_lookup_desc"));
+	this->isc_blob_set_desc = (isc_blob_set_desc_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_blob_set_desc");	SALibraryFuncionAssert(this->isc_blob_set_desc != NULL, _TSA("isc_blob_set_desc"));
+	this->isc_cancel_blob = (isc_cancel_blob_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_cancel_blob");	SALibraryFuncionAssert(this->isc_cancel_blob != NULL, _TSA("isc_cancel_blob"));
+	this->isc_cancel_events = (isc_cancel_events_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_cancel_events");	SALibraryFuncionAssert(this->isc_cancel_events != NULL, _TSA("isc_cancel_events"));
+	this->isc_close_blob = (isc_close_blob_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_close_blob");	SALibraryFuncionAssert(this->isc_close_blob != NULL, _TSA("isc_close_blob"));
+	this->isc_commit_retaining = (isc_commit_retaining_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_commit_retaining");	SALibraryFuncionAssert(this->isc_commit_retaining != NULL, _TSA("isc_commit_retaining"));
+	this->isc_commit_transaction = (isc_commit_transaction_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_commit_transaction");	SALibraryFuncionAssert(this->isc_commit_transaction != NULL, _TSA("isc_commit_transaction"));
+	this->isc_create_blob = (isc_create_blob_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_create_blob");	SALibraryFuncionAssert(this->isc_create_blob != NULL, _TSA("isc_create_blob"));
+	this->isc_create_blob2 = (isc_create_blob2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_create_blob2");	SALibraryFuncionAssert(this->isc_create_blob2 != NULL, _TSA("isc_create_blob2"));
+	this->isc_create_database = (isc_create_database_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_create_database");	SALibraryFuncionAssert(this->isc_create_database != NULL, _TSA("isc_create_database"));
+	this->isc_database_info = (isc_database_info_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_database_info");	SALibraryFuncionAssert(this->isc_database_info != NULL, _TSA("isc_database_info"));
+	this->isc_decode_date = (isc_decode_date_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_decode_date");	SALibraryFuncionAssert(this->isc_decode_date != NULL, _TSA("isc_decode_date"));
+	this->isc_detach_database = (isc_detach_database_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_detach_database");	SALibraryFuncionAssert(this->isc_detach_database != NULL, _TSA("isc_detach_database"));
+	this->isc_drop_database = (isc_drop_database_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_drop_database");	SALibraryFuncionAssert(this->isc_drop_database != NULL, _TSA("isc_drop_database"));
+	this->isc_dsql_allocate_statement = (isc_dsql_allocate_statement_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_allocate_statement");	SALibraryFuncionAssert(this->isc_dsql_allocate_statement != NULL, _TSA("isc_dsql_allocate_statement"));
+	this->isc_dsql_alloc_statement2 = (isc_dsql_alloc_statement2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_alloc_statement2");	SALibraryFuncionAssert(this->isc_dsql_alloc_statement2 != NULL, _TSA("isc_dsql_alloc_statement2"));
+	this->isc_dsql_describe = (isc_dsql_describe_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_describe");	SALibraryFuncionAssert(this->isc_dsql_describe != NULL, _TSA("isc_dsql_describe"));
+	this->isc_dsql_describe_bind = (isc_dsql_describe_bind_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_describe_bind");	SALibraryFuncionAssert(this->isc_dsql_describe_bind != NULL, _TSA("isc_dsql_describe_bind"));
+	this->isc_dsql_exec_immed2 = (isc_dsql_exec_immed2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_exec_immed2");	SALibraryFuncionAssert(this->isc_dsql_exec_immed2 != NULL, _TSA("isc_dsql_exec_immed2"));
+	this->isc_dsql_execute = (isc_dsql_execute_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_execute");	SALibraryFuncionAssert(this->isc_dsql_execute != NULL, _TSA("isc_dsql_execute"));
+	this->isc_dsql_execute2 = (isc_dsql_execute2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_execute2");	SALibraryFuncionAssert(this->isc_dsql_execute2 != NULL, _TSA("isc_dsql_execute2"));
+	this->isc_dsql_execute_immediate = (isc_dsql_execute_immediate_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_execute_immediate");	SALibraryFuncionAssert(this->isc_dsql_execute_immediate != NULL, _TSA("isc_dsql_execute_immediate"));
+	this->isc_dsql_fetch = (isc_dsql_fetch_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_fetch");	SALibraryFuncionAssert(this->isc_dsql_fetch != NULL, _TSA("isc_dsql_fetch"));
+	this->isc_dsql_finish = (isc_dsql_finish_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_finish");	SALibraryFuncionAssert(this->isc_dsql_finish != NULL, _TSA("isc_dsql_finish"));
+	this->isc_dsql_free_statement = (isc_dsql_free_statement_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_free_statement");	SALibraryFuncionAssert(this->isc_dsql_free_statement != NULL, _TSA("isc_dsql_free_statement"));
+	this->isc_dsql_insert = (isc_dsql_insert_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_insert");	SALibraryFuncionAssert(this->isc_dsql_insert != NULL, _TSA("isc_dsql_insert"));
+	this->isc_dsql_prepare = (isc_dsql_prepare_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_prepare");	SALibraryFuncionAssert(this->isc_dsql_prepare != NULL, _TSA("isc_dsql_prepare"));
+	this->isc_dsql_set_cursor_name = (isc_dsql_set_cursor_name_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_set_cursor_name");	SALibraryFuncionAssert(this->isc_dsql_set_cursor_name != NULL, _TSA("isc_dsql_set_cursor_name"));
+	this->isc_dsql_sql_info = (isc_dsql_sql_info_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_sql_info");	SALibraryFuncionAssert(this->isc_dsql_sql_info != NULL, _TSA("isc_dsql_sql_info"));
+	this->isc_encode_date = (isc_encode_date_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_encode_date");	SALibraryFuncionAssert(this->isc_encode_date != NULL, _TSA("isc_encode_date"));
+	this->isc_event_block = (isc_event_block_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_event_block");	SALibraryFuncionAssert(this->isc_event_block != NULL, _TSA("isc_event_block"));
+	this->isc_event_counts = (isc_event_counts_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_event_counts");	SALibraryFuncionAssert(this->isc_event_counts != NULL, _TSA("isc_event_counts"));
+	this->isc_expand_dpb = (isc_expand_dpb_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_expand_dpb");	SALibraryFuncionAssert(this->isc_expand_dpb != NULL, _TSA("isc_expand_dpb"));
+	this->isc_modify_dpb = (isc_modify_dpb_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_modify_dpb");	SALibraryFuncionAssert(this->isc_modify_dpb != NULL, _TSA("isc_modify_dpb"));
+	this->isc_free = (isc_free_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_free");	SALibraryFuncionAssert(this->isc_free != NULL, _TSA("isc_free"));
+	this->isc_get_segment = (isc_get_segment_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_get_segment");	SALibraryFuncionAssert(this->isc_get_segment != NULL, _TSA("isc_get_segment"));
+	this->isc_get_slice = (isc_get_slice_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_get_slice");	SALibraryFuncionAssert(this->isc_get_slice != NULL, _TSA("isc_get_slice"));
+	this->isc_interprete = (isc_interprete_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_interprete");	SALibraryFuncionAssert(this->isc_interprete != NULL, _TSA("isc_interprete"));
+	this->isc_open_blob = (isc_open_blob_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_open_blob");	SALibraryFuncionAssert(this->isc_open_blob != NULL, _TSA("isc_open_blob"));
+	this->isc_open_blob2 = (isc_open_blob2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_open_blob2");	SALibraryFuncionAssert(this->isc_open_blob2 != NULL, _TSA("isc_open_blob2"));
+	this->isc_prepare_transaction2 = (isc_prepare_transaction2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_prepare_transaction2");	SALibraryFuncionAssert(this->isc_prepare_transaction2 != NULL, _TSA("isc_prepare_transaction2"));
+	this->isc_print_sqlerror = (isc_print_sqlerror_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_print_sqlerror");	SALibraryFuncionAssert(this->isc_print_sqlerror != NULL, _TSA("isc_print_sqlerror"));
+	this->isc_print_status = (isc_print_status_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_print_status");	SALibraryFuncionAssert(this->isc_print_status != NULL, _TSA("isc_print_status"));
+	this->isc_put_segment = (isc_put_segment_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_put_segment");	SALibraryFuncionAssert(this->isc_put_segment != NULL, _TSA("isc_put_segment"));
+	this->isc_put_slice = (isc_put_slice_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_put_slice");	SALibraryFuncionAssert(this->isc_put_slice != NULL, _TSA("isc_put_slice"));
+	this->isc_que_events = (isc_que_events_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_que_events");	SALibraryFuncionAssert(this->isc_que_events != NULL, _TSA("isc_que_events"));
+	this->isc_rollback_transaction = (isc_rollback_transaction_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_rollback_transaction");	SALibraryFuncionAssert(this->isc_rollback_transaction != NULL, _TSA("isc_rollback_transaction"));
+	this->isc_start_multiple = (isc_start_multiple_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_start_multiple");	SALibraryFuncionAssert(this->isc_start_multiple != NULL, _TSA("isc_start_multiple"));
+	this->isc_start_transaction = (isc_start_transaction_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_start_transaction");	SALibraryFuncionAssert(this->isc_start_transaction != NULL, _TSA("isc_start_transaction"));
+	this->isc_sqlcode = (isc_sqlcode_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_sqlcode");	SALibraryFuncionAssert(this->isc_sqlcode != NULL, _TSA("isc_sqlcode"));
+	this->isc_sql_interprete = (isc_sql_interprete_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_sql_interprete");	SALibraryFuncionAssert(this->isc_sql_interprete != NULL, _TSA("isc_sql_interprete"));
+	this->isc_transaction_info = (isc_transaction_info_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_transaction_info");	SALibraryFuncionAssert(this->isc_transaction_info != NULL, _TSA("isc_transaction_info"));
+	this->isc_transact_request = (isc_transact_request_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_transact_request");	SALibraryFuncionAssert(this->isc_transact_request != NULL, _TSA("isc_transact_request"));
+	this->isc_vax_integer = (isc_vax_integer_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_vax_integer");	SALibraryFuncionAssert(this->isc_vax_integer != NULL, _TSA("isc_vax_integer"));
+	this->isc_add_user = (isc_add_user_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_add_user");	SALibraryFuncionAssert(this->isc_add_user != NULL, _TSA("isc_add_user"));
+	this->isc_delete_user = (isc_delete_user_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_delete_user");	SALibraryFuncionAssert(this->isc_delete_user != NULL, _TSA("isc_delete_user"));
+	this->isc_modify_user = (isc_modify_user_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_modify_user");	SALibraryFuncionAssert(this->isc_modify_user != NULL, _TSA("isc_modify_user"));
+	this->isc_compile_request = (isc_compile_request_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_compile_request");	SALibraryFuncionAssert(this->isc_compile_request != NULL, _TSA("isc_compile_request"));
+	this->isc_compile_request2 = (isc_compile_request2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_compile_request2");	SALibraryFuncionAssert(this->isc_compile_request2 != NULL, _TSA("isc_compile_request2"));
+	this->isc_ddl = (isc_ddl_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_ddl");	SALibraryFuncionAssert(this->isc_ddl != NULL, _TSA("isc_ddl"));
+	this->isc_prepare_transaction = (isc_prepare_transaction_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_prepare_transaction");	SALibraryFuncionAssert(this->isc_prepare_transaction != NULL, _TSA("isc_prepare_transaction"));
+	this->isc_receive = (isc_receive_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_receive");	SALibraryFuncionAssert(this->isc_receive != NULL, _TSA("isc_receive"));
+	this->isc_reconnect_transaction = (isc_reconnect_transaction_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_reconnect_transaction");	SALibraryFuncionAssert(this->isc_reconnect_transaction != NULL, _TSA("isc_reconnect_transaction"));
+	this->isc_release_request = (isc_release_request_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_release_request");	SALibraryFuncionAssert(this->isc_release_request != NULL, _TSA("isc_release_request"));
+	this->isc_request_info = (isc_request_info_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_request_info");	SALibraryFuncionAssert(this->isc_request_info != NULL, _TSA("isc_request_info"));
+	this->isc_seek_blob = (isc_seek_blob_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_seek_blob");	SALibraryFuncionAssert(this->isc_seek_blob != NULL, _TSA("isc_seek_blob"));
+	this->isc_send = (isc_send_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_send");	SALibraryFuncionAssert(this->isc_send != NULL, _TSA("isc_send"));
+	this->isc_start_and_send = (isc_start_and_send_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_start_and_send");	SALibraryFuncionAssert(this->isc_start_and_send != NULL, _TSA("isc_start_and_send"));
+	this->isc_start_request = (isc_start_request_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_start_request");	SALibraryFuncionAssert(this->isc_start_request != NULL, _TSA("isc_start_request"));
+	this->isc_unwind_request = (isc_unwind_request_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_unwind_request");	SALibraryFuncionAssert(this->isc_unwind_request != NULL, _TSA("isc_unwind_request"));
+	this->isc_wait_for_event = (isc_wait_for_event_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_wait_for_event");	SALibraryFuncionAssert(this->isc_wait_for_event != NULL, _TSA("isc_wait_for_event"));
+	this->isc_close = (isc_close_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_close");	SALibraryFuncionAssert(this->isc_close != NULL, _TSA("isc_close"));
+	this->isc_declare = (isc_declare_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_declare");	SALibraryFuncionAssert(this->isc_declare != NULL, _TSA("isc_declare"));
+	this->isc_execute_immediate = (isc_execute_immediate_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_execute_immediate");	SALibraryFuncionAssert(this->isc_execute_immediate != NULL, _TSA("isc_execute_immediate"));
+	this->isc_dsql_execute_m = (isc_dsql_execute_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_execute_m");	SALibraryFuncionAssert(this->isc_dsql_execute_m != NULL, _TSA("isc_dsql_execute_m"));
+	this->isc_dsql_execute2_m = (isc_dsql_execute2_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_execute2_m");	SALibraryFuncionAssert(this->isc_dsql_execute2_m != NULL, _TSA("isc_dsql_execute2_m"));
+	this->isc_dsql_execute_immediate_m = (isc_dsql_execute_immediate_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_execute_immediate_m");	SALibraryFuncionAssert(this->isc_dsql_execute_immediate_m != NULL, _TSA("isc_dsql_execute_immediate_m"));
+	this->isc_dsql_exec_immed3_m = (isc_dsql_exec_immed3_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_exec_immed3_m");	SALibraryFuncionAssert(this->isc_dsql_exec_immed3_m != NULL, _TSA("isc_dsql_exec_immed3_m"));
+	this->isc_dsql_fetch_m = (isc_dsql_fetch_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_fetch_m");	SALibraryFuncionAssert(this->isc_dsql_fetch_m != NULL, _TSA("isc_dsql_fetch_m"));
+	this->isc_dsql_insert_m = (isc_dsql_insert_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_insert_m");	SALibraryFuncionAssert(this->isc_dsql_insert_m != NULL, _TSA("isc_dsql_insert_m"));
+	this->isc_dsql_prepare_m = (isc_dsql_prepare_m_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_prepare_m");	SALibraryFuncionAssert(this->isc_dsql_prepare_m != NULL, _TSA("isc_dsql_prepare_m"));
+	this->isc_dsql_release = (isc_dsql_release_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_dsql_release");	SALibraryFuncionAssert(this->isc_dsql_release != NULL, _TSA("isc_dsql_release"));
+	this->isc_embed_dsql_close = (isc_embed_dsql_close_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_close");	SALibraryFuncionAssert(this->isc_embed_dsql_close != NULL, _TSA("isc_embed_dsql_close"));
+	this->isc_embed_dsql_declare = (isc_embed_dsql_declare_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_declare");	SALibraryFuncionAssert(this->isc_embed_dsql_declare != NULL, _TSA("isc_embed_dsql_declare"));
+	this->isc_embed_dsql_describe = (isc_embed_dsql_describe_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_describe");	SALibraryFuncionAssert(this->isc_embed_dsql_describe != NULL, _TSA("isc_embed_dsql_describe"));
+	this->isc_embed_dsql_describe_bind = (isc_embed_dsql_describe_bind_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_describe_bind");	SALibraryFuncionAssert(this->isc_embed_dsql_describe_bind != NULL, _TSA("isc_embed_dsql_describe_bind"));
+	this->isc_embed_dsql_execute = (isc_embed_dsql_execute_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_execute");	SALibraryFuncionAssert(this->isc_embed_dsql_execute != NULL, _TSA("isc_embed_dsql_execute"));
+	this->isc_embed_dsql_execute2 = (isc_embed_dsql_execute2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_execute2");	SALibraryFuncionAssert(this->isc_embed_dsql_execute2 != NULL, _TSA("isc_embed_dsql_execute2"));
+	this->isc_embed_dsql_execute_immed = (isc_embed_dsql_execute_immed_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_execute_immed");	SALibraryFuncionAssert(this->isc_embed_dsql_execute_immed != NULL, _TSA("isc_embed_dsql_execute_immed"));
+	this->isc_embed_dsql_fetch = (isc_embed_dsql_fetch_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_fetch");	SALibraryFuncionAssert(this->isc_embed_dsql_fetch != NULL, _TSA("isc_embed_dsql_fetch"));
+	this->isc_embed_dsql_open = (isc_embed_dsql_open_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_open");	SALibraryFuncionAssert(this->isc_embed_dsql_open != NULL, _TSA("isc_embed_dsql_open"));
+	this->isc_embed_dsql_open2 = (isc_embed_dsql_open2_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_open2");	SALibraryFuncionAssert(this->isc_embed_dsql_open2 != NULL, _TSA("isc_embed_dsql_open2"));
+	this->isc_embed_dsql_insert = (isc_embed_dsql_insert_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_insert");	SALibraryFuncionAssert(this->isc_embed_dsql_insert != NULL, _TSA("isc_embed_dsql_insert"));
+	this->isc_embed_dsql_prepare = (isc_embed_dsql_prepare_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_prepare");	SALibraryFuncionAssert(this->isc_embed_dsql_prepare != NULL, _TSA("isc_embed_dsql_prepare"));
+	this->isc_embed_dsql_release = (isc_embed_dsql_release_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_embed_dsql_release");	SALibraryFuncionAssert(this->isc_embed_dsql_release != NULL, _TSA("isc_embed_dsql_release"));
+	this->isc_ftof = (isc_ftof_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_ftof");	SALibraryFuncionAssert(this->isc_ftof != NULL, _TSA("isc_ftof"));
+	this->isc_print_blr = (isc_print_blr_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_print_blr");	SALibraryFuncionAssert(this->isc_print_blr != NULL, _TSA("isc_print_blr"));
+	this->isc_set_debug = (isc_set_debug_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_set_debug");	SALibraryFuncionAssert(this->isc_set_debug != NULL, _TSA("isc_set_debug"));
+	this->isc_qtoq = (isc_qtoq_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_qtoq");	SALibraryFuncionAssert(this->isc_qtoq != NULL, _TSA("isc_qtoq"));
+	this->isc_vtof = (isc_vtof_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_vtof");	SALibraryFuncionAssert(this->isc_vtof != NULL, _TSA("isc_vtof"));
+	this->isc_vtov = (isc_vtov_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_vtov");	SALibraryFuncionAssert(this->isc_vtov != NULL, _TSA("isc_vtov"));
+	this->isc_version = (isc_version_t)::GetProcAddress((HMODULE)m_hLibrary, "isc_version");	SALibraryFuncionAssert(this->isc_version != NULL, _TSA("isc_version"));
+	this->fb_interpret = (fb_interpret_t)::GetProcAddress((HMODULE)m_hLibrary, "fb_interpret");
+}
+
+/*virtual */
+void ibAPI::InitializeClient(const SAOptions *pOptions)
+{
+	SACriticalSectionScope scope(&m_loaderMutex);
+
+	if (!m_hLibrary)
+	{
+		// load InterBase API library
+		SAString sErrorMessage, sLibName, sLibsList = pOptions->Option(_TSA("IBASE.LIBS"));
+		if (sLibsList.IsEmpty())
+			sLibsList = g_sIB_DLLNames;
+
+		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName);
+		if (!m_hLibrary)
+			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
+
+		try
+		{
+			m_nIB_DLLVersionLoaded = ::SAGetFileVersionFromString(sLibName);
+		}
+		catch (SAException&)
+		{
+			// DO NOTHING!
+		}
+
+		LoadAPI();
+	}
+}
+
+/*virtual */
+void ibAPI::UnInitializeClient(const SAPI *pSAPI)
+{
+	SACriticalSectionScope scope(&m_loaderMutex);
+
+	if (!pSAPI->isUnloadAPI())
+		return;
+
+	m_nIB_DLLVersionLoaded = 0l;
+	ResetAPI();
+
+	::FreeLibrary((HMODULE)m_hLibrary);
+	m_hLibrary = NULL;
+}
+

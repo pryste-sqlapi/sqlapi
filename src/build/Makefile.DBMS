@@ -1,0 +1,167 @@
+SA_CLI_DEFS=
+SA_OBJS=SQLAPI.obj ISAClient.obj samisc.obj SANumeric.obj SAString.obj SADateTime.obj
+SA_OBJS_TLIB = +SQLAPI.obj +ISAClient.obj +samisc.obj +SANumeric.obj +SAString.obj +SADateTime.obj
+
+!IFDEF SA_USE_PCH
+SA_OBJS = osdep.obj $(SA_OBJS) 
+SA_OBJS_TLIB = +osdep.obj $(SA_OBJS_TLIB)
+!ENDIF
+
+!IFDEF SA_CLIENT_SQLBASE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_sbClient
+SA_INCLUDES_SQLBASE = -I../include/sqlbase
+SA_OBJS = $(SA_OBJS) sbAPI.obj sbClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +sbAPI.obj +sbClient.obj
+!ENDIF
+
+!IFDEF SA_CLIENT_IBASE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_ibClient
+SA_INCLUDES_IBASE = -I../include/ibase
+SA_OBJS = $(SA_OBJS) ib5API.obj ibClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +ib5API.obj +ibClient.obj
+!ENDIF
+
+!IFDEF SA_CLIENT_ODBC
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_odbcClient
+SA_INCLUDES_ODBC = -I../include/odbc$(SA_INCLUDE_SUFFIX)
+SA_OBJS = $(SA_OBJS) odbcAPI.obj odbcClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +odbcAPI.obj +odbcClient.obj
+!ENDIF
+
+!IFDEF SA_CLIENT_ORACLE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_oraClient
+SA_INCLUDES_ORACLE = -I../include/ora$(SA_INCLUDE_SUFFIX)
+SA_OBJS = $(SA_OBJS) oraAPI.obj oraClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +oraAPI.obj +oraClient.obj
+!IFDEF SA_STATIC_ORACLE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_ORACLE
+LIBS=$(LIBS) oci.lib
+!ENDIF
+SA_API_SRC_SUFFIX_ORACLE = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_MSSQL
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_ssClient
+SA_INCLUDES_MSSQL = -I../include/ss$(SA_INCLUDE_SUFFIX)
+SA_OBJS = $(SA_OBJS) ssClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +ssClient.obj
+!IFDEF SA_NO_OLEDB
+CPPDEFS = $(CPPDEFS) -DSA_NO_OLEDB
+!ELSE
+SA_OBJS = $(SA_OBJS) ssOleDbClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +ssOleDbClient.obj
+!ENDIF
+!IFDEF SA_NO_SQLNCLI
+CPPDEFS = $(CPPDEFS) -DSA_NO_SQLNCLI
+!ELSE
+SA_OBJS = $(SA_OBJS) ssNcliAPI.obj ssNcliClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +ssNcliAPI.obj +ssNcliClient.obj
+!ENDIF
+!ENDIF
+
+!IFDEF SA_CLIENT_INFORMIX
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_infClient
+SA_INCLUDES_INFORMIX = -I../include/informix $(SA_INCLUDES_ODBC)
+SA_OBJS = $(SA_OBJS)  infAPI.obj infClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +infAPI.obj +infClient.obj
+!IFDEF SA_STATIC_INFORMIX
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_INFORMIX
+LIBS=$(LIBS) iclit09b.lib
+!ENDIF
+SA_API_SRC_SUFFIX_INFORMIX = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_DB2
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_db2Client
+SA_INCLUDES_DB2 = $(SA_INCLUDES_DB2) -I../include/db2$(SA_INCLUDE_SUFFIX)
+SA_OBJS = $(SA_OBJS) db2API.obj db2Client.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +db2API.obj +db2Client.obj
+!IFDEF SA_STATIC_DB2
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_DB2
+LIBS=$(LIBS) db2cli.lib
+!ENDIF
+SA_API_SRC_SUFFIX_DB2 = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_SYBASE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_sybClient
+!IFNDEF SA_SYBASE_LARGE_IDENTIFIERS
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DCS_NO_LARGE_IDENTIFIERS
+!ENDIF
+SA_INCLUDES_SYBASE = $(SA_INCLUDES_SYBASE) -I../include/sybase
+SA_OBJS = $(SA_OBJS) sybAPI.obj sybClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +sybAPI.obj +sybClient.obj
+!IFDEF SA_STATIC_SYBASE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_SYBASE
+LIBS=$(LIBS) libsybcs.lib libsybct.lib
+!ENDIF
+SA_API_SRC_SUFFIX_SYBASE = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_MYSQL
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_myClient
+SA_INCLUDES_MYSQL = -I../include/mysql
+SA_OBJS = $(SA_OBJS) myAPI.obj myClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +myAPI.obj +myClient.obj
+!IFDEF SA_STATIC_MYSQL
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_MYSQL
+LIBS = $(LIBS) libmysql.lib
+#LIBS = /LIBPATH:"D:\\mysql\\5.1.48\\lib\\opt" $(LIBS) mysqlclient.lib WS2_32.Lib AdvAPI32.Lib
+!ENDIF
+SA_API_SRC_SUFFIX_MYSQL = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_PGSQL
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_pgClient
+SA_INCLUDES_PGSQL = -I../include/pgsql
+SA_OBJS = $(SA_OBJS) pgAPI.obj pgClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +pgAPI.obj +pgClient.obj
+!IFDEF SA_STATIC_PGSQL
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_PGSQL
+LIBS = $(LIBS) libpq.lib
+!ENDIF
+SA_API_SRC_SUFFIX_PGSQL = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_SQLITE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_slClient
+SA_INCLUDES_SQLITE = -I../include/sqlite
+SA_OBJS = $(SA_OBJS) sl3API.obj sl3Client.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +sl3API.obj +sl3Client.obj
+!IFDEF SA_STATIC_SQLITE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_SQLITE
+SA_OBJS = $(SA_OBJS) sqlite3.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +sqlite3.obj
+!ENDIF
+SA_API_SRC_SUFFIX_SQLITE = $(SA_API_SRC_SUFFIX)
+!ENDIF
+
+!IFDEF SA_CLIENT_ASA
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_asaClient
+SA_INCLUDES_ASA = -I../include/asa
+SA_OBJS = $(SA_OBJS) asaAPI.obj asaClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +asaAPI.obj +asaClient.obj
+!IFDEF SA_STATIC_ASA
+SA_API_SRC_SUFFIX_ASA = _static
+LIBS = $(LIBS) dbcapi.lib
+!ELSE
+SA_API_SRC_SUFFIX_ASA = $(SA_API_SRC_SUFFIX)
+!ENDIF
+!ENDIF
+
+!IFDEF SA_CLIENT_CUBESQL
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_cubeSqlClient
+SA_INCLUDES_CUBESQL = -I../include/cubesql
+SA_OBJS = $(SA_OBJS) cubeSqlAPI.obj cubeSqlClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +cubeSqlAPI.obj +cubeSqlClient.obj
+!IFDEF SA_STATIC_CUBESQL
+!IFNDEF SA_CUBESQL_SRCDIR
+SA_CUBESQL_SRCDIR=C:/Program Files/SQLabs/cubeSQL/Clients/C SDK/sdk
+!ENDIF
+SA_INCLUDES_CUBESQL = -I"$(SA_CUBESQL_SRCDIR)"
+SA_OBJS = $(SA_OBJS) cubeSqlAPI.obj cubeSqlClient.obj cubesql.obj csql_zlib.obj csql_aescrypt.obj csql_aeskey.obj csql_aestab.obj csql_base64.obj csql_pseudorandom.obj csql_sha1.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +cubesql.obj +csql_zlib.obj +csql_aescrypt.obj +csql_aeskey.obj +csql_aestab.obj +csql_base64.obj +csql_pseudorandom.obj +csql_sha1.obj
+LIBS = $(LIBS) Ws2_32.lib
+!ENDIF
+SA_API_SRC_SUFFIX_CUBESQL = $(SA_API_SRC_SUFFIX)
+!ENDIF

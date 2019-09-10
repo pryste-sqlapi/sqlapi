@@ -1,0 +1,601 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="asaAPI.cpp" />
+    <ClCompile Include="asaClient.cpp" />
+    <ClCompile Include="utf16.c" />
+    <ClCompile Include="utf8.c" />
+    <ClCompile Include="db2API.cpp" />
+    <ClCompile Include="db2Client.cpp" />
+    <ClCompile Include="ib5API.cpp" />
+    <ClCompile Include="ibClient.cpp" />
+    <ClCompile Include="infAPI.cpp" />
+    <ClCompile Include="infClient.cpp" />
+    <ClCompile Include="ISAClient.cpp" />
+    <ClCompile Include="myAPI.cpp" />
+    <ClCompile Include="myClient.cpp" />
+    <ClCompile Include="odbcAPI.cpp" />
+    <ClCompile Include="odbcClient.cpp" />
+    <ClCompile Include="oraClient.cpp" />
+    <ClCompile Include="pgAPI.cpp" />
+    <ClCompile Include="pgClient.cpp" />
+    <ClCompile Include="samisc.cpp" />
+    <ClCompile Include="sbAPI.cpp" />
+    <ClCompile Include="sbClient.cpp" />
+    <ClCompile Include="sl3API.cpp" />
+    <ClCompile Include="sl3Client.cpp" />
+    <ClCompile Include="SQLAPI.cpp" />
+    <ClCompile Include="ssClient.cpp" />
+    <ClCompile Include="ssNcliAPI.cpp" />
+    <ClCompile Include="ssNcliClient.cpp" />
+    <ClCompile Include="ssOleDbClient.cpp" />
+    <ClCompile Include="sybAPI.cpp" />
+    <ClCompile Include="sybClient.cpp" />
+    <ClCompile Include="db2API_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="ib5API_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="infAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="myAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="odbcAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="asaAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="ssNcliAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="sybAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="sl3API_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="sbAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="pgAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="cubeSqlAPI.cpp" />
+    <ClCompile Include="cubeSqlClient.cpp" />
+    <ClCompile Include="cubeSqlAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+    <ClCompile Include="osdep.cpp" />
+    <ClCompile Include="SANumeric.cpp" />
+    <ClCompile Include="SAString.cpp" />
+    <ClCompile Include="SADateTime.cpp" />
+    <ClCompile Include="oraAPI.cpp" />
+    <ClCompile Include="oraAPI_linux.cpp">
+      <Filter>linux</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="asaClient.h" />
+    <ClInclude Include="db2Client.h" />
+    <ClInclude Include="ibClient.h" />
+    <ClInclude Include="infClient.h" />
+    <ClInclude Include="ISAClient.h" />
+    <ClInclude Include="myClient.h" />
+    <ClInclude Include="odbcClient.h" />
+    <ClInclude Include="oraClient.h" />
+    <ClInclude Include="osdep.h" />
+    <ClInclude Include="pgClient.h" />
+    <ClInclude Include="pgType.h" />
+    <ClInclude Include="saerrmsg.h" />
+    <ClInclude Include="sbClient.h" />
+    <ClInclude Include="sl3Client.h" />
+    <ClInclude Include="ssClient.h" />
+    <ClInclude Include="sybClient.h" />
+    <ClInclude Include="utf16.h" />
+    <ClInclude Include="utf8.h" />
+    <ClInclude Include="..\include\asaAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ibAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\infAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2API.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\myAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbcAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\oraAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\pgAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sbAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sl3API.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ssNcliAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ssOleDbAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ocixmldb.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\nzerror.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\nzt.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\occi.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\occiAQ.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\occiCommon.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\occiControl.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\occiData.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\occiObjects.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\oci.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\oci1.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\oci8dp.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ociap.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ociapr.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ocidef.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ocidem.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ocidfn.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ociextp.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ocikpr.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ibase\iberror.h">
+      <Filter>include\ibase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ibase\ibase.h">
+      <Filter>include\ibase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ibase\ib_util.h">
+      <Filter>include\ibase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\odci.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ort.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\oratypes.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\ori.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\orid.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\orl.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\oro.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\poppk.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\pshpk1.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\pshpk2.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\pshpk4.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\sacapi.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\sqlca.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ora_win\xa.h">
+      <Filter>include\ora_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\sqlos.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\sqlcallback.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\asa\sqlfuncs.h">
+      <Filter>include\asa</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\SQLAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sqlite\sqlite3.h">
+      <Filter>include\sqlite</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_win\sqloledb.h">
+      <Filter>include\ss_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_win\sqldb.h">
+      <Filter>include\ss_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_win\sqlfront.h">
+      <Filter>include\ss_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_win\sqlncli.h">
+      <Filter>include\ss_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\samisc.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\msodbcsql.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\sql.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\sqlext.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\sqltypes.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\sqlucode.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\unixodbc_conf.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\uodbc_extras.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\uodbc_stats.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\pgsql\libpq-fe.h">
+      <Filter>include\pgsql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\pgsql\libpq-fs.h">
+      <Filter>include\pgsql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\pgsql\pg_config_ext.h">
+      <Filter>include\pgsql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\pgsql\postgres_ext.h">
+      <Filter>include\pgsql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\bkpublic.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\csconfig.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\cspublic.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\cstypes.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\ctpublic.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\sqlca.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sybase\sqlda.h">
+      <Filter>include\sybase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2_win\sql.h">
+      <Filter>include\db2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2_win\sqlca.h">
+      <Filter>include\db2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2_win\sqlcli.h">
+      <Filter>include\db2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2_win\sqlcli1.h">
+      <Filter>include\db2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2_win\sqlext.h">
+      <Filter>include\db2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\db2_win\sqlsystm.h">
+      <Filter>include\db2</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\informix\infxcli.h">
+      <Filter>include\informix</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\informix\infxsql.h">
+      <Filter>include\informix</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\informix\sqlext.h">
+      <Filter>include\informix</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\sqlbase\sqlbase.h">
+      <Filter>include\sqlbase</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\errmsg.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\my_alloc.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\my_list.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\mysql.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\mysql_com.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\mysql_time.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\mysql_version.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mysql\typelib.h">
+      <Filter>include\mysql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\iodbcext.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\iodbcinst.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\iodbcunix.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\isql.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\isqlext.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\isqltypes.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\odbcinst.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\sql.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\sqlext.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\sqltypes.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\odbc_linux\sqlucode.h">
+      <Filter>include\odbc_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\cubeSqlAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="cubeSqlClient.h" />
+    <ClInclude Include="..\include\cubesql\cubesql.h">
+      <Filter>include\cubesql</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="SQLAPI.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="build\Makefile.UTILS_UNIX">
+      <Filter>build</Filter>
+    </None>
+    <None Include="build\Makefile.UTILS">
+      <Filter>build</Filter>
+    </None>
+    <None Include="build\Makefile.SA_OBJS_BCC">
+      <Filter>build</Filter>
+    </None>
+    <None Include="build\Makefile.SA_OBJS">
+      <Filter>build</Filter>
+    </None>
+    <None Include="build\Makefile.DBMS_GNU">
+      <Filter>build</Filter>
+    </None>
+    <None Include="build\Makefile.DBMS">
+      <Filter>build</Filter>
+    </None>
+    <None Include="Makefile.clang">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.mingw-tool">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.bcc">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.bccosx">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.icl">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.ios">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.mingw">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.mvc">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.ss">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="Makefile.xlc">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="sqlapi_bcc.bat">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_bccosx.cmd">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_gcc">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_icl.bat">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_ios">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_mingw.bat">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_msvc.bat">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_ss">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_xlc">
+      <Filter>scripts</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="linux">
+      <UniqueIdentifier>{f110285b-d08c-4864-a449-e1d320944a5e}</UniqueIdentifier>
+      <Extensions>*_linux.cpp</Extensions>
+    </Filter>
+    <Filter Include="include">
+      <UniqueIdentifier>{e96ac230-9008-4e7b-b520-147e58ae8c1d}</UniqueIdentifier>
+      <Extensions>..\include\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\ora_win">
+      <UniqueIdentifier>{f5bbe573-af65-4841-9e8c-0ec4f413ded5}</UniqueIdentifier>
+      <Extensions>..\include\ora_win\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\ibase">
+      <UniqueIdentifier>{393f26cf-553f-486b-ae31-346faffbe502}</UniqueIdentifier>
+      <Extensions>..\include\ibase\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\asa">
+      <UniqueIdentifier>{6f36b5cd-554f-4215-abaf-7907b675dc98}</UniqueIdentifier>
+      <Extensions>..\include\asa\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\sqlite">
+      <UniqueIdentifier>{c925423c-d933-45a9-9330-86859d334f21}</UniqueIdentifier>
+      <Extensions>..\include\sqlite\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\ss_win">
+      <UniqueIdentifier>{31962d93-cc5e-4786-b566-ce9840a93be6}</UniqueIdentifier>
+      <Extensions>..\include\ss_win\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\ss_linux">
+      <UniqueIdentifier>{7da159fa-1c48-4862-99b2-3c1dde7231ab}</UniqueIdentifier>
+      <Extensions>..\include\ss_linux\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\pgsql">
+      <UniqueIdentifier>{3b98aad2-a8f5-4b50-b89e-8e90330294e0}</UniqueIdentifier>
+      <Extensions>..\include\pgsql\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\sybase">
+      <UniqueIdentifier>{e57b8889-8495-4702-9f9a-3a8583f5db79}</UniqueIdentifier>
+      <Extensions>..\include\sybase\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\db2">
+      <UniqueIdentifier>{b41afc8a-5e9f-4313-ae16-5eafa0c2d8e0}</UniqueIdentifier>
+      <Extensions>..\include\db2_win\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\informix">
+      <UniqueIdentifier>{f58c2a8e-c03c-4cac-82a1-b0770405958e}</UniqueIdentifier>
+      <Extensions>..\include\informix\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\sqlbase">
+      <UniqueIdentifier>{dbcdd7a8-c5f9-4370-86c0-e9072825a458}</UniqueIdentifier>
+      <Extensions>..\include\sqlbase\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\odbc_linux">
+      <UniqueIdentifier>{0535ab1d-f2cc-4211-ae6e-1bb6fd5dd795}</UniqueIdentifier>
+      <Extensions>..\include\odbc_linux\*.h</Extensions>
+    </Filter>
+    <Filter Include="include\cubesql">
+      <UniqueIdentifier>{b0456aeb-b588-4ddb-aff9-92ec0849a26c}</UniqueIdentifier>
+      <Extensions>..\include\cubesql\*.h</Extensions>
+    </Filter>
+    <Filter Include="doc">
+      <UniqueIdentifier>{baaa95f9-a150-431a-ad1a-73ac6e6dafb6}</UniqueIdentifier>
+      <Extensions>..\doc\*.*</Extensions>
+    </Filter>
+    <Filter Include="include\mysql">
+      <UniqueIdentifier>{9213b316-2d75-4d13-98bb-4b833295dc94}</UniqueIdentifier>
+      <Extensions>..\include\mysql\*.h</Extensions>
+    </Filter>
+    <Filter Include="build">
+      <UniqueIdentifier>{2a34cd2d-fc56-4c95-90a4-8c866c5916ce}</UniqueIdentifier>
+      <Extensions>build\*.*</Extensions>
+    </Filter>
+    <Filter Include="Makefiles">
+      <UniqueIdentifier>{2e883cd1-cf8f-4522-9846-c986183fcc5f}</UniqueIdentifier>
+      <Extensions>Makefile.*</Extensions>
+    </Filter>
+    <Filter Include="scripts">
+      <UniqueIdentifier>{383bb121-c11c-4a7b-80ad-694a856291d3}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\doc\license.txt">
+      <Filter>doc</Filter>
+    </Text>
+    <Text Include="..\doc\ReadMe.txt">
+      <Filter>doc</Filter>
+    </Text>
+  </ItemGroup>
+</Project>

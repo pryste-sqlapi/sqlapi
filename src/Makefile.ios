@@ -1,0 +1,189 @@
+# Makefile for SQLAPI++
+# Apple iOS version
+
+.SUFFIXES:
+.SUFFIXES: .cpp .obj
+
+ifndef SQLAPI_OS
+SQLAPI_OS=SQLAPI_OSX
+endif
+
+ifndef CFG
+CFG=release
+$(warning SQLAPI: Build "release" configuration)
+endif
+
+ifndef CFG_LINK
+CFG_LINK=dynamic
+$(warning SQLAPI: Use "dynamic" configuration)
+endif
+
+ifndef SA_DEFINE
+SA_DEFINE=SA_TRIAL
+$(warning SQLAPI: WARNING!!! Use trial compile flag)
+endif
+
+ifndef SA_ARCH
+SA_ARCH=armv7
+endif
+
+CPP = c++ -arch $(SA_ARCH)
+CC = cc -arch $(SA_ARCH)
+AR = $(SA_TOOLCHAIN_PREFIX)ar
+RUNLIB = $(SA_TOOLCHAIN_PREFIX)ranlib
+LIBS = $(SA_LIBS)
+
+SA_API_SRC_SUFFIX=_linux
+SA_INCLUDE_SUFFIX=_linux
+
+SA_INCLUDES = -I../include
+CPPDEFS = -D$(SQLAPI_OS) -D$(SA_DEFINE)
+CPPFLAGS = -Wall $(SA_CPPFLAGS)
+LDFLAGS = $(SA_LDFLAGS)
+LDFLAGS_SONAME = -Wl,-soname,
+
+ifdef SA_UNICODE
+CPPDEFS += -DUNICODE -D_UNICODE -DSA_UNICODE
+SQLAPI_UNICODE_SUFFIX=u
+else
+SQLAPI_UNICODE_SUFFIX=
+endif
+
+# Thread safe
+ifdef SA_USE_PTHREAD
+CPPDEFS += -DSA_USE_PTHREAD
+ifeq "$(SQLAPI_OS)" "SQLAPI_SOLARIS"
+CPPFLAGS += -pthreads
+else
+CPPFLAGS += -pthread
+endif
+LIBS += -lpthread
+endif
+
+# 64-bit version
+ifdef SA_64BIT
+CPPDEFS += -DSA_64BIT=1
+CPPFLAGS += -m64 -fPIC
+LDFLAGS += -m64
+else
+ifdef SA_32BIT
+CPPFLAGS += -m32
+LDFLAGS += -m32
+endif
+endif
+
+ifeq "$(SQLAPI_OS)" "SQLAPI_OSX"
+LDFLAGS += -dynamiclib -single_module ${wl}-flat_namespace ${wl}-undefined ${wl}suppress
+LDFLAGS_SONAME = -Wl,-dylib_install_name -Wl,
+ifndef SA_MACOSX_SYSROOT
+SA_MACOSX_SYSROOT=/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk
+endif
+ifndef SA_MACOSX_MINVER
+SA_MACOSX_MINVER=8.0
+endif
+CPPFLAGS += -isysroot $(SA_MACOSX_SYSROOT) -mios-version-min=$(SA_MACOSX_MINVER)
+LDFLAGS += -isysroot $(SA_MACOSX_SYSROOT) -mios-version-min=$(SA_MACOSX_MINVER)
+SA_INCLUDES += -I/usr/include/malloc
+SHARED_EXT = dylib
+else
+SHARED_EXT = so
+endif
+
+ifdef SA_USE_STL
+CPPDEFS  += -DSA_USE_STL
+endif
+
+ifdef SA_PARAM_USE_DEFAULT
+CPPDEFS  += -DSA_PARAM_USE_DEFAULT
+endif
+
+ifdef SA_STRING_EXT
+CPPDEFS  += -DSA_STRING_EXT
+endif
+
+ifdef SA_THROW_WRONG_DATA_EXCEPTION
+CPPDEFS  += -DSQLAPI_DATETIME_WRONG_EXCEPTION
+endif
+
+ifdef SA_INFORMIX_ODBC64
+CPPDEFS  += -DSA_INFORMIX_ODBC64
+endif
+
+ifdef SA_DB2_ODBC64
+CPPDEFS  += -DSA_DB2_ODBC64
+endif
+
+ifdef SA_ODBC_SQL_WCHART_CONVERT
+CPPDEFS  += -DSA_ODBC_SQL_WCHART_CONVERT=$(SA_ODBC_SQL_WCHART_CONVERT)
+endif
+
+ifeq "$(CFG)" "release"
+CPPDEFS += -DNDEBUG
+CPPFLAGS += -O2 -fno-strict-aliasing 
+LDFLAGS += -s
+SQLAPI_DEBUG_SUFFIX=
+else
+CPPFLAGS += -g -fno-strict-aliasing 
+CPPDEFS += -D_DEBUG
+SQLAPI_DEBUG_SUFFIX=d
+endif
+
+SA_NO_OLEDB=1
+
+ifdef SA_CLIENT_ALL
+SA_CLIENT_IBASE=1
+SA_CLIENT_ODBC=1
+ifdef SA_64BIT
+SA_CLIENT_MSSQL=1
+endif
+SA_CLIENT_ORACLE=1
+SA_CLIENT_SQLBASE=1
+SA_CLIENT_INFORMIX=1
+SA_CLIENT_DB2=1
+SA_CLIENT_SYBASE=1
+SA_CLIENT_MYSQL=1
+SA_CLIENT_PGSQL=1
+SA_CLIENT_SQLITE=1
+SA_CLIENT_ASA=1
+SA_CLIENT_CUBESQL=1
+endif
+
+include build/Makefile.DBMS_GNU
+
+ifdef SA_UNICODE
+SA_OBJS += utf8.obj
+endif
+
+ifdef SA_USE_PCH
+DEPS=osdep.h.gch
+endif
+
+ifeq "$(CFG_LINK)" "dynamic"
+
+COMPILE_CC=$(CC) $(CPPFLAGS) -c -fPIC $(CPPDEFS) -o 
+COMPILE_CPP=$(CPP) $(CPPFLAGS) -c -fPIC $(CPPDEFS) $(SA_CLI_DEFS) -o 
+SA_TARGET_NAME=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX)_$(SA_ARCH)
+SA_TARGET=$(SA_TARGET_NAME).$(SHARED_EXT)
+SA_TARGET_LIPO=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX).$(SHARED_EXT)
+
+$(SA_TARGET): $(DEPS) $(SA_OBJS)
+	@$(CPP) $(LDFLAGS) -shared $(SA_OBJS) $(LIBS) $(LDFLAGS_SONAME)$@ -o $@
+	@echo $(SA_TARGET) >> ../lib/$(SA_TARGET_LIPO).lipolst
+else
+
+COMPILE_CC=$(CC) $(CPPFLAGS) -c $(CPPDEFS) -o 
+COMPILE_CPP=$(CPP) $(CPPFLAGS) -c $(CPPDEFS) $(SA_CLI_DEFS) -o 
+SA_TARGET_NAME=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX)_$(SA_ARCH)
+SA_TARGET=$(SA_TARGET_NAME).a
+SA_TARGET_LIPO=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX).a
+
+$(SA_TARGET): $(DEPS) $(SA_OBJS)
+	@$(AR) r $@ $(SA_OBJS)
+	@$(RUNLIB) $@
+	@echo $(SA_TARGET) >> ../lib/$(SA_TARGET_LIPO).lipolst
+
+endif
+
+include build/Makefile.SA_OBJS
+
+include build/Makefile.UTILS_UNIX

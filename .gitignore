@@ -1,2 +1,17 @@
 .idea/
 *.iml
+/.vs
+*.dll
+*.pdb
+*.exe
+*.user
+*.suo
+*.sdf
+*.obj
+*.res
+*.log
+*.lib
+*.exp
+*.ilk
+obj
+x64

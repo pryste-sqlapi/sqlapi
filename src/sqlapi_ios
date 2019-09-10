@@ -1,0 +1,106 @@
+#!/bin/sh
+# ***********************************
+# Special build configuration defines
+# CFG=(release|debug)
+# CFG_LINK=(dynamic|static)
+# SA_DEFINE=SA_NO_TRIAL
+# ***********************************
+# SA_ARCH		build architecture (use x86 for simulator)
+# SA_64BIT		build 64-bit version
+# SA_32BIT		build 32-bit version
+# SA_CLIENT_ALL		build all DBMS support
+# SA_CLIENT_IBASE	build InterBase/Firebird support
+# SA_CLIENT_ODBC	build ODBC support
+# SA_CLIENT_ORACLE	build Oracle support
+# SA_CLIENT_MSSQL	build MS SQLServer support (only 64-bit Linux)
+# SA_CLIENT_SQLBASE	build SQLBase support
+# SA_CLIENT_INFORMIX	build Informix support
+# SA_CLIENT_DB2		build DB2 support
+# SA_CLIENT_SYBASE	build Sybase support
+# SA_CLIENT_MYSQL	build MySQL support
+# SA_CLIENT_PGSQL	build PostgreSQL support
+# SA_CLIENT_SQLITE	build SQLite support
+# SA_CLIENT_ASA		build SQL Anywhere support
+# SA_CLIENT_CUBESQL build CubeSQL support
+# ***********************************
+# SA_UNICODE		build UNICODE version
+# ***********************************
+# Some features
+# SA_USE_PTHREAD	build thread safe library (with pthread library)
+# SA_PARAM_USE_DEFAULT	Use default parameter values with procedures (by default they are NULL)
+# ***********************************
+# Link SQLAPI++ with real DBMS include files (don't use includes provided by SQLAPI++)
+# SA_INCLUDES_SYBASE	specify Sybase include folder (-I<PATH>)
+# SA_INCLUDES_ODBC	specify ODBC include folder (-I<PATH>)
+# SA_INCLUDES_DB2     specify DB2 include folder  (-I<PATH>)
+# ***********************************
+# Link SQLAPI++ with DBMS client libraries (don't load them at runtime, experimental)
+# SA_STATIC_INFORMIX	with Informix ODBC/CLI
+# SA_STATIC_DB2	with DB2 CLI
+# SA_STATIC_ORACLE	with Oracle OCI
+# SA_STATIC_MYSQL	with MySQL client library
+# SA_STATIC_SQLITE	with SQLite client library
+# SA_STATIC_SYBASE	with Sybase Open Client library
+# SA_STATIC_PGSQL	with PostgreSQL libpq
+# SA_STATIC_CUBESQL	with CubeSQL sources
+# ***********************************
+# SA_STRING_EXT	Use some modern SAString modifications
+# SA_THROW_WRONG_DATA_EXCEPTION Throw SAException when value assigned is not correct
+# ***********************************
+# SA_USE_PCH		Use precompiled headers
+# ***********************************
+# SA_SYBASE_LARGE_IDENTIFIERS  turn off OCS compatibility mode
+# ***********************************
+# SA_ODBC_SQL_WCHART_CONVERT (0|1) user UTF-16 or wchar_t for SQLWCHAR data type
+# ***********************************
+# SA_CUBESQL_SRCDIR folder with CubeSQL SDK sources
+# ***********************************
+# SA_INFORMIX_ODBC64
+# SA_DB2_ODBC64
+# ***********************************
+
+# Use Xcode toolchain compiler
+PATH=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:$PATH
+
+# GNU make required
+GMAKE=make
+
+rm -f ../lib/*.lipolst
+
+# Build options
+#SA_OPTIONS="SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PTHREAD=1 SQLAPI_OS=SQLAPI_OSX"
+SA_OPTIONS="SA_CLIENT_PGSQL=1 SA_STATIC_PGSQL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PTHREAD=1 SQLAPI_OS=SQLAPI_OSX"
+
+echo --------------------
+echo --- Building x86 ---
+echo --------------------
+#Make the i386 version of the library (for the simulator)
+export SA_MACOSX_SYSROOT=/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk
+$GMAKE -f Makefile.ios CFG=release CFG_LINK=static SA_64BIT=1 SA_ARCH=x86_64 $SA_OPTIONS safe_clean all
+$GMAKE -f Makefile.ios CFG=debug CFG_LINK=static SA_64BIT=1 SA_ARCH=x86_64 $SA_OPTIONS safe_clean all
+
+#Change the SDK to the iOS Version so we can build iOS libraries
+export SA_MACOSX_SYSROOT=/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk
+
+echo --------------------
+echo --- Building ARM ---
+echo --------------------
+# Make the iOS versions of the library
+$GMAKE -f Makefile.ios CFG=release CFG_LINK=static SA_ARCH=armv7 $SA_OPTIONS safe_clean all
+$GMAKE -f Makefile.ios CFG=debug CFG_LINK=static SA_ARCH=armv7 $SA_OPTIONS safe_clean all
+$GMAKE -f Makefile.ios CFG=release CFG_LINK=static SA_ARCH=armv7s $SA_OPTIONS safe_clean all
+$GMAKE -f Makefile.ios CFG=debug CFG_LINK=static SA_ARCH=armv7s $SA_OPTIONS safe_clean all
+$GMAKE -f Makefile.ios CFG=release CFG_LINK=static SA_ARCH=arm64 SA_64BIT=1 $SA_OPTIONS safe_clean all
+$GMAKE -f Makefile.ios CFG=debug CFG_LINK=static SA_ARCH=arm64 SA_64BIT=1 $SA_OPTIONS safe_clean all
+
+echo ---------------------------------
+echo --- Building Universal files  ---
+echo ---------------------------------
+# Use the Lipo tool to create the fat binary (i.e. include all architectures in one library)
+for f in ../lib/*.lipolst
+do
+ flist=""
+ while read l; do flist="$flist ../lib/$l"; done < $f;
+ lipo -create -output ${f%.lipolst} $flist
+done
+

@@ -1,0 +1,120 @@
+# Makefile for SQLAPI++
+# MinGW version
+
+.SUFFIXES:
+.SUFFIXES: .cpp .obj
+
+SQLAPI_OS=SQLAPI_WINDOWS
+
+ifndef CFG
+CFG=release
+$(warning SQLAPI: Build "release" configuration)
+endif
+
+ifndef CFG_LINK
+CFG_LINK=dynamic
+$(warning SQLAPI: Use "dynamic" configuration)
+endif
+
+ifndef SA_DEFINE
+SA_DEFINE=SA_TRIAL
+$(warning SQLAPI: WARNING!!! Use trial compile flag)
+endif
+
+CC = $(SA_TOOLCHAIN_PREFIX)gcc
+CPP = $(SA_TOOLCHAIN_PREFIX)g++
+AR = $(SA_TOOLCHAIN_PREFIX)ar
+RUNLIB = $(SA_TOOLCHAIN_PREFIX)ranlib
+LIBS = -lversion
+
+SA_API_SRC_SUFFIX=
+SA_INCLUDE_SUFFIX=_win
+
+SA_INCLUDES = -I../include
+CPPDEFS = -D$(SA_DEFINE) -D_WIN32 -DWIN32 -D_WINDOWS
+CPPFLAGS = -Wall $(SA_CPPFLAGS) -m32 -mwin32
+LDFLAGS = $(SA_LDFLAGS)
+
+ifdef SA_PARAM_USE_DEFAULT
+CPPDEFS  += -DSA_PARAM_USE_DEFAULT
+endif
+
+ifdef SA_INTERNAL_STRTOULL
+CPPDEFS  += -DSA_INTERNAL_STRTOULL
+endif
+
+ifdef SA_STRING_EXT
+CPPDEFS  += -DSA_STRING_EXT
+endif
+
+ifdef SA_THROW_WRONG_DATA_EXCEPTION
+CPPDEFS  += -DSQLAPI_DATETIME_WRONG_EXCEPTION
+endif
+
+ifdef SA_UNICODE
+CPPDEFS += -DUNICODE -D_UNICODE -DSA_UNICODE
+SQLAPI_UNICODE_SUFFIX=u
+else
+CPPDEFS += -D_MBCS
+SQLAPI_UNICODE_SUFFIX=
+endif
+
+ifeq "$(CFG)" "release"
+CPPDEFS += -DNDEBUG -fno-strict-aliasing 
+LDFLAGS += -O2 -fno-strict-aliasing -s
+SQLAPI_DEBUG_SUFFIX=
+else
+CPPFLAGS += -g
+CPPDEFS += -D_DEBUG
+SQLAPI_DEBUG_SUFFIX=d
+endif
+
+SA_NO_OLEDB=1
+SA_NO_DBLIB=1
+
+ifdef SA_CLIENT_ALL
+SA_CLIENT_IBASE=1
+SA_CLIENT_ODBC=1
+SA_CLIENT_MSSQL=1
+SA_CLIENT_ORACLE=1
+SA_CLIENT_SQLBASE=1
+SA_CLIENT_INFORMIX=1
+SA_CLIENT_DB2=1
+SA_CLIENT_SYBASE=1
+SA_CLIENT_MYSQL=1
+SA_CLIENT_PGSQL=1
+SA_CLIENT_SQLITE=1
+SA_CLIENT_ASA=1
+endif
+
+include build/Makefile.DBMS_GNU
+
+ifdef SA_USE_PCH
+DEPS=osdep.h.gch
+endif
+
+COMPILE_CC=$(CC) -c -o 
+COMPILE_CPP=$(CPP) $(CPPFLAGS) -c $(CPPDEFS) $(SA_CLI_DEFS) -o 
+
+ifeq "$(CFG_LINK)" "dynamic"
+
+SA_TARGET_NAME=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX)
+SA_TARGET=$(SA_TARGET_NAME).dll
+
+$(SA_TARGET): $(DEPS) $(SA_OBJS)
+	@$(CPP) $(LDFLAGS) -shared $(SA_OBJS) $(LIBS) -o $@ -Wl,--out-implib,$(SA_TARGET_NAME)dll.a
+
+else
+
+SA_TARGET_NAME=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX)
+SA_TARGET=$(SA_TARGET_NAME).a
+
+$(SA_TARGET): $(DEPS) $(SA_OBJS)
+	@$(AR) r $@ $?
+	@$(RUNLIB) $@
+	
+endif
+
+include build/Makefile.SA_OBJS
+
+include build/Makefile.UTILS_UNIX
