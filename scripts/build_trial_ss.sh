@@ -4,11 +4,12 @@ srcdir=`pwd`
 
 . $srcdir/scripts/settings.sh
 
-if [ -d build ]; then
-    rm -rf build
+if [ -d tmp ]; then
+    rm -rf tmp
 fi
-mkdir build build/SQLAPI
-cd build/SQLAPI
+mkdir tmp tmp/SQLAPI
+cd tmp/SQLAPI
+
 dstdir=`pwd`
 
 install -d $dstdir $dstdir/bin $dstdir/lib

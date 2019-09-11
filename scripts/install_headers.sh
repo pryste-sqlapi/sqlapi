@@ -10,6 +10,11 @@ install -m 0644 \
     $srcdir/include/db2_linux/*.h \
     $dstdir/include/db2_linux
 
+install -d $dstdir/include/db2_win
+install -m 0644 \
+    $srcdir/include/db2_win/*.h \
+    $dstdir/include/db2_win
+
 install -d $dstdir/include/ibase
 install -m 0644 \
     $srcdir/include/ibase/*.h \
@@ -30,10 +35,20 @@ install -m 0644 \
     $srcdir/include/odbc_linux/*.h \
     $dstdir/include/odbc_linux
 
+install -d $dstdir/include/odbc_win
+install -m 0644 \
+    $srcdir/include/odbc_win/*.h \
+    $dstdir/include/odbc_win
+
 install -d $dstdir/include/ora_linux
 install -m 0644 \
     $srcdir/include/ora_linux/*.h \
     $dstdir/include/ora_linux
+
+install -d $dstdir/include/ora_win
+install -m 0644 \
+    $srcdir/include/ora_win/*.h \
+    $dstdir/include/ora_win
 
 install -d $dstdir/include/pgsql
 install -m 0644 \
@@ -64,6 +79,11 @@ install -d $dstdir/include/ss_linux
 install -m 0644 \
     $srcdir/include/ss_linux/*.h \
     $dstdir/include/ss_linux
+
+install -d $dstdir/include/ss_win
+install -m 0644 \
+    $srcdir/include/ss_win/*.h \
+    $dstdir/include/ss_win
 
 install -d $dstdir/include/cubesql
 install -m 0644 \

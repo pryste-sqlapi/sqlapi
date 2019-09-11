@@ -6,11 +6,12 @@ srcdir=`pwd`
 
 . $srcdir/scripts/settings.sh
 
-if [ -d build ]; then
-    rm -rf build
+if [ -d tmp ]; then
+    rm -rf tmp
 fi
-mkdir build build/SQLAPI
-cd build/SQLAPI
+mkdir tmp tmp/SQLAPI
+cd tmp/SQLAPI
+
 dstdir=`pwd`
 
 install -d $dstdir $dstdir/bin $dstdir/lib
@@ -49,6 +50,6 @@ cd ..
 tar -czf $srcdir/sqlapi_src-${SQLAPI_VERSION}.tar.gz ./SQLAPI
 
 cd $srcdir
-rm -rf build
+rm -rf tmp
 
 cd $cdir
