@@ -341,27 +341,63 @@ void IcubeSqlConnection::Connect(
 				encryption = CUBESQL_ENCRYPTION_SSL_AES192;
 			else if (0 == sOption.CompareNoCase(_TSA("SSL_AES256")))
 				encryption = CUBESQL_ENCRYPTION_SSL_AES256;
+			else if (0 == sOption.CompareNoCase(_TSA("SSL")))
+				encryption = CUBESQL_ENCRYPTION_SSL;
+			else if (0 == sOption.CompareNoCase(_TSA("SSL+AES128")))
+				encryption = CUBESQL_ENCRYPTION_SSL_AES128;
+			else if (0 == sOption.CompareNoCase(_TSA("SSL+AES192")))
+				encryption = CUBESQL_ENCRYPTION_SSL_AES192;
+			else if (0 == sOption.CompareNoCase(_TSA("SSL+AES256")))
+				encryption = CUBESQL_ENCRYPTION_SSL_AES256;
 		}
 
-		Check(DBAPI().cubesql_connect(&m_handles.pDb,
-#ifdef SA_UNICODE
-			sHost.GetUTF8Chars(), port,
-			sUserID.GetUTF8Chars(), sPassword.GetUTF8Chars(),
-#else
-			sHost.GetMultiByteChars(), port,
-			sUserID.GetMultiByteChars(), sPassword.GetMultiByteChars(),
-#endif
-			timeout, encryption));
-
-		if (!sDatabase.IsEmpty())
+		bool UseSSL = false;
+		SAString SSLCertificatePath = m_pSAConnection->Option(_TSA("SSLCertificatePath"));
+		if (encryption == CUBESQL_ENCRYPTION_SSL)
 		{
-			sOption.Format(_TSA("USE DATABASE %") SA_FMT_STR _TSA(";"), (const SAChar*)sDatabase);
-			Check(DBAPI().cubesql_execute(m_handles.pDb,
+			if (DBAPI().cubesql_connect_ssl != NULL)
+			{
+				if (!SSLCertificatePath.IsEmpty())
+				{
+					UseSSL = true;
+				}
+			}
+		}
+
+		if (UseSSL)
+		{
+			Check(DBAPI().cubesql_connect_ssl(&m_handles.pDb,
 #ifdef SA_UNICODE
-				sOption.GetUTF8Chars()));
+				sHost.GetUTF8Chars(), port,
+				sUserID.GetUTF8Chars(), sPassword.GetUTF8Chars(),
 #else
-				sOption.GetMultiByteChars()));
+				sHost.GetMultiByteChars(), port,
+				sUserID.GetMultiByteChars(), sPassword.GetMultiByteChars(),
 #endif
+				timeout, (char*)SSLCertificatePath.GetUTF8Chars()));
+		}
+		else
+		{
+			Check(DBAPI().cubesql_connect(&m_handles.pDb,
+#ifdef SA_UNICODE
+				sHost.GetUTF8Chars(), port,
+				sUserID.GetUTF8Chars(), sPassword.GetUTF8Chars(),
+#else
+				sHost.GetMultiByteChars(), port,
+				sUserID.GetMultiByteChars(), sPassword.GetMultiByteChars(),
+#endif
+				timeout, encryption));
+
+			if (!sDatabase.IsEmpty())
+			{
+				sOption.Format(_TSA("USE DATABASE %") SA_FMT_STR _TSA(";"), (const SAChar*)sDatabase);
+				Check(DBAPI().cubesql_execute(m_handles.pDb,
+#ifdef SA_UNICODE
+					sOption.GetUTF8Chars()));
+#else
+					sOption.GetMultiByteChars()));
+#endif
+			}
 		}
 
 		if (NULL != fHandler)
