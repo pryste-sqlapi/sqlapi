@@ -59,6 +59,10 @@ void cubeSqlAPI::LoadAPI()
 	this->cubesql_cursor_cstring = (cubesql_cursor_cstring_t)::dlsym(m_hLibrary, "cubesql_cursor_cstring"); SALibraryFuncionAssert(this->cubesql_cursor_cstring != NULL, _TSA("cubesql_cursor_cstring"));
 	this->cubesql_cursor_cstring_static = (cubesql_cursor_cstring_static_t)::dlsym(m_hLibrary, "cubesql_cursor_cstring_static"); SALibraryFuncionAssert(this->cubesql_cursor_cstring_static != NULL, _TSA("cubesql_cursor_cstring_static"));
 	this->cubesql_cursor_free = (cubesql_cursor_free_t)::dlsym(m_hLibrary, "cubesql_cursor_free"); SALibraryFuncionAssert(this->cubesql_cursor_free != NULL, _TSA("cubesql_cursor_free"));
+
+	this->cubesql_send_data = (cubesql_send_data_t)::dlsym(m_hLibrary, "cubesql_send_data");
+	this->cubesql_send_enddata = (cubesql_send_enddata_t)::dlsym(m_hLibrary, "cubesql_send_enddata");
+	this->cubesql_receive_data = (cubesql_receive_data_t)::dlsym(m_hLibrary, "cubesql_receive_data");
 }
 
 /*virtual */

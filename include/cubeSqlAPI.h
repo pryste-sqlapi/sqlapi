@@ -52,6 +52,10 @@ typedef char* (*cubesql_cursor_cstring_t)(csqlc *c, int row, int column);
 typedef char* (*cubesql_cursor_cstring_static_t)(csqlc *c, int row, int column, char *static_buffer, int bufferlen);
 typedef void (*cubesql_cursor_free_t)(csqlc *c);
 
+typedef int (*cubesql_send_data_t)(csqldb* db, const char* buffer, int len);
+typedef int (*cubesql_send_enddata_t)(csqldb* db);
+typedef char* (*cubesql_receive_data_t)(csqldb* db, int* len, int* is_end_chunk);
+
 // API declarations
 class SQLAPI_API cubeSqlAPI : public IsaAPI
 {
@@ -100,6 +104,10 @@ public:
 	cubesql_cursor_cstring_t cubesql_cursor_cstring;
 	cubesql_cursor_cstring_static_t cubesql_cursor_cstring_static;
 	cubesql_cursor_free_t cubesql_cursor_free;
+
+	cubesql_send_data_t cubesql_send_data;
+	cubesql_send_enddata_t cubesql_send_enddata;
+	cubesql_receive_data_t cubesql_receive_data;
 
 	void SetTraceFunction(SAConnection& con, trace_function trace, void *arg);
 

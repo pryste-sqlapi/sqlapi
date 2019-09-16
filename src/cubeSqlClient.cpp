@@ -1420,6 +1420,10 @@ void cubeSqlAPI::ResetAPI()
 	this->cubesql_cursor_cstring = NULL;
 	this->cubesql_cursor_cstring_static = NULL;
 	this->cubesql_cursor_free = NULL;
+
+	this->cubesql_send_data = NULL;
+	this->cubesql_send_enddata = NULL;
+	this->cubesql_receive_data = NULL;
 }
 
 /*virtual */
@@ -1472,6 +1476,10 @@ void cubeSqlAPI::LoadStaticAPI()
 	this->cubesql_cursor_cstring = ::cubesql_cursor_cstring;
 	this->cubesql_cursor_cstring_static = ::cubesql_cursor_cstring_static;
 	this->cubesql_cursor_free = ::cubesql_cursor_free;
+
+	this->cubesql_send_data = ::cubesql_send_data;
+	this->cubesql_send_enddata = ::cubesql_send_enddata;
+	this->cubesql_receive_data = ::cubesql_receive_data;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_CUBESQL
