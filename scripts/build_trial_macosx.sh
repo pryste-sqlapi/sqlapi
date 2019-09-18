@@ -91,6 +91,6 @@ hdiutil convert tmp-sqlapi.dmg -format UDZO -o $srcdir/sqlapi_trial-${SQLAPI_VER
 rm -f tmp-sqlapi.dmg
 
 cd $srcdir
-rm -rf build
+rm -rf tmp
 
 cd $cdir

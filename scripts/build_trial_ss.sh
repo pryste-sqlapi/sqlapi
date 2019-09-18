@@ -65,6 +65,6 @@ tar -cf $srcdir/sqlapi_trial-${SQLAPI_VERSION}_${arch_suffix}.tar ./SQLAPI
 compress $srcdir/sqlapi_trial-${SQLAPI_VERSION}_${arch_suffix}.tar
 
 cd $srcdir
-rm -rf build
+rm -rf tmp
 
 cd $cdir

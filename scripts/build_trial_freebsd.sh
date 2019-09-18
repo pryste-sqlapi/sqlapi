@@ -57,6 +57,6 @@ cd ..
 tar -czf $srcdir/sqlapi_trial-${SQLAPI_VERSION}_freebsd.tgz ./SQLAPI
 
 cd $srcdir
-rm -rf build
+rm -rf tmp
 
 cd $cdir

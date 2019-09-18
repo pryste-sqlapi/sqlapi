@@ -370,11 +370,12 @@ void IcubeSqlConnection::Connect(
 #ifdef SA_UNICODE
 				sHost.GetUTF8Chars(), port,
 				sUserID.GetUTF8Chars(), sPassword.GetUTF8Chars(),
+				timeout, (char*)SSLCertificatePath.GetUTF8Chars()));
 #else
 				sHost.GetMultiByteChars(), port,
 				sUserID.GetMultiByteChars(), sPassword.GetMultiByteChars(),
+				timeout, (char*)SSLCertificatePath.GetMultiByteChars()));
 #endif
-				timeout, (char*)SSLCertificatePath.GetUTF8Chars()));
 		}
 		else
 		{

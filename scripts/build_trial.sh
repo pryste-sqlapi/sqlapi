@@ -230,6 +230,6 @@ cd ..
 tar -czf $srcdir/sqlapi_trial-${SQLAPI_VERSION}.tar.gz ./SQLAPI
 
 cd $srcdir
-rm -rf build
+rm -rf tmp
 
 cd $cdir
