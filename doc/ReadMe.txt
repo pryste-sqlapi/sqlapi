@@ -65,12 +65,12 @@ Version 5.0.0
 -- CubeSQL: New connection option supported "SSLCertificatePath" and new SSL related values for "ConnectionEncryption" (thanks Christian Schmitz).
 -- ODBC: Do not check the result of SQL_ATTR_ROW_ARRAY_SIZE statement attribute set (thanks Christian Schmitz).
 -- SQLServer (OLEDB): Fixed the second call of SAConnection::Connect method (thanks Michael Soliman).
--- MySQL: Prevent buffer allocation for LONG/LOB data when procedure parameters descibed (thanks Johannes Lipp).
+-- MySQL: Prevent buffer allocation for LONG/LOB data when procedure parameters described (thanks Johannes Lipp).
 -- General: Fixed SAString constructors provided by SA_USE_STL build option (thanks Michael Soliman).
 -- Oracle: Added OCI direct path functions.
 -- General: SA_Snapshot isolation level value added.
 -- DB2: Use universal command for SACommand::isAlive method (thanks Frank Hilliger).
--- Informix: Do not use ODBC64 by default for 64-bit platforms but use SA_INFROMIX_ODBC64 build option.
+-- Informix: Do not use ODBC64 by default for 64-bit platforms but use SA_INFORMIX_ODBC64 build option.
 -- DB2: Do not use ODBC64 by default for 64-bit platforms but use SA_DB2_ODBC64 build option (thanks Frank Hilliger).
 -- MySQL: Use INFORMATION_SCHEMA.PARAMETERS for getting function/procedure parameters.
 -- Oracle: Fixed external connection handles attaching (thanks Frank Hilliger).
