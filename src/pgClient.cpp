@@ -334,6 +334,8 @@ SAPI *IpgClient::QueryGlobalAPI(SAOptions * pOptions)
 //////////////////////////////////////////////////////////////////////
 pgAPI::pgAPI()
 {
+	m_hLibrary = NULL;
+
 	ResetAPI();
 }
 

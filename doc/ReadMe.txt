@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.0.0
+               Welcome to SQLAPI++ Library 5.0.1
 ****************************************************************
 
 1. INTRODUCTION
@@ -59,6 +59,9 @@ src\sqlapi_ss		- batch file to compile SQLAPI++ Solaris Studio C++ compiler (rel
 We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
+
+Version 5.0.1
+-- PostgreSQL: Fixed API loading (thanks David Bárcena Hilario).
 
 Version 5.0.0
 -- CubeSQL: Added 'data' API functions.

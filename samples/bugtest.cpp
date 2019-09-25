@@ -310,7 +310,7 @@ int main(int argc, char **argv)
 		//con1.Connect(_TSA("ora12c"), _TSA("user1"), _TSA("java"), SA_Oracle_Client);
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 	
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
@@ -321,7 +321,7 @@ int main(int argc, char **argv)
 		//printf("Client set!\n");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-		con1.Connect(_TSA("ora12c"), _TSA("user1"), _TSA("java"), SA_Oracle_Client);
+		//con1.Connect(_TSA("ora12c"), _TSA("user1"), _TSA("java"), SA_Oracle_Client);
 		printf("Connected!\n");		
 
 		con.setAutoCommit(SA_AutoCommitOff);
