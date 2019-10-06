@@ -325,10 +325,10 @@ CS_RETCODE IsybConnection::Check(const SAString &sCommandText, CS_RETCODE rcd, C
     return rcd;
 }
 
-CS_RETCODE IsybConnection::CheckSilent(CS_RETCODE rcd, CS_CONNECTION* /*connection = NULL*/) const
+CS_RETCODE IsybConnection::CheckSilent(CS_RETCODE rcd, CS_CONNECTION* connection/* = NULL*/) const
 {
     // get (allocated) user data where to return error info
-	SASybErrInfo *pSybErrInfo = getSybErrInfo(&DBAPI(), NULL, m_handles.m_connection);
+	SASybErrInfo *pSybErrInfo = getSybErrInfo(&DBAPI(), NULL, NULL == connection ? m_handles.m_connection : connection);
 	if (!pSybErrInfo)
 		return rcd;
 
@@ -750,7 +750,6 @@ void IsybConnection::Connect(
     catch (SAException &)
     {
         // clean up
-
         if (m_handles.m_connection)	// ct_options or use database failed
         {
             CS_RETCODE rcd = CheckSilent(DBAPI().ct_close(m_handles.m_connection, CS_UNUSED));
@@ -760,7 +759,7 @@ void IsybConnection::Connect(
         }
 
         if (connection)
-            CheckSilent(DBAPI().ct_con_drop(connection));
+            DBAPI().ct_con_drop(connection);
 
         throw;
     }
