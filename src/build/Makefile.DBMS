@@ -142,10 +142,7 @@ SA_INCLUDES_ASA = -I../include/asa
 SA_OBJS = $(SA_OBJS) asaAPI.obj asaClient.obj
 SA_OBJS_TLIB = $(SA_OBJS_TLIB) +asaAPI.obj +asaClient.obj
 !IFDEF SA_STATIC_ASA
-SA_API_SRC_SUFFIX_ASA = _static
 LIBS = $(LIBS) dbcapi.lib
-!ELSE
-SA_API_SRC_SUFFIX_ASA = $(SA_API_SRC_SUFFIX)
 !ENDIF
 !ENDIF
 

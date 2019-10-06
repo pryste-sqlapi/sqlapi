@@ -1796,118 +1796,12 @@ saCommandHandles *IasaCursor::NativeHandles()
 }
 
 //////////////////////////////////////////////////////////////////////
-// asaConnectionHandles Class
-//////////////////////////////////////////////////////////////////////
-
-asaConnectionHandles::asaConnectionHandles()
-{
-	pDb = NULL;
-}
-
-//////////////////////////////////////////////////////////////////////
-// asaCommandHandles Class
-//////////////////////////////////////////////////////////////////////
-
-asaCommandHandles::asaCommandHandles()
-{
-	pStmt = NULL;
-}
-
-//////////////////////////////////////////////////////////////////////
 // asaAPI Class
 //////////////////////////////////////////////////////////////////////
 
-asaAPI::asaAPI()
-{
-	m_hLibrary = NULL;
-	m_api_version = 0;
-
-	ResetAPI();
-}
-
-void asaAPI::ResetAPI()
-{
-	this->sqlany_init = NULL;
-	this->sqlany_fini = NULL;
-	this->sqlany_new_connection = NULL;
-	this->sqlany_free_connection = NULL;
-	this->sqlany_make_connection = NULL;
-	this->sqlany_connect = NULL;
-	this->sqlany_disconnect = NULL;
-	this->sqlany_execute_immediate = NULL;
-	this->sqlany_prepare = NULL;
-	this->sqlany_free_stmt = NULL;
-	this->sqlany_num_params = NULL;
-	this->sqlany_describe_bind_param = NULL;
-	this->sqlany_bind_param = NULL;
-	this->sqlany_send_param_data = NULL;
-	this->sqlany_reset = NULL;
-	this->sqlany_get_bind_param_info = NULL;
-	this->sqlany_execute = NULL;
-	this->sqlany_execute_direct = NULL;
-	this->sqlany_fetch_absolute = NULL;
-	this->sqlany_fetch_next = NULL;
-	this->sqlany_get_next_result = NULL;
-	this->sqlany_affected_rows = NULL;
-	this->sqlany_num_cols = NULL;
-	this->sqlany_num_rows = NULL;
-	this->sqlany_get_column = NULL;
-	this->sqlany_get_data = NULL;
-	this->sqlany_get_data_info = NULL;
-	this->sqlany_get_column_info = NULL;
-	this->sqlany_commit = NULL;
-	this->sqlany_rollback = NULL;
-	this->sqlany_client_version = NULL;
-	this->sqlany_error = NULL;
-	this->sqlany_sqlstate = NULL;
-	this->sqlany_clear_error = NULL;
-	// newer API
-	this->sqlany_init_ex = NULL;
-	this->sqlany_fini_ex = NULL;
-	this->sqlany_new_connection_ex = NULL;
-	this->sqlany_make_connection_ex = NULL;
-	this->sqlany_client_version_ex = NULL;
-	this->sqlany_cancel = NULL;
-}
-
 /*virtual */
-long asaAPI::GetClientVersion() const
-{
-	long lVersion = 0l;
-	char szVersion[64];
-	if (NULL != this->sqlany_client_version && this->sqlany_client_version(szVersion, 64))
-	{
-		SAString sVer(szVersion);
-		size_t nPos = sVer.Find(_TSA('.'));
-		lVersion = (sa_tstoi((const SAChar*)(nPos != SIZE_MAX ? sVer.Left(nPos) : sVer)) & 0xFFFF) << 16;
-		if (nPos != SIZE_MAX)
-			lVersion |= (sa_tstoi(sVer.Mid(nPos + 1)) & 0xFFFF);
-	}
-
-	return lVersion;
-}
-
-/*virtual */
-ISAConnection *asaAPI::NewConnection(SAConnection *pConnection)
+ISAConnection* asaAPI::NewConnection(SAConnection* pConnection)
 {
 	return new IasaConnection(pConnection);
 }
 
-void asaAPI::InitEnv()
-{
-	assert(!m_api_version);
-
-	if (!this->sqlany_fini || (
-		!this->sqlany_init("SQLAPI", SQLANY_API_VERSION_2, &m_api_version) &&
-		!this->sqlany_init("SQLAPI", SQLANY_API_VERSION_1, &m_api_version)))
-		throw SAException(SA_Library_Error, 0, -1,
-			_TSA("Failed to initialize the interface! Supported version=%d"), m_api_version);
-}
-
-void asaAPI::UnInitEnv()
-{
-	if (this->sqlany_fini)
-		this->sqlany_fini();
-	
-	m_api_version = 0;
-}

@@ -271,7 +271,7 @@ DWORD SAGetLastErrorText(SAString& sMessage)
 	return nReturn;
 }
 
-HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName)
+HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int/* flag = 0*/)
 {
 	HMODULE hDLL = NULL;
 	size_t nStart = 0l, nPos;
@@ -291,9 +291,14 @@ HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SASt
 	return hDLL;
 }
 
-FARPROC SALoadLibraryFunction(HMODULE hLibrary, const char* szFunction)
+FARPROC SALoadLibraryFunction(void* hLibrary, const char* szFunction)
 {
-	return ::GetProcAddress(hLibrary, szFunction);
+	return ::GetProcAddress((HMODULE)hLibrary, szFunction);
+}
+
+void SAFreeLibrary(void* hLibrary) 
+{
+	::FreeLibrary((HMODULE)hLibrary);
 }
 #else
 void* SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag)
@@ -315,6 +320,11 @@ void* SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAStri
 void* SALoadLibraryFunction(void* hLibrary, const char* szFunction)
 {
 	return ::dlsym(hLibrary, szFunction);
+}
+
+void SAFreeLibrary(void* hLibrary)
+{
+	::dlclose(hLibrary);
 }
 #endif	// !defined(SQLAPI_WINDOWS)
 

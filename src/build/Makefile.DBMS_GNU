@@ -126,10 +126,7 @@ SA_CLI_DEFS += -DSQLAPI_asaClient
 SA_INCLUDES_ASA = -I../include/asa
 SA_OBJS += asaAPI.obj asaClient.obj
 ifdef SA_STATIC_ASA
-SA_API_SRC_SUFFIX_ASA = _static
 LIBS += -ldbcapi
-else
-SA_API_SRC_SUFFIX_ASA = $(SA_API_SRC_SUFFIX)
 endif
 endif
 

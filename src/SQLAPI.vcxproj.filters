@@ -46,9 +46,6 @@
     <ClCompile Include="odbcAPI_linux.cpp">
       <Filter>linux</Filter>
     </ClCompile>
-    <ClCompile Include="asaAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
     <ClCompile Include="ssNcliAPI_linux.cpp">
       <Filter>linux</Filter>
     </ClCompile>

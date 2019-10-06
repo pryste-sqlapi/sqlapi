@@ -16,7 +16,7 @@ sqlite3.obj:
 	@$(COMPILE_CC)$@ sqlite3.c
 
 asaAPI.obj:
-	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_ASA) $(SA_INCLUDES) asaAPI$(SA_API_SRC_SUFFIX_ASA).cpp
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_ASA) $(SA_INCLUDES) asaAPI.cpp
 
 asaClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_ASA) $(SA_INCLUDES) asaClient.cpp

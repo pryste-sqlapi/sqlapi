@@ -507,7 +507,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="asaAPI.cpp" />
-    <ClCompile Include="asaAPI_linux.cpp" />
     <ClCompile Include="asaClient.cpp" />
     <ClCompile Include="cubeSqlAPI.cpp" />
     <ClCompile Include="cubeSqlAPI_linux.cpp" />

@@ -108,16 +108,20 @@ void sa_realloc(void** inPtr, size_t newLen);
 
 long SAExtractVersionFromString(const SAString &sVerString);
 void SALibraryFuncionAssert(bool evalAssert, const SAChar* szFunction);
+void SAFreeLibrary(void* hLibrary);
 #ifdef SQLAPI_WINDOWS
 void *SAGetVersionInfo(LPCTSTR sDLLName);
 long SAGetFileVersionFromString(LPCTSTR sDLLName);
 long SAGetProductVersion(LPCTSTR sDLLName);
 DWORD SAGetLastErrorText(SAString& sMessage);
-HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName);
-FARPROC SALoadLibraryFunction(HMODULE hLibrary, const char* szFunction);
+HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag = 0);
+FARPROC SALoadLibraryFunction(void* hLibrary, const char* szFunction);
 
 #include <float.h>
 #define sa_isnan(x) _isnan(x)
+// dlopen compatible flags for Windows
+#define RTLD_LAZY 0
+#define RTLD_GLOBAL 0
 #else
 #include <dlfcn.h>
 void* SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag);
