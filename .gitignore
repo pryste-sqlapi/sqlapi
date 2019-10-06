@@ -20,3 +20,4 @@ x64
 
 node_modules/
 /scripts/SQLAPI
+/src/*.APS

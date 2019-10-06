@@ -301,6 +301,7 @@ public:
 	void Check(const SAString& sCommandText, MYSQL *mysql);
 	void Check(MYSQL_STMT *stmt);
 	void Check(const SAString& sCommandText, MYSQL_STMT *stmt);
+	void CancelCommand(const SACommand* pCmd, MYSQL* mysql);
 };
 
 class SQLAPI_API myConnectionHandles : public saConnectionHandles
@@ -309,6 +310,7 @@ public:
 	myConnectionHandles();
 
 	MYSQL *mysql;	// MySQL connection struct
+	MYSQL* mysqlKill; // MySQL connection struct for killing the main connection thread
 };
 
 class SQLAPI_API myCommandHandles : public saCommandHandles

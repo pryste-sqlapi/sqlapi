@@ -12,14 +12,14 @@
 /* bind structure 4.1.x */
 typedef struct st_mysql_bind_4_1
 {
-	unsigned long	*length;          /* output length pointer */
-	my_bool       *is_null;	  /* Pointer to null indicator */
-	void		*buffer;	  /* buffer to get/put data */
+	unsigned long* length;          /* output length pointer */
+	my_bool* is_null;	  /* Pointer to null indicator */
+	void* buffer;	  /* buffer to get/put data */
 	enum enum_field_types buffer_type;	/* buffer type */
 	unsigned long buffer_length;    /* buffer length, must be set for str/binary */
 
 	/* Following are for internal use. Set by mysql_stmt_bind_param */
-	unsigned char *inter_buffer;    /* for the current data position */
+	unsigned char* inter_buffer;    /* for the current data position */
 	unsigned long offset;           /* offset position for char/binary fetch */
 	unsigned long	internal_length;  /* Used if length is 0 */
 	unsigned int	param_number;	  /* For null count and error messages */
@@ -27,24 +27,24 @@ typedef struct st_mysql_bind_4_1
 	my_bool       is_unsigned;      /* set if integer type is unsigned */
 	my_bool	long_data_used;	  /* If used with mysql_send_long_data */
 	my_bool	internal_is_null; /* Used if is_null is 0 */
-	void(*store_param_func)(NET *net, struct st_mysql_bind *param);
-	void(*fetch_result)(struct st_mysql_bind *, unsigned char **row);
-	void(*skip_result)(struct st_mysql_bind *, MYSQL_FIELD *,
-		unsigned char **row);
+	void(*store_param_func)(NET* net, struct st_mysql_bind* param);
+	void(*fetch_result)(struct st_mysql_bind*, unsigned char** row);
+	void(*skip_result)(struct st_mysql_bind*, MYSQL_FIELD*,
+		unsigned char** row);
 } MYSQL_BIND_4_1;
 
 /* bind structure 5.0.x */
 typedef struct st_mysql_bind_5_0
 {
-	unsigned long	*length;          /* output length pointer */
-	my_bool       *is_null;	  /* Pointer to null indicator */
-	void		*buffer;	  /* buffer to get/put data */
+	unsigned long* length;          /* output length pointer */
+	my_bool* is_null;	  /* Pointer to null indicator */
+	void* buffer;	  /* buffer to get/put data */
 	/* set this if you want to track data truncations happened during fetch */
-	my_bool       *error;
+	my_bool* error;
 	enum enum_field_types buffer_type;	/* buffer type */
 	/* output buffer length, must be set when fetching str/binary */
 	unsigned long buffer_length;
-	unsigned char *row_ptr;         /* for the current data position */
+	unsigned char* row_ptr;         /* for the current data position */
 	unsigned long offset;           /* offset position for char/binary fetch */
 	unsigned long	length_value;     /* Used if length is 0 */
 	unsigned int	param_number;	  /* For null count and error messages */
@@ -53,11 +53,11 @@ typedef struct st_mysql_bind_5_0
 	my_bool       is_unsigned;      /* set if integer type is unsigned */
 	my_bool	long_data_used;	  /* If used with mysql_send_long_data */
 	my_bool	is_null_value;    /* Used if is_null is 0 */
-	void(*store_param_func)(NET *net, struct st_mysql_bind *param);
-	void(*fetch_result)(struct st_mysql_bind *, MYSQL_FIELD *,
-		unsigned char **row);
-	void(*skip_result)(struct st_mysql_bind *, MYSQL_FIELD *,
-		unsigned char **row);
+	void(*store_param_func)(NET* net, struct st_mysql_bind* param);
+	void(*fetch_result)(struct st_mysql_bind*, MYSQL_FIELD*,
+		unsigned char** row);
+	void(*skip_result)(struct st_mysql_bind*, MYSQL_FIELD*,
+		unsigned char** row);
 } MYSQL_BIND_5_0;
 
 class mysql_bind
@@ -66,16 +66,16 @@ public:
 	virtual ~mysql_bind() {};
 
 public:
-	static mysql_bind *getInstance(
+	static mysql_bind* getInstance(
 		long nClientVersion,
 		int nColumnCount);
 
-	virtual enum enum_field_types & buffer_type(int nCol) = 0;
-	virtual unsigned long * & length(int nCol) = 0;
-	virtual my_bool * & is_null(int nCol) = 0;
-	virtual void * & buffer(int nCol) = 0;
-	virtual my_bool & is_unsigned(int nCol) = 0;
-	virtual unsigned long & buffer_length(int nCol) = 0;
+	virtual enum enum_field_types& buffer_type(int nCol) = 0;
+	virtual unsigned long*& length(int nCol) = 0;
+	virtual my_bool*& is_null(int nCol) = 0;
+	virtual void*& buffer(int nCol) = 0;
+	virtual my_bool& is_unsigned(int nCol) = 0;
+	virtual unsigned long& buffer_length(int nCol) = 0;
 	virtual MYSQL_BIND* get_bind() = 0;
 	virtual MYSQL_BIND* get_bind(int nCol) = 0;
 };
@@ -87,21 +87,21 @@ public:
 
 public:
 	mysql_bind_4_1(int nColumnCount) {
-		current = (MYSQL_BIND_4_1 *)sa_malloc(sizeof(MYSQL_BIND_4_1) * nColumnCount);
+		current = (MYSQL_BIND_4_1*)sa_malloc(sizeof(MYSQL_BIND_4_1) * nColumnCount);
 		memset(current, 0, sizeof(MYSQL_BIND_4_1) * nColumnCount);
 	};
 
-	virtual enum enum_field_types & buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
-	virtual unsigned long * & length(int nCol) { return current[nCol - 1].length; };
-	virtual my_bool * & is_null(int nCol) { return current[nCol - 1].is_null; };
-	virtual void * & buffer(int nCol) { return current[nCol - 1].buffer; };
-	virtual my_bool & is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
-	virtual unsigned long & buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
+	virtual enum enum_field_types& buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
+	virtual unsigned long*& length(int nCol) { return current[nCol - 1].length; };
+	virtual my_bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
+	virtual void*& buffer(int nCol) { return current[nCol - 1].buffer; };
+	virtual my_bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
+	virtual unsigned long& buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
 	virtual MYSQL_BIND* get_bind() { return (MYSQL_BIND*)current; };
 	virtual MYSQL_BIND* get_bind(int nCol) { return (MYSQL_BIND*)(&current[nCol - 1]); };
 
 private:
-	MYSQL_BIND_4_1 *current;
+	MYSQL_BIND_4_1* current;
 };
 
 class mysql_bind_5_0 : public mysql_bind
@@ -111,21 +111,21 @@ public:
 
 public:
 	mysql_bind_5_0(int nColumnCount) {
-		current = (MYSQL_BIND_5_0 *)sa_malloc(sizeof(MYSQL_BIND_5_0) * nColumnCount);
+		current = (MYSQL_BIND_5_0*)sa_malloc(sizeof(MYSQL_BIND_5_0) * nColumnCount);
 		memset(current, 0, sizeof(MYSQL_BIND_5_0) * nColumnCount);
 	};
 
-	virtual enum enum_field_types & buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
-	virtual unsigned long * & length(int nCol) { return current[nCol - 1].length; };
-	virtual my_bool * & is_null(int nCol) { return current[nCol - 1].is_null; };
-	virtual void * & buffer(int nCol) { return current[nCol - 1].buffer; };
-	virtual my_bool & is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
-	virtual unsigned long & buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
+	virtual enum enum_field_types& buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
+	virtual unsigned long*& length(int nCol) { return current[nCol - 1].length; };
+	virtual my_bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
+	virtual void*& buffer(int nCol) { return current[nCol - 1].buffer; };
+	virtual my_bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
+	virtual unsigned long& buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
 	virtual MYSQL_BIND* get_bind() { return (MYSQL_BIND*)current; };
 	virtual MYSQL_BIND* get_bind(int nCol) { return (MYSQL_BIND*)(&current[nCol - 1]); };
 
 private:
-	MYSQL_BIND_5_0 *current;
+	MYSQL_BIND_5_0* current;
 };
 
 class mysql_bind_latest : public mysql_bind
@@ -135,25 +135,25 @@ public:
 
 public:
 	mysql_bind_latest(int nColumnCount) {
-		current = (MYSQL_BIND *)sa_malloc(sizeof(MYSQL_BIND) * nColumnCount);
+		current = (MYSQL_BIND*)sa_malloc(sizeof(MYSQL_BIND) * nColumnCount);
 		memset(current, 0, sizeof(MYSQL_BIND) * nColumnCount);
 	};
 
-	virtual enum enum_field_types & buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
-	virtual unsigned long * & length(int nCol) { return current[nCol - 1].length; };
-	virtual my_bool * & is_null(int nCol) { return current[nCol - 1].is_null; };
-	virtual void * & buffer(int nCol) { return current[nCol - 1].buffer; };
-	virtual my_bool & is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
-	virtual unsigned long & buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
+	virtual enum enum_field_types& buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
+	virtual unsigned long*& length(int nCol) { return current[nCol - 1].length; };
+	virtual my_bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
+	virtual void*& buffer(int nCol) { return current[nCol - 1].buffer; };
+	virtual my_bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
+	virtual unsigned long& buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
 	virtual MYSQL_BIND* get_bind() { return (MYSQL_BIND*)current; };
 	virtual MYSQL_BIND* get_bind(int nCol) { return (MYSQL_BIND*)(&current[nCol - 1]); };
 
 private:
-	MYSQL_BIND *current;
+	MYSQL_BIND* current;
 };
 
 /*static */
-mysql_bind *mysql_bind::getInstance(
+mysql_bind* mysql_bind::getInstance(
 	long nClientVersion,
 	int nColumnCount)
 {
@@ -185,41 +185,47 @@ class ImyConnection : public ISAConnection
 	static SADataType_t CnvtNativeToStd(
 		enum enum_field_types type,
 		size_t length,
-		int &Prec,	// not taken from MySQL, but calculated in this function
+		int& Prec,	// not taken from MySQL, but calculated in this function
 		unsigned int decimals,
 		unsigned int flags);
 	static enum_field_types CnvtStdToNative(SADataType_t eDataType);
 
 	static void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const char *sValue);
+		SANumeric& numeric,
+		const char* sValue);
 
 	static void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const char *sInternal);
+		SADateTime& date_time,
+		const char* sInternal);
 
 	static void CnvtInternalToInterval(
-		SAInterval &interval,
-		const char *sInternal);
+		SAInterval& interval,
+		const char* sInternal);
 
 	static void fraction(const char* szFraction, unsigned int& fraction);
-	static int second(const char *sSecond);
-	static int minute(const char *sMinute);
-	static int shortHour(const char *sHour);
-	static int day(const char *sDay);
-	static int month(const char *sMonth);
-	static int longYear(const char *sYear);
-	static int shortYear(const char *sYear);
+	static int second(const char* sSecond);
+	static int minute(const char* sMinute);
+	static int shortHour(const char* sHour);
+	static int day(const char* sDay);
+	static int month(const char* sMonth);
+	static int longYear(const char* sYear);
+	static int shortYear(const char* sYear);
 	static void CnvtDateTimeToInternal(
-		const SADateTime &date_time,
-		SAString &sInternal);
+		const SADateTime& date_time,
+		SAString& sInternal);
 	static void CnvtDateTimeToInternal(
-		const SADateTime &date_time,
-		MYSQL_TIME &dtInternal);
+		const SADateTime& date_time,
+		MYSQL_TIME& dtInternal);
 	static void CnvtIntervalToInternal(
-		const SAInterval &time,
-		MYSQL_TIME &dtInternal);
+		const SAInterval& time,
+		MYSQL_TIME& dtInternal);
 	void StartTransactionIndirectly(SAIsolationLevel_t eIsolationLevel, SAAutoCommit_t eAutoCommit);
+	void InternalConnect(
+		MYSQL*& mysql,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
+		saConnectionHandler_t fHandler);
 
 public:
 	myAPI& DBAPI() const;
@@ -228,7 +234,7 @@ protected:
 	virtual ~ImyConnection();
 
 public:
-	ImyConnection(SAConnection *pSAConnection);
+	ImyConnection(SAConnection* pSAConnection);
 
 	virtual long GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
@@ -236,9 +242,9 @@ public:
 	virtual bool IsConnected() const;
 	virtual bool IsAlive() const;
 	virtual void Connect(
-		const SAString &sDBString,
-		const SAString &sUserID,
-		const SAString &sPassword,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
 		saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
@@ -251,36 +257,36 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *m_pCommand);
+	virtual ISACursor* NewCursor(SACommand* m_pCommand);
 
 	virtual void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const void *pInternal,
+		SANumeric& numeric,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const void *pInternal,
+		SADateTime& date_time,
+		const void* pInternal,
 		int nInternalSize,
 		int nNativeDataType);
 
 	virtual void CnvtInternalToInterval(
-		SAInterval &interval,
-		const void *pInternal,
+		SAInterval& interval,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToCursor(
-		SACommand *pCursor,
-		const void *pInternal);
+		SACommand* pCursor,
+		const void* pInternal);
 };
 
 /*static */
 SADataType_t ImyConnection::CnvtNativeToStd(
 	enum enum_field_types type,
 	size_t length,
-	int &Prec,	// not taken from MySQL, calculated in this function
+	int& Prec,	// not taken from MySQL, calculated in this function
 	unsigned int decimals,
 	unsigned int flags)
 {
@@ -467,7 +473,7 @@ enum_field_types ImyConnection::CnvtStdToNative(SADataType_t eDataType)
 //////////////////////////////////////////////////////////////////////
 
 ImyConnection::ImyConnection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
 	Reset();
 }
@@ -500,7 +506,7 @@ ImyClient::~ImyClient()
 }
 
 /*virtual */
-IsaAPI *ImyClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI* ImyClient::QueryAPIInterface(SAOptions* pOptions)
 {
 	return new myAPI();
 }
@@ -508,7 +514,7 @@ IsaAPI *ImyClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_myAPI;
 
 /*virtual */
-SAPI *ImyClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI* ImyClient::QueryGlobalAPI(SAOptions* pOptions)
 {
 	return &g_myAPI;
 }
@@ -529,8 +535,8 @@ long myAPI::GetClientVersion() const
 {
 	if (this->mysql_get_client_info)
 	{
-		const char *sClientVer = this->mysql_get_client_info();
-		char *sPoint;
+		const char* sClientVer = this->mysql_get_client_info();
+		char* sPoint;
 		short nMajor = (short)strtol(sClientVer, &sPoint, 10);
 		assert(*sPoint == '.');
 		sPoint++;
@@ -541,7 +547,7 @@ long myAPI::GetClientVersion() const
 	return m_nDLLVersionLoaded;
 }
 
-void myAPI::InitEnv(const SAOptions *pOptions)
+void myAPI::InitEnv(const SAOptions* pOptions)
 {
 	SAString sValue = pOptions->Option(_TSA("SkipServerInit"));
 	if (NULL != this->mysql_server_init &&
@@ -662,17 +668,17 @@ void myAPI::ResetAPI()
 }
 
 /*virtual */
-ISAConnection *myAPI::NewConnection(SAConnection *pConnection)
+ISAConnection* myAPI::NewConnection(SAConnection* pConnection)
 {
 	return new ImyConnection(pConnection);
 }
 
-void myAPI::Check(MYSQL *mysql)
+void myAPI::Check(MYSQL* mysql)
 {
 	Check(SAString(), mysql);
 }
 
-void myAPI::Check(const SAString& sCommandText, MYSQL *mysql)
+void myAPI::Check(const SAString& sCommandText, MYSQL* mysql)
 {
 	assert(mysql);
 
@@ -689,12 +695,12 @@ void myAPI::Check(const SAString& sCommandText, MYSQL *mysql)
 	}
 }
 
-void  myAPI::Check(MYSQL_STMT *stmt)
+void  myAPI::Check(MYSQL_STMT* stmt)
 {
 	Check(SAString(), stmt);
 }
 
-void  myAPI::Check(const SAString& sCommandText, MYSQL_STMT *stmt)
+void  myAPI::Check(const SAString& sCommandText, MYSQL_STMT* stmt)
 {
 	assert(stmt);
 
@@ -709,6 +715,39 @@ void  myAPI::Check(const SAString& sCommandText, MYSQL_STMT *stmt)
 #endif
 		throw SAException(SA_DBMS_API_Error, nErr, sCommandText, -1, sMsg);
 	}
+}
+
+void myAPI::CancelCommand(const SACommand* pCmd, MYSQL* mysql)
+{
+	assert(NULL != pCmd);
+
+	SAConnection* pCon = pCmd->Connection();
+	assert(NULL != pCon && pCon->Client() == SA_MySQL_Client);
+
+	myConnectionHandles* pConH = (myConnectionHandles*)pCon->NativeHandles();
+	assert(NULL != pConH->mysql);
+
+	// restore working connection (may sleep)
+	this->mysql_ping(mysql);
+
+	if (this->GetClientVersion() >= 0x00050000)
+	{
+		// send KILL QUERY command
+		SAString sKillCmd;
+		sKillCmd.Format(_TSA("KILL QUERY %lu"), this->mysql_thread_id(pConH->mysql));
+
+		if (this->mysql_query(mysql, sKillCmd.GetMultiByteChars()))
+			Check(mysql);
+	}
+	else
+	{
+		// kill connection
+		if (this->mysql_kill(mysql, this->mysql_thread_id(pConH->mysql)))
+			Check(mysql);
+	}
+
+	// try to restore connection
+	this->mysql_ping(pConH->mysql);
 }
 
 void myAPI::LoadStaticAPI()
@@ -846,6 +885,7 @@ void myAPI::LoadStaticAPI()
 myConnectionHandles::myConnectionHandles()
 {
 	mysql = NULL;
+	mysqlKill = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -873,7 +913,7 @@ class ImyCursor : public ISACursor
 
 	// private handles (OLD API)
 	MYSQL_ROW m_mysql_row;
-	unsigned long *m_lengths;
+	unsigned long* m_lengths;
 	bool m_bResultSetCanBe;
 
 	SAString	m_sOriginalStmst;
@@ -881,64 +921,64 @@ class ImyCursor : public ISACursor
 	bool		m_bFirstFetch;
 
 	// private handles (statement API)
-	mysql_bind *m_bind;
-	mysql_bind *m_result;
+	mysql_bind* m_bind;
+	mysql_bind* m_result;
 	static my_bool my_true;
 	static my_bool my_false;
 
 	// Old API
 	void ConvertMySQLRowToFields();
 	void ConvertMySQLFieldToParam(int iField, SAParam& value);
-	SAString MySQLEscapeString(const char *sFrom, size_t nLen);
-	SAString MySQLEscapeString(const SAString &sValue);
-	void BindBLob(SAParam &Param, SAString &sBoundStmt);
-	void BindText(SAParam &Param, SAString &sBoundStmt);
+	SAString MySQLEscapeString(const char* sFrom, size_t nLen);
+	SAString MySQLEscapeString(const SAString& sValue);
+	void BindBLob(SAParam& Param, SAString& sBoundStmt);
+	void BindText(SAParam& Param, SAString& sBoundStmt);
 	void NextResult();
 
 	// Statement API
 	void Bind(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
-	void SendBlob(unsigned int nParam, SAParam &Param);
-	void SendClob(unsigned int nParam, SAParam &Param);
+		saPlaceHolder** ppPlaceHolders);
+	void SendBlob(unsigned int nParam, SAParam& Param);
+	void SendClob(unsigned int nParam, SAParam& Param);
 	void DescribeFields_Stmt(DescribeFields_cb_t fn);
 	void Execute_Stmt(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	bool FetchNext_Stmt();
 	void ReadLongOrLOB_Stmt(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	myAPI& DBAPI() const;
-	void Check(MYSQL *mysql) const;
-	void Check(MYSQL_STMT *stmt) const;
+	void Check(MYSQL* mysql) const;
+	void Check(MYSQL_STMT* stmt) const;
 
 public:
 	ImyCursor(
-		ImyConnection *pImyConnection,
-		SACommand *pCommand);
+		ImyConnection* pImyConnection,
+		SACommand* pCommand);
 	virtual ~ImyCursor();
 
 protected:
 	virtual size_t InputBufferSize(
-		const SAParam &Param) const;
+		const SAParam& Param) const;
 	virtual size_t OutputBufferSize(
 		SADataType_t eDataType,
 		size_t nDataSize) const;
 	virtual bool ConvertIndicator(
 		int nPos,	// 1-based, can be field or param pos, 0-for return value from SP
 		int nNotConverted,
-		SAValueRead &vr,
+		SAValueRead& vr,
 		ValueType_t eValueType,
-		void *pInd, size_t nIndSize,
-		void *pSize, size_t nSizeSize,
-		size_t &nRealSize,
+		void* pInd, size_t nIndSize,
+		void* pSize, size_t nSizeSize,
+		size_t& nRealSize,
 		size_t nBulkReadingBufPos) const;
 
 public:
@@ -950,14 +990,14 @@ public:
 
 	// prepare statement (also convert to native format if needed)
 	virtual void Prepare(
-		const SAString &sStmt,
+		const SAString& sStmt,
 		SACommandType_t eCmdType,
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// executes statement (also binds parameters if needed)
 	virtual void Execute(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -968,11 +1008,11 @@ public:
 	virtual void SetSelectBuffers();
 	virtual void SetFieldBuffer(
 		int nCol,	// 1-based
-		void *pInd,
+		void* pInd,
 		size_t nIndSize,
-		void *pSize,
+		void* pSize,
 		size_t nSizeSize,
-		void *pValue,
+		void* pValue,
 		size_t nValueSize);
 	virtual bool FetchNext();
 	virtual bool FetchPrior();
@@ -984,20 +1024,20 @@ public:
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 
 	virtual void ConvertString(
-		SAString &String,
-		const void *pData,
+		SAString& String,
+		const void* pData,
 		size_t nRealSize);
 };
 
@@ -1009,8 +1049,8 @@ my_bool ImyCursor::my_true = 1;
 my_bool ImyCursor::my_false = 0;
 
 ImyCursor::ImyCursor(
-	ImyConnection *pImyConnection,
-	SACommand *pCommand) :
+	ImyConnection* pImyConnection,
+	SACommand* pCommand) :
 	ISACursor(pImyConnection, pCommand)
 {
 	m_bind = NULL;
@@ -1035,15 +1075,17 @@ myAPI& ImyCursor::DBAPI() const
 	return ((ImyConnection*)m_pISAConnection)->DBAPI();
 }
 
-void ImyCursor::Check(MYSQL *mysql) const
+void ImyCursor::Check(MYSQL* mysql) const
 {
 	DBAPI().Check(m_pCommand->CommandText(), mysql);
 }
 
-void ImyCursor::Check(MYSQL_STMT *stmt) const
+void ImyCursor::Check(MYSQL_STMT* stmt) const
 {
 	DBAPI().Check(m_pCommand->CommandText(), stmt);
 }
+
+
 
 //////////////////////////////////////////////////////////////////////
 // ImyConnection implementation
@@ -1051,13 +1093,13 @@ void ImyCursor::Check(MYSQL_STMT *stmt) const
 
 /*virtual */
 void ImyConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const void * pInternal,
+	SADateTime& date_time,
+	const void* pInternal,
 	int	nInternalSize,
 	int /*nNativeDataType*/)
 {
 	assert(nInternalSize == int(sizeof(MYSQL_TIME)));
-	MYSQL_TIME &dtInternal = *((MYSQL_TIME *)pInternal);
+	MYSQL_TIME& dtInternal = *((MYSQL_TIME*)pInternal);
 
 	assert(MYSQL_TIMESTAMP_DATETIME == dtInternal.time_type ||
 		MYSQL_TIMESTAMP_DATE == dtInternal.time_type);
@@ -1070,8 +1112,8 @@ void ImyConnection::CnvtInternalToDateTime(
 
 /*virtual */
 void ImyConnection::CnvtInternalToInterval(
-	SAInterval & interval,
-	const void * pInternal,
+	SAInterval& interval,
+	const void* pInternal,
 	int /*nInternalSize*/)
 {
 	const char* szInterval = (const char*)pInternal;
@@ -1079,7 +1121,7 @@ void ImyConnection::CnvtInternalToInterval(
 }
 
 /*static */
-int ImyConnection::second(const char *sSecond)
+int ImyConnection::second(const char* sSecond)
 {
 	char s[3] = "SS";
 	sa_strncpy(s, sSecond, 2);
@@ -1091,7 +1133,7 @@ int ImyConnection::second(const char *sSecond)
 }
 
 /*static */
-int ImyConnection::minute(const char *sMinute)
+int ImyConnection::minute(const char* sMinute)
 {
 	char s[3] = "MM";
 	sa_strncpy(s, sMinute, 2);
@@ -1103,7 +1145,7 @@ int ImyConnection::minute(const char *sMinute)
 }
 
 /*static */
-int ImyConnection::shortHour(const char *sHour)
+int ImyConnection::shortHour(const char* sHour)
 {
 	char s[3] = "HH";
 	sa_strncpy(s, sHour, 2);
@@ -1115,7 +1157,7 @@ int ImyConnection::shortHour(const char *sHour)
 }
 
 /*static */
-int ImyConnection::day(const char *sDay)
+int ImyConnection::day(const char* sDay)
 {
 	char s[3] = "DD";
 	sa_strncpy(s, sDay, 2);
@@ -1127,7 +1169,7 @@ int ImyConnection::day(const char *sDay)
 }
 
 /*static */
-int ImyConnection::month(const char *sMonth)
+int ImyConnection::month(const char* sMonth)
 {
 	char s[3] = "MM";
 	sa_strncpy(s, sMonth, 2);
@@ -1139,7 +1181,7 @@ int ImyConnection::month(const char *sMonth)
 }
 
 /*static */
-int ImyConnection::longYear(const char *sYear)
+int ImyConnection::longYear(const char* sYear)
 {
 	char s[5] = "YYYY";
 	sa_strncpy(s, sYear, 4);
@@ -1151,7 +1193,7 @@ int ImyConnection::longYear(const char *sYear)
 }
 
 /*static */
-int ImyConnection::shortYear(const char *sYear)
+int ImyConnection::shortYear(const char* sYear)
 {
 	char s[3] = "YY";
 	sa_strncpy(s, sYear, 2);
@@ -1168,8 +1210,8 @@ int ImyConnection::shortYear(const char *sYear)
 
 /*static */
 void ImyConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const char *sInternal)
+	SADateTime& date_time,
+	const char* sInternal)
 {
 	// first initialize to default date/time values
 	SADateTime dt(1900, 1, 1, 0, 0, 0);
@@ -1267,11 +1309,11 @@ void ImyConnection::fraction(const char* szFraction, unsigned int& fraction)
 
 /*static */
 void ImyConnection::CnvtInternalToInterval(
-	SAInterval &interval,
-	const char *sInternal)
+	SAInterval& interval,
+	const char* sInternal)
 {
-	char *s = NULL;
-	const char *szVal = sInternal;
+	char* s = NULL;
+	const char* szVal = sInternal;
 	bool bNegative = szVal[0] == '-';
 
 	if (bNegative) szVal = sInternal + 1;
@@ -1302,8 +1344,8 @@ void ImyConnection::CnvtInternalToInterval(
 
 /*static */
 void ImyConnection::CnvtDateTimeToInternal(
-	const SADateTime &date_time,
-	SAString &sInternal)
+	const SADateTime& date_time,
+	SAString& sInternal)
 {
 	// format should be YYYY-MM-DD HH:MM:SS.fraction
 	sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d"),
@@ -1314,8 +1356,8 @@ void ImyConnection::CnvtDateTimeToInternal(
 
 /*static */
 void ImyConnection::CnvtDateTimeToInternal(
-	const SADateTime &date_time,
-	MYSQL_TIME &dtInternal)
+	const SADateTime& date_time,
+	MYSQL_TIME& dtInternal)
 {
 	memset(&dtInternal, 0, sizeof(MYSQL_TIME));
 
@@ -1332,8 +1374,8 @@ void ImyConnection::CnvtDateTimeToInternal(
 
 /*static */
 void ImyConnection::CnvtIntervalToInternal(
-	const SAInterval &time,
-	MYSQL_TIME &dtInternal)
+	const SAInterval& time,
+	MYSQL_TIME& dtInternal)
 {
 	memset(&dtInternal, 0, sizeof(MYSQL_TIME));
 
@@ -1350,8 +1392,8 @@ void ImyConnection::CnvtIntervalToInternal(
 
 /*virtual */
 void ImyConnection::CnvtInternalToCursor(
-	SACommand * /*pCursor*/,
-	const void * /*pInternal*/)
+	SACommand* /*pCursor*/,
+	const void* /*pInternal*/)
 {
 	assert(false);
 }
@@ -1359,8 +1401,8 @@ void ImyConnection::CnvtInternalToCursor(
 /*virtual */
 long ImyConnection::GetServerVersion() const
 {
-	const char *sServerVer = DBAPI().mysql_get_server_info(m_handles.mysql);
-	char *sPoint;
+	const char* sServerVer = DBAPI().mysql_get_server_info(m_handles.mysql);
+	char* sPoint;
 	short nMajor = (short)strtol(sServerVer, &sPoint, 10);
 	assert(*sPoint == '.');
 	sPoint++;
@@ -1394,18 +1436,18 @@ bool ImyConnection::IsAlive() const
 
 struct ConnectOption
 {
-	const SAChar *NAME;
+	const SAChar* NAME;
 	unsigned long CLIENT_FLAG;
 };
 
-/*virtual */
-void ImyConnection::Connect(
-	const SAString &sDBString,
-	const SAString &sUserID,
-	const SAString &sPassword,
+void ImyConnection::InternalConnect(
+	MYSQL*& mysql,
+	const SAString& sDBString,
+	const SAString& sUserID,
+	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
-	assert(m_handles.mysql == NULL);
+	assert(mysql == NULL);
 
 	// check if any options are provided
 	struct ConnectOption CLIENT_FLAGS[] =
@@ -1483,50 +1525,50 @@ void ImyConnection::Connect(
 		sUnixSocket = sServerName;
 #endif
 
-	m_handles.mysql = DBAPI().mysql_init(NULL);
+	mysql = DBAPI().mysql_init(NULL);
 
-	if (!m_handles.mysql)
+	if (!mysql)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientInitFails, -1, _TSA("mysql_init -> NULL"));
 
 	SAString sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_READ_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
 		unsigned int nVal = sa_tstoi(sOption);
-		DBAPI().mysql_options(m_handles.mysql,
-			MYSQL_OPT_READ_TIMEOUT, (const char*)&nVal);
+		DBAPI().mysql_options(mysql,
+			MYSQL_OPT_READ_TIMEOUT, (const char*)& nVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_WRITE_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
 		unsigned int nVal = sa_tstoi(sOption);
-		DBAPI().mysql_options(m_handles.mysql,
-			MYSQL_OPT_WRITE_TIMEOUT, (const char*)&nVal);
+		DBAPI().mysql_options(mysql,
+			MYSQL_OPT_WRITE_TIMEOUT, (const char*)& nVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_CONNECT_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
 		unsigned int nVal = sa_tstoi(sOption);
-		DBAPI().mysql_options(m_handles.mysql,
-			MYSQL_OPT_CONNECT_TIMEOUT, (const char*)&nVal);
+		DBAPI().mysql_options(mysql,
+			MYSQL_OPT_CONNECT_TIMEOUT, (const char*)& nVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_RECONNECT"));
 	if (!sOption.IsEmpty())
 	{
 		my_bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
-		DBAPI().mysql_options(m_handles.mysql,
-			MYSQL_OPT_RECONNECT, (const char*)&bVal);
+		DBAPI().mysql_options(mysql,
+			MYSQL_OPT_RECONNECT, (const char*)& bVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_SECURE_AUTH"));
 	if (!sOption.IsEmpty())
 	{
 		my_bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
-		DBAPI().mysql_options(m_handles.mysql,
-			MYSQL_SECURE_AUTH, (const char*)&bVal);
+		DBAPI().mysql_options(mysql,
+			MYSQL_SECURE_AUTH, (const char*)& bVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_SHARED_MEMORY_BASE_NAME"));
 	if (!sOption.IsEmpty())
 	{
-		DBAPI().mysql_options(m_handles.mysql,
+		DBAPI().mysql_options(mysql,
 			MYSQL_SHARED_MEMORY_BASE_NAME, (const char*)sOption.GetMultiByteChars());
 	}
 
@@ -1539,34 +1581,34 @@ void ImyConnection::Connect(
 		SAString sCipher = m_pSAConnection->Option(_TSA("MYSQL_SSL_CIPHER"));
 
 #ifdef SA_UNICODE
-		const char *szKey = sKey.IsEmpty() ? NULL : sKey.GetUTF8Chars();
-		const char *szCert = sCert.IsEmpty() ? NULL : sCert.GetUTF8Chars();
-		const char *szCa = sCA.IsEmpty() ? NULL : sCA.GetUTF8Chars();
-		const char *szCapath = sCAPath.IsEmpty() ? NULL : sCAPath.GetUTF8Chars();
-		const char *szCipher = sCipher.IsEmpty() ? NULL : sCipher.GetUTF8Chars();
+		const char* szKey = sKey.IsEmpty() ? NULL : sKey.GetUTF8Chars();
+		const char* szCert = sCert.IsEmpty() ? NULL : sCert.GetUTF8Chars();
+		const char* szCa = sCA.IsEmpty() ? NULL : sCA.GetUTF8Chars();
+		const char* szCapath = sCAPath.IsEmpty() ? NULL : sCAPath.GetUTF8Chars();
+		const char* szCipher = sCipher.IsEmpty() ? NULL : sCipher.GetUTF8Chars();
 #else
-		const char *szKey = sKey.IsEmpty() ? NULL : sKey.GetMultiByteChars();
-		const char *szCert = sCert.IsEmpty() ? NULL : sCert.GetMultiByteChars();
-		const char *szCa = sCA.IsEmpty() ? NULL : sCA.GetMultiByteChars();
-		const char *szCapath = sCAPath.IsEmpty() ? NULL : sCAPath.GetMultiByteChars();
-		const char *szCipher = sCipher.IsEmpty() ? NULL : sCipher.GetMultiByteChars();
+		const char* szKey = sKey.IsEmpty() ? NULL : sKey.GetMultiByteChars();
+		const char* szCert = sCert.IsEmpty() ? NULL : sCert.GetMultiByteChars();
+		const char* szCa = sCA.IsEmpty() ? NULL : sCA.GetMultiByteChars();
+		const char* szCapath = sCAPath.IsEmpty() ? NULL : sCAPath.GetMultiByteChars();
+		const char* szCipher = sCipher.IsEmpty() ? NULL : sCipher.GetMultiByteChars();
 #endif
 		if (NULL != szKey || NULL != szCert || NULL != szCa || NULL != szCapath || NULL != szCipher)
-			DBAPI().mysql_ssl_set(m_handles.mysql, szKey, szCert, szCa, szCapath, szCipher);
+			DBAPI().mysql_ssl_set(mysql, szKey, szCert, szCa, szCapath, szCipher);
 	}
 
 #ifdef SA_UNICODE_WITH_UTF8
-	DBAPI().mysql_options(m_handles.mysql, MYSQL_SET_CHARSET_NAME, "utf8");
-	const char *szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetUTF8Chars();
-	const char *szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetUTF8Chars();
-	const char *szDatabase = sDatabase.IsEmpty() ? (const char *)NULL : sDatabase.GetUTF8Chars();
+	DBAPI().mysql_options(mysql, MYSQL_SET_CHARSET_NAME, "utf8");
+	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetUTF8Chars();
+	const char* szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetUTF8Chars();
+	const char* szDatabase = sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetUTF8Chars();
 #else
 	sOption = m_pSAConnection->Option(_TSA("CharacterSet"));
 	if (!sOption.IsEmpty())
-		DBAPI().mysql_options(m_handles.mysql, MYSQL_SET_CHARSET_NAME, sOption.GetMultiByteChars());
-	const char *szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetMultiByteChars();
-	const char *szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetMultiByteChars();
-	const char *szDatabase = sDatabase.IsEmpty() ? (const char *)NULL : sDatabase.GetMultiByteChars();
+		DBAPI().mysql_options(mysql, MYSQL_SET_CHARSET_NAME, sOption.GetMultiByteChars());
+	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetMultiByteChars();
+	const char* szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetMultiByteChars();
+	const char* szDatabase = sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetMultiByteChars();
 #endif
 
 	try
@@ -1577,51 +1619,66 @@ void ImyConnection::Connect(
 		if (DBAPI().mysql_real_connect2) // version with database name
 		{
 			if (!DBAPI().mysql_real_connect2(
-				m_handles.mysql,
-				sHost.IsEmpty() ? (const char *)NULL : sHost.GetMultiByteChars(),
+				mysql,
+				sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
 				szUsername, szPassword, szDatabase,
 				port,
 				sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
 				client_flag))
-				DBAPI().Check(m_handles.mysql);
+				DBAPI().Check(mysql);
 		}
 		else
 		{
 			if (!DBAPI().mysql_real_connect1(
-				m_handles.mysql,
-				sHost.IsEmpty() ? (const char *)NULL : sHost.GetMultiByteChars(),
+				mysql,
+				sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
 				szUsername, szPassword,
 				port,
-				sUnixSocket.IsEmpty() ? (const char *)NULL : sUnixSocket.GetMultiByteChars(),
+				sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
 				client_flag))
-				DBAPI().Check(m_handles.mysql);
-			if (!sDatabase.IsEmpty() && DBAPI().mysql_select_db(m_handles.mysql, szDatabase))
-				DBAPI().Check(m_handles.mysql);
+				DBAPI().Check(mysql);
+			if (!sDatabase.IsEmpty() && DBAPI().mysql_select_db(mysql, szDatabase))
+				DBAPI().Check(mysql);
 		}
 
 #ifdef SA_UNICODE_WITH_UTF8
 		if (NULL != DBAPI().mysql_set_character_set &&
-			DBAPI().mysql_set_character_set(m_handles.mysql, "utf8"))
-			DBAPI().Check(m_handles.mysql);
+			DBAPI().mysql_set_character_set(mysql, "utf8"))
+			DBAPI().Check(mysql);
 #else
 		sOption = m_pSAConnection->Option(_TSA("CharacterSet"));
 		if (!sOption.IsEmpty() && NULL != DBAPI().mysql_set_character_set &&
-			DBAPI().mysql_set_character_set(m_handles.mysql, sOption.GetMultiByteChars()))
-			DBAPI().Check(m_handles.mysql);
+			DBAPI().mysql_set_character_set(mysql, sOption.GetMultiByteChars()))
+			DBAPI().Check(mysql);
 #endif
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}
-	catch (SAException &)	// clean up
+	catch (SAException&)	// clean up
 	{
-		if (m_handles.mysql)
+		if (mysql)
 		{
-			DBAPI().mysql_close(m_handles.mysql);
-			m_handles.mysql = NULL;
+			DBAPI().mysql_close(mysql);
+			mysql = NULL;
 		}
 
 		throw;
+	}
+}
+
+/*virtual */
+void ImyConnection::Connect(
+	const SAString& sDBString,
+	const SAString& sUserID,
+	const SAString& sPassword,
+	saConnectionHandler_t fHandler)
+{
+	InternalConnect(m_handles.mysql, sDBString, sUserID, sPassword, fHandler);
+
+	if (!getOptionValue(_TSA("UseMySQLKillQueryConnection"), false))
+	{
+		InternalConnect(m_handles.mysqlKill, sDBString, sUserID, sPassword, NULL);
 	}
 }
 
@@ -1632,6 +1689,12 @@ void ImyConnection::Disconnect()
 
 	DBAPI().mysql_close(m_handles.mysql);
 	m_handles.mysql = NULL;
+
+	if (NULL != m_handles.mysqlKill)
+	{
+		DBAPI().mysql_close(m_handles.mysqlKill);
+		m_handles.mysqlKill = NULL;
+	}
 }
 
 /*virtual */
@@ -1641,12 +1704,19 @@ void ImyConnection::Destroy()
 
 	DBAPI().mysql_close(m_handles.mysql);
 	m_handles.mysql = NULL;
+
+	if (NULL != m_handles.mysqlKill)
+	{
+		DBAPI().mysql_close(m_handles.mysqlKill);
+		m_handles.mysqlKill = NULL;
+	}
 }
 
 /*virtual */
 void ImyConnection::Reset()
 {
 	m_handles.mysql = NULL;
+	m_handles.mysqlKill = NULL;
 }
 
 /*virtual */
@@ -1680,7 +1750,7 @@ void ImyConnection::StartTransactionIndirectly(SAIsolationLevel_t eIsolationLeve
 }
 
 /*virtual */
-saConnectionHandles *ImyConnection::NativeHandles()
+saConnectionHandles* ImyConnection::NativeHandles()
 {
 	return &m_handles;
 }
@@ -1754,7 +1824,7 @@ void ImyConnection::setAutoCommit(
 }
 
 /*virtual */
-ISACursor *ImyConnection::NewCursor(SACommand *m_pCommand)
+ISACursor* ImyConnection::NewCursor(SACommand* m_pCommand)
 {
 	return new ImyCursor(this, m_pCommand);
 }
@@ -1779,8 +1849,8 @@ void ImyCursor::Open()
 	{
 		assert(NULL == m_handles.stmt);
 
-		myConnectionHandles *pConH =
-			(myConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		myConnectionHandles* pConH =
+			(myConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		m_handles.stmt = DBAPI().mysql_stmt_init(pConH->mysql);
 		if (NULL == m_handles.stmt)
@@ -1849,10 +1919,10 @@ void ImyCursor::Reset()
 // prepare statement (also convert to native format if needed)
 /*virtual */
 void ImyCursor::Prepare(
-	const SAString &sStmt,
+	const SAString& sStmt,
 	SACommandType_t eCmdType,
 	int nPlaceHolderCount,
-	saPlaceHolder ** ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	if (NULL == m_handles.stmt) // Use old API
 	{
@@ -1944,7 +2014,7 @@ void ImyCursor::UnExecute()
 /*virtual */
 void ImyCursor::Execute(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	if (NULL != m_handles.stmt) // Use statement API
 	{
@@ -1969,7 +2039,7 @@ void ImyCursor::Execute(
 		{
 			for (int i = 0; i < nPlaceHolderCount; ++i)
 			{
-				SAParam &p = *ppPlaceHolders[i]->getParam();
+				SAParam& p = *ppPlaceHolders[i]->getParam();
 				if (SA_ParamReturn == p.ParamDirType())
 				{
 					pReturn = &p;
@@ -2006,7 +2076,7 @@ void ImyCursor::Execute(
 	size_t nPos = 0l;
 	for (int i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 		if (SA_ParamReturn == Param.ParamDirType())
 			continue;
 
@@ -2048,7 +2118,7 @@ void ImyCursor::Execute(
 			case SA_dtDouble:
 			{
 				sBoundValue.Format(_TSA("%.*g"), 15, Param.asDouble());
-				struct lconv *plconv = ::localeconv();
+				struct lconv* plconv = ::localeconv();
 				if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
 					sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));
 			}
@@ -2111,8 +2181,8 @@ void ImyCursor::Execute(
 	if (nPos < sSQL.GetLength())
 		sBoundStmt += sSQL.Mid(nPos);
 
-	myConnectionHandles *pConH =
-		(myConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+	myConnectionHandles* pConH =
+		(myConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 	if (!sBoundStmt.IsEmpty()) // Can be empty when it's a function without parameters
 	{
@@ -2189,14 +2259,14 @@ void ImyCursor::Execute(
 	}
 }
 
-SAString ImyCursor::MySQLEscapeString(const char *sFrom, size_t nLen)
+SAString ImyCursor::MySQLEscapeString(const char* sFrom, size_t nLen)
 {
-	char *p = (char*)sa_malloc(nLen * 2 + 1);
+	char* p = (char*)sa_malloc(nLen * 2 + 1);
 
 	if (DBAPI().mysql_real_escape_string)
 	{
-		myConnectionHandles *pConH =
-			(myConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		myConnectionHandles* pConH =
+			(myConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 		DBAPI().mysql_real_escape_string(pConH->mysql, p, sFrom, (unsigned long)nLen);
 	}
 	else
@@ -2213,7 +2283,7 @@ SAString ImyCursor::MySQLEscapeString(const char *sFrom, size_t nLen)
 	return sNew;
 }
 
-SAString ImyCursor::MySQLEscapeString(const SAString &sValue)
+SAString ImyCursor::MySQLEscapeString(const SAString& sValue)
 {
 	size_t nLen =
 #ifdef SA_UNICODE_WITH_UTF8
@@ -2233,14 +2303,14 @@ SAString ImyCursor::MySQLEscapeString(const SAString &sValue)
 		nLen);
 }
 
-void ImyCursor::BindBLob(SAParam &Param, SAString &sBoundStmt)
+void ImyCursor::BindBLob(SAParam& Param, SAString& sBoundStmt)
 {
 	assert(NULL == m_handles.stmt); // Use with old API only
 
 	SAString sBLob;
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType, ImyConnection::MaxLongPiece, pBuf)) != 0)
 	{
@@ -2256,7 +2326,7 @@ void ImyCursor::BindBLob(SAParam &Param, SAString &sBoundStmt)
 		sBoundStmt += _TSA("''");
 }
 
-void ImyCursor::BindText(SAParam &Param, SAString &sBoundStmt)
+void ImyCursor::BindText(SAParam& Param, SAString& sBoundStmt)
 {
 	assert(NULL == m_handles.stmt); // Use with old API only
 
@@ -2264,7 +2334,7 @@ void ImyCursor::BindText(SAParam &Param, SAString &sBoundStmt)
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType, ImyConnection::MaxLongPiece, pBuf)) != 0)
 	{
@@ -2280,38 +2350,11 @@ void ImyCursor::BindText(SAParam &Param, SAString &sBoundStmt)
 /*virtual */
 void ImyCursor::Cancel()
 {
-	if (NULL != m_handles.stmt) // Use statement API
-	{
-		if (DBAPI().mysql_stmt_reset(m_handles.stmt))
-			Check(m_handles.stmt);
-	}
-	else
-	{
-		myConnectionHandles *pConH = (myConnectionHandles *)
-			m_pCommand->Connection()->NativeHandles();
-
-		if (DBAPI().GetClientVersion() >= 0x00050000)
-		{
-			// send KILL QUERY command
-			SAString sKillCmd;
-			sKillCmd.Format(_TSA("KILL QUERY %lu"), DBAPI().mysql_thread_id(pConH->mysql));
-
-			SACriticalSectionScope scope(&((ImyConnection*)m_pISAConnection)->m_myExecMutex);
-			SA_TRACE_CMD(sKillCmd);
-			if (DBAPI().mysql_query(pConH->mysql, sKillCmd.GetMultiByteChars()))
-				Check(pConH->mysql);
-		}
-		else
-		{
-			// kill connection
-			if (DBAPI().mysql_kill(pConH->mysql,
-				DBAPI().mysql_thread_id(pConH->mysql)))
-				Check(pConH->mysql);
-
-			// try to restore connection
-			DBAPI().mysql_ping(pConH->mysql);
-		}
-	}
+	myConnectionHandles* pConH = (myConnectionHandles*)
+		m_pCommand->Connection()->NativeHandles();
+	
+	MYSQL* mysql = NULL == pConH->mysqlKill ? pConH->mysql : pConH->mysqlKill;
+	DBAPI().CancelCommand(m_pCommand, mysql);
 }
 
 /*virtual */
@@ -2327,9 +2370,9 @@ bool ImyCursor::ResultSetExists()
 // so we have to archive historical ones here
 // to support old versions of MySQL client
 typedef struct st_mysql_field_3_x {
-	char *name;			/* Name of column */
-	char *table;			/* Table of column if column was a field */
-	char *def;			/* Default value (set by mysql_list_fields) */
+	char* name;			/* Name of column */
+	char* table;			/* Table of column if column was a field */
+	char* def;			/* Default value (set by mysql_list_fields) */
 	enum enum_field_types type;	/* Type of field. Se mysql_com.h for types */
 	unsigned int length;		/* Width of column */
 	unsigned int max_length;	/* Max width of selected set */
@@ -2340,11 +2383,11 @@ typedef struct st_mysql_field_3_x {
 // special support for 4.0 clients
 // because in 4.0 they have changed MYSQL_FIELD
 typedef struct st_mysql_field_4_0 {
-	char *name;			/* Name of column */
-	char *table;			/* Table of column if column was a field */
-	char *org_table;		/* Org table name if table was an alias */
-	char *db;			/* Database for table */
-	char *def;			/* Default value (set by mysql_list_fields) */
+	char* name;			/* Name of column */
+	char* table;			/* Table of column if column was a field */
+	char* org_table;		/* Org table name if table was an alias */
+	char* db;			/* Database for table */
+	char* def;			/* Default value (set by mysql_list_fields) */
 	unsigned long length;		/* Width of column */
 	unsigned long max_length;	/* Max width of selected set */
 	unsigned int flags;		/* Div flags */
@@ -2353,13 +2396,13 @@ typedef struct st_mysql_field_4_0 {
 } MYSQL_FIELD_4_0;
 
 typedef struct st_mysql_field_4_1 {
-	char *name;                 /* Name of column */
-	char *org_name;             /* Original column name, if an alias */
-	char *table;                /* Table of column if column was a field */
-	char *org_table;            /* Org table name, if table was an alias */
-	char *db;                   /* Database for table */
-	char *catalog;	      /* Catalog for table */
-	char *def;                  /* Default value (set by mysql_list_fields) */
+	char* name;                 /* Name of column */
+	char* org_name;             /* Original column name, if an alias */
+	char* table;                /* Table of column if column was a field */
+	char* org_table;            /* Org table name, if table was an alias */
+	char* db;                   /* Database for table */
+	char* catalog;	      /* Catalog for table */
+	char* def;                  /* Default value (set by mysql_list_fields) */
 	unsigned long length;       /* Width of column (create length) */
 	unsigned long max_length;   /* Max width for selected set */
 	unsigned int name_length;
@@ -2381,15 +2424,15 @@ public:
 	virtual ~mysql_field() {};
 
 public:
-	static mysql_field *getInstance(
+	static mysql_field* getInstance(
 		long nClientVersion,
-		void *fields);
+		void* fields);
 
 	virtual enum enum_field_types type() = 0;
 	virtual unsigned long length() = 0;
 	virtual unsigned int decimals() = 0;
 	virtual unsigned int flags() = 0;
-	virtual char *name() = 0;
+	virtual char* name() = 0;
 
 	virtual void advance() = 0;
 };
@@ -2400,21 +2443,21 @@ public:
 	virtual ~mysql_field_3_x() {};
 
 public:
-	mysql_field_3_x(void *fields)
+	mysql_field_3_x(void* fields)
 	{
-		this->current = (MYSQL_FIELD_3_x *)fields;
+		this->current = (MYSQL_FIELD_3_x*)fields;
 	}
 
 	virtual enum enum_field_types type() { return this->current->type; }
 	virtual unsigned long length() { return this->current->length; }
 	virtual unsigned int decimals() { return this->current->decimals; }
 	virtual unsigned int flags() { return this->current->flags; }
-	virtual char *name() { return this->current->name; }
+	virtual char* name() { return this->current->name; }
 
 	virtual void advance() { ++this->current; }
 
 private:
-	MYSQL_FIELD_3_x *current;
+	MYSQL_FIELD_3_x* current;
 };
 
 class mysql_field_4_0 : public mysql_field
@@ -2423,21 +2466,21 @@ public:
 	virtual ~mysql_field_4_0() {};
 
 public:
-	mysql_field_4_0(void *fields)
+	mysql_field_4_0(void* fields)
 	{
-		this->current = (MYSQL_FIELD_4_0 *)fields;
+		this->current = (MYSQL_FIELD_4_0*)fields;
 	}
 
 	virtual enum enum_field_types type() { return this->current->type; }
 	virtual unsigned long length() { return this->current->length; }
 	virtual unsigned int decimals() { return this->current->decimals; }
 	virtual unsigned int flags() { return this->current->flags; }
-	virtual char *name() { return this->current->name; }
+	virtual char* name() { return this->current->name; }
 
 	virtual void advance() { ++this->current; }
 
 private:
-	MYSQL_FIELD_4_0 *current;
+	MYSQL_FIELD_4_0* current;
 };
 
 class mysql_field_4_1 : public mysql_field
@@ -2446,47 +2489,47 @@ public:
 	virtual ~mysql_field_4_1() {};
 
 public:
-	mysql_field_4_1(void *fields)
+	mysql_field_4_1(void* fields)
 	{
-		this->current = (MYSQL_FIELD_4_1 *)fields;
+		this->current = (MYSQL_FIELD_4_1*)fields;
 	}
 
 	virtual enum enum_field_types type() { return this->current->type; }
 	virtual unsigned long length() { return this->current->length; }
 	virtual unsigned int decimals() { return this->current->decimals; }
 	virtual unsigned int flags() { return this->current->flags; }
-	virtual char *name() { return this->current->name; }
+	virtual char* name() { return this->current->name; }
 
 	virtual void advance() { ++this->current; }
 
 private:
-	MYSQL_FIELD_4_1 *current;
+	MYSQL_FIELD_4_1* current;
 };
 
 class mysql_field_latest : public mysql_field
 {
 public:
-	mysql_field_latest(void *fields)
+	mysql_field_latest(void* fields)
 	{
-		this->current = (MYSQL_FIELD *)fields;
+		this->current = (MYSQL_FIELD*)fields;
 	}
 
 	virtual enum enum_field_types type() { return this->current->type; }
 	virtual unsigned long length() { return this->current->length; }
 	virtual unsigned int decimals() { return this->current->decimals; }
 	virtual unsigned int flags() { return this->current->flags; }
-	virtual char *name() { return this->current->name; }
+	virtual char* name() { return this->current->name; }
 
 	virtual void advance() { ++this->current; }
 
 private:
-	MYSQL_FIELD *current;
+	MYSQL_FIELD* current;
 };
 
 /*static */
-mysql_field *mysql_field::getInstance(
+mysql_field* mysql_field::getInstance(
 	long nClientVersion,
-	void *fields)
+	void* fields)
 {
 	bool b_3_x = nClientVersion < 0x00040000;
 	bool b_5_1_plus = nClientVersion >= 0x00050001;
@@ -2516,8 +2559,8 @@ void ImyCursor::DescribeFields(
 	if (NULL == m_handles.result)
 		return;
 
-	myConnectionHandles *pConH =
-		(myConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+	myConnectionHandles* pConH =
+		(myConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 	unsigned int cFields = DBAPI().mysql_num_fields(m_handles.result);
 
@@ -2600,9 +2643,9 @@ void ImyCursor::ConvertMySQLFieldToParam(int iField, SAParam& value)
 	}
 	*value.m_pbNull = false;
 
-	const char *sValue = m_mysql_row[iField];
+	const char* sValue = m_mysql_row[iField];
 	unsigned long nRealSize = m_lengths[iField];
-	char *sValueCopy;
+	char* sValueCopy;
 
 	switch (eFieldType)
 	{
@@ -2630,13 +2673,13 @@ void ImyCursor::ConvertMySQLFieldToParam(int iField, SAParam& value)
 		sValueCopy = (char*)sa_malloc(nRealSize + 1);
 		sa_strncpy(sValueCopy, sValue, nRealSize);
 
-		char *pEnd;
+		char* pEnd;
 		*(double*)value.m_pScalar = strtod(sValueCopy, &pEnd);
 		// strtod is locale dependent, so if it fails,
 		// replace the decimal point and retry
 		if (*pEnd != 0)
 		{
-			struct lconv *plconv = ::localeconv();
+			struct lconv* plconv = ::localeconv();
 			if (plconv && plconv->decimal_point)
 			{
 				*pEnd = *plconv->decimal_point;
@@ -2665,7 +2708,7 @@ void ImyCursor::ConvertMySQLFieldToParam(int iField, SAParam& value)
 #ifdef SA_UNICODE_WITH_UTF8
 		value.m_pString->SetUTF8Chars(sValue, nRealSize);
 #else
-		*value.m_pString =
+		* value.m_pString =
 			SAString(sValue, nRealSize);
 #endif
 		break;
@@ -2691,7 +2734,7 @@ void ImyCursor::ConvertMySQLRowToFields()
 	int cFields = m_pCommand->FieldCount();
 	for (int iField = 0; iField < cFields; ++iField)
 	{
-		SAField &Field = m_pCommand->Field(iField + 1);
+		SAField& Field = m_pCommand->Field(iField + 1);
 		SADataType_t eFieldType = Field.FieldType();
 
 		if (m_mysql_row[iField] == NULL)
@@ -2701,9 +2744,9 @@ void ImyCursor::ConvertMySQLRowToFields()
 		}
 		*Field.m_pbNull = false;
 
-		const char *sValue = m_mysql_row[iField];
+		const char* sValue = m_mysql_row[iField];
 		unsigned long nRealSize = m_lengths[iField];
-		char *sValueCopy;
+		char* sValueCopy;
 
 		switch (eFieldType)
 		{
@@ -2739,13 +2782,13 @@ void ImyCursor::ConvertMySQLRowToFields()
 			sValueCopy = (char*)sa_malloc(nRealSize + 1);
 			sa_strncpy(sValueCopy, sValue, nRealSize);
 
-			char *pEnd;
+			char* pEnd;
 			*(double*)Field.m_pScalar = strtod(sValueCopy, &pEnd);
 			// strtod is locale dependent, so if it fails,
 			// replace the decimal point and retry
 			if (*pEnd != 0)
 			{
-				struct lconv *plconv = ::localeconv();
+				struct lconv* plconv = ::localeconv();
 				if (plconv && plconv->decimal_point)
 				{
 					*pEnd = *plconv->decimal_point;
@@ -2778,7 +2821,7 @@ void ImyCursor::ConvertMySQLRowToFields()
 #ifdef SA_UNICODE_WITH_UTF8
 			Field.m_pString->SetUTF8Chars(sValue, nRealSize);
 #else
-			*Field.m_pString =
+			* Field.m_pString =
 				SAString(sValue, nRealSize);
 #endif
 			break;
@@ -2810,7 +2853,7 @@ void ImyCursor::ConvertMySQLRowToFields()
 
 void ImyCursor::NextResult()
 {
-	myConnectionHandles *pConH = (myConnectionHandles *)
+	myConnectionHandles* pConH = (myConnectionHandles*)
 		m_pCommand->Connection()->NativeHandles();
 
 	SAString sOption = m_pCommand->Option(_TSA("HandleResult"));
@@ -2853,7 +2896,7 @@ void ImyCursor::NextResult()
 		// build output parameter list
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam &p = m_pCommand->ParamByIndex(i);
+			SAParam& p = m_pCommand->ParamByIndex(i);
 			if (SA_ParamOutput == p.ParamDirType() ||
 				SA_ParamInputOutput == p.ParamDirType())
 			{
@@ -2929,7 +2972,7 @@ bool ImyCursor::FetchNext()
 	else if (!isSetScrollable())
 	{
 		m_bResultSetCanBe = false;
-		myConnectionHandles *pConH = (myConnectionHandles *)
+		myConnectionHandles* pConH = (myConnectionHandles*)
 			m_pCommand->Connection()->NativeHandles();
 		Check(pConH->mysql);
 		NextResult();
@@ -3035,8 +3078,8 @@ long ImyCursor::GetRowsAffected()
 			cRows = DBAPI().mysql_stmt_affected_rows(m_handles.stmt);
 		else
 		{
-			myConnectionHandles *pConH =
-				(myConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+			myConnectionHandles* pConH =
+				(myConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 			cRows = DBAPI().mysql_affected_rows(pConH->mysql);
 		}
 	}
@@ -3047,12 +3090,12 @@ long ImyCursor::GetRowsAffected()
 /*virtual */
 void ImyCursor::ReadLongOrLOB(
 	ValueType_t eValueType,
-	SAValueRead &vr,
-	void * pValue,
+	SAValueRead& vr,
+	void* pValue,
 	size_t nFieldBufSize,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
 	if (NULL != m_handles.stmt) // Use statement API
 	{
@@ -3063,18 +3106,18 @@ void ImyCursor::ReadLongOrLOB(
 
 	int nPos = -1;
 	if (ISA_ParamValue == eValueType)
-		nPos = m_pCommand->Field(SAString(_TSA("@")) + ((SAParam &)vr).Name()).Pos();
+		nPos = m_pCommand->Field(SAString(_TSA("@")) + ((SAParam&)vr).Name()).Pos();
 	else
-		nPos = ((SAField &)vr).Pos();
+		nPos = ((SAField&)vr).Pos();
 	assert(nPos > 0);
 
 	// get long data and size
-	const char *pData = m_mysql_row[nPos - 1];
+	const char* pData = m_mysql_row[nPos - 1];
 	unsigned long nLongSize = m_lengths[nPos - 1];
 
 	SADummyConverter DummyConverter;
 	SAMultibyte2UnicodeConverter Multibyte2UnicodeConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 	unsigned int nCnvtLongSizeMax = (unsigned int)nLongSize;
 #ifdef SA_UNICODE
 	if (SA_dtLongChar == vr.DataType() ||
@@ -3279,7 +3322,7 @@ void ImyCursor::DescribeParamSP()
 				type, length, Prec, decimals, eDirType);
 		}
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		// Try to read sp parameters from old system tables
 		SAString sSQL = _TSA("select nullif(trim(cast(param_list as char)), '') par, nullif(trim(cast(returns as char), '') ret from mysql.proc");
@@ -3445,7 +3488,7 @@ void ImyCursor::DescribeParamSP()
 }
 
 /*virtual */
-saCommandHandles *ImyCursor::NativeHandles()
+saCommandHandles* ImyCursor::NativeHandles()
 {
 	return &m_handles;
 }
@@ -3456,7 +3499,7 @@ saCommandHandles *ImyCursor::NativeHandles()
 
 void ImyCursor::Bind(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
@@ -3471,15 +3514,15 @@ void ImyCursor::Bind(
 		bNeedBind = true;
 	}
 
-	void *pBuf = m_pParamBuffer;
-	void *pInd;
-	void *pSize;
+	void* pBuf = m_pParamBuffer;
+	void* pInd;
+	void* pSize;
 	size_t nDataBufSize;
-	void *pValue;
+	void* pValue;
 
 	for (int i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 
 		SADataType_t eDataType = Param.DataType();
 		SADataType_t eParamType = Param.ParamType();
@@ -3492,7 +3535,7 @@ void ImyCursor::Bind(
 		m_bind->buffer(i + 1) = (char*)pValue;
 		m_bind->length(i + 1) = (unsigned long*)pInd;
 
-		size_t *StrLen_or_IndPtr = (size_t *)pInd;
+		size_t* StrLen_or_IndPtr = (size_t*)pInd;
 
 		if (Param.isNull())
 		{
@@ -3597,13 +3640,13 @@ void ImyCursor::Bind(
 		Check(m_handles.stmt);
 }
 
-void ImyCursor::SendBlob(unsigned int nParam, SAParam &Param)
+void ImyCursor::SendBlob(unsigned int nParam, SAParam& Param)
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 
 	while ((nActualWrite = Param.InvokeWriter(ePieceType,
 		ImyConnection::MaxLongPiece, pBuf)) != 0)
@@ -3617,7 +3660,7 @@ void ImyCursor::SendBlob(unsigned int nParam, SAParam &Param)
 	}
 }
 
-void ImyCursor::SendClob(unsigned int nParam, SAParam &Param)
+void ImyCursor::SendClob(unsigned int nParam, SAParam& Param)
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
@@ -3632,7 +3675,7 @@ void ImyCursor::SendClob(unsigned int nParam, SAParam &Param)
 	size_t nCnvtPieceSize = 0l;
 #endif
 
-	void *pBuf;
+	void* pBuf;
 	while ((nActualWrite = Param.InvokeWriter(ePieceType,
 		ImyConnection::MaxLongPiece, pBuf)) != 0)
 	{
@@ -3662,7 +3705,7 @@ void ImyCursor::SendClob(unsigned int nParam, SAParam &Param)
 // executes statement (also binds parameters if needed)
 void ImyCursor::Execute_Stmt(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
@@ -3673,7 +3716,7 @@ void ImyCursor::Execute_Stmt(
 		// Send longs
 		for (int i = 0; i < nPlaceHolderCount; ++i)
 		{
-			SAParam &Param = *ppPlaceHolders[i]->getParam();
+			SAParam& Param = *ppPlaceHolders[i]->getParam();
 
 			SADataType_t eDataType = Param.DataType();
 
@@ -3705,9 +3748,9 @@ void ImyCursor::Execute_Stmt(
 		{
 			unsigned long type = (unsigned long)CURSOR_TYPE_READ_ONLY;
 			DBAPI().mysql_stmt_attr_set(m_handles.stmt,
-				STMT_ATTR_CURSOR_TYPE, (void*)&type);
+				STMT_ATTR_CURSOR_TYPE, (void*)& type);
 			DBAPI().mysql_stmt_attr_set(m_handles.stmt,
-				STMT_ATTR_PREFETCH_ROWS, (void*)&prefetch_rows);
+				STMT_ATTR_PREFETCH_ROWS, (void*)& prefetch_rows);
 		}
 	}
 
@@ -3733,8 +3776,8 @@ void ImyCursor::DescribeFields_Stmt(
 
 	unsigned int cFields = DBAPI().mysql_stmt_field_count(m_handles.stmt);
 
-	myConnectionHandles *pConH =
-		(myConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+	myConnectionHandles* pConH =
+		(myConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 	MY_CHARSET_INFO cs;
 	memset(&cs, 0, sizeof(cs));
 	if (DBAPI().mysql_get_character_set_info)
@@ -3794,11 +3837,11 @@ void ImyCursor::DescribeFields_Stmt(
 bool ImyCursor::ConvertIndicator(
 	int/* nPos*/,	// 1-based
 	int/* nNotConverted*/,
-	SAValueRead &vr,
+	SAValueRead& vr,
 	ValueType_t/* eValueType*/,
-	void *pInd, size_t nIndSize,
-	void *pSize, size_t nSizeSize,
-	size_t &nRealSize,
+	void* pInd, size_t nIndSize,
+	void* pSize, size_t nSizeSize,
+	size_t& nRealSize,
 	size_t nBulkReadingBufPos) const
 {
 	// Used with statement API only
@@ -3819,7 +3862,7 @@ bool ImyCursor::ConvertIndicator(
 
 /*virtual */
 size_t ImyCursor::InputBufferSize(
-	const SAParam &Param) const
+	const SAParam& Param) const
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
@@ -3882,11 +3925,11 @@ size_t ImyCursor::OutputBufferSize(
 /*virtual */
 void ImyCursor::SetFieldBuffer(
 	int nCol,	// 1-based
-	void * pInd,
+	void* pInd,
 	size_t nIndSize,
-	void * pSize,
+	void* pSize,
 	size_t nSizeSize,
-	void * pValue,
+	void* pValue,
 	size_t nValueSize)
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
@@ -3902,7 +3945,7 @@ void ImyCursor::SetFieldBuffer(
 	if (NULL == m_result)
 		return;
 
-	SAField &Field = m_pCommand->Field(nCol);
+	SAField& Field = m_pCommand->Field(nCol);
 
 	m_result->buffer(nCol) = (char*)pValue;
 	m_result->length(nCol) = (unsigned long*)pSize;
@@ -4017,23 +4060,23 @@ bool ImyCursor::FetchNext_Stmt()
 
 void ImyCursor::ReadLongOrLOB_Stmt(
 	ValueType_t /*eValueType*/,
-	SAValueRead &vr,
-	void * /*pValue*/,
+	SAValueRead& vr,
+	void* /*pValue*/,
 	size_t/* nFieldBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
-	int nPos = ((SAField &)vr).Pos();
+	int nPos = ((SAField&)vr).Pos();
 	assert(nPos > 0 && nPos <= m_pCommand->FieldCount());
 
 	// get long data size
 	unsigned long nLongSize = *(m_result->length(nPos));
 
 	SADummyConverter DummyConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 	unsigned int nCnvtLongSizeMax = (unsigned int)nLongSize;
 #ifdef SA_UNICODE
 	SAMultibyte2UnicodeConverter Multibyte2UnicodeConverter;
@@ -4115,7 +4158,7 @@ void ImyCursor::ReadLongOrLOB_Stmt(
 }
 
 /*virtual */
-void ImyCursor::ConvertString(SAString &String, const void *pData, size_t nRealSize)
+void ImyCursor::ConvertString(SAString& String, const void* pData, size_t nRealSize)
 {
 #ifdef SA_UNICODE_WITH_UTF8
 	String.SetUTF8Chars((const char*)pData, nRealSize);
@@ -4128,23 +4171,23 @@ void ImyCursor::ConvertString(SAString &String, const void *pData, size_t nRealS
 // MySQL globals
 //////////////////////////////////////////////////////////////////////
 
-ISAConnection *newImyConnection(SAConnection *pSAConnection)
+ISAConnection* newImyConnection(SAConnection* pSAConnection)
 {
 	return new ImyConnection(pSAConnection);
 }
 
 /*static */
 void ImyConnection::CnvtInternalToNumeric(
-	SANumeric &numeric,
-	const char *sValue)
+	SANumeric& numeric,
+	const char* sValue)
 {
 	numeric = SAString(sValue);
 }
 
 /*virtual */
 void ImyConnection::CnvtInternalToNumeric(
-	SANumeric &numeric,
-	const void * pInternal,
+	SANumeric& numeric,
+	const void* pInternal,
 	int nInternalSize)
 {
 	numeric = SAString((const char*)pInternal, nInternalSize);

@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.1
+-- MySQL: New "UseMySQLKillQueryConnection" option fixes SACommand::Cancel problem (thanks Frank Hilliger).
+-- Sybase: Fixed crash after connection failed.
 -- PostgreSQL: Fixed API loading (thanks David Bárcena Hilario).
 
 Version 5.0.0

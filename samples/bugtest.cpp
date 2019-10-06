@@ -208,13 +208,16 @@ void testBigint(SAConnection& con)
 
 	cmd.setConnection(&con);
 
-	//cmd.setCommandText(_TSA("select f1,f2 from t1"));
-	cmd.setCommandText(_TSA("select f1,f2 from t1 where f1=:0"));
-	cmd << SAPos(0) << (sa_int64_t)1234567890123456;
+	cmd.setOption(_TSA("UseStatement")) = _TSA("true");
+	cmd.setCommandText(_TSA("select f1,f2 from t1"));
+	//cmd.setCommandText(_TSA("select f1,f2 from t1 where f1=:0"));
+	//cmd << SAPos(0) << (sa_int64_t)1234567890123456;
 	//cmd.Param(_TSA("unicode")).setAsInt64() = (sa_int64_t)1234567890123456;
 
+	/*
 	SADateTime val = SADateTime::currentDateTimeWithFraction();
 	cmd.Param(1).setAsDateTime() = val;
+	*/
 
 	cmd.Execute();
 	printf("\nExecuted!\n");
@@ -223,6 +226,7 @@ void testBigint(SAConnection& con)
 		while (cmd.FetchNext())
 		{
 			printf("f1=%s\tf2=%s\n", cmd[1].asString().GetMultiByteChars(), cmd[2].asString().GetMultiByteChars());
+			cmd.Cancel();
 		}
 	}
 }
@@ -276,7 +280,8 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
 		//con.setOption(_TSA("CS_SEC_ENCRYPTION")) = _TSA("CS_TRUE");
-		//con.Connect(_TSA("@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
+		api.setClient(SA_Sybase_Client);
+		con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
 		
 		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
 		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
@@ -310,7 +315,7 @@ int main(int argc, char **argv)
 		//con1.Connect(_TSA("ora12c"), _TSA("user1"), _TSA("java"), SA_Oracle_Client);
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 	
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
