@@ -31,9 +31,6 @@
     <ClCompile Include="ssOleDbClient.cpp" />
     <ClCompile Include="sybAPI.cpp" />
     <ClCompile Include="sybClient.cpp" />
-    <ClCompile Include="db2API_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
     <ClCompile Include="ib5API_linux.cpp">
       <Filter>linux</Filter>
     </ClCompile>
@@ -63,9 +60,6 @@
     </ClCompile>
     <ClCompile Include="cubeSqlAPI.cpp" />
     <ClCompile Include="cubeSqlClient.cpp" />
-    <ClCompile Include="cubeSqlAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
     <ClCompile Include="osdep.cpp" />
     <ClCompile Include="SANumeric.cpp" />
     <ClCompile Include="SAString.cpp" />

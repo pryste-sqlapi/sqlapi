@@ -67,10 +67,7 @@ SA_CLI_DEFS += -DSQLAPI_db2Client
 SA_INCLUDES_DB2 += -I../include/db2$(SA_INCLUDE_SUFFIX)
 SA_OBJS += db2API.obj db2Client.obj
 ifdef SA_STATIC_DB2
-SA_API_SRC_SUFFIX_DB2 = _static
 LIBS += -ldb2
-else
-SA_API_SRC_SUFFIX_DB2 = $(SA_API_SRC_SUFFIX)
 endif
 endif
 
@@ -142,5 +139,4 @@ SA_INCLUDES_CUBESQL = -I"$(SA_CUBESQL_SRCDIR)"
 SA_OBJS += cubesql.obj csql_zlib.obj csql_aescrypt.obj csql_aeskey.obj csql_aestab.obj csql_base64.obj csql_pseudorandom.obj csql_sha1.obj
 #LIBS +=
 endif
-SA_API_SRC_SUFFIX_CUBESQL = $(SA_API_SRC_SUFFIX)
 endif

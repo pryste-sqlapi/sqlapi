@@ -509,9 +509,7 @@
     <ClCompile Include="asaAPI.cpp" />
     <ClCompile Include="asaClient.cpp" />
     <ClCompile Include="cubeSqlAPI.cpp" />
-    <ClCompile Include="cubeSqlAPI_linux.cpp" />
     <ClCompile Include="cubeSqlClient.cpp" />
-    <ClCompile Include="db2API_linux.cpp" />
     <ClCompile Include="ib5API_linux.cpp" />
     <ClCompile Include="infAPI_linux.cpp" />
     <ClCompile Include="myAPI_linux.cpp" />
