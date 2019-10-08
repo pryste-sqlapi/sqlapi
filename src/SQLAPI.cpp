@@ -859,6 +859,11 @@ connection will be disconnected and new client will be set.
 */
 void SAPI::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 {
+	setClient(eSAClient, this);
+}
+
+void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
+{
 	SACriticalSectionScope scope(m_pConnectionsMutex);
 
 	// nothing to do
@@ -896,7 +901,7 @@ void SAPI::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 		if (!pISAClient)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
-		IsaAPI *pISAPI = pISAClient->QueryAPIInterface(this);
+		IsaAPI *pISAPI = pISAClient->QueryAPIInterface(pOptions);
 		if (!pISAPI)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
@@ -904,10 +909,7 @@ void SAPI::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 		sa_Connections **pp = &m_pConnections;
 		try
 		{
-			if (*pp)
-				pISAPI->InitializeClient((*pp)->pConnection);
-			else
-				pISAPI->InitializeClient(this);
+			pISAPI->InitializeClient(pOptions);
 		}
 		catch (SAException&)	// clean up on error
 		{
@@ -1289,7 +1291,7 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 	}
 
 	if (eSAClient != SA_Client_NotSpecified)
-		m_pSAPI->setClient(eSAClient);
+		m_pSAPI->setClient(eSAClient, this);
 }
 
 SAClient_t SAConnection::Client() const

@@ -181,10 +181,7 @@ void db2API::InitializeClient(const SAOptions *pOptions)
 				nVersion = ::SAGetFileVersionFromString(sLibName);
 
 				if (HIWORD(nVersion) >= 3)
-				{
 					m_nDLLVersionLoaded = nVersion;
-					LoadAPI();
-				}
 				else
 					throw SAException(SA_Library_Error, SA_Library_Error_ClienVersionOld, -1, IDS_CLIENT_VERSION_OLD, HIWORD(nVersion), LOWORD(nVersion));
 			}
@@ -198,6 +195,7 @@ void db2API::InitializeClient(const SAOptions *pOptions)
 #else
 			m_nDLLVersionLoaded = 0l;
 #endif
+			LoadAPI();
 		}
 	}
 

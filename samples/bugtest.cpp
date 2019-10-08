@@ -242,10 +242,13 @@ int main(int argc, char **argv)
 
 	try
 	{
-		/*
+		api.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		api.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
+		api.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+		api.setClient(SA_SQLServer_Client);
+
 		con.setOption(_TSA("DBPROP_INIT_TIMEOUT")) = _TSA("5"); // 5 second DB connect time out - not network connect time out!
 		con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		con.setOption(_TSA("DBPROP_SSCE_ENCRYPTDATABASE")) = _TSA("VARIANT_TRUE");
 		con.setOption(_TSA("DBPROP_SSCE_MAXBUFFERSIZE")) = _TSA("102400"); // what is the maximum size possible? "The largest amount of memory, in kilobytes, that SQL Server Compact Edition can use before it starts flushing changes to disk. The default value is 640 kilobytes."
 		con.setOption(_TSA("DBPROP_SSCE_MAX_DATABASE_SIZE")) = _TSA("4091");
@@ -253,11 +256,9 @@ int main(int argc, char **argv)
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_ESCALATION")) = _TSA("250000");  // http://msdn.microsoft.com/en-us/library/ms172010(SQL.100).aspx
 		con.setOption(_TSA("DBPROP_SSCE_AUTO_SHRINK_THRESHOLD")) = _TSA("100"); // disable auto shrink
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_TIMEOUT")) = _TSA("500"); // 0.5 seconds
-		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		//con.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
-		con.setClient(SA_SQLServer_Client);
 		con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
 
+		/*
 		con1.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		con1.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		con1.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
@@ -280,8 +281,8 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
 		//con.setOption(_TSA("CS_SEC_ENCRYPTION")) = _TSA("CS_TRUE");
-		api.setClient(SA_Sybase_Client);
-		con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
+		//api.setClient(SA_Sybase_Client);
+		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
 		
 		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
 		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
@@ -330,7 +331,7 @@ int main(int argc, char **argv)
 		printf("Connected!\n");		
 
 		con.setAutoCommit(SA_AutoCommitOff);
-		con.setIsolationLevel(SA_Snapshot);
+		//con.setIsolationLevel(SA_Snapshot);
 
 		testBigint(con);
 
