@@ -231,21 +231,33 @@ void testBigint(SAConnection& con)
 	}
 }
 
+SAConnection gcon;
+
 int main(int argc, char **argv)
 {
 	printf("Hello!\n");
 
 	SAPI api;
 
-	SAConnection con(&api);
+	SACommand cmd;
+	SAConnection con;
 	SAConnection con1;
+	cmd.setConnection(&gcon);
 
 	try
 	{
+		api.setClient(SA_Oracle_Client);
+
+		gcon.setAPI(&api);
+
 		api.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		api.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
+		//api.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
 		api.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		api.setClient(SA_SQLServer_Client);
+		// api.setClient(SA_SQLServer_Client);
+
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+		//con.setClient(SA_SQLServer_Client);
 
 		con.setOption(_TSA("DBPROP_INIT_TIMEOUT")) = _TSA("5"); // 5 second DB connect time out - not network connect time out!
 		con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
@@ -256,7 +268,7 @@ int main(int argc, char **argv)
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_ESCALATION")) = _TSA("250000");  // http://msdn.microsoft.com/en-us/library/ms172010(SQL.100).aspx
 		con.setOption(_TSA("DBPROP_SSCE_AUTO_SHRINK_THRESHOLD")) = _TSA("100"); // disable auto shrink
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_TIMEOUT")) = _TSA("500"); // 0.5 seconds
-		con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
+		//con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
 
 		/*
 		con1.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
@@ -327,19 +339,28 @@ int main(int argc, char **argv)
 		//printf("Client set!\n");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-		//con1.Connect(_TSA("ora12c"), _TSA("user1"), _TSA("java"), SA_Oracle_Client);
+	
+
+		gcon.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"));
 		printf("Connected!\n");		
 
-		con.setAutoCommit(SA_AutoCommitOff);
+		//gcon.setAutoCommit(SA_AutoCommitOff);
+
+		cmd.setCommandText(_TSA("select * from dual"));
+		cmd.Execute();
+		while (cmd.FetchNext())
+		{
+		}
+
 		//con.setIsolationLevel(SA_Snapshot);
 
-		testBigint(con);
+		testBigint(gcon);
 
-		con.Commit();
+		gcon.Commit();
 
-		testBigint(con);
+		testBigint(gcon);
 
-		con.Disconnect();
+		//gcon.Disconnect();
 		
 		/*
 		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);

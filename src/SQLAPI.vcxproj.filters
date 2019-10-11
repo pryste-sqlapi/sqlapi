@@ -31,9 +31,6 @@
     <ClCompile Include="ssOleDbClient.cpp" />
     <ClCompile Include="sybAPI.cpp" />
     <ClCompile Include="sybClient.cpp" />
-    <ClCompile Include="odbcAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
     <ClCompile Include="ssNcliAPI_linux.cpp">
       <Filter>linux</Filter>
     </ClCompile>

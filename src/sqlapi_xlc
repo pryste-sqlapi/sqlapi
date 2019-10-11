@@ -51,12 +51,13 @@
 # SA_DB2_ODBC64
 # ***********************************
 
+
 # GNU make required
 GMAKE=make
 SA_OPTIONS="SA_64BIT=1 SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PTHREAD=1"
 
-export CC=/usr/vacpp/bin/xlc
-export CPP=/usr/vacpp/bin/xlc++
+export CC=xlc_r
+export CPP=xlc++_r
 export OBJECT_MODE=64
 
 echo ------------------------
