@@ -104,71 +104,71 @@ static IasaClient asaClient;	// SQL Anywhere client
 static IcubeSqlClient cubeSqlClient;	// CubeSQL client
 #endif
 
-static ISAClient *stat_SAClients[] =
+static ISAClient* stat_SAClients[] =
 {
 	NULL,
 #ifdef SQLAPI_odbcClient
-	&odbcClient,
+	& odbcClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_oraClient
-	&oraClient,
+	& oraClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_ssClient
-	&ssClient,
+	& ssClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_ibClient
-	&ibClient,
+	& ibClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_sbClient
-	&sbClient,
+	& sbClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_db2Client
-	&db2Client,
+	& db2Client,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_infClient
-	&infClient,
+	& infClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_sybClient
-	&sybClient,
+	& sybClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_myClient
-	&myClient,
+	& myClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_pgClient
-	&pgClient,
+	& pgClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_slClient
-	&slClient,
+	& slClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_asaClient
-	&asaClient,
+	& asaClient,
 #else
 	NULL,
 #endif
 #ifdef SQLAPI_cubeSqlClient
-	&cubeSqlClient,
+	& cubeSqlClient,
 #else
 	NULL,
 #endif
@@ -176,21 +176,21 @@ static ISAClient *stat_SAClients[] =
 
 struct sa_Connections
 {
-	SAConnection	*pConnection;
-	ISAConnection   *pISAConnection;
-	sa_Connections	*Next;
+	SAConnection* pConnection;
+	ISAConnection* pISAConnection;
+	sa_Connections* Next;
 };
 
 struct sa_Commands
 {
-	SACommand	*pCommand;
-	ISACursor	*pISACursor;
-	sa_Commands	*Next;
+	SACommand* pCommand;
+	ISACursor* pISACursor;
+	sa_Commands* Next;
 };
 
 #if !defined(SA_NO_TRIAL)
 
-const SAChar *sTrialText =
+const SAChar* sTrialText =
 _TSA("Thank you for trying SQLAPI++ Library.\n")
 _TSA("\n")
 _TSA("This version is for evaluation purpose only.\n")
@@ -201,19 +201,19 @@ _TSA("    SQLAPI++ Home (http://www.sqlapi.com)\n")
 _TSA("For help on using the Library e-mail to:\n")
 _TSA("    howto@sqlapi.com");
 
-const SAChar *sTrialCaption =
+const SAChar* sTrialCaption =
 _TSA("SQLAPI++ Registration Reminder");
 
 static void CheckTrial()
 {
 #ifdef SA_TIME_LIMITED_TRIAL
 	SADateTime dtValid(2002, 4, 4, 0, 0, 0);
-	time_t valid = mktime(&dtValid.operator tm &());
+	time_t valid = mktime(&dtValid.operator tm & ());
 
 	time_t now;
 	time(&now);
 
-	if(now < valid)
+	if (now < valid)
 		return;
 #endif
 
@@ -228,7 +228,7 @@ static void CheckTrial()
 #else	// never set bCheckedTrial = true; in Linux/Unix
 		srand((unsigned)time(NULL));
 		int nRand = rand();
-		if(nRand % 5 == 0)
+		if (nRand % 5 == 0)
 			SAException::throwUserException(-1, _TSA("Trial version exception:\n%") SA_FMT_STR, sTrialText);
 		SAString s(sTrialText);
 		sa_tprintf(_TSA("%") SA_FMT_STR _TSA("\n\n"), (const SAChar*)s);
@@ -254,7 +254,7 @@ Setting current locale for an application process can be important for LIBC usin
 SQLAPI++ also uses LIBC functions and without locale setup SQLAPI++ routines will use "C" locale (for example SAString
 multi-byte to wide string conversion functions will use ASCII character set).
 */
-char * SQLAPI_CALLBACK SAGlobals::setlocale(int category, const char *locale)
+char* SQLAPI_CALLBACK SAGlobals::setlocale(int category, const char* locale)
 {
 	return ::setlocale(category, locale);
 }
@@ -334,24 +334,24 @@ void SAGlobals::SetTraceFunction(
 class saOptionsStorage
 {
 #ifdef SA_USE_STL
-	SA_STL_MAP<std::string, SAParam*> *m_pOptions;
+	SA_STL_MAP<std::string, SAParam*>* m_pOptions;
 #else
 	int		m_nOptionCount;
-	SAParam	**m_ppOptions;
+	SAParam** m_ppOptions;
 #endif
 
 private:
 	// disable copy constructor
-	saOptionsStorage(const saOptionsStorage &);
+	saOptionsStorage(const saOptionsStorage&);
 	// disable assignment operator
-	saOptionsStorage &operator = (const saOptionsStorage &);
+	saOptionsStorage& operator = (const saOptionsStorage&);
 
 public:
 	saOptionsStorage();
 	virtual ~saOptionsStorage();
 
-	SAString &get(const SAString &sOptionName);
-	SAString get(const SAString &sOptionName) const;
+	SAString& get(const SAString& sOptionName);
+	SAString get(const SAString& sOptionName) const;
 	int size() const;
 	SAString getAt(int nIndex) const;
 };
@@ -389,9 +389,9 @@ saOptionsStorage::~saOptionsStorage()
 #endif
 }
 
-SAString &saOptionsStorage::get(const SAString &sOptionName)
+SAString& saOptionsStorage::get(const SAString& sOptionName)
 {
-	SAParam *pRef = NULL;
+	SAParam* pRef = NULL;
 
 #ifdef SA_USE_STL
 	std::string key = sOptionName.GetMultiByteChars();
@@ -416,7 +416,7 @@ SAString &saOptionsStorage::get(const SAString &sOptionName)
 #ifdef SA_USE_STL
 		(*m_pOptions)[key] = pRef;
 #else
-		sa_realloc((void**)&m_ppOptions, (m_nOptionCount + 1)*sizeof(SAParam*));
+		sa_realloc((void**)&m_ppOptions, (m_nOptionCount + 1) * sizeof(SAParam*));
 		m_ppOptions[m_nOptionCount] = pRef;
 		++m_nOptionCount;
 #endif
@@ -425,7 +425,7 @@ SAString &saOptionsStorage::get(const SAString &sOptionName)
 	return pRef->setAsString();
 }
 
-SAString saOptionsStorage::get(const SAString &sOptionName) const
+SAString saOptionsStorage::get(const SAString& sOptionName) const
 {
 	SAString s;
 
@@ -502,13 +502,13 @@ If an option is not specified in SQLAPI object, the Library takes the default op
 setOption method is safe to use in cross-server applications.
 An option related to a particular server does not affect others.
 */
-SAString &SAOptions::setOption(const SAString &sOptionName)
+SAString& SAOptions::setOption(const SAString& sOptionName)
 {
-	SAString &s = m_pOptions->get(sOptionName);
+	SAString& s = m_pOptions->get(sOptionName);
 	return s;
 }
 
-SAString SAOptions::Option(const SAString &sOptionName) const
+SAString SAOptions::Option(const SAString& sOptionName) const
 {
 	SAString s = m_pOptions->get(sOptionName);
 	return s;
@@ -535,27 +535,27 @@ class saParams
 #else // !SA_UNICODE
 	SA_STL_MAP<std::string, SAParam*>
 #endif
-		*m_pParams;
+		* m_pParams;
 #else
 	int				m_nParamCount;
-	SAParam			**m_ppParams;
+	SAParam** m_ppParams;
 #endif
 	int				m_nMaxParamID;
-	SAParam			**m_ppParamsID;
-	SAParam			*m_pReturnParam;
+	SAParam** m_ppParamsID;
+	SAParam* m_pReturnParam;
 
 private:
 	// disable copy constructor
-	saParams(const saParams &);
+	saParams(const saParams&);
 	// disable assignment operator
-	saParams &operator = (const saParams &);
+	saParams& operator = (const saParams&);
 
 public:
 	saParams();
 	virtual ~saParams();
 
-	SAParam *Param(const SAString &sParamByName) const;
-	SAParam *Param(int nParamByID) const;
+	SAParam* Param(const SAString& sParamByName) const;
+	SAParam* Param(int nParamByID) const;
 
 	int size() const;
 	SAParam* ParamByIndex(int nIndex) const;
@@ -690,7 +690,7 @@ void saParams::add(const SAString& sName, SAParam* pParam)
 	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
 	(*m_pParams)[key] = pParam;
 #else
-	sa_realloc((void**)&m_ppParams, (m_nParamCount + 1)*sizeof(SAParam*));
+	sa_realloc((void**)&m_ppParams, (m_nParamCount + 1) * sizeof(SAParam*));
 	m_ppParams[m_nParamCount] = pParam;
 	++m_nParamCount;
 #endif
@@ -700,7 +700,7 @@ void saParams::add(const SAString& sName, SAParam* pParam)
 		int nID = (int)sa_tcstol((const SAChar*)sName, NULL, 10);
 		if (nID > m_nMaxParamID)
 		{
-			sa_realloc((void**)&m_ppParamsID, nID*sizeof(SAParam*));
+			sa_realloc((void**)&m_ppParamsID, nID * sizeof(SAParam*));
 			for (; nID > m_nMaxParamID; ++m_nMaxParamID)
 				m_ppParamsID[m_nMaxParamID] = NULL;
 		}
@@ -732,7 +732,7 @@ SAParam* saParams::ParamByIndex(int nIndex) const
 #endif
 }
 
-SAParam* saParams::Param(const SAString &sParamByName) const
+SAParam* saParams::Param(const SAString& sParamByName) const
 {
 	SAParam* pParam = find(sParamByName);
 
@@ -779,7 +779,7 @@ SAPos::SAPos(int nByID)
 }
 
 SAPos::SAPos(const SAString& sByName) :
-m_sName(sByName)
+	m_sName(sByName)
 {
 }
 
@@ -825,23 +825,23 @@ SAPI::~SAPI()
 	{
 		SACriticalSectionScope scope(m_pConnectionsMutex);
 
-		sa_Connections **pp = &m_pConnections;
-		while (*pp)
+		// Unregister and destroy all related SAConnection and SACommand
+		sa_Connections** pp = NULL;
+		do
 		{
-			sa_Connections *pNext = (*pp)->Next;
-			delete (*pp)->pISAConnection;
-			delete *pp;
-			*pp = pNext;
-		}
+			pp = &m_pConnections;
 
-	}
+			if (*pp) {
+				SAConnection* pConnection = (*pp)->pConnection;
+				assert(pConnection);
 
-	try
-	{
-		setClient(SA_Client_NotSpecified);
-	}
-	catch (SAException&)
-	{
+				// SAConnection::setAPI uses SAConnection::Disconnect so it can throw SAException
+				// To prevent SAException we destroy the SAConnection
+				pConnection->Destroy();
+
+				pConnection->setAPI(NULL);
+			}
+		} while (*pp);
 	}
 
 	delete m_pConnectionsMutex;
@@ -874,16 +874,16 @@ void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
 	if (m_eSAClient != SA_Client_NotSpecified)
 	{
 		// walk through registered connection and unregister them
-		sa_Connections **pp = &m_pConnections;
+		sa_Connections** pp = &m_pConnections;
 		while (*pp)
 		{
-			SAConnection *pConnection = (*pp)->pConnection;
+			SAConnection* pConnection = (*pp)->pConnection;
 			assert(pConnection);
 
 			pConnection->Destroy();
 			delete (*pp)->pISAConnection;
 			(*pp)->pISAConnection = NULL;
-
+			
 			pp = &(*pp)->Next;
 		}
 
@@ -897,16 +897,15 @@ void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
 	// set new client interface
 	if (eSAClient != SA_Client_NotSpecified)
 	{
-		ISAClient *pISAClient = stat_SAClients[eSAClient];
+		ISAClient* pISAClient = stat_SAClients[eSAClient];
 		if (!pISAClient)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
-		IsaAPI *pISAPI = pISAClient->QueryAPIInterface(pOptions);
+		IsaAPI* pISAPI = pISAClient->QueryAPIInterface(pOptions);
 		if (!pISAPI)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
 		// initialize SAPI if necessary
-		sa_Connections **pp = &m_pConnections;
 		try
 		{
 			pISAPI->InitializeClient(pOptions);
@@ -920,15 +919,18 @@ void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
 		m_pISAPI = pISAPI;
 		m_eSAClient = eSAClient;
 
+		sa_Connections** pp = &m_pConnections;
 		// walk through registered connection and reregister them
 		while (*pp)
 		{
-			SAConnection *pConnection = (*pp)->pConnection;
+			SAConnection* pConnection = (*pp)->pConnection;
 			assert(pConnection);
 
-			pConnection->Destroy();
-			delete (*pp)->pISAConnection;
+			// Create linked ISAConnection
 			(*pp)->pISAConnection = m_pISAPI->NewConnection(pConnection);
+
+			// update API relation (to affect existing SACommand-s)
+			pConnection->setAPI(this);
 
 			pp = &(*pp)->Next;
 		}
@@ -957,10 +959,10 @@ long SAPI::ClientVersion() const SQLAPI_THROW(SAException)
 	return m_pISAPI->GetClientVersion();
 }
 
-void SAPI::RegisterConnection(SAConnection *pConnection)
+void SAPI::RegisterConnection(SAConnection* pConnection)
 {
 	SACriticalSectionScope scope(m_pConnectionsMutex);
-	sa_Connections **pp = &m_pConnections;
+	sa_Connections** pp = &m_pConnections;
 	while (*pp)
 	{
 		assert((*pp)->pConnection != pConnection);
@@ -973,18 +975,18 @@ void SAPI::RegisterConnection(SAConnection *pConnection)
 	(*pp)->Next = NULL;
 }
 
-void SAPI::UnRegisterConnection(SAConnection *pConnection)
+void SAPI::UnRegisterConnection(SAConnection* pConnection)
 {
 	SACriticalSectionScope scope(m_pConnectionsMutex);
 
-	sa_Connections **pp = &m_pConnections;
+	sa_Connections** pp = &m_pConnections;
 	while (*pp)
 	{
 		if ((*pp)->pConnection == pConnection)
 		{
-			sa_Connections *pNext = (*pp)->Next;
+			sa_Connections* pNext = (*pp)->Next;
 			delete (*pp)->pISAConnection;
-			delete *pp;
+			delete* pp;
 			*pp = pNext;
 			return;
 		}
@@ -992,10 +994,10 @@ void SAPI::UnRegisterConnection(SAConnection *pConnection)
 	}
 }
 
-ISAConnection *SAPI::GetISAConnection(const SAConnection *pConnection)
+ISAConnection* SAPI::GetISAConnection(const SAConnection* pConnection)
 {
 	SACriticalSectionScope scope(m_pConnectionsMutex);
-	sa_Connections *p = m_pConnections;
+	sa_Connections* p = m_pConnections;
 	while (p)
 	{
 		if (p->pConnection == pConnection)
@@ -1026,7 +1028,7 @@ Please be aware of the complications associated with making direct API calls,
 as the internal logic of the SQLAPI++ Library is not used. Besides, making
 direct API calls reduces an application's portability.
 */
-IsaAPI *SAPI::NativeAPI() const SQLAPI_THROW(SAException)
+IsaAPI* SAPI::NativeAPI() const SQLAPI_THROW(SAException)
 {
 	if (NULL == m_pISAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
@@ -1092,7 +1094,7 @@ by the other objects that require a connection (e.g. SACommand object).
 
 \param pAPI A pointer to the SAPI object to be associated with the SAConnection object.
 */
-SAConnection::SAConnection(SAPI *pAPI)
+SAConnection::SAConnection(SAPI* pAPI)
 {
 	m_pSAPI = NULL;
 	m_pCommandsMutex = new SAMutex;
@@ -1110,10 +1112,10 @@ SAConnection::~SAConnection()
 		// walk through registered commands and unregister them
 		SACriticalSectionScope scope(m_pCommandsMutex);
 
-		sa_Commands *pIter = m_pCommands;
+		sa_Commands* pIter = m_pCommands;
 		while (pIter)
 		{
-			SACommand *pCommand = pIter->pCommand;
+			SACommand* pCommand = pIter->pCommand;
 			assert(pCommand);
 
 			// we are in destructor, so no exception throwing
@@ -1121,7 +1123,7 @@ SAConnection::~SAConnection()
 			{
 				pCommand->setConnection(NULL);
 			}
-			catch (SAException &)
+			catch (SAException&)
 			{
 				pCommand->m_pConnection = NULL;
 				m_pCommands = pIter->Next;
@@ -1139,7 +1141,7 @@ SAConnection::~SAConnection()
 	{
 		setAPI(NULL);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		Destroy();
 
@@ -1150,7 +1152,7 @@ SAConnection::~SAConnection()
 	delete m_pCommandsMutex;
 }
 
-SAPI *SAConnection::API() const
+SAPI* SAConnection::API() const
 {
 	return m_pSAPI;
 }
@@ -1160,38 +1162,44 @@ If SAConnection object already connected with previously assosiated SAPI object 
 
 \throws SAException
 */
-void SAConnection::setAPI(SAPI *pAPI)
+void SAConnection::setAPI(SAPI* pAPI)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
 
-	if (m_pSAPI)
+	if (m_pSAPI && pAPI != m_pSAPI)
 	{
 		if (isConnected())
 			Disconnect();
 		m_pSAPI->UnRegisterConnection(this);
 	}
 
-	m_pSAPI = pAPI;
-	if (m_pSAPI)
-		m_pSAPI->RegisterConnection(this);
+	if (pAPI != m_pSAPI)
+	{
+		m_pSAPI = pAPI;
+		if (m_pSAPI)
+			m_pSAPI->RegisterConnection(this);
+	}
 
 	// walk through registered commands and reregister them
-	ISAConnection *pISAConnection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
+	ISAConnection* pISAConnection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
 
-	sa_Commands **pp = &m_pCommands;
+	sa_Commands** pp = &m_pCommands;
 	while (*pp)
 	{
-		SACommand *pCommand = (*pp)->pCommand;
+		SACommand* pCommand = (*pp)->pCommand;
 		assert(pCommand);
 
-		pCommand->Close();
-		delete (*pp)->pISACursor;
+		if ((*pp)->pISACursor)
+		{
+			pCommand->Close();
+			delete (*pp)->pISACursor;
+		}
 		(*pp)->pISACursor = pISAConnection ? pISAConnection->NewCursor(pCommand) : NULL;
 		pp = &(*pp)->Next;
 	}
 }
 
-SACommand* SAConnection::GetNextCommand(sa_Commands **pCmds)
+SACommand* SAConnection::GetNextCommand(sa_Commands** pCmds)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
 
@@ -1206,10 +1214,10 @@ SACommand* SAConnection::GetNextCommand(sa_Commands **pCmds)
 	return NULL == pCmds ? NULL : (*pCmds)->pCommand;
 }
 
-void SAConnection::EnumCursors(EnumCursors_t fn, void *pAddlData)
+void SAConnection::EnumCursors(EnumCursors_t fn, void* pAddlData)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
-	sa_Commands *p = m_pCommands;
+	sa_Commands* p = m_pCommands;
 	while (p)
 	{
 		fn(p->pISACursor, pAddlData);
@@ -1217,17 +1225,17 @@ void SAConnection::EnumCursors(EnumCursors_t fn, void *pAddlData)
 	}
 }
 
-void SAConnection::RegisterCommand(SACommand *pCommand)
+void SAConnection::RegisterCommand(SACommand* pCommand)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
-	sa_Commands **pp = &m_pCommands;
+	sa_Commands** pp = &m_pCommands;
 	while (*pp)
 	{
 		assert((*pp)->pCommand != pCommand);
 		pp = &(*pp)->Next;
 	}
 
-	ISAConnection *pISAConnection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
+	ISAConnection* pISAConnection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
 
 	*pp = new sa_Commands;
 	(*pp)->pCommand = pCommand;
@@ -1235,17 +1243,17 @@ void SAConnection::RegisterCommand(SACommand *pCommand)
 	(*pp)->Next = NULL;
 }
 
-void SAConnection::UnRegisterCommand(SACommand *pCommand)
+void SAConnection::UnRegisterCommand(SACommand* pCommand)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
-	sa_Commands **pp = &m_pCommands;
+	sa_Commands** pp = &m_pCommands;
 	while (*pp)
 	{
 		if ((*pp)->pCommand == pCommand)
 		{
-			sa_Commands *pNext = (*pp)->Next;
+			sa_Commands* pNext = (*pp)->Next;
 			delete (*pp)->pISACursor;
-			delete *pp;
+			delete* pp;
 			*pp = pNext;
 			return;
 		}
@@ -1255,10 +1263,10 @@ void SAConnection::UnRegisterCommand(SACommand *pCommand)
 	assert(false);
 }
 
-ISACursor *SAConnection::GetISACursor(SACommand *pCommand)
+ISACursor* SAConnection::GetISACursor(SACommand* pCommand)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
-	sa_Commands *p = m_pCommands;
+	sa_Commands* p = m_pCommands;
 	while (p)
 	{
 		if (p->pCommand == pCommand)
@@ -1270,7 +1278,7 @@ ISACursor *SAConnection::GetISACursor(SACommand *pCommand)
 	return NULL;
 }
 
-ISAConnection *SAConnection::GetISAConnection()
+ISAConnection* SAConnection::GetISAConnection()
 {
 	return NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
 }
@@ -1279,18 +1287,20 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 {
 	if (eSAClient != SA_Client_NotSpecified && (NULL == m_pSAPI || m_pSAPI->Client() != SA_Client_NotSpecified))
 	{
-		ISAClient *pISAClient = stat_SAClients[eSAClient];
+		ISAClient* pISAClient = stat_SAClients[eSAClient];
 		if (!pISAClient)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
-		SAPI *pSAPI = pISAClient->QueryGlobalAPI(this);
+		SAPI* pSAPI = pISAClient->QueryGlobalAPI(this);
 		if (!pSAPI)
-			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
+			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);		
+
+		pSAPI->setClient(eSAClient, this);
 
 		setAPI(pSAPI);
 	}
 
-	if (eSAClient != SA_Client_NotSpecified)
+	if (eSAClient != SA_Client_NotSpecified && eSAClient != m_pSAPI->Client())
 		m_pSAPI->setClient(eSAClient, this);
 }
 
@@ -1325,7 +1335,7 @@ the lower word contains the minor server version (the YY value in the XX.YY vers
 */
 long SAConnection::ServerVersion() const SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1342,7 +1352,7 @@ It is a good idea to display this information in all your SQLAPI++ based applica
 */
 SAString SAConnection::ServerVersionString() const SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1356,7 +1366,7 @@ True if connected; otherwise false.
 */
 bool SAConnection::isConnected() const
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return false;
 
@@ -1379,7 +1389,7 @@ bool SAConnection::isAlive() const {
 	if (!isConnected())
 		return false;
 
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return false;
 
@@ -1400,9 +1410,9 @@ SAConnection object is not associated with SAPI one or DBMS API client type diff
 \throws SAException
 */
 void SAConnection::Connect(
-	const SAString &sDBString, //!< The database specific connection string.
-	const SAString &sUserID, //!< A string containing a user name to use when establishing the connection.
-	const SAString &sPassword, //!< A string containing a password to use when establishing the connection.
+	const SAString& sDBString, //!< The database specific connection string.
+	const SAString& sUserID, //!< A string containing a user name to use when establishing the connection.
+	const SAString& sPassword, //!< A string containing a password to use when establishing the connection.
 	SAClient_t eSAClient, //!< One of the following values from SAClient_t enum.
 	saConnectionHandler_t fHandler //!< Optional. Allows to define connection process callback function.
 ) SQLAPI_THROW(SAException)
@@ -1412,7 +1422,7 @@ void SAConnection::Connect(
 	if (NULL == m_pSAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
-	ISAConnection *pISAConnection = m_pSAPI->GetISAConnection(this);
+	ISAConnection* pISAConnection = m_pSAPI->GetISAConnection(this);
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1432,17 +1442,17 @@ void SAConnection::Connect(
 */
 void SAConnection::Disconnect() SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
 	// walk through all commands and close them
 	{
 		SACriticalSectionScope scope(m_pCommandsMutex);
-		sa_Commands *p = m_pCommands;
+		sa_Commands* p = m_pCommands;
 		while (p)
 		{
-			SACommand *pCommand = p->pCommand;
+			SACommand* pCommand = p->pCommand;
 			assert(pCommand);
 			pCommand->Close();
 			p = p->Next;
@@ -1463,17 +1473,17 @@ void SAConnection::Destroy()
 	if (!isConnected())
 		return;
 
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return;
 
 	// walk through all commands and close them
 	{
 		SACriticalSectionScope scope(m_pCommandsMutex);
-		sa_Commands *p = m_pCommands;
+		sa_Commands* p = m_pCommands;
 		while (p)
 		{
-			SACommand *pCommand = p->pCommand;
+			SACommand* pCommand = p->pCommand;
 			assert(pCommand);
 
 			if (pCommand->isOpened())
@@ -1496,17 +1506,17 @@ void SAConnection::Reset()
 	if (!isConnected())
 		return;
 
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return;
 
 	// walk through all commands and close them
 	{
 		SACriticalSectionScope scope(m_pCommandsMutex);
-		sa_Commands *p = m_pCommands;
+		sa_Commands* p = m_pCommands;
 		while (p)
 		{
-			SACommand *pCommand = p->pCommand;
+			SACommand* pCommand = p->pCommand;
 			assert(pCommand);
 			pCommand->Reset();
 			p = p->Next;
@@ -1529,7 +1539,7 @@ rolled back using SAConnection::Rollback method.
 */
 void SAConnection::Commit() SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return;	// client not set, ignore commit request
 
@@ -1548,7 +1558,7 @@ To commit all changes made since the start of the transaction use SAConnection::
 */
 void SAConnection::Rollback() SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return;	// client not set, ignore rollback request
 
@@ -1572,7 +1582,7 @@ void SAConnection::setIsolationLevel(
 	SAIsolationLevel_t eIsolationLevel //!< One of the following values from SAIsolationLevel_t enum
 ) SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1607,7 +1617,7 @@ To get current autocommit option state use SAConnection::AutoCommit method.
 */
 void SAConnection::setAutoCommit(SAAutoCommit_t eAutoCommit) SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1621,7 +1631,7 @@ void SAConnection::setAutoCommit(SAAutoCommit_t eAutoCommit) SQLAPI_THROW(SAExce
 
 	// notify commands
 	SACriticalSectionScope scope(m_pCommandsMutex);
-	sa_Commands *p = m_pCommands;
+	sa_Commands* p = m_pCommands;
 	while (p)
 	{
 		p->pISACursor->OnConnectionAutoCommitChanged();
@@ -1644,7 +1654,7 @@ SAAutoCommit_t SAConnection::AutoCommit() const
 }
 
 /*virual */
-SAString SAConnection::Option(const SAString &sOptionName) const
+SAString SAConnection::Option(const SAString& sOptionName) const
 {
 	SAString s = m_pOptions->get(sOptionName);
 	return s.IsEmpty() && m_pSAPI ? m_pSAPI->Option(sOptionName) : s;
@@ -1656,7 +1666,7 @@ A pointer to a base class ISAPI from which a family of DBMS implementation-speci
 \see SAPI::NativeAPI
 \throws SAException
 */
-IsaAPI *SAConnection::NativeAPI() const SQLAPI_THROW(SAException)
+IsaAPI* SAConnection::NativeAPI() const SQLAPI_THROW(SAException)
 {
 	if (NULL == m_pSAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
@@ -1689,9 +1699,9 @@ logic of the SQLAPI++ Library is not used.
 Besides, making direct API calls reduces an application's portability.
 \throws SAException
 */
-saConnectionHandles *SAConnection::NativeHandles() SQLAPI_THROW(SAException)
+saConnectionHandles* SAConnection::NativeHandles() SQLAPI_THROW(SAException)
 {
-	ISAConnection *pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1772,16 +1782,16 @@ void SACommand::Init()
 	m_ppFields = NULL;
 }
 
-SAParam &SACommand::CreateParam(
-	const SAString &sName,
+SAParam& SACommand::CreateParam(
+	const SAString& sName,
 	SADataType_t eParamType,
 	SAParamDirType_t eDirType/* = SA_ParamInput*/)
 {
 	return CreateParam(sName, eParamType, INT_MAX, 0, -1, -1, eDirType);
 }
 
-SAParam &SACommand::CreateParam(
-	const SAString &sName,
+SAParam& SACommand::CreateParam(
+	const SAString& sName,
 	SADataType_t eParamType,
 	int nNativeType,
 	size_t nParamSize,
@@ -1793,21 +1803,21 @@ SAParam &SACommand::CreateParam(
 		nParamSize, nParamPrecision, nParamScale, eDirType, sName, SIZE_MAX, SIZE_MAX);
 }
 
-SAParam &SACommand::CreateParam(
-	const SAString &sName,
+SAParam& SACommand::CreateParam(
+	const SAString& sName,
 	SADataType_t eParamType,
 	int nNativeType,
 	size_t nParamSize,
 	int	nParamPrecision,
 	int	nParamScale,
 	SAParamDirType_t eDirType,
-	const SAString &sFullName,
+	const SAString& sFullName,
 	size_t nStart,	// param position in SQL statement
 	size_t nEnd)	// param end position in SQL statemen
 {
 	m_bParamsKnown = true;
 
-	SAParam *pRef = m_pParams->find(sName);
+	SAParam* pRef = m_pParams->find(sName);
 
 	if (!pRef)	// create param
 	{
@@ -1817,7 +1827,7 @@ SAParam &SACommand::CreateParam(
 	}
 
 	// create place holder
-	sa_realloc((void**)&m_ppPlaceHolders, (m_nPlaceHolderCount + 1)*sizeof(saPlaceHolder*));
+	sa_realloc((void**)&m_ppPlaceHolders, (m_nPlaceHolderCount + 1) * sizeof(saPlaceHolder*));
 	m_ppPlaceHolders[m_nPlaceHolderCount] = new saPlaceHolder(sFullName, nStart, nEnd, pRef);
 	++m_nPlaceHolderCount;
 
@@ -1825,7 +1835,7 @@ SAParam &SACommand::CreateParam(
 }
 
 void SACommand::CreateField(
-	const SAString &sName,
+	const SAString& sName,
 	SADataType_t eFieldType,
 	int nNativeType,
 	size_t nFieldSize,
@@ -1834,7 +1844,7 @@ void SACommand::CreateField(
 	bool bFieldRequired,
 	int nTotalFieldCount)
 {
-	SAField *pField = new SAField(this, m_nFieldCount + 1, sName,
+	SAField* pField = new SAField(this, m_nFieldCount + 1, sName,
 		eFieldType, nNativeType, nFieldSize, nFieldPrecision, nFieldScale, bFieldRequired);
 	if (nTotalFieldCount < 0 || m_nFieldCount + 1 > nTotalFieldCount)
 		sa_realloc((void**)&m_ppFields, (m_nFieldCount + 1) * sizeof(SAField*));
@@ -1887,8 +1897,8 @@ SACommand::SACommand()
 
 // construct command based on the given connection
 SACommand::SACommand(
-	SAConnection *pConnection,
-	const SAString &sSQL,
+	SAConnection* pConnection,
+	const SAString& sSQL,
 	SACommandType_t eCmdType)
 {
 	Init();
@@ -1905,7 +1915,7 @@ SACommand::~SACommand()
 	{
 		setConnection(NULL);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		if (m_pConnection)
 			m_pConnection->UnRegisterCommand(this);
@@ -1917,12 +1927,12 @@ SACommand::~SACommand()
 	delete m_pParams;
 }
 
-SAConnection *SACommand::Connection() const
+SAConnection* SACommand::Connection() const
 {
 	return m_pConnection;
 }
 
-void SACommand::setConnection(SAConnection *pConnection)
+void SACommand::setConnection(SAConnection* pConnection)
 {
 	if (m_pConnection)
 	{
@@ -1938,7 +1948,7 @@ void SACommand::setConnection(SAConnection *pConnection)
 
 void SACommand::Open() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1950,7 +1960,7 @@ void SACommand::Open() SQLAPI_THROW(SAException)
 
 bool SACommand::isOpened()
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		return false;
 
@@ -1959,7 +1969,7 @@ bool SACommand::isOpened()
 
 void SACommand::Close() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1973,7 +1983,7 @@ void SACommand::Close() SQLAPI_THROW(SAException)
 
 void SACommand::Destroy()
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor || !pISACursor->IsOpened())
 		return;
 
@@ -1993,7 +2003,7 @@ void SACommand::Destroy()
 
 void SACommand::Reset()
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		return;
 
@@ -2004,8 +2014,8 @@ void SACommand::Reset()
 }
 
 void SACommand::ParseInputMarkers(
-	SAString &sCmd,
-	bool *pbSpacesInCmd)
+	SAString& sCmd,
+	bool* pbSpacesInCmd)
 {
 	// remove all existing placeholders
 	while (m_nPlaceHolderCount)
@@ -2021,7 +2031,7 @@ void SACommand::ParseInputMarkers(
 	const SAChar Literals[] = { '\'', '"', '`', 0 };
 	const SAChar NameDelimiters[] = { '=', ' ', ',', ';', ')', '(', '[', ']', '\r', '\n', '\t', '+', '-', '*', '/', '>', '<', 0 };
 
-	const SAChar *Value, *CurPos, *StartPos;
+	const SAChar* Value, * CurPos, * StartPos;
 	SAChar CurChar;
 	SAChar Literal = 0;
 	bool EmbeddedLiteral = false;
@@ -2092,8 +2102,8 @@ void SACommand::ParseInputMarkers(
 				}
 				if (EmbeddedLiteral)
 				{
-					const SAChar *sTemp = StartPos + 1;
-					const SAChar *sTempLast = CurPos - 1;
+					const SAChar* sTemp = StartPos + 1;
+					const SAChar* sTempLast = CurPos - 1;
 					if (*sTemp && sa_tcschr(Literals, *sTemp))
 						++sTemp;
 					if (*sTempLast && sa_tcschr(Literals, *sTempLast))
@@ -2128,7 +2138,7 @@ void SACommand::ParseInputMarkers(
 }
 
 void SACommand::ParseCmd(
-	const SAString &sCmd,
+	const SAString& sCmd,
 	SACommandType_t eCmdType)
 {
 	UnDescribeParams();
@@ -2211,7 +2221,7 @@ void SACommand::UnExecute()
 	// that it can release resources from previous execution
 	if (m_bExecuted)
 	{
-		ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+		ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 		if (!pISACursor)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2232,7 +2242,7 @@ void SACommand::UnPrepare()
 }
 
 void SACommand::setCommandText(
-	const SAString &sCmd,
+	const SAString& sCmd,
 	SACommandType_t eCmdType)
 {
 	UnSetCommandText();	// clean up
@@ -2244,7 +2254,7 @@ void SACommand::Prepare() SQLAPI_THROW(SAException)
 	if (m_bPrepared)
 		return;
 
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2262,7 +2272,7 @@ void SACommand::Prepare() SQLAPI_THROW(SAException)
 
 void SACommand::Execute() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2289,7 +2299,7 @@ bool SACommand::isExecuted()
 
 void SACommand::Cancel() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2298,7 +2308,7 @@ void SACommand::Cancel() SQLAPI_THROW(SAException)
 
 bool SACommand::isResultSet() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2310,7 +2320,7 @@ bool SACommand::isResultSet() SQLAPI_THROW(SAException)
 
 bool SACommand::FetchNext() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2337,7 +2347,7 @@ bool SACommand::FetchNext() SQLAPI_THROW(SAException)
 
 bool SACommand::FetchPrior() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2355,7 +2365,7 @@ bool SACommand::FetchPrior() SQLAPI_THROW(SAException)
 
 bool SACommand::FetchFirst() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2373,7 +2383,7 @@ bool SACommand::FetchFirst() SQLAPI_THROW(SAException)
 
 bool SACommand::FetchLast() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2391,7 +2401,7 @@ bool SACommand::FetchLast() SQLAPI_THROW(SAException)
 
 bool SACommand::FetchPos(int offset, bool Relative/* = false*/) SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2409,7 +2419,7 @@ bool SACommand::FetchPos(int offset, bool Relative/* = false*/) SQLAPI_THROW(SAE
 
 long SACommand::RowsAffected() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2422,7 +2432,7 @@ long SACommand::RowsAffected() SQLAPI_THROW(SAException)
 void SACommand::GetParamsSP()
 {
 	assert(m_bParamsKnown == false);
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2443,7 +2453,7 @@ int SACommand::ParamCount()
 	return m_pParams->size();
 }
 
-SAParam &SACommand::ParamByIndex(int i)	// zero based index of C array
+SAParam& SACommand::ParamByIndex(int i)	// zero based index of C array
 {
 	if (!m_bParamsKnown)
 	{
@@ -2453,7 +2463,7 @@ SAParam &SACommand::ParamByIndex(int i)	// zero based index of C array
 	return *m_pParams->ParamByIndex(i);
 }
 
-SAParam &SACommand::Param(int nParamByID)	// id in SQL statement, not in C array
+SAParam& SACommand::Param(int nParamByID)	// id in SQL statement, not in C array
 {
 	SAParam* pParam = m_pParams->Param(nParamByID);
 
@@ -2467,7 +2477,7 @@ SAParam &SACommand::Param(int nParamByID)	// id in SQL statement, not in C array
 }
 
 
-SAParam &SACommand::Param(const SAString &sParamByName)
+SAParam& SACommand::Param(const SAString& sParamByName)
 {
 	if (!m_bParamsKnown)
 	{
@@ -2475,7 +2485,7 @@ SAParam &SACommand::Param(const SAString &sParamByName)
 		GetParamsSP();
 	}
 
-	SAParam *pParam = m_pParams->Param(sParamByName);
+	SAParam* pParam = m_pParams->Param(sParamByName);
 
 	if (NULL == pParam)
 	{
@@ -2485,7 +2495,7 @@ SAParam &SACommand::Param(const SAString &sParamByName)
 	return *pParam;
 }
 
-SACommand &SACommand::operator << (const SAPos& pos)
+SACommand& SACommand::operator << (const SAPos& pos)
 {
 	m_sCurParamName = pos.m_sName;
 	m_nCurParamID = sa_tstoi(m_sCurParamName);
@@ -2493,9 +2503,9 @@ SACommand &SACommand::operator << (const SAPos& pos)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SANull&)
+SACommand& SACommand::operator << (const SANull&)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2503,9 +2513,9 @@ SACommand &SACommand::operator << (const SANull&)
 	return *this;
 }
 
-SACommand &SACommand::operator << (bool Value)
+SACommand& SACommand::operator << (bool Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2513,9 +2523,9 @@ SACommand &SACommand::operator << (bool Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (short Value)
+SACommand& SACommand::operator << (short Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2523,9 +2533,9 @@ SACommand &SACommand::operator << (short Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (unsigned short Value)
+SACommand& SACommand::operator << (unsigned short Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2533,9 +2543,9 @@ SACommand &SACommand::operator << (unsigned short Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (long Value)
+SACommand& SACommand::operator << (long Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2543,9 +2553,9 @@ SACommand &SACommand::operator << (long Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (unsigned long Value)
+SACommand& SACommand::operator << (unsigned long Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2553,9 +2563,9 @@ SACommand &SACommand::operator << (unsigned long Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (double Value)
+SACommand& SACommand::operator << (double Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2563,9 +2573,9 @@ SACommand &SACommand::operator << (double Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SANumeric &Value)
+SACommand& SACommand::operator << (const SANumeric& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2573,9 +2583,9 @@ SACommand &SACommand::operator << (const SANumeric &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (sa_int64_t Value)
+SACommand& SACommand::operator << (sa_int64_t Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2583,9 +2593,9 @@ SACommand &SACommand::operator << (sa_int64_t Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (sa_uint64_t Value)
+SACommand& SACommand::operator << (sa_uint64_t Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2593,9 +2603,9 @@ SACommand &SACommand::operator << (sa_uint64_t Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SADateTime &Value)
+SACommand& SACommand::operator << (const SADateTime& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2604,14 +2614,14 @@ SACommand &SACommand::operator << (const SADateTime &Value)
 }
 
 // special overload for string constants
-SACommand &SACommand::operator << (const SAChar *Value)
+SACommand& SACommand::operator << (const SAChar* Value)
 {
 	return operator << (SAString(Value));
 }
 
-SACommand &SACommand::operator << (const SAString &Value)
+SACommand& SACommand::operator << (const SAString& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2619,9 +2629,9 @@ SACommand &SACommand::operator << (const SAString &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SABytes &Value)
+SACommand& SACommand::operator << (const SABytes& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2629,9 +2639,9 @@ SACommand &SACommand::operator << (const SABytes &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SALongBinary &Value)
+SACommand& SACommand::operator << (const SALongBinary& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2642,9 +2652,9 @@ SACommand &SACommand::operator << (const SALongBinary &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SALongChar &Value)
+SACommand& SACommand::operator << (const SALongChar& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2655,9 +2665,9 @@ SACommand &SACommand::operator << (const SALongChar &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SABLob &Value)
+SACommand& SACommand::operator << (const SABLob& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2669,9 +2679,9 @@ SACommand &SACommand::operator << (const SABLob &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SACLob &Value)
+SACommand& SACommand::operator << (const SACLob& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2682,9 +2692,9 @@ SACommand &SACommand::operator << (const SACLob &Value)
 	return *this;
 }
 
-SACommand &SACommand::operator << (const SAValueRead &Value)
+SACommand& SACommand::operator << (const SAValueRead& Value)
 {
-	SAParam &param =
+	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
@@ -2696,7 +2706,7 @@ void SACommand::DescribeFields() SQLAPI_THROW(SAException)
 {
 	assert(m_bFieldsDescribed == false);
 
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2714,7 +2724,7 @@ int SACommand::FieldCount() SQLAPI_THROW(SAException)
 	return m_nFieldCount;
 }
 
-SAField &SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field number in result set
+SAField& SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field number in result set
 {
 	if (!m_bFieldsDescribed)
 		DescribeFields();
@@ -2725,9 +2735,9 @@ SAField &SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field
 	return *m_ppFields[nField - 1];
 }
 
-SAField &SACommand::Field(const SAString &sField) SQLAPI_THROW(SAException)
+SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 {
-	SAField *noField = NULL;
+	SAField* noField = NULL;
 
 	int i;
 	for (i = 0; i < FieldCount(); i++)
@@ -2754,40 +2764,40 @@ SAField &SACommand::Field(const SAString &sField) SQLAPI_THROW(SAException)
 	return *noField;
 }
 
-SAField &SACommand::operator[](int nField) SQLAPI_THROW(SAException)	// 1-based field number in result set
+SAField& SACommand::operator[](int nField) SQLAPI_THROW(SAException)	// 1-based field number in result set
 {
 	return Field(nField);
 }
 
-SAField &SACommand::operator[](const SAString& sField) SQLAPI_THROW(SAException)
+SAField& SACommand::operator[](const SAString& sField) SQLAPI_THROW(SAException)
 {
 	return Field(sField);
 }
 
 /*virtual */
-SAString SACommand::Option(const SAString &sOptionName) const
+SAString SACommand::Option(const SAString& sOptionName) const
 {
 	SAString s = m_pOptions->get(sOptionName);
 	return s.IsEmpty() && m_pConnection ? m_pConnection->Option(sOptionName) : s;
 }
 
 /*virtual */
-SAString SAParam::Option(const SAString &sOptionName) const
+SAString SAParam::Option(const SAString& sOptionName) const
 {
 	SAString s = m_pOptions->get(sOptionName);
 	return s.IsEmpty() && m_pCommand ? m_pCommand->Option(sOptionName) : s;
 }
 
 /*virtual */
-SAString SAField::Option(const SAString &sOptionName) const
+SAString SAField::Option(const SAString& sOptionName) const
 {
 	SAString s = m_pOptions->get(sOptionName);
 	return s.IsEmpty() && m_pCommand ? m_pCommand->Option(sOptionName) : s;
 }
 
-saCommandHandles *SACommand::NativeHandles() SQLAPI_THROW(SAException)
+saCommandHandles* SACommand::NativeHandles() SQLAPI_THROW(SAException)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2797,9 +2807,9 @@ saCommandHandles *SACommand::NativeHandles() SQLAPI_THROW(SAException)
 	return pISACursor->NativeHandles();
 }
 
-void SACommand::setBatchExceptionPreHandler(PreHandleException_t fnHandler, void * pAddlData)
+void SACommand::setBatchExceptionPreHandler(PreHandleException_t fnHandler, void* pAddlData)
 {
-	ISACursor *pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
+	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -2808,8 +2818,8 @@ void SACommand::setBatchExceptionPreHandler(PreHandleException_t fnHandler, void
 
 /*private static */
 int SACommand::CompareIdentifier(
-	const SAString &sIdentifier1,
-	const SAString &sIdentifier2)
+	const SAString& sIdentifier1,
+	const SAString& sIdentifier2)
 {
 #ifdef ID_CASE_SENSITIVE
 	return sIdentifier1.Compare(sIdentifier2);
@@ -2832,7 +2842,7 @@ SAException::SAException(
 	int nNativeError,
 	const SAString& sCommandText,
 	int nErrPos,
-	const SAString &sMsg) :
+	const SAString& sMsg) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2847,7 +2857,7 @@ SAException::SAException(
 	SAErrorClass_t eError,
 	int nNativeError,
 	int nErrPos,
-	const SAString &sMsg) :
+	const SAString& sMsg) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2861,7 +2871,7 @@ SAException::SAException(
 	SAErrorClass_t eError,
 	int nNativeError,
 	int nErrPos,
-	const SAChar *lpszFormat, ...) :
+	const SAChar* lpszFormat, ...) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2877,7 +2887,7 @@ SAException::SAException(
 	SAErrorClass_t eError,
 	int nNativeError,
 	int nErrPos,
-	const SAString &sMsg) :
+	const SAString& sMsg) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2891,7 +2901,7 @@ SAException::SAException(
 	int nNativeError,
 	const SAString& sCommandText,
 	int nErrPos,
-	const SAString &sMsg) :
+	const SAString& sMsg) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2905,7 +2915,7 @@ SAException::SAException(
 	SAErrorClass_t eError,
 	int nNativeError,
 	int nErrPos,
-	const SAChar *lpszFormat, ...) :
+	const SAChar* lpszFormat, ...) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2922,7 +2932,7 @@ SAException::SAException(
 	int nNativeError,
 	const SAString& sCommandText,
 	int nErrPos,
-	const SAChar *lpszFormat, ...) :
+	const SAChar* lpszFormat, ...) :
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
@@ -2935,7 +2945,7 @@ SAException::SAException(
 	va_end(argList);
 }
 
-SAException::SAException(const SAException &other)
+SAException::SAException(const SAException& other)
 {
 	m_eErrorClass = other.m_eErrorClass;
 	m_nNativeError = other.m_nNativeError;
@@ -2945,7 +2955,7 @@ SAException::SAException(const SAException &other)
 	m_pNested = NULL == other.m_pNested ? NULL : new SAException(*other.m_pNested);
 }
 
-SAException& SAException::operator=(const SAException &other)
+SAException& SAException::operator=(const SAException& other)
 {
 	if (this != &other)
 	{
@@ -2976,7 +2986,7 @@ That's why user exception can be handled by usual SAException handler.
 */
 void SQLAPI_CALLBACK SAException::throwUserException(
 	int nUserCode, //!< An integer value of user-defined error code.
-	const SAChar *lpszFormat, //!< A format-control string.
+	const SAChar* lpszFormat, //!< A format-control string.
 	...)
 {
 	va_list argList;
@@ -3066,7 +3076,7 @@ A string of the single error description. To get the whole problem text call SAE
 \remarks
 A error text depends on a class of error. If error class is Library error the SAException::ErrMessage method
 returns Library-defined error text. If error class is DBMS API error the SAException::ErrMessage method returns
-an error text gotten from DBMS Server or Client. If error class is User-defined error the SAException::ErrMessage 
+an error text gotten from DBMS Server or Client. If error class is User-defined error the SAException::ErrMessage
 method returns an error text specified by user (see SAException::throwUserException method).
 */
 SAString SAException::ErrMessage() const
@@ -3120,8 +3130,8 @@ const SAException* SAException::NestedException() const
 	return m_pNested;
 }
 
-SAUserException::SAUserException(int nUserCode, const SAString &sMsg) :
-SAException(SA_UserGenerated_Error, nUserCode, -1, sMsg)
+SAUserException::SAUserException(int nUserCode, const SAString& sMsg) :
+	SAException(SA_UserGenerated_Error, nUserCode, -1, sMsg)
 {
 }
 
@@ -3139,19 +3149,19 @@ SAUserException::~SAUserException()
 //////////////////////////////////////////////////////////////////////
 
 SAValueRead::SAValueRead(SADataType_t eDataType) :
-m_eReaderMode(SA_LongOrLobReaderDefault),	// into internal buffer
-m_fnReader(NULL),
-m_nReaderWantedPieceSize(0),
-m_pReaderAddlData(NULL),
-m_pReaderBuf(NULL),
-m_nReaderAlloc(0),
-m_pbNull(&m_bInternalNull),
-m_pScalar(&m_InternalScalar),
-m_pNumeric(&m_InternalNumeric),
-m_pDateTime(&m_InternalDateTime),
-m_pInterval(&m_InternalInterval),
-m_pString(&m_InternalString),
-m_pCursor(&m_InternalCursor)
+	m_eReaderMode(SA_LongOrLobReaderDefault),	// into internal buffer
+	m_fnReader(NULL),
+	m_nReaderWantedPieceSize(0),
+	m_pReaderAddlData(NULL),
+	m_pReaderBuf(NULL),
+	m_nReaderAlloc(0),
+	m_pbNull(&m_bInternalNull),
+	m_pScalar(&m_InternalScalar),
+	m_pNumeric(&m_InternalNumeric),
+	m_pDateTime(&m_InternalDateTime),
+	m_pInterval(&m_InternalInterval),
+	m_pString(&m_InternalString),
+	m_pCursor(&m_InternalCursor)
 {
 	m_eDataType = eDataType;
 
@@ -3165,25 +3175,25 @@ m_pCursor(&m_InternalCursor)
 	// Cursor
 }
 
-SAValueRead::SAValueRead(const SAValueRead &vr) :
-m_eReaderMode(SA_LongOrLobReaderDefault),	// into internal buffer
-m_fnReader(NULL),
-m_nReaderWantedPieceSize(0),
-m_pReaderAddlData(NULL),
-m_pReaderBuf(NULL),
-m_nReaderAlloc(0),
-m_pbNull(&m_bInternalNull),
-m_pScalar(&m_InternalScalar),
-m_pNumeric(&m_InternalNumeric),
-m_pDateTime(&m_InternalDateTime),
-m_pInterval(&m_InternalInterval),
-m_pString(&m_InternalString),
-m_pCursor(&m_InternalCursor)
+SAValueRead::SAValueRead(const SAValueRead& vr) :
+	m_eReaderMode(SA_LongOrLobReaderDefault),	// into internal buffer
+	m_fnReader(NULL),
+	m_nReaderWantedPieceSize(0),
+	m_pReaderAddlData(NULL),
+	m_pReaderBuf(NULL),
+	m_nReaderAlloc(0),
+	m_pbNull(&m_bInternalNull),
+	m_pScalar(&m_InternalScalar),
+	m_pNumeric(&m_InternalNumeric),
+	m_pDateTime(&m_InternalDateTime),
+	m_pInterval(&m_InternalInterval),
+	m_pString(&m_InternalString),
+	m_pCursor(&m_InternalCursor)
 {
 	*this = vr;
 }
 
-SAValueRead &SAValueRead::operator =(const SAValueRead &vr)
+SAValueRead& SAValueRead::operator =(const SAValueRead& vr)
 {
 	m_eDataType = vr.m_eDataType;
 
@@ -3215,14 +3225,14 @@ SAValueRead::~SAValueRead()
 SAValue is subsidiary class. It provides basic data writing services for SAParam object.
 */
 SAValue::SAValue(SADataType_t eDataType) :
-SAValueRead(eDataType),
-m_bInternalUseDefault(false),		// do not pass "default value" flag by default
-m_pbUseDefault(&m_bInternalUseDefault),
-m_fnWriter(NULL),			// from internal buffer
-m_nWriterSize(0),			// by default blob will be bound by max avail Pieces
-m_pWriterAddlData(NULL),	// no data for default writer
-m_pWriterBuf(NULL),
-m_nWriterAlloc(0)
+	SAValueRead(eDataType),
+	m_bInternalUseDefault(false),		// do not pass "default value" flag by default
+	m_pbUseDefault(&m_bInternalUseDefault),
+	m_fnWriter(NULL),			// from internal buffer
+	m_nWriterSize(0),			// by default blob will be bound by max avail Pieces
+	m_pWriterAddlData(NULL),	// no data for default writer
+	m_pWriterBuf(NULL),
+	m_nWriterAlloc(0)
 {
 }
 
@@ -3283,7 +3293,7 @@ signed short SAValueRead::asShort() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_SHORT_ERROR, (const SAChar*)*m_pString);
@@ -3329,7 +3339,7 @@ unsigned short SAValueRead::asUShort() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_SHORT_ERROR, (const SAChar*)*m_pString);
@@ -3357,7 +3367,7 @@ unsigned short SAValueRead::asUShort() const
 	return 0;
 }
 
-short &SAValue::setAsShort()
+short& SAValue::setAsShort()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3365,7 +3375,7 @@ short &SAValue::setAsShort()
 	return *(short*)m_pScalar;
 }
 
-unsigned short &SAValue::setAsUShort()
+unsigned short& SAValue::setAsUShort()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3394,7 +3404,7 @@ signed long SAValueRead::asLong() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_LONG_ERROR, (const SAChar*)*m_pString);
@@ -3437,7 +3447,7 @@ unsigned long SAValueRead::asULong() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_LONG_ERROR, (const SAChar*)*m_pString);
@@ -3465,7 +3475,7 @@ unsigned long SAValueRead::asULong() const
 	return 0;
 }
 
-long &SAValue::setAsLong()
+long& SAValue::setAsLong()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3473,7 +3483,7 @@ long &SAValue::setAsLong()
 	return *(long*)m_pScalar;
 }
 
-unsigned long &SAValue::setAsULong()
+unsigned long& SAValue::setAsULong()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3502,7 +3512,7 @@ sa_int64_t SAValueRead::asInt64() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_INT8_ERROR, (const SAChar*)*m_pString);
@@ -3545,7 +3555,7 @@ sa_uint64_t SAValueRead::asUInt64() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_INT8_ERROR, (const SAChar*)*m_pString);
@@ -3573,7 +3583,7 @@ sa_uint64_t SAValueRead::asUInt64() const
 	return 0;
 }
 
-sa_int64_t &SAValue::setAsInt64()
+sa_int64_t& SAValue::setAsInt64()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3581,7 +3591,7 @@ sa_int64_t &SAValue::setAsInt64()
 	return *(sa_int64_t*)m_pScalar;
 }
 
-sa_uint64_t &SAValue::setAsUInt64()
+sa_uint64_t& SAValue::setAsUInt64()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3607,7 +3617,7 @@ double SAValueRead::asDouble() const
 	case SA_dtString:
 		// try to convert
 	{
-		SAChar *pEnd;
+		SAChar* pEnd;
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_DOUBLE_ERROR, (const SAChar*)*m_pString);
@@ -3635,7 +3645,7 @@ double SAValueRead::asDouble() const
 	return 0;
 }
 
-double &SAValue::setAsDouble()
+double& SAValue::setAsDouble()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3703,7 +3713,7 @@ SANumeric SAValueRead::asNumeric() const
 	return (double)0;
 }
 
-SANumeric &SAValue::setAsNumeric()
+SANumeric& SAValue::setAsNumeric()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3769,7 +3779,7 @@ bool SAValueRead::asBool() const
 	return false;
 }
 
-bool &SAValue::setAsBool()
+bool& SAValue::setAsBool()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3824,7 +3834,7 @@ SADateTime SAValueRead::asDateTime() const
 	return dt;
 }
 
-SADateTime &SAValue::setAsDateTime()
+SADateTime& SAValue::setAsDateTime()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3876,7 +3886,7 @@ SAInterval SAValueRead::asInterval() const
 	return interval;
 }
 
-SAInterval &SAValue::setAsInterval()
+SAInterval& SAValue::setAsInterval()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -3895,7 +3905,7 @@ SAString SAValueRead::asString() const
 	switch (m_eDataType)
 	{
 	case SA_dtBool:
-		if (*(bool *)m_pScalar)
+		if (*(bool*)m_pScalar)
 			return _TSA("TRUE");
 		return _TSA("FALSE");
 	case SA_dtShort:
@@ -3939,7 +3949,7 @@ SAString SAValueRead::asString() const
 		nLenInBytes = m_pString->GetBinaryLength();
 		if (nLenInBytes)
 		{
-			s = sa_bin2hex((const void *)*m_pString, nLenInBytes);
+			s = sa_bin2hex((const void*)*m_pString, nLenInBytes);
 		}
 		return s;
 	case SA_dtCursor:
@@ -3955,7 +3965,7 @@ SAString SAValueRead::asString() const
 	return SAString();
 }
 
-SAString &SAValue::setAsString()
+SAString& SAValue::setAsString()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4012,7 +4022,7 @@ SAString SAValueRead::asBytes() const
 	return SAString(_TSA(""));
 }
 
-SAString &SAValue::setAsBytes()
+SAString& SAValue::setAsBytes()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4147,14 +4157,14 @@ SAValueRead::operator SAString() const
 	return asString();
 }
 
-SAValueRead::operator SACommand *() const
+SAValueRead::operator SACommand* () const
 {
 	return asCursor();
 }
 
-SAString &SAValue::setAsLongBinary(
+SAString& SAValue::setAsLongBinary(
 	saLongOrLobWriter_t fnWriter,
-	size_t nWriterSize, void *pAddlData)
+	size_t nWriterSize, void* pAddlData)
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4165,9 +4175,9 @@ SAString &SAValue::setAsLongBinary(
 	return *m_pString;
 }
 
-SAString &SAValue::setAsLongChar(
+SAString& SAValue::setAsLongChar(
 	saLongOrLobWriter_t fnWriter,
-	size_t nWriterSize, void *pAddlData)
+	size_t nWriterSize, void* pAddlData)
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4178,9 +4188,9 @@ SAString &SAValue::setAsLongChar(
 	return *m_pString;
 }
 
-SAString &SAValue::setAsBLob(
+SAString& SAValue::setAsBLob(
 	saLongOrLobWriter_t fnWriter,
-	size_t nWriterSize, void *pAddlData)
+	size_t nWriterSize, void* pAddlData)
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4191,9 +4201,9 @@ SAString &SAValue::setAsBLob(
 	return *m_pString;
 }
 
-SAString &SAValue::setAsCLob(
+SAString& SAValue::setAsCLob(
 	saLongOrLobWriter_t fnWriter,
-	size_t nWriterSize, void *pAddlData)
+	size_t nWriterSize, void* pAddlData)
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4204,7 +4214,7 @@ SAString &SAValue::setAsCLob(
 	return *m_pString;
 }
 
-SACommand *SAValueRead::asCursor() const
+SACommand* SAValueRead::asCursor() const
 {
 	if (isNull())
 		return NULL;
@@ -4223,7 +4233,7 @@ SACommand *SAValueRead::asCursor() const
 	return NULL;
 }
 
-SACommand *&SAValue::setAsCursor()
+SACommand*& SAValue::setAsCursor()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
@@ -4231,7 +4241,7 @@ SACommand *&SAValue::setAsCursor()
 	return m_pCursor;
 }
 
-SAValueRead &SAValue::setAsValueRead()
+SAValueRead& SAValue::setAsValueRead()
 {
 	*m_pbUseDefault = false;
 	return *this;
@@ -4250,10 +4260,10 @@ SALongOrLobReaderModes_t SAValueRead::LongOrLobReaderMode() const
 size_t SAValueRead::PrepareReader(
 	size_t nExpectedSizeMax,	// to optimaze buf allocation for internal buffer, 0 = unknown
 	size_t nCallerMaxSize,	// max Piece that can be proceeced by API
-	unsigned char *&pBuf,
+	unsigned char*& pBuf,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pReaderAddlData,
+	void* pReaderAddlData,
 	bool bAddSpaceForNull)
 {
 	m_fnReader = fnReader;
@@ -4288,7 +4298,7 @@ size_t SAValueRead::PrepareReader(
 
 void SAValueRead::InvokeReader(
 	SAPieceType_t ePieceType,
-	unsigned char *&pBuf,
+	unsigned char*& pBuf,
 	size_t nPieceLen)
 {
 	m_nReaderRead += nPieceLen;
@@ -4321,9 +4331,9 @@ void SAValueRead::InvokeReader(
 }
 
 size_t SAValue::InvokeWriter(
-	SAPieceType_t &ePieceType,
+	SAPieceType_t& ePieceType,
 	size_t nCallerMaxSize,
-	void *&pBuf)
+	void*& pBuf)
 {
 	assert(!isNull());
 
@@ -4340,7 +4350,7 @@ size_t SAValue::InvokeWriter(
 	if (m_fnWriter == NULL)	// use internal buffer
 	{
 		pBuf = (void*)(const void*)*m_pString;
-		(const unsigned char *&)pBuf += m_nWriterWritten;
+		(const unsigned char*&)pBuf += m_nWriterWritten;
 		size_t nWritten = m_pString->GetBinaryLength() > m_nWriterWritten ?
 			sa_min(nSize, m_pString->GetBinaryLength() - m_nWriterWritten) : 0l;
 		m_nWriterWritten += nWritten;
@@ -4369,18 +4379,18 @@ size_t SAValue::InvokeWriter(
 	return nWritten;
 }
 
-void SAValueRead::setDataStorage(void *pStorage, SADataType_t eDataType)
+void SAValueRead::setDataStorage(void* pStorage, SADataType_t eDataType)
 {
 	m_eDataType = eDataType;
 
 	if (pStorage)
 	{
 		m_pScalar = pStorage;
-		m_pNumeric = (SANumeric *)pStorage;
-		m_pDateTime = (SADateTime *)pStorage;
-		m_pInterval = (SAInterval *)pStorage;
-		m_pString = (SAString *)pStorage;
-		m_pCursor = (SACommand *)pStorage;
+		m_pNumeric = (SANumeric*)pStorage;
+		m_pDateTime = (SADateTime*)pStorage;
+		m_pInterval = (SAInterval*)pStorage;
+		m_pString = (SAString*)pStorage;
+		m_pCursor = (SACommand*)pStorage;
 	}
 	else
 	{
@@ -4393,7 +4403,7 @@ void SAValueRead::setDataStorage(void *pStorage, SADataType_t eDataType)
 	}
 }
 
-void SAValueRead::setIndicatorStorage(bool *pStorage)
+void SAValueRead::setIndicatorStorage(bool* pStorage)
 {
 	if (pStorage)
 		m_pbNull = pStorage;
@@ -4410,8 +4420,8 @@ void SAValueRead::setIndicatorStorage(bool *pStorage)
 //////////////////////////////////////////////////////////////////////
 
 SAParam::SAParam(
-	SACommand *pCommand,
-	const SAString &sName,
+	SACommand* pCommand,
+	const SAString& sName,
 	SADataType_t eParamType,
 	int nNativeType,
 	size_t nParamSize,
@@ -4449,25 +4459,25 @@ should do the following:
 
 To get more information about reading Long and BLob(CLob) data see <a href="../Examples/step6.cpp">Query examples - Step 6</a>.
 
-Note, that if the command has result set(s) (it is possible in some servers, see [server specific notes](@ref servers) 
+Note, that if the command has result set(s) (it is possible in some servers, see [server specific notes](@ref servers)
 then output parameters are available only after all result sets are completely processed using SACommand::FetchNext method.
 */
 void SAParam::ReadLongOrLob(
 	saLongOrLobReader_t fnReader, //!< The name of user function used for Long or BLob(CLob) data reading. 
 	size_t nReaderWantedSize, //!< Size of piece of data user want to get to callback function.
-	void *pAddlData /*!< Additional data, passed to callback function.*/)
+	void* pAddlData /*!< Additional data, passed to callback function.*/)
 {
 	assert(m_pCommand);
-	ISACursor *pISACursor = m_pCommand->Connection()->GetISACursor(m_pCommand);
+	ISACursor* pISACursor = m_pCommand->Connection()->GetISACursor(m_pCommand);
 	assert(pISACursor);
 
-	void *pValue;
+	void* pValue;
 	size_t nParamBufSize;
 	pISACursor->GetParamBuffer(*this, pValue, nParamBufSize);
 	pISACursor->ReadLongOrLOB(ISACursor::ISA_ParamValue, *this, pValue, nParamBufSize, fnReader, nReaderWantedSize, pAddlData);
 }
 
-const SAString &SAParam::Name() const
+const SAString& SAParam::Name() const
 {
 	return m_sName;
 }
@@ -4523,7 +4533,7 @@ void SAParam::setParamSize(size_t nParamSize)
 
 /*!
 \remarks
-Usually the Library automatically detects parameter's direction type and implicitly creates an 
+Usually the Library automatically detects parameter's direction type and implicitly creates an
 appropriate SAParam object. But not all of DBMS clients/servers provide complete parameters information.
 */
 SAParamDirType_t SAParam::ParamDirType() const
@@ -4534,15 +4544,15 @@ SAParamDirType_t SAParam::ParamDirType() const
 /*!
 \remarks
 Usually you should not define parameter's direction type by yourself. The Library automatically
-detects parameter's direction type and implicitly creates an appropriate SAParam object. 
+detects parameter's direction type and implicitly creates an appropriate SAParam object.
 But not all of DBMS clients/servers provide complete parameters information. In that situation
 programmer need to describe parameter's direction type explicitly. See server specific notes for details.
 
 ### Server specific notes
 
 #### Sybase
-Sybase ASE server does not provide information about parameter's direction type, that's why 
-SQLAPI++ Library defines all parameters (except status result code) as input (SA_ParamInput). 
+Sybase ASE server does not provide information about parameter's direction type, that's why
+SQLAPI++ Library defines all parameters (except status result code) as input (SA_ParamInput).
 If you have input-output parameters in the procedure you have to call SAParam::setParamDirType
 method for these parameters before command execution and set parameter's direction type explicitly.
 You shouldn't call this method for procedure status result code because it is detected correctly
@@ -4557,7 +4567,7 @@ void SAParam::setParamDirType(SAParamDirType_t eParamDirType /*!< Defines parame
 }
 
 /*!
-Returns precision of the parameter value (the total number of allowable digits). 
+Returns precision of the parameter value (the total number of allowable digits).
 */
 int SAParam::ParamPrecision() const
 {
@@ -4585,7 +4595,7 @@ int SAParam::ParamScale() const
 
 /*!
 \remarks
-Normally you should not call this method explicitly. The Library automatically detects 
+Normally you should not call this method explicitly. The Library automatically detects
 parameter's scale and implicitly creates an appropriate SAParam object.
 */
 void SAParam::setParamScale(int nParamScale /*!<  The number of digits to the right of the decimal point.*/)
@@ -4602,9 +4612,9 @@ void SAParam::setParamScale(int nParamScale /*!<  The number of digits to the ri
 //////////////////////////////////////////////////////////////////////
 
 SAField::SAField(
-	SACommand *pCommand,
+	SACommand* pCommand,
 	int nPos,	// 1-based
-	const SAString &sName,
+	const SAString& sName,
 	SADataType_t eFieldType,
 	int nNativeType,
 	size_t nFieldSize,
@@ -4645,12 +4655,12 @@ To get more information about reading Long and BLob(CLob) data see <a href="../E
 void SAField::ReadLongOrLob(
 	saLongOrLobReader_t fnReader, //!< The name of user function used for Long or BLob(CLob) data reading.
 	size_t nReaderWantedSize, //!< Size of piece of data user want to get to callback function.
-	void *pAddlData /*!< Additional data, passed to callback function. */)
+	void* pAddlData /*!< Additional data, passed to callback function. */)
 {
-	ISACursor *pISACursor = m_pCommand->Connection()->GetISACursor(m_pCommand);
+	ISACursor* pISACursor = m_pCommand->Connection()->GetISACursor(m_pCommand);
 	assert(pISACursor);
 
-	void *pValue;
+	void* pValue;
 	size_t nFieldBufSize;
 	pISACursor->GetFieldBuffer(Pos(), pValue, nFieldBufSize);
 
@@ -4669,7 +4679,7 @@ int SAField::Pos() const
 	return m_nPos;
 }
 
-const SAString &SAField::Name() const
+const SAString& SAField::Name() const
 {
 	return m_sName;
 }

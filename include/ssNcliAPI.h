@@ -569,6 +569,7 @@ public:
 		SQLRETURN return_code,
 		SQLSMALLINT HandleType,
 		SQLHANDLE Handle);
+	static SAString& SQLWCHAR2String(SAString& dst, const SQLWCHAR* szSrc, size_t nSrcLen = SIZE_MAX);
 };
 
 class SQLAPI_API ssNCliConnectionHandles : public saConnectionHandles

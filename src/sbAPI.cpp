@@ -5,167 +5,200 @@
 #include "osdep.h"
 #include <sbAPI.h>
 
-static const SAChar *g_sSBDLLNames = _TSA("sqlwntm.dll");
+#ifdef SQLAPI_WINDOWS
+static const SAChar* g_sSBDLLNames = _TSA("sqlwntm.dll");
+#else
+static const char* g_sSBDLLNames = "libsqlbapl" SHARED_OBJ_EXT;
+#endif
+
+//////////////////////////////////////////////////////////////////////
+// sb6ConnectionHandles Class
+//////////////////////////////////////////////////////////////////////
+
+sb6ConnectionHandles::sb6ConnectionHandles()
+{
+}
+
+//////////////////////////////////////////////////////////////////////
+// sb7ConnectionHandles Class
+//////////////////////////////////////////////////////////////////////
+
+sb7ConnectionHandles::sb7ConnectionHandles()
+{
+}
+
+//////////////////////////////////////////////////////////////////////
+// sbCommandHandles Class
+//////////////////////////////////////////////////////////////////////
+
+sbCommandHandles::sbCommandHandles()
+{
+	m_cur = 0;
+}
+
+//////////////////////////////////////////////////////////////////////
+// sbAPI Class
+//////////////////////////////////////////////////////////////////////
 
 /*virtual */
 void sbAPI::LoadAPI()
 {
-	//	this->sqlarf	= (sqlarf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlarf");	SALibraryFuncionAssert(this->sqlarf != NULL, _TSA("sqlarf"));
-	this->sqlbbr = (sqlbbr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbbr");	SALibraryFuncionAssert(this->sqlbbr != NULL, _TSA("sqlbbr"));
-	this->sqlbdb = (sqlbdb_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbdb");	SALibraryFuncionAssert(this->sqlbdb != NULL, _TSA("sqlbdb"));
-	this->sqlbef = (sqlbef_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbef");	SALibraryFuncionAssert(this->sqlbef != NULL, _TSA("sqlbef"));
-	this->sqlber = (sqlber_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlber");	SALibraryFuncionAssert(this->sqlber != NULL, _TSA("sqlber"));
-	this->sqlbkp = (sqlbkp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbkp");	SALibraryFuncionAssert(this->sqlbkp != NULL, _TSA("sqlbkp"));
-	this->sqlbld = (sqlbld_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbld");	SALibraryFuncionAssert(this->sqlbld != NULL, _TSA("sqlbld"));
-	this->sqlblf = (sqlblf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlblf");	SALibraryFuncionAssert(this->sqlblf != NULL, _TSA("sqlblf"));
-	this->sqlblk = (sqlblk_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlblk");	SALibraryFuncionAssert(this->sqlblk != NULL, _TSA("sqlblk"));
-	this->sqlbln = (sqlbln_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbln");	SALibraryFuncionAssert(this->sqlbln != NULL, _TSA("sqlbln"));
-	this->sqlbna = (sqlbna_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbna");	SALibraryFuncionAssert(this->sqlbna != NULL, _TSA("sqlbna"));
-	this->sqlbnd = (sqlbnd_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbnd");	SALibraryFuncionAssert(this->sqlbnd != NULL, _TSA("sqlbnd"));
-	this->sqlbnn = (sqlbnn_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbnn");	SALibraryFuncionAssert(this->sqlbnn != NULL, _TSA("sqlbnn"));
-	this->sqlbnu = (sqlbnu_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbnu");	SALibraryFuncionAssert(this->sqlbnu != NULL, _TSA("sqlbnu"));
-	this->sqlbss = (sqlbss_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlbss");	SALibraryFuncionAssert(this->sqlbss != NULL, _TSA("sqlbss"));
-	this->sqlcan = (sqlcan_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcan");	SALibraryFuncionAssert(this->sqlcan != NULL, _TSA("sqlcan"));
-	this->sqlcbv = (sqlcbv_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcbv");	SALibraryFuncionAssert(this->sqlcbv != NULL, _TSA("sqlcbv"));
-	this->sqlcdr = (sqlcdr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcdr");	SALibraryFuncionAssert(this->sqlcdr != NULL, _TSA("sqlcdr"));
-	this->sqlcex = (sqlcex_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcex");	SALibraryFuncionAssert(this->sqlcex != NULL, _TSA("sqlcex"));
-	this->sqlclf = (sqlclf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlclf");	SALibraryFuncionAssert(this->sqlclf != NULL, _TSA("sqlclf"));
-	this->sqlcmt = (sqlcmt_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcmt");	SALibraryFuncionAssert(this->sqlcmt != NULL, _TSA("sqlcmt"));
-	this->sqlcnc = (sqlcnc_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcnc");	SALibraryFuncionAssert(this->sqlcnc != NULL, _TSA("sqlcnc"));
-	this->sqlcnr = (sqlcnr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcnr");	SALibraryFuncionAssert(this->sqlcnr != NULL, _TSA("sqlcnr"));
-	this->sqlcom = (sqlcom_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcom");	SALibraryFuncionAssert(this->sqlcom != NULL, _TSA("sqlcom"));
-	this->sqlcon = (sqlcon_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcon");	SALibraryFuncionAssert(this->sqlcon != NULL, _TSA("sqlcon"));
-	this->sqlcpy = (sqlcpy_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcpy");	SALibraryFuncionAssert(this->sqlcpy != NULL, _TSA("sqlcpy"));
-	this->sqlcre = (sqlcre_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcre");	SALibraryFuncionAssert(this->sqlcre != NULL, _TSA("sqlcre"));
-	this->sqlcrf = (sqlcrf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcrf");	SALibraryFuncionAssert(this->sqlcrf != NULL, _TSA("sqlcrf"));
-	this->sqlcrs = (sqlcrs_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcrs");	SALibraryFuncionAssert(this->sqlcrs != NULL, _TSA("sqlcrs"));
-	this->sqlcsv = (sqlcsv_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcsv");	SALibraryFuncionAssert(this->sqlcsv != NULL, _TSA("sqlcsv"));
-	this->sqlcty = (sqlcty_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcty");	SALibraryFuncionAssert(this->sqlcty != NULL, _TSA("sqlcty"));
-	this->sqldbn = (sqldbn_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldbn");	SALibraryFuncionAssert(this->sqldbn != NULL, _TSA("sqldbn"));
-	this->sqlded = (sqlded_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlded");	SALibraryFuncionAssert(this->sqlded != NULL, _TSA("sqlded"));
-	this->sqldel = (sqldel_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldel");	SALibraryFuncionAssert(this->sqldel != NULL, _TSA("sqldel"));
-	this->sqldes = (sqldes_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldes");	SALibraryFuncionAssert(this->sqldes != NULL, _TSA("sqldes"));
-	this->sqldid = (sqldid_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldid");	SALibraryFuncionAssert(this->sqldid != NULL, _TSA("sqldid"));
-	this->sqldii = (sqldii_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldii");	SALibraryFuncionAssert(this->sqldii != NULL, _TSA("sqldii"));
-	this->sqldin = (sqldin_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldin");	SALibraryFuncionAssert(this->sqldin != NULL, _TSA("sqldin"));
-	this->sqldir = (sqldir_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldir");	SALibraryFuncionAssert(this->sqldir != NULL, _TSA("sqldir"));
-	this->sqldis = (sqldis_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldis");	SALibraryFuncionAssert(this->sqldis != NULL, _TSA("sqldis"));
-	this->sqldon = (sqldon_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldon");	SALibraryFuncionAssert(this->sqldon != NULL, _TSA("sqldon"));
-	this->sqldox = (sqldox_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldox");	SALibraryFuncionAssert(this->sqldox != NULL, _TSA("sqldox"));
-	this->sqldrc = (sqldrc_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldrc");	SALibraryFuncionAssert(this->sqldrc != NULL, _TSA("sqldrc"));
-	this->sqldro = (sqldro_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldro");	SALibraryFuncionAssert(this->sqldro != NULL, _TSA("sqldro"));
-	this->sqldrr = (sqldrr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldrr");	SALibraryFuncionAssert(this->sqldrr != NULL, _TSA("sqldrr"));
-	this->sqldrs = (sqldrs_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldrs");	SALibraryFuncionAssert(this->sqldrs != NULL, _TSA("sqldrs"));
-	this->sqldsc = (sqldsc_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldsc");	SALibraryFuncionAssert(this->sqldsc != NULL, _TSA("sqldsc"));
-	this->sqldst = (sqldst_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldst");	SALibraryFuncionAssert(this->sqldst != NULL, _TSA("sqldst"));
-	this->sqldsv = (sqldsv_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldsv");	SALibraryFuncionAssert(this->sqldsv != NULL, _TSA("sqldsv"));
-	this->sqlebk = (sqlebk_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlebk");	SALibraryFuncionAssert(this->sqlebk != NULL, _TSA("sqlebk"));
-	this->sqlefb = (sqlefb_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlefb");	SALibraryFuncionAssert(this->sqlefb != NULL, _TSA("sqlefb"));
-	this->sqlelo = (sqlelo_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlelo");	SALibraryFuncionAssert(this->sqlelo != NULL, _TSA("sqlelo"));
-	this->sqlenr = (sqlenr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlenr");	SALibraryFuncionAssert(this->sqlenr != NULL, _TSA("sqlenr"));
-	this->sqlepo = (sqlepo_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlepo");	SALibraryFuncionAssert(this->sqlepo != NULL, _TSA("sqlepo"));
-	this->sqlerf = (sqlerf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlerf");	SALibraryFuncionAssert(this->sqlerf != NULL, _TSA("sqlerf"));
-	this->sqlerr = (sqlerr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlerr");	SALibraryFuncionAssert(this->sqlerr != NULL, _TSA("sqlerr"));
-	this->sqlers = (sqlers_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlers");	SALibraryFuncionAssert(this->sqlers != NULL, _TSA("sqlers"));
-	this->sqletx = (sqletx_t)::GetProcAddress((HMODULE)m_hLibrary, "sqletx");	SALibraryFuncionAssert(this->sqletx != NULL, _TSA("sqletx"));
-	this->sqlexe = (sqlexe_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlexe");	SALibraryFuncionAssert(this->sqlexe != NULL, _TSA("sqlexe"));
-	this->sqlexp = (sqlexp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlexp");	SALibraryFuncionAssert(this->sqlexp != NULL, _TSA("sqlexp"));
-	this->sqlfbk = (sqlfbk_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlfbk");	SALibraryFuncionAssert(this->sqlfbk != NULL, _TSA("sqlfbk"));
-	this->sqlfer = (sqlfer_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlfer");	SALibraryFuncionAssert(this->sqlfer != NULL, _TSA("sqlfer"));
-	this->sqlfet = (sqlfet_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlfet");	SALibraryFuncionAssert(this->sqlfet != NULL, _TSA("sqlfet"));
-	this->sqlfgt = (sqlfgt_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlfgt");	SALibraryFuncionAssert(this->sqlfgt != NULL, _TSA("sqlfgt"));
-	this->sqlfpt = (sqlfpt_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlfpt");	SALibraryFuncionAssert(this->sqlfpt != NULL, _TSA("sqlfpt"));
-	this->sqlfqn = (sqlfqn_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlfqn");	SALibraryFuncionAssert(this->sqlfqn != NULL, _TSA("sqlfqn"));
-	this->sqlgbi = (sqlgbi_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgbi");	SALibraryFuncionAssert(this->sqlgbi != NULL, _TSA("sqlgbi"));
-	this->sqlgdi = (sqlgdi_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgdi");	SALibraryFuncionAssert(this->sqlgdi != NULL, _TSA("sqlgdi"));
-	this->sqlget = (sqlget_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlget");	SALibraryFuncionAssert(this->sqlget != NULL, _TSA("sqlget"));
-	this->sqlgfi = (sqlgfi_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgfi");	SALibraryFuncionAssert(this->sqlgfi != NULL, _TSA("sqlgfi"));
-	this->sqlgls = (sqlgls_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgls");	SALibraryFuncionAssert(this->sqlgls != NULL, _TSA("sqlgls"));
-	this->sqlgnl = (sqlgnl_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgnl");	SALibraryFuncionAssert(this->sqlgnl != NULL, _TSA("sqlgnl"));
-	this->sqlgnr = (sqlgnr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgnr");	SALibraryFuncionAssert(this->sqlgnr != NULL, _TSA("sqlgnr"));
-	this->sqlgsi = (sqlgsi_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlgsi");	SALibraryFuncionAssert(this->sqlgsi != NULL, _TSA("sqlgsi"));
-	this->sqlidb = (sqlidb_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlidb");	SALibraryFuncionAssert(this->sqlidb != NULL, _TSA("sqlidb"));
-	this->sqlims = (sqlims_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlims");	SALibraryFuncionAssert(this->sqlims != NULL, _TSA("sqlims"));
-	this->sqlind = (sqlind_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlind");	SALibraryFuncionAssert(this->sqlind != NULL, _TSA("sqlind"));
-	this->sqlini = (sqlini_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlini");	SALibraryFuncionAssert(this->sqlini != NULL, _TSA("sqlini"));
-	this->sqlins = (sqlins_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlins");	SALibraryFuncionAssert(this->sqlins != NULL, _TSA("sqlins"));
-	this->sqllab = (sqllab_t)::GetProcAddress((HMODULE)m_hLibrary, "sqllab");	SALibraryFuncionAssert(this->sqllab != NULL, _TSA("sqllab"));
-	this->sqlldp = (sqlldp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlldp");	SALibraryFuncionAssert(this->sqlldp != NULL, _TSA("sqlldp"));
-	this->sqllsk = (sqllsk_t)::GetProcAddress((HMODULE)m_hLibrary, "sqllsk");	SALibraryFuncionAssert(this->sqllsk != NULL, _TSA("sqllsk"));
-	this->sqlmcl = (sqlmcl_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlmcl");	SALibraryFuncionAssert(this->sqlmcl != NULL, _TSA("sqlmcl"));
-	this->sqlmdl = (sqlmdl_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlmdl");	SALibraryFuncionAssert(this->sqlmdl != NULL, _TSA("sqlmdl"));
-	this->sqlmop = (sqlmop_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlmop");	SALibraryFuncionAssert(this->sqlmop != NULL, _TSA("sqlmop"));
-	this->sqlmrd = (sqlmrd_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlmrd");	SALibraryFuncionAssert(this->sqlmrd != NULL, _TSA("sqlmrd"));
-	this->sqlmsk = (sqlmsk_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlmsk");	SALibraryFuncionAssert(this->sqlmsk != NULL, _TSA("sqlmsk"));
-	this->sqlmwr = (sqlmwr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlmwr");	SALibraryFuncionAssert(this->sqlmwr != NULL, _TSA("sqlmwr"));
-	this->sqlnbv = (sqlnbv_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlnbv");	SALibraryFuncionAssert(this->sqlnbv != NULL, _TSA("sqlnbv"));
-	this->sqlnii = (sqlnii_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlnii");	SALibraryFuncionAssert(this->sqlnii != NULL, _TSA("sqlnii"));
-	this->sqlnrr = (sqlnrr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlnrr");	SALibraryFuncionAssert(this->sqlnrr != NULL, _TSA("sqlnrr"));
-	this->sqlnsi = (sqlnsi_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlnsi");	SALibraryFuncionAssert(this->sqlnsi != NULL, _TSA("sqlnsi"));
-	this->sqloms = (sqloms_t)::GetProcAddress((HMODULE)m_hLibrary, "sqloms");	SALibraryFuncionAssert(this->sqloms != NULL, _TSA("sqloms"));
-	this->sqlprs = (sqlprs_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlprs");	SALibraryFuncionAssert(this->sqlprs != NULL, _TSA("sqlprs"));
-	this->sqlrbf = (sqlrbf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrbf");	SALibraryFuncionAssert(this->sqlrbf != NULL, _TSA("sqlrbf"));
-	this->sqlrbk = (sqlrbk_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrbk");	SALibraryFuncionAssert(this->sqlrbk != NULL, _TSA("sqlrbk"));
-	this->sqlrcd = (sqlrcd_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrcd");	SALibraryFuncionAssert(this->sqlrcd != NULL, _TSA("sqlrcd"));
-	this->sqlrdb = (sqlrdb_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrdb");	SALibraryFuncionAssert(this->sqlrdb != NULL, _TSA("sqlrdb"));
-	this->sqlrdc = (sqlrdc_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrdc");	SALibraryFuncionAssert(this->sqlrdc != NULL, _TSA("sqlrdc"));
-	this->sqlrel = (sqlrel_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrel");	SALibraryFuncionAssert(this->sqlrel != NULL, _TSA("sqlrel"));
-	this->sqlres = (sqlres_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlres");	SALibraryFuncionAssert(this->sqlres != NULL, _TSA("sqlres"));
-	this->sqlret = (sqlret_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlret");	SALibraryFuncionAssert(this->sqlret != NULL, _TSA("sqlret"));
-	this->sqlrlf = (sqlrlf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrlf");	SALibraryFuncionAssert(this->sqlrlf != NULL, _TSA("sqlrlf"));
-	this->sqlrlo = (sqlrlo_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrlo");	SALibraryFuncionAssert(this->sqlrlo != NULL, _TSA("sqlrlo"));
-	this->sqlrof = (sqlrof_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrof");	SALibraryFuncionAssert(this->sqlrof != NULL, _TSA("sqlrof"));
-	this->sqlrow = (sqlrow_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrow");	SALibraryFuncionAssert(this->sqlrow != NULL, _TSA("sqlrow"));
-	this->sqlrrd = (sqlrrd_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrrd");	SALibraryFuncionAssert(this->sqlrrd != NULL, _TSA("sqlrrd"));
-	this->sqlrrs = (sqlrrs_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrrs");	SALibraryFuncionAssert(this->sqlrrs != NULL, _TSA("sqlrrs"));
-	this->sqlrsi = (sqlrsi_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrsi");	SALibraryFuncionAssert(this->sqlrsi != NULL, _TSA("sqlrsi"));
-	this->sqlrss = (sqlrss_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlrss");	SALibraryFuncionAssert(this->sqlrss != NULL, _TSA("sqlrss"));
-	this->sqlsab = (sqlsab_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsab");	SALibraryFuncionAssert(this->sqlsab != NULL, _TSA("sqlsab"));
-	this->sqlsap = (sqlsap_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsap");	SALibraryFuncionAssert(this->sqlsap != NULL, _TSA("sqlsap"));
-	this->sqlscl = (sqlscl_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlscl");	SALibraryFuncionAssert(this->sqlscl != NULL, _TSA("sqlscl"));
-	this->sqlscn = (sqlscn_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlscn");	SALibraryFuncionAssert(this->sqlscn != NULL, _TSA("sqlscn"));
-	this->sqlscp = (sqlscp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlscp");	SALibraryFuncionAssert(this->sqlscp != NULL, _TSA("sqlscp"));
-	this->sqlsdn = (sqlsdn_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsdn");	SALibraryFuncionAssert(this->sqlsdn != NULL, _TSA("sqlsdn"));
-	this->sqlsds = (sqlsds_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsds");	SALibraryFuncionAssert(this->sqlsds != NULL, _TSA("sqlsds"));
-	this->sqlsdx = (sqlsdx_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsdx");	SALibraryFuncionAssert(this->sqlsdx != NULL, _TSA("sqlsdx"));
-	this->sqlset = (sqlset_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlset");	SALibraryFuncionAssert(this->sqlset != NULL, _TSA("sqlset"));
-	this->sqlsil = (sqlsil_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsil");	SALibraryFuncionAssert(this->sqlsil != NULL, _TSA("sqlsil"));
-	this->sqlslp = (sqlslp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlslp");	SALibraryFuncionAssert(this->sqlslp != NULL, _TSA("sqlslp"));
-	this->sqlspr = (sqlspr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlspr");	SALibraryFuncionAssert(this->sqlspr != NULL, _TSA("sqlspr"));
-	this->sqlsrf = (sqlsrf_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsrf");	SALibraryFuncionAssert(this->sqlsrf != NULL, _TSA("sqlsrf"));
-	this->sqlsrs = (sqlsrs_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsrs");	SALibraryFuncionAssert(this->sqlsrs != NULL, _TSA("sqlsrs"));
-	this->sqlssb = (sqlssb_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlssb");	SALibraryFuncionAssert(this->sqlssb != NULL, _TSA("sqlssb"));
-	this->sqlsss = (sqlsss_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsss");	SALibraryFuncionAssert(this->sqlsss != NULL, _TSA("sqlsss"));
-	this->sqlsta = (sqlsta_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsta");	SALibraryFuncionAssert(this->sqlsta != NULL, _TSA("sqlsta"));
-	this->sqlstm = (sqlstm_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlstm");	SALibraryFuncionAssert(this->sqlstm != NULL, _TSA("sqlstm"));
-	this->sqlsto = (sqlsto_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsto");	SALibraryFuncionAssert(this->sqlsto != NULL, _TSA("sqlsto"));
-	this->sqlstr = (sqlstr_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlstr");	SALibraryFuncionAssert(this->sqlstr != NULL, _TSA("sqlstr"));
-	this->sqlsxt = (sqlsxt_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsxt");	SALibraryFuncionAssert(this->sqlsxt != NULL, _TSA("sqlsxt"));
-	this->sqlsys = (sqlsys_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlsys");	SALibraryFuncionAssert(this->sqlsys != NULL, _TSA("sqlsys"));
-	this->sqltec = (sqltec_t)::GetProcAddress((HMODULE)m_hLibrary, "sqltec");	SALibraryFuncionAssert(this->sqltec != NULL, _TSA("sqltec"));
-	this->sqltem = (sqltem_t)::GetProcAddress((HMODULE)m_hLibrary, "sqltem");	SALibraryFuncionAssert(this->sqltem != NULL, _TSA("sqltem"));
-	this->sqltio = (sqltio_t)::GetProcAddress((HMODULE)m_hLibrary, "sqltio");	SALibraryFuncionAssert(this->sqltio != NULL, _TSA("sqltio"));
-	this->sqlunl = (sqlunl_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlunl");	SALibraryFuncionAssert(this->sqlunl != NULL, _TSA("sqlunl"));
-	this->sqlurs = (sqlurs_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlurs");	SALibraryFuncionAssert(this->sqlurs != NULL, _TSA("sqlurs"));
-	this->sqlwdc = (sqlwdc_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlwdc");	SALibraryFuncionAssert(this->sqlwdc != NULL, _TSA("sqlwdc"));
-	this->sqlwlo = (sqlwlo_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlwlo");	SALibraryFuncionAssert(this->sqlwlo != NULL, _TSA("sqlwlo"));
-	this->sqlxad = (sqlxad_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxad");	SALibraryFuncionAssert(this->sqlxad != NULL, _TSA("sqlxad"));
-	this->sqlxcn = (sqlxcn_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxcn");	SALibraryFuncionAssert(this->sqlxcn != NULL, _TSA("sqlxcn"));
-	this->sqlxda = (sqlxda_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxda");	SALibraryFuncionAssert(this->sqlxda != NULL, _TSA("sqlxda"));
-	this->sqlxdp = (sqlxdp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxdp");	SALibraryFuncionAssert(this->sqlxdp != NULL, _TSA("sqlxdp"));
-	this->sqlxdv = (sqlxdv_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxdv");	SALibraryFuncionAssert(this->sqlxdv != NULL, _TSA("sqlxdv"));
-	this->sqlxer = (sqlxer_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxer");	SALibraryFuncionAssert(this->sqlxer != NULL, _TSA("sqlxer"));
-	this->sqlxml = (sqlxml_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxml");	SALibraryFuncionAssert(this->sqlxml != NULL, _TSA("sqlxml"));
-	this->sqlxnp = (sqlxnp_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxnp");	SALibraryFuncionAssert(this->sqlxnp != NULL, _TSA("sqlxnp"));
-	this->sqlxpd = (sqlxpd_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxpd");	SALibraryFuncionAssert(this->sqlxpd != NULL, _TSA("sqlxpd"));
-	this->sqlxsb = (sqlxsb_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlxsb");	SALibraryFuncionAssert(this->sqlxsb != NULL, _TSA("sqlxsb"));
+	//	this->sqlarf	= (sqlarf_t)SALoadLibraryFunction(m_hLibrary, "sqlarf");	SALibraryFuncionAssert(this->sqlarf != NULL, _TSA("sqlarf"));
+	this->sqlbbr = (sqlbbr_t)SALoadLibraryFunction(m_hLibrary, "sqlbbr");	SALibraryFuncionAssert(this->sqlbbr != NULL, _TSA("sqlbbr"));
+	this->sqlbdb = (sqlbdb_t)SALoadLibraryFunction(m_hLibrary, "sqlbdb");	SALibraryFuncionAssert(this->sqlbdb != NULL, _TSA("sqlbdb"));
+	this->sqlbef = (sqlbef_t)SALoadLibraryFunction(m_hLibrary, "sqlbef");	SALibraryFuncionAssert(this->sqlbef != NULL, _TSA("sqlbef"));
+	this->sqlber = (sqlber_t)SALoadLibraryFunction(m_hLibrary, "sqlber");	SALibraryFuncionAssert(this->sqlber != NULL, _TSA("sqlber"));
+	this->sqlbkp = (sqlbkp_t)SALoadLibraryFunction(m_hLibrary, "sqlbkp");	SALibraryFuncionAssert(this->sqlbkp != NULL, _TSA("sqlbkp"));
+	this->sqlbld = (sqlbld_t)SALoadLibraryFunction(m_hLibrary, "sqlbld");	SALibraryFuncionAssert(this->sqlbld != NULL, _TSA("sqlbld"));
+	this->sqlblf = (sqlblf_t)SALoadLibraryFunction(m_hLibrary, "sqlblf");	SALibraryFuncionAssert(this->sqlblf != NULL, _TSA("sqlblf"));
+	this->sqlblk = (sqlblk_t)SALoadLibraryFunction(m_hLibrary, "sqlblk");	SALibraryFuncionAssert(this->sqlblk != NULL, _TSA("sqlblk"));
+	this->sqlbln = (sqlbln_t)SALoadLibraryFunction(m_hLibrary, "sqlbln");	SALibraryFuncionAssert(this->sqlbln != NULL, _TSA("sqlbln"));
+	this->sqlbna = (sqlbna_t)SALoadLibraryFunction(m_hLibrary, "sqlbna");	SALibraryFuncionAssert(this->sqlbna != NULL, _TSA("sqlbna"));
+	this->sqlbnd = (sqlbnd_t)SALoadLibraryFunction(m_hLibrary, "sqlbnd");	SALibraryFuncionAssert(this->sqlbnd != NULL, _TSA("sqlbnd"));
+	this->sqlbnn = (sqlbnn_t)SALoadLibraryFunction(m_hLibrary, "sqlbnn");	SALibraryFuncionAssert(this->sqlbnn != NULL, _TSA("sqlbnn"));
+	this->sqlbnu = (sqlbnu_t)SALoadLibraryFunction(m_hLibrary, "sqlbnu");	SALibraryFuncionAssert(this->sqlbnu != NULL, _TSA("sqlbnu"));
+	this->sqlbss = (sqlbss_t)SALoadLibraryFunction(m_hLibrary, "sqlbss");	SALibraryFuncionAssert(this->sqlbss != NULL, _TSA("sqlbss"));
+	this->sqlcan = (sqlcan_t)SALoadLibraryFunction(m_hLibrary, "sqlcan");	SALibraryFuncionAssert(this->sqlcan != NULL, _TSA("sqlcan"));
+	this->sqlcbv = (sqlcbv_t)SALoadLibraryFunction(m_hLibrary, "sqlcbv");	SALibraryFuncionAssert(this->sqlcbv != NULL, _TSA("sqlcbv"));
+	this->sqlcdr = (sqlcdr_t)SALoadLibraryFunction(m_hLibrary, "sqlcdr");	SALibraryFuncionAssert(this->sqlcdr != NULL, _TSA("sqlcdr"));
+	this->sqlcex = (sqlcex_t)SALoadLibraryFunction(m_hLibrary, "sqlcex");	SALibraryFuncionAssert(this->sqlcex != NULL, _TSA("sqlcex"));
+	this->sqlclf = (sqlclf_t)SALoadLibraryFunction(m_hLibrary, "sqlclf");	SALibraryFuncionAssert(this->sqlclf != NULL, _TSA("sqlclf"));
+	this->sqlcmt = (sqlcmt_t)SALoadLibraryFunction(m_hLibrary, "sqlcmt");	SALibraryFuncionAssert(this->sqlcmt != NULL, _TSA("sqlcmt"));
+	this->sqlcnc = (sqlcnc_t)SALoadLibraryFunction(m_hLibrary, "sqlcnc");	SALibraryFuncionAssert(this->sqlcnc != NULL, _TSA("sqlcnc"));
+	this->sqlcnr = (sqlcnr_t)SALoadLibraryFunction(m_hLibrary, "sqlcnr");	SALibraryFuncionAssert(this->sqlcnr != NULL, _TSA("sqlcnr"));
+	this->sqlcom = (sqlcom_t)SALoadLibraryFunction(m_hLibrary, "sqlcom");	SALibraryFuncionAssert(this->sqlcom != NULL, _TSA("sqlcom"));
+	this->sqlcon = (sqlcon_t)SALoadLibraryFunction(m_hLibrary, "sqlcon");	SALibraryFuncionAssert(this->sqlcon != NULL, _TSA("sqlcon"));
+	this->sqlcpy = (sqlcpy_t)SALoadLibraryFunction(m_hLibrary, "sqlcpy");	SALibraryFuncionAssert(this->sqlcpy != NULL, _TSA("sqlcpy"));
+	this->sqlcre = (sqlcre_t)SALoadLibraryFunction(m_hLibrary, "sqlcre");	SALibraryFuncionAssert(this->sqlcre != NULL, _TSA("sqlcre"));
+	this->sqlcrf = (sqlcrf_t)SALoadLibraryFunction(m_hLibrary, "sqlcrf");	SALibraryFuncionAssert(this->sqlcrf != NULL, _TSA("sqlcrf"));
+	this->sqlcrs = (sqlcrs_t)SALoadLibraryFunction(m_hLibrary, "sqlcrs");	SALibraryFuncionAssert(this->sqlcrs != NULL, _TSA("sqlcrs"));
+	this->sqlcsv = (sqlcsv_t)SALoadLibraryFunction(m_hLibrary, "sqlcsv");	SALibraryFuncionAssert(this->sqlcsv != NULL, _TSA("sqlcsv"));
+	this->sqlcty = (sqlcty_t)SALoadLibraryFunction(m_hLibrary, "sqlcty");	SALibraryFuncionAssert(this->sqlcty != NULL, _TSA("sqlcty"));
+	this->sqldbn = (sqldbn_t)SALoadLibraryFunction(m_hLibrary, "sqldbn");	SALibraryFuncionAssert(this->sqldbn != NULL, _TSA("sqldbn"));
+	this->sqlded = (sqlded_t)SALoadLibraryFunction(m_hLibrary, "sqlded");	SALibraryFuncionAssert(this->sqlded != NULL, _TSA("sqlded"));
+	this->sqldel = (sqldel_t)SALoadLibraryFunction(m_hLibrary, "sqldel");	SALibraryFuncionAssert(this->sqldel != NULL, _TSA("sqldel"));
+	this->sqldes = (sqldes_t)SALoadLibraryFunction(m_hLibrary, "sqldes");	SALibraryFuncionAssert(this->sqldes != NULL, _TSA("sqldes"));
+	this->sqldid = (sqldid_t)SALoadLibraryFunction(m_hLibrary, "sqldid");	SALibraryFuncionAssert(this->sqldid != NULL, _TSA("sqldid"));
+	this->sqldii = (sqldii_t)SALoadLibraryFunction(m_hLibrary, "sqldii");	SALibraryFuncionAssert(this->sqldii != NULL, _TSA("sqldii"));
+	this->sqldin = (sqldin_t)SALoadLibraryFunction(m_hLibrary, "sqldin");	SALibraryFuncionAssert(this->sqldin != NULL, _TSA("sqldin"));
+	this->sqldir = (sqldir_t)SALoadLibraryFunction(m_hLibrary, "sqldir");	SALibraryFuncionAssert(this->sqldir != NULL, _TSA("sqldir"));
+	this->sqldis = (sqldis_t)SALoadLibraryFunction(m_hLibrary, "sqldis");	SALibraryFuncionAssert(this->sqldis != NULL, _TSA("sqldis"));
+	this->sqldon = (sqldon_t)SALoadLibraryFunction(m_hLibrary, "sqldon");	SALibraryFuncionAssert(this->sqldon != NULL, _TSA("sqldon"));
+	this->sqldox = (sqldox_t)SALoadLibraryFunction(m_hLibrary, "sqldox");	SALibraryFuncionAssert(this->sqldox != NULL, _TSA("sqldox"));
+	this->sqldrc = (sqldrc_t)SALoadLibraryFunction(m_hLibrary, "sqldrc");	SALibraryFuncionAssert(this->sqldrc != NULL, _TSA("sqldrc"));
+	this->sqldro = (sqldro_t)SALoadLibraryFunction(m_hLibrary, "sqldro");	SALibraryFuncionAssert(this->sqldro != NULL, _TSA("sqldro"));
+	this->sqldrr = (sqldrr_t)SALoadLibraryFunction(m_hLibrary, "sqldrr");	SALibraryFuncionAssert(this->sqldrr != NULL, _TSA("sqldrr"));
+	this->sqldrs = (sqldrs_t)SALoadLibraryFunction(m_hLibrary, "sqldrs");	SALibraryFuncionAssert(this->sqldrs != NULL, _TSA("sqldrs"));
+	this->sqldsc = (sqldsc_t)SALoadLibraryFunction(m_hLibrary, "sqldsc");	SALibraryFuncionAssert(this->sqldsc != NULL, _TSA("sqldsc"));
+	this->sqldst = (sqldst_t)SALoadLibraryFunction(m_hLibrary, "sqldst");	SALibraryFuncionAssert(this->sqldst != NULL, _TSA("sqldst"));
+	this->sqldsv = (sqldsv_t)SALoadLibraryFunction(m_hLibrary, "sqldsv");	SALibraryFuncionAssert(this->sqldsv != NULL, _TSA("sqldsv"));
+	this->sqlebk = (sqlebk_t)SALoadLibraryFunction(m_hLibrary, "sqlebk");	SALibraryFuncionAssert(this->sqlebk != NULL, _TSA("sqlebk"));
+	this->sqlefb = (sqlefb_t)SALoadLibraryFunction(m_hLibrary, "sqlefb");	SALibraryFuncionAssert(this->sqlefb != NULL, _TSA("sqlefb"));
+	this->sqlelo = (sqlelo_t)SALoadLibraryFunction(m_hLibrary, "sqlelo");	SALibraryFuncionAssert(this->sqlelo != NULL, _TSA("sqlelo"));
+	this->sqlenr = (sqlenr_t)SALoadLibraryFunction(m_hLibrary, "sqlenr");	SALibraryFuncionAssert(this->sqlenr != NULL, _TSA("sqlenr"));
+	this->sqlepo = (sqlepo_t)SALoadLibraryFunction(m_hLibrary, "sqlepo");	SALibraryFuncionAssert(this->sqlepo != NULL, _TSA("sqlepo"));
+	this->sqlerf = (sqlerf_t)SALoadLibraryFunction(m_hLibrary, "sqlerf");	SALibraryFuncionAssert(this->sqlerf != NULL, _TSA("sqlerf"));
+	this->sqlerr = (sqlerr_t)SALoadLibraryFunction(m_hLibrary, "sqlerr");	SALibraryFuncionAssert(this->sqlerr != NULL, _TSA("sqlerr"));
+	this->sqlers = (sqlers_t)SALoadLibraryFunction(m_hLibrary, "sqlers");	SALibraryFuncionAssert(this->sqlers != NULL, _TSA("sqlers"));
+	this->sqletx = (sqletx_t)SALoadLibraryFunction(m_hLibrary, "sqletx");	SALibraryFuncionAssert(this->sqletx != NULL, _TSA("sqletx"));
+	this->sqlexe = (sqlexe_t)SALoadLibraryFunction(m_hLibrary, "sqlexe");	SALibraryFuncionAssert(this->sqlexe != NULL, _TSA("sqlexe"));
+	this->sqlexp = (sqlexp_t)SALoadLibraryFunction(m_hLibrary, "sqlexp");	SALibraryFuncionAssert(this->sqlexp != NULL, _TSA("sqlexp"));
+	this->sqlfbk = (sqlfbk_t)SALoadLibraryFunction(m_hLibrary, "sqlfbk");	SALibraryFuncionAssert(this->sqlfbk != NULL, _TSA("sqlfbk"));
+	this->sqlfer = (sqlfer_t)SALoadLibraryFunction(m_hLibrary, "sqlfer");	SALibraryFuncionAssert(this->sqlfer != NULL, _TSA("sqlfer"));
+	this->sqlfet = (sqlfet_t)SALoadLibraryFunction(m_hLibrary, "sqlfet");	SALibraryFuncionAssert(this->sqlfet != NULL, _TSA("sqlfet"));
+	this->sqlfgt = (sqlfgt_t)SALoadLibraryFunction(m_hLibrary, "sqlfgt");	SALibraryFuncionAssert(this->sqlfgt != NULL, _TSA("sqlfgt"));
+	this->sqlfpt = (sqlfpt_t)SALoadLibraryFunction(m_hLibrary, "sqlfpt");	SALibraryFuncionAssert(this->sqlfpt != NULL, _TSA("sqlfpt"));
+	this->sqlfqn = (sqlfqn_t)SALoadLibraryFunction(m_hLibrary, "sqlfqn");	SALibraryFuncionAssert(this->sqlfqn != NULL, _TSA("sqlfqn"));
+	this->sqlgbi = (sqlgbi_t)SALoadLibraryFunction(m_hLibrary, "sqlgbi");	SALibraryFuncionAssert(this->sqlgbi != NULL, _TSA("sqlgbi"));
+	this->sqlgdi = (sqlgdi_t)SALoadLibraryFunction(m_hLibrary, "sqlgdi");	SALibraryFuncionAssert(this->sqlgdi != NULL, _TSA("sqlgdi"));
+	this->sqlget = (sqlget_t)SALoadLibraryFunction(m_hLibrary, "sqlget");	SALibraryFuncionAssert(this->sqlget != NULL, _TSA("sqlget"));
+	this->sqlgfi = (sqlgfi_t)SALoadLibraryFunction(m_hLibrary, "sqlgfi");	SALibraryFuncionAssert(this->sqlgfi != NULL, _TSA("sqlgfi"));
+	this->sqlgls = (sqlgls_t)SALoadLibraryFunction(m_hLibrary, "sqlgls");	SALibraryFuncionAssert(this->sqlgls != NULL, _TSA("sqlgls"));
+	this->sqlgnl = (sqlgnl_t)SALoadLibraryFunction(m_hLibrary, "sqlgnl");	SALibraryFuncionAssert(this->sqlgnl != NULL, _TSA("sqlgnl"));
+	this->sqlgnr = (sqlgnr_t)SALoadLibraryFunction(m_hLibrary, "sqlgnr");	SALibraryFuncionAssert(this->sqlgnr != NULL, _TSA("sqlgnr"));
+	this->sqlgsi = (sqlgsi_t)SALoadLibraryFunction(m_hLibrary, "sqlgsi");	SALibraryFuncionAssert(this->sqlgsi != NULL, _TSA("sqlgsi"));
+	this->sqlidb = (sqlidb_t)SALoadLibraryFunction(m_hLibrary, "sqlidb");	SALibraryFuncionAssert(this->sqlidb != NULL, _TSA("sqlidb"));
+	this->sqlims = (sqlims_t)SALoadLibraryFunction(m_hLibrary, "sqlims");	SALibraryFuncionAssert(this->sqlims != NULL, _TSA("sqlims"));
+	this->sqlind = (sqlind_t)SALoadLibraryFunction(m_hLibrary, "sqlind");	SALibraryFuncionAssert(this->sqlind != NULL, _TSA("sqlind"));
+	this->sqlini = (sqlini_t)SALoadLibraryFunction(m_hLibrary, "sqlini");	SALibraryFuncionAssert(this->sqlini != NULL, _TSA("sqlini"));
+	this->sqlins = (sqlins_t)SALoadLibraryFunction(m_hLibrary, "sqlins");	SALibraryFuncionAssert(this->sqlins != NULL, _TSA("sqlins"));
+	this->sqllab = (sqllab_t)SALoadLibraryFunction(m_hLibrary, "sqllab");	SALibraryFuncionAssert(this->sqllab != NULL, _TSA("sqllab"));
+	this->sqlldp = (sqlldp_t)SALoadLibraryFunction(m_hLibrary, "sqlldp");	SALibraryFuncionAssert(this->sqlldp != NULL, _TSA("sqlldp"));
+	this->sqllsk = (sqllsk_t)SALoadLibraryFunction(m_hLibrary, "sqllsk");	SALibraryFuncionAssert(this->sqllsk != NULL, _TSA("sqllsk"));
+	this->sqlmcl = (sqlmcl_t)SALoadLibraryFunction(m_hLibrary, "sqlmcl");	SALibraryFuncionAssert(this->sqlmcl != NULL, _TSA("sqlmcl"));
+	this->sqlmdl = (sqlmdl_t)SALoadLibraryFunction(m_hLibrary, "sqlmdl");	SALibraryFuncionAssert(this->sqlmdl != NULL, _TSA("sqlmdl"));
+	this->sqlmop = (sqlmop_t)SALoadLibraryFunction(m_hLibrary, "sqlmop");	SALibraryFuncionAssert(this->sqlmop != NULL, _TSA("sqlmop"));
+	this->sqlmrd = (sqlmrd_t)SALoadLibraryFunction(m_hLibrary, "sqlmrd");	SALibraryFuncionAssert(this->sqlmrd != NULL, _TSA("sqlmrd"));
+	this->sqlmsk = (sqlmsk_t)SALoadLibraryFunction(m_hLibrary, "sqlmsk");	SALibraryFuncionAssert(this->sqlmsk != NULL, _TSA("sqlmsk"));
+	this->sqlmwr = (sqlmwr_t)SALoadLibraryFunction(m_hLibrary, "sqlmwr");	SALibraryFuncionAssert(this->sqlmwr != NULL, _TSA("sqlmwr"));
+	this->sqlnbv = (sqlnbv_t)SALoadLibraryFunction(m_hLibrary, "sqlnbv");	SALibraryFuncionAssert(this->sqlnbv != NULL, _TSA("sqlnbv"));
+	this->sqlnii = (sqlnii_t)SALoadLibraryFunction(m_hLibrary, "sqlnii");	SALibraryFuncionAssert(this->sqlnii != NULL, _TSA("sqlnii"));
+	this->sqlnrr = (sqlnrr_t)SALoadLibraryFunction(m_hLibrary, "sqlnrr");	SALibraryFuncionAssert(this->sqlnrr != NULL, _TSA("sqlnrr"));
+	this->sqlnsi = (sqlnsi_t)SALoadLibraryFunction(m_hLibrary, "sqlnsi");	SALibraryFuncionAssert(this->sqlnsi != NULL, _TSA("sqlnsi"));
+	this->sqloms = (sqloms_t)SALoadLibraryFunction(m_hLibrary, "sqloms");	SALibraryFuncionAssert(this->sqloms != NULL, _TSA("sqloms"));
+	this->sqlprs = (sqlprs_t)SALoadLibraryFunction(m_hLibrary, "sqlprs");	SALibraryFuncionAssert(this->sqlprs != NULL, _TSA("sqlprs"));
+	this->sqlrbf = (sqlrbf_t)SALoadLibraryFunction(m_hLibrary, "sqlrbf");	SALibraryFuncionAssert(this->sqlrbf != NULL, _TSA("sqlrbf"));
+	this->sqlrbk = (sqlrbk_t)SALoadLibraryFunction(m_hLibrary, "sqlrbk");	SALibraryFuncionAssert(this->sqlrbk != NULL, _TSA("sqlrbk"));
+	this->sqlrcd = (sqlrcd_t)SALoadLibraryFunction(m_hLibrary, "sqlrcd");	SALibraryFuncionAssert(this->sqlrcd != NULL, _TSA("sqlrcd"));
+	this->sqlrdb = (sqlrdb_t)SALoadLibraryFunction(m_hLibrary, "sqlrdb");	SALibraryFuncionAssert(this->sqlrdb != NULL, _TSA("sqlrdb"));
+	this->sqlrdc = (sqlrdc_t)SALoadLibraryFunction(m_hLibrary, "sqlrdc");	SALibraryFuncionAssert(this->sqlrdc != NULL, _TSA("sqlrdc"));
+	this->sqlrel = (sqlrel_t)SALoadLibraryFunction(m_hLibrary, "sqlrel");	SALibraryFuncionAssert(this->sqlrel != NULL, _TSA("sqlrel"));
+	this->sqlres = (sqlres_t)SALoadLibraryFunction(m_hLibrary, "sqlres");	SALibraryFuncionAssert(this->sqlres != NULL, _TSA("sqlres"));
+	this->sqlret = (sqlret_t)SALoadLibraryFunction(m_hLibrary, "sqlret");	SALibraryFuncionAssert(this->sqlret != NULL, _TSA("sqlret"));
+	this->sqlrlf = (sqlrlf_t)SALoadLibraryFunction(m_hLibrary, "sqlrlf");	SALibraryFuncionAssert(this->sqlrlf != NULL, _TSA("sqlrlf"));
+	this->sqlrlo = (sqlrlo_t)SALoadLibraryFunction(m_hLibrary, "sqlrlo");	SALibraryFuncionAssert(this->sqlrlo != NULL, _TSA("sqlrlo"));
+	this->sqlrof = (sqlrof_t)SALoadLibraryFunction(m_hLibrary, "sqlrof");	SALibraryFuncionAssert(this->sqlrof != NULL, _TSA("sqlrof"));
+	this->sqlrow = (sqlrow_t)SALoadLibraryFunction(m_hLibrary, "sqlrow");	SALibraryFuncionAssert(this->sqlrow != NULL, _TSA("sqlrow"));
+	this->sqlrrd = (sqlrrd_t)SALoadLibraryFunction(m_hLibrary, "sqlrrd");	SALibraryFuncionAssert(this->sqlrrd != NULL, _TSA("sqlrrd"));
+	this->sqlrrs = (sqlrrs_t)SALoadLibraryFunction(m_hLibrary, "sqlrrs");	SALibraryFuncionAssert(this->sqlrrs != NULL, _TSA("sqlrrs"));
+	this->sqlrsi = (sqlrsi_t)SALoadLibraryFunction(m_hLibrary, "sqlrsi");	SALibraryFuncionAssert(this->sqlrsi != NULL, _TSA("sqlrsi"));
+	this->sqlrss = (sqlrss_t)SALoadLibraryFunction(m_hLibrary, "sqlrss");	SALibraryFuncionAssert(this->sqlrss != NULL, _TSA("sqlrss"));
+	this->sqlsab = (sqlsab_t)SALoadLibraryFunction(m_hLibrary, "sqlsab");	SALibraryFuncionAssert(this->sqlsab != NULL, _TSA("sqlsab"));
+	this->sqlsap = (sqlsap_t)SALoadLibraryFunction(m_hLibrary, "sqlsap");	SALibraryFuncionAssert(this->sqlsap != NULL, _TSA("sqlsap"));
+	this->sqlscl = (sqlscl_t)SALoadLibraryFunction(m_hLibrary, "sqlscl");	SALibraryFuncionAssert(this->sqlscl != NULL, _TSA("sqlscl"));
+	this->sqlscn = (sqlscn_t)SALoadLibraryFunction(m_hLibrary, "sqlscn");	SALibraryFuncionAssert(this->sqlscn != NULL, _TSA("sqlscn"));
+	this->sqlscp = (sqlscp_t)SALoadLibraryFunction(m_hLibrary, "sqlscp");	SALibraryFuncionAssert(this->sqlscp != NULL, _TSA("sqlscp"));
+	this->sqlsdn = (sqlsdn_t)SALoadLibraryFunction(m_hLibrary, "sqlsdn");	SALibraryFuncionAssert(this->sqlsdn != NULL, _TSA("sqlsdn"));
+	this->sqlsds = (sqlsds_t)SALoadLibraryFunction(m_hLibrary, "sqlsds");	SALibraryFuncionAssert(this->sqlsds != NULL, _TSA("sqlsds"));
+	this->sqlsdx = (sqlsdx_t)SALoadLibraryFunction(m_hLibrary, "sqlsdx");	SALibraryFuncionAssert(this->sqlsdx != NULL, _TSA("sqlsdx"));
+	this->sqlset = (sqlset_t)SALoadLibraryFunction(m_hLibrary, "sqlset");	SALibraryFuncionAssert(this->sqlset != NULL, _TSA("sqlset"));
+	this->sqlsil = (sqlsil_t)SALoadLibraryFunction(m_hLibrary, "sqlsil");	SALibraryFuncionAssert(this->sqlsil != NULL, _TSA("sqlsil"));
+	this->sqlslp = (sqlslp_t)SALoadLibraryFunction(m_hLibrary, "sqlslp");	SALibraryFuncionAssert(this->sqlslp != NULL, _TSA("sqlslp"));
+	this->sqlspr = (sqlspr_t)SALoadLibraryFunction(m_hLibrary, "sqlspr");	SALibraryFuncionAssert(this->sqlspr != NULL, _TSA("sqlspr"));
+	this->sqlsrf = (sqlsrf_t)SALoadLibraryFunction(m_hLibrary, "sqlsrf");	SALibraryFuncionAssert(this->sqlsrf != NULL, _TSA("sqlsrf"));
+	this->sqlsrs = (sqlsrs_t)SALoadLibraryFunction(m_hLibrary, "sqlsrs");	SALibraryFuncionAssert(this->sqlsrs != NULL, _TSA("sqlsrs"));
+	this->sqlssb = (sqlssb_t)SALoadLibraryFunction(m_hLibrary, "sqlssb");	SALibraryFuncionAssert(this->sqlssb != NULL, _TSA("sqlssb"));
+	this->sqlsss = (sqlsss_t)SALoadLibraryFunction(m_hLibrary, "sqlsss");	SALibraryFuncionAssert(this->sqlsss != NULL, _TSA("sqlsss"));
+	this->sqlsta = (sqlsta_t)SALoadLibraryFunction(m_hLibrary, "sqlsta");	SALibraryFuncionAssert(this->sqlsta != NULL, _TSA("sqlsta"));
+	this->sqlstm = (sqlstm_t)SALoadLibraryFunction(m_hLibrary, "sqlstm");	SALibraryFuncionAssert(this->sqlstm != NULL, _TSA("sqlstm"));
+	this->sqlsto = (sqlsto_t)SALoadLibraryFunction(m_hLibrary, "sqlsto");	SALibraryFuncionAssert(this->sqlsto != NULL, _TSA("sqlsto"));
+	this->sqlstr = (sqlstr_t)SALoadLibraryFunction(m_hLibrary, "sqlstr");	SALibraryFuncionAssert(this->sqlstr != NULL, _TSA("sqlstr"));
+	this->sqlsxt = (sqlsxt_t)SALoadLibraryFunction(m_hLibrary, "sqlsxt");	SALibraryFuncionAssert(this->sqlsxt != NULL, _TSA("sqlsxt"));
+	this->sqlsys = (sqlsys_t)SALoadLibraryFunction(m_hLibrary, "sqlsys");	SALibraryFuncionAssert(this->sqlsys != NULL, _TSA("sqlsys"));
+	this->sqltec = (sqltec_t)SALoadLibraryFunction(m_hLibrary, "sqltec");	SALibraryFuncionAssert(this->sqltec != NULL, _TSA("sqltec"));
+	this->sqltem = (sqltem_t)SALoadLibraryFunction(m_hLibrary, "sqltem");	SALibraryFuncionAssert(this->sqltem != NULL, _TSA("sqltem"));
+	this->sqltio = (sqltio_t)SALoadLibraryFunction(m_hLibrary, "sqltio");	SALibraryFuncionAssert(this->sqltio != NULL, _TSA("sqltio"));
+	this->sqlunl = (sqlunl_t)SALoadLibraryFunction(m_hLibrary, "sqlunl");	SALibraryFuncionAssert(this->sqlunl != NULL, _TSA("sqlunl"));
+	this->sqlurs = (sqlurs_t)SALoadLibraryFunction(m_hLibrary, "sqlurs");	SALibraryFuncionAssert(this->sqlurs != NULL, _TSA("sqlurs"));
+	this->sqlwdc = (sqlwdc_t)SALoadLibraryFunction(m_hLibrary, "sqlwdc");	SALibraryFuncionAssert(this->sqlwdc != NULL, _TSA("sqlwdc"));
+	this->sqlwlo = (sqlwlo_t)SALoadLibraryFunction(m_hLibrary, "sqlwlo");	SALibraryFuncionAssert(this->sqlwlo != NULL, _TSA("sqlwlo"));
+	this->sqlxad = (sqlxad_t)SALoadLibraryFunction(m_hLibrary, "sqlxad");	SALibraryFuncionAssert(this->sqlxad != NULL, _TSA("sqlxad"));
+	this->sqlxcn = (sqlxcn_t)SALoadLibraryFunction(m_hLibrary, "sqlxcn");	SALibraryFuncionAssert(this->sqlxcn != NULL, _TSA("sqlxcn"));
+	this->sqlxda = (sqlxda_t)SALoadLibraryFunction(m_hLibrary, "sqlxda");	SALibraryFuncionAssert(this->sqlxda != NULL, _TSA("sqlxda"));
+	this->sqlxdp = (sqlxdp_t)SALoadLibraryFunction(m_hLibrary, "sqlxdp");	SALibraryFuncionAssert(this->sqlxdp != NULL, _TSA("sqlxdp"));
+	this->sqlxdv = (sqlxdv_t)SALoadLibraryFunction(m_hLibrary, "sqlxdv");	SALibraryFuncionAssert(this->sqlxdv != NULL, _TSA("sqlxdv"));
+	this->sqlxer = (sqlxer_t)SALoadLibraryFunction(m_hLibrary, "sqlxer");	SALibraryFuncionAssert(this->sqlxer != NULL, _TSA("sqlxer"));
+	this->sqlxml = (sqlxml_t)SALoadLibraryFunction(m_hLibrary, "sqlxml");	SALibraryFuncionAssert(this->sqlxml != NULL, _TSA("sqlxml"));
+	this->sqlxnp = (sqlxnp_t)SALoadLibraryFunction(m_hLibrary, "sqlxnp");	SALibraryFuncionAssert(this->sqlxnp != NULL, _TSA("sqlxnp"));
+	this->sqlxpd = (sqlxpd_t)SALoadLibraryFunction(m_hLibrary, "sqlxpd");	SALibraryFuncionAssert(this->sqlxpd != NULL, _TSA("sqlxpd"));
+	this->sqlxsb = (sqlxsb_t)SALoadLibraryFunction(m_hLibrary, "sqlxsb");	SALibraryFuncionAssert(this->sqlxsb != NULL, _TSA("sqlxsb"));
 
 	// load version 7 specific
 	if (HIWORD(m_nSBDLLVersionLoaded) >= 7)
 	{
-		this->sqlcch = (sqlcch_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlcch");	SALibraryFuncionAssert(this->sqlcch != NULL, _TSA("sqlcch"));
-		this->sqldch = (sqldch_t)::GetProcAddress((HMODULE)m_hLibrary, "sqldch");	SALibraryFuncionAssert(this->sqldch != NULL, _TSA("sqldch"));
-		this->sqlopc = (sqlopc_t)::GetProcAddress((HMODULE)m_hLibrary, "sqlopc");	SALibraryFuncionAssert(this->sqlopc != NULL, _TSA("sqlopc"));
+		this->sqlcch = (sqlcch_t)SALoadLibraryFunction(m_hLibrary, "sqlcch");	SALibraryFuncionAssert(this->sqlcch != NULL, _TSA("sqlcch"));
+		this->sqldch = (sqldch_t)SALoadLibraryFunction(m_hLibrary, "sqldch");	SALibraryFuncionAssert(this->sqldch != NULL, _TSA("sqldch"));
+		this->sqlopc = (sqlopc_t)SALoadLibraryFunction(m_hLibrary, "sqlopc");	SALibraryFuncionAssert(this->sqlopc != NULL, _TSA("sqlopc"));
 	}
 }
 
@@ -176,7 +209,7 @@ bool sbAPI::CanBeLoadedSB7()
 }
 
 /*virtual */
-void sbAPI::InitializeClient(const SAOptions *pOptions)
+void sbAPI::InitializeClient(const SAOptions* pOptions)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
@@ -187,37 +220,29 @@ void sbAPI::InitializeClient(const SAOptions *pOptions)
 		if (sLibsList.IsEmpty())
 			sLibsList = g_sSBDLLNames;
 
-		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName);
+		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY);
 		if (!m_hLibrary)
 			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
-		long nVersion;
+#ifdef SQLAPI_WINDOWS
 		try
 		{
-			nVersion = ::SAGetFileVersionFromString(sLibName);
-
-			if (HIWORD(nVersion) >= 6)
-			{
-				m_nSBDLLVersionLoaded = nVersion;
-				LoadAPI();
-			}
-			else
-				throw SAException(SA_Library_Error, SA_Library_Error_ClienVersionOld, -1, IDS_CLIENT_VERSION_OLD, HIWORD(nVersion), LOWORD(nVersion));
-
-			this->sqlini((SQLTPFP)(0));
+			m_nSBDLLVersionLoaded = ::SAGetFileVersionFromString(sLibName);
 		}
-		catch (SAException &)
+		catch (SAException&)
 		{
-			// clean up
-			::FreeLibrary((HMODULE)m_hLibrary);
-			m_hLibrary = NULL;
-			throw;
+			// DO NOTHING
 		}
+#endif
+
+		LoadAPI();
+
+		this->sqlini((SQLTPFP)(0));
 	}
 }
 
 /*virtual */
-void sbAPI::UnInitializeClient(const SAPI *pSAPI)
+void sbAPI::UnInitializeClient(const SAPI* pSAPI)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
@@ -225,10 +250,185 @@ void sbAPI::UnInitializeClient(const SAPI *pSAPI)
 		return;
 
 	this->sqldon();
-
 	m_nSBDLLVersionLoaded = 0;
+
 	ResetAPI();
 
-	::FreeLibrary((HMODULE)m_hLibrary);
+	if (m_hLibrary && m_hLibrary != SQLAPI_STATIC_LIB_HANDLE)
+	{
+		SAFreeLibrary(m_hLibrary);
+		m_hLibrary = NULL;
+	}
+}
+
+sbAPI::sbAPI()
+{
 	m_hLibrary = NULL;
+
+	ResetAPI();
+}
+
+/*virtual */
+long sbAPI::GetClientVersion() const
+{
+	return m_nSBDLLVersionLoaded;
+}
+
+/*virtual */
+void sbAPI::ResetAPI()
+{
+	this->sqlarf = NULL;
+	this->sqlbbr = NULL;
+	this->sqlbdb = NULL;
+	this->sqlbef = NULL;
+	this->sqlber = NULL;
+	this->sqlbkp = NULL;
+	this->sqlbld = NULL;
+	this->sqlblf = NULL;
+	this->sqlblk = NULL;
+	this->sqlbln = NULL;
+	this->sqlbna = NULL;
+	this->sqlbnd = NULL;
+	this->sqlbnn = NULL;
+	this->sqlbnu = NULL;
+	this->sqlbss = NULL;
+	this->sqlcan = NULL;
+	this->sqlcbv = NULL;
+	this->sqlcdr = NULL;
+	this->sqlcex = NULL;
+	this->sqlclf = NULL;
+	this->sqlcmt = NULL;
+	this->sqlcnc = NULL;
+	this->sqlcnr = NULL;
+	this->sqlcom = NULL;
+	this->sqlcon = NULL;
+	this->sqlcpy = NULL;
+	this->sqlcre = NULL;
+	this->sqlcrf = NULL;
+	this->sqlcrs = NULL;
+	this->sqlcsv = NULL;
+	this->sqlcty = NULL;
+	this->sqldbn = NULL;
+	this->sqlded = NULL;
+	this->sqldel = NULL;
+	this->sqldes = NULL;
+	this->sqldid = NULL;
+	this->sqldii = NULL;
+	this->sqldin = NULL;
+	this->sqldir = NULL;
+	this->sqldis = NULL;
+	this->sqldon = NULL;
+	this->sqldox = NULL;
+	this->sqldrc = NULL;
+	this->sqldro = NULL;
+	this->sqldrr = NULL;
+	this->sqldrs = NULL;
+	this->sqldsc = NULL;
+	this->sqldst = NULL;
+	this->sqldsv = NULL;
+	this->sqlebk = NULL;
+	this->sqlefb = NULL;
+	this->sqlelo = NULL;
+	this->sqlenr = NULL;
+	this->sqlepo = NULL;
+	this->sqlerf = NULL;
+	this->sqlerr = NULL;
+	this->sqlers = NULL;
+	this->sqletx = NULL;
+	this->sqlexe = NULL;
+	this->sqlexp = NULL;
+	this->sqlfbk = NULL;
+	this->sqlfer = NULL;
+	this->sqlfet = NULL;
+	this->sqlfgt = NULL;
+	this->sqlfpt = NULL;
+	this->sqlfqn = NULL;
+	this->sqlgbi = NULL;
+	this->sqlgdi = NULL;
+	this->sqlget = NULL;
+	this->sqlgfi = NULL;
+	this->sqlgls = NULL;
+	this->sqlgnl = NULL;
+	this->sqlgnr = NULL;
+	this->sqlgsi = NULL;
+	this->sqlidb = NULL;
+	this->sqlims = NULL;
+	this->sqlind = NULL;
+	this->sqlini = NULL;
+	this->sqlins = NULL;
+	this->sqllab = NULL;
+	this->sqlldp = NULL;
+	this->sqllsk = NULL;
+	this->sqlmcl = NULL;
+	this->sqlmdl = NULL;
+	this->sqlmop = NULL;
+	this->sqlmrd = NULL;
+	this->sqlmsk = NULL;
+	this->sqlmwr = NULL;
+	this->sqlnbv = NULL;
+	this->sqlnii = NULL;
+	this->sqlnrr = NULL;
+	this->sqlnsi = NULL;
+	this->sqloms = NULL;
+	this->sqlprs = NULL;
+	this->sqlrbf = NULL;
+	this->sqlrbk = NULL;
+	this->sqlrcd = NULL;
+	this->sqlrdb = NULL;
+	this->sqlrdc = NULL;
+	this->sqlrel = NULL;
+	this->sqlres = NULL;
+	this->sqlret = NULL;
+	this->sqlrlf = NULL;
+	this->sqlrlo = NULL;
+	this->sqlrof = NULL;
+	this->sqlrow = NULL;
+	this->sqlrrd = NULL;
+	this->sqlrrs = NULL;
+	this->sqlrsi = NULL;
+	this->sqlrss = NULL;
+	this->sqlsab = NULL;
+	this->sqlsap = NULL;
+	this->sqlscl = NULL;
+	this->sqlscn = NULL;
+	this->sqlscp = NULL;
+	this->sqlsdn = NULL;
+	this->sqlsds = NULL;
+	this->sqlsdx = NULL;
+	this->sqlset = NULL;
+	this->sqlsil = NULL;
+	this->sqlslp = NULL;
+	this->sqlspr = NULL;
+	this->sqlsrf = NULL;
+	this->sqlsrs = NULL;
+	this->sqlssb = NULL;
+	this->sqlsss = NULL;
+	this->sqlsta = NULL;
+	this->sqlstm = NULL;
+	this->sqlsto = NULL;
+	this->sqlstr = NULL;
+	this->sqlsxt = NULL;
+	this->sqlsys = NULL;
+	this->sqltec = NULL;
+	this->sqltem = NULL;
+	this->sqltio = NULL;
+	this->sqlunl = NULL;
+	this->sqlurs = NULL;
+	this->sqlwdc = NULL;
+	this->sqlwlo = NULL;
+	this->sqlxad = NULL;
+	this->sqlxcn = NULL;
+	this->sqlxda = NULL;
+	this->sqlxdp = NULL;
+	this->sqlxdv = NULL;
+	this->sqlxer = NULL;
+	this->sqlxml = NULL;
+	this->sqlxnp = NULL;
+	this->sqlxpd = NULL;
+	this->sqlxsb = NULL;
+
+	// free version 7 specific
+	this->sqlcch = NULL;
+	this->sqldch = NULL;
+	this->sqlopc = NULL;
 }

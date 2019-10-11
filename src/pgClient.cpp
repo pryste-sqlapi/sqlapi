@@ -8,10 +8,10 @@
 
 #include "pgType.h" // Result of the "cat include/catalog/pg_type.h | grep '#define'"
 
-class IpgCursor;
-
 #define VAL(CH)			((CH) - '0')
 #define DIG(VAL)		((VAL) + '0')
+
+class IpgCursor;
 
 //////////////////////////////////////////////////////////////////////
 // IpgConnection Class
@@ -327,363 +327,6 @@ static SAPI g_pgAPI;
 SAPI *IpgClient::QueryGlobalAPI(SAOptions * pOptions)
 {
 	return &g_pgAPI;
-}
-
-//////////////////////////////////////////////////////////////////////
-// pgAPI Class
-//////////////////////////////////////////////////////////////////////
-pgAPI::pgAPI()
-{
-	m_hLibrary = NULL;
-
-	ResetAPI();
-}
-
-/*virtual */
-long pgAPI::GetClientVersion() const
-{
-	return m_nDLLVersionLoaded;
-}
-
-void pgAPI::Check(PGresult *res)
-{
-	Check(SAString(), res);
-}
-
-void pgAPI::Check(const SAString& sCommandText, PGresult *res)
-{
-	int nErr = this->PQresultStatus(res);
-
-	if (!(nErr == PGRES_COMMAND_OK || nErr == PGRES_TUPLES_OK ||
-		nErr == PGRES_SINGLE_TUPLE || nErr == PGRES_NONFATAL_ERROR))
-	{
-		SAString sMsg, sCod(_TSA("???"));
-		if (res)
-		{
-#ifdef SA_UNICODE_WITH_UTF8
-			sMsg.SetUTF8Chars(this->PQresultErrorMessage(res));
-			if (NULL != this->PQresultErrorField)
-				sCod.SetUTF8Chars(this->PQresultErrorField(res, PG_DIAG_SQLSTATE));
-#else
-			sMsg = SAString(this->PQresultErrorMessage(res));
-			if (NULL != this->PQresultErrorField)
-				sCod = SAString(this->PQresultErrorField(res, PG_DIAG_SQLSTATE));
-#endif
-		}
-		else
-			sMsg.Format(_TSA("Unknown error(%d) occurred"), nErr);
-
-		throw SAException(SA_DBMS_API_Error, nErr, sCommandText, -1, _TSA("%") SA_FMT_STR _TSA(" %") SA_FMT_STR,
-			(const SAChar*)sCod, (const SAChar*)sMsg);
-	}
-}
-
-void pgAPI::LoadStaticAPI()
-{
-#ifdef SA_STATIC_PGSQL
-	this->PQconnectStart = ::PQconnectStart;
-	this->PQconnectPoll = ::PQconnectPoll;
-	this->PQconnectdb = ::PQconnectdb;
-	this->PQsetdbLogin = ::PQsetdbLogin;
-	this->PQfinish = ::PQfinish;
-	this->PQconndefaults = ::PQconndefaults;
-	this->PQconninfoFree = ::PQconninfoFree;
-	this->PQresetStart = ::PQresetStart;
-	this->PQresetPoll = ::PQresetPoll;
-	this->PQreset = ::PQreset;
-	this->PQrequestCancel = ::PQrequestCancel;
-	this->PQgetCancel = ::PQgetCancel;
-	this->PQfreeCancel = ::PQfreeCancel;
-	this->PQcancel = ::PQcancel;
-	this->PQserverVersion = ::PQserverVersion;
-	this->PQdb = ::PQdb;
-	this->PQuser = ::PQuser;
-	this->PQpass = ::PQpass;
-	this->PQhost = ::PQhost;
-	this->PQport = ::PQport;
-	this->PQtty = ::PQtty;
-	this->PQoptions = ::PQoptions;
-	this->PQstatus = ::PQstatus;
-	this->PQerrorMessage = ::PQerrorMessage;
-	this->PQsocket = ::PQsocket;
-	this->PQbackendPID = ::PQbackendPID;
-	this->PQclientEncoding = ::PQclientEncoding;
-	this->PQsetClientEncoding = ::PQsetClientEncoding;
-#ifdef USE_SSL
-	this->PQgetssl = ::PQgetssl;
-#endif
-	this->PQtrace = ::PQtrace;
-	this->PQuntrace = ::PQuntrace;
-	this->PQsetNoticeProcessor = ::PQsetNoticeProcessor;
-	this->PQexec = ::PQexec;
-	this->PQnotifies = ::PQnotifies;
-	this->PQsendQuery = ::PQsendQuery;
-	this->PQgetResult = ::PQgetResult;
-	this->PQisBusy = ::PQisBusy;
-	this->PQconsumeInput = ::PQconsumeInput;
-	this->PQgetline = ::PQgetline;
-	this->PQputline = ::PQputline;
-	this->PQgetlineAsync = ::PQgetlineAsync;
-	this->PQputnbytes = ::PQputnbytes;
-	this->PQendcopy = ::PQendcopy;
-	this->PQsetnonblocking = ::PQsetnonblocking;
-	this->PQisnonblocking = ::PQisnonblocking;
-	this->PQflush = ::PQflush;
-	this->PQfn = ::PQfn;
-	this->PQresultStatus = ::PQresultStatus;
-	this->PQresStatus = ::PQresStatus;
-	this->PQresultErrorMessage = ::PQresultErrorMessage;
-	this->PQntuples = ::PQntuples;
-	this->PQnfields = ::PQnfields;
-	this->PQbinaryTuples = ::PQbinaryTuples;
-	this->PQfname = ::PQfname;
-	this->PQfnumber = ::PQfnumber;
-	this->PQfformat = ::PQfformat;
-	this->PQftype = ::PQftype;
-	this->PQfsize = ::PQfsize;
-	this->PQfmod = ::PQfmod;
-	this->PQcmdStatus = ::PQcmdStatus;
-	this->PQoidStatus = ::PQoidStatus;
-	this->PQoidValue = ::PQoidValue;
-	this->PQcmdTuples = ::PQcmdTuples;
-	this->PQgetvalue = ::PQgetvalue;
-	this->PQgetlength = ::PQgetlength;
-	this->PQgetisnull = ::PQgetisnull;
-	this->PQclear = ::PQclear;
-	this->PQmakeEmptyPGresult = ::PQmakeEmptyPGresult;
-	this->PQprint = ::PQprint;
-	this->PQdisplayTuples = ::PQdisplayTuples;
-	this->PQprintTuples = ::PQprintTuples;
-	this->lo_open = ::lo_open;
-	this->lo_close = ::lo_close;
-	this->lo_read = ::lo_read;
-	this->lo_write = ::lo_write;
-	this->lo_lseek = ::lo_lseek;
-	this->lo_creat = ::lo_creat;
-	this->lo_tell = ::lo_tell;
-	this->lo_unlink = ::lo_unlink;
-	this->lo_import = ::lo_import;
-	this->lo_export = ::lo_export;
-	this->PQmblen = ::PQmblen;
-	this->PQenv2encoding = ::PQenv2encoding;
-
-	// new 3.7.12
-	this->PQsetErrorVerbosity = ::PQsetErrorVerbosity;
-	this->PQresultErrorField = ::PQresultErrorField;
-
-	//escape
-	this->PQescapeStringConn = ::PQescapeStringConn;
-	this->PQescapeByteaConn = ::PQescapeByteaConn;
-	this->PQunescapeBytea = ::PQunescapeBytea;
-
-	// These forms are deprecated!
-	this->PQescapeString = ::PQescapeString;
-	this->PQescapeBytea = ::PQescapeBytea;
-
-	this->PQfreemem = ::PQfreemem;
-
-	this->PQputCopyData = ::PQputCopyData;
-	this->PQputCopyEnd = ::PQputCopyEnd;
-	this->PQgetCopyData = ::PQgetCopyData;
-
-	this->PQping = ::PQping;
-	this->PQpingParams = ::PQpingParams;
-
-	this->pg_encoding_to_char = ::pg_encoding_to_char;
-#else
-	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
-#endif // SA_STATIC_PGSQL
-}
-
-void pgAPI::InitEnv(const SAConnection* /*pCon*/)
-{
-}
-
-void pgAPI::UnInitEnv()
-{
-}
-
-void pgAPI::ResetAPI()
-{
-	m_nDLLVersionLoaded = 0l;
-
-	this->PQconnectStart = NULL;
-	this->PQconnectPoll = NULL;
-	this->PQconnectdb = NULL;
-	this->PQsetdbLogin = NULL;
-	this->PQfinish = NULL;
-	this->PQconndefaults = NULL;
-	this->PQconninfoFree = NULL;
-	this->PQresetStart = NULL;
-	this->PQresetPoll = NULL;
-	this->PQreset = NULL;
-	this->PQrequestCancel = NULL;
-	this->PQgetCancel = NULL;
-	this->PQfreeCancel = NULL;
-	this->PQcancel = NULL;
-	this->PQserverVersion = NULL;
-	this->PQdb = NULL;
-	this->PQuser = NULL;
-	this->PQpass = NULL;
-	this->PQhost = NULL;
-	this->PQport = NULL;
-	this->PQtty = NULL;
-	this->PQoptions = NULL;
-	this->PQstatus = NULL;
-	this->PQerrorMessage = NULL;
-	this->PQsocket = NULL;
-	this->PQbackendPID = NULL;
-	this->PQclientEncoding = NULL;
-	this->PQsetClientEncoding = NULL;
-#ifdef USE_SSL
-	this->PQgetssl = NULL;
-#endif
-	this->PQtrace = NULL;
-	this->PQuntrace = NULL;
-	this->PQsetNoticeProcessor = NULL;
-	this->PQexec = NULL;
-	this->PQnotifies = NULL;
-	this->PQsendQuery = NULL;
-	this->PQgetResult = NULL;
-	this->PQisBusy = NULL;
-	this->PQconsumeInput = NULL;
-	this->PQgetline = NULL;
-	this->PQputline = NULL;
-	this->PQgetlineAsync = NULL;
-	this->PQputnbytes = NULL;
-	this->PQendcopy = NULL;
-	this->PQsetnonblocking = NULL;
-	this->PQisnonblocking = NULL;
-	this->PQflush = NULL;
-	this->PQfn = NULL;
-	this->PQresultStatus = NULL;
-	this->PQresStatus = NULL;
-	this->PQresultErrorMessage = NULL;
-	this->PQntuples = NULL;
-	this->PQnfields = NULL;
-	this->PQbinaryTuples = NULL;
-	this->PQfname = NULL;
-	this->PQfnumber = NULL;
-	this->PQfformat = NULL;
-	this->PQftype = NULL;
-	this->PQfsize = NULL;
-	this->PQfmod = NULL;
-	this->PQcmdStatus = NULL;
-	this->PQoidStatus = NULL;
-	this->PQoidValue = NULL;
-	this->PQcmdTuples = NULL;
-	this->PQgetvalue = NULL;
-	this->PQgetlength = NULL;
-	this->PQgetisnull = NULL;
-	this->PQclear = NULL;
-	this->PQmakeEmptyPGresult = NULL;
-	this->PQprint = NULL;
-	this->PQdisplayTuples = NULL;
-	this->PQprintTuples = NULL;
-	this->lo_open = NULL;
-	this->lo_close = NULL;
-	this->lo_read = NULL;
-	this->lo_write = NULL;
-	this->lo_lseek = NULL;
-	this->lo_creat = NULL;
-	this->lo_tell = NULL;
-	this->lo_unlink = NULL;
-	this->lo_import = NULL;
-	this->lo_export = NULL;
-	this->PQmblen = NULL;
-	this->PQenv2encoding = NULL;
-
-	// new
-	this->PQsetErrorVerbosity = NULL;
-	this->PQresultErrorField = NULL;
-
-	//escape
-	this->PQescapeStringConn = NULL;
-	this->PQescapeByteaConn = NULL;
-	this->PQunescapeBytea = NULL;
-
-	// These forms are deprecated
-	this->PQescapeString = NULL;
-	this->PQescapeBytea = NULL;
-
-	this->PQfreemem = NULL;
-
-	this->PQputCopyData = NULL;
-	this->PQputCopyEnd = NULL;
-	this->PQgetCopyData = NULL;
-
-	this->PQping = NULL;
-	this->PQpingParams = NULL;
-
-	this->pg_encoding_to_char = NULL;
-}
-
-/*virtual */
-ISAConnection *pgAPI::NewConnection(SAConnection *pConnection)
-{
-	return new IpgConnection(pConnection);
-}
-
-void* pgAPI::string2byte(const char* szInputText, size_t &nOutBufLen)
-{
-	if (NULL != this->PQunescapeBytea)
-	{
-		const unsigned char *szFrom = (const unsigned char*)szInputText;
-		unsigned char *rval = this->PQunescapeBytea(szFrom, &nOutBufLen);
-		return rval;
-	}
-
-	char *tp = (char*)szInputText;
-
-	for (nOutBufLen = 0; *tp != '\0'; nOutBufLen++)
-	{
-		if (*tp++ == '\\')
-		{
-			if (*tp == '\\')
-				tp++;
-			else if (!isdigit((unsigned char)*tp++)
-				|| !isdigit((unsigned char)*tp++)
-				|| !isdigit((unsigned char)*tp++))
-				throw SAException(SA_Library_Error, -1, -1, _TSA("Bad input string for type bytea"));
-		}
-	}
-
-	tp = (char*)szInputText;
-	void *result = sa_malloc(nOutBufLen);
-	char *rp = (char*)result;
-	int byte;
-
-	while (*tp != '\0')
-	{
-		if (*tp != '\\' || *++tp == '\\')
-			*rp++ = *tp++;
-		else
-		{
-			byte = VAL(*tp++);
-			byte <<= 3;
-			byte += VAL(*tp++);
-			byte <<= 3;
-			*rp++ = (char)(byte + VAL(*tp++));
-		}
-	}
-
-	return result;
-}
-
-//////////////////////////////////////////////////////////////////////
-// pgConnectionHandles Class
-//////////////////////////////////////////////////////////////////////
-pgConnectionHandles::pgConnectionHandles()
-{
-	conn = NULL;
-}
-
-//////////////////////////////////////////////////////////////////////
-// pgCommandHandles Class
-//////////////////////////////////////////////////////////////////////
-pgCommandHandles::pgCommandHandles()
-{
-	res = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -1085,6 +728,23 @@ void IpgConnection::CnvtInternalToCursor(
 	const void * /*pInternal*/)
 {
 	assert(false);
+}
+
+/*static */
+void IpgConnection::CnvtInternalToNumeric(
+	SANumeric& numeric,
+	const char* sValue)
+{
+	numeric = SAString(sValue);
+}
+
+/*virtual */
+void IpgConnection::CnvtInternalToNumeric(
+	SANumeric&/*numeric*/,
+	const void* /*pInternal*/,
+	int/* nInternalSize*/)
+{
+	assert(false);	// we do not use ISA... convertors
 }
 
 /*virtual */
@@ -1878,7 +1538,6 @@ SAString IpgConnection::EscapeString(const char* szString)
 
 	return sReturn;
 }
-
 
 char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 {
@@ -2878,27 +2537,11 @@ void IpgCursor::OnTransactionClosed(void * /*pAddlData*/)
 }
 
 //////////////////////////////////////////////////////////////////////
-// PostgreSQL globals
+// pgAPI Class
 //////////////////////////////////////////////////////////////////////
 
-ISAConnection *newIpgConnection(SAConnection *pSAConnection)
-{
-	return new IpgConnection(pSAConnection);
-}
-
-/*static */
-void IpgConnection::CnvtInternalToNumeric(
-	SANumeric &numeric,
-	const char *sValue)
-{
-	numeric = SAString(sValue);
-}
-
 /*virtual */
-void IpgConnection::CnvtInternalToNumeric(
-	SANumeric &/*numeric*/,
-	const void * /*pInternal*/,
-	int/* nInternalSize*/)
+ISAConnection* pgAPI::NewConnection(SAConnection* pConnection)
 {
-	assert(false);	// we do not use ISA... convertors
+	return new IpgConnection(pConnection);
 }

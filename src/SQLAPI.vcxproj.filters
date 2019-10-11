@@ -31,21 +31,6 @@
     <ClCompile Include="ssOleDbClient.cpp" />
     <ClCompile Include="sybAPI.cpp" />
     <ClCompile Include="sybClient.cpp" />
-    <ClCompile Include="ssNcliAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
-    <ClCompile Include="sybAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
-    <ClCompile Include="sl3API_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
-    <ClCompile Include="sbAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
-    <ClCompile Include="pgAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
     <ClCompile Include="cubeSqlAPI.cpp" />
     <ClCompile Include="cubeSqlClient.cpp" />
     <ClCompile Include="osdep.cpp" />
@@ -53,9 +38,6 @@
     <ClCompile Include="SAString.cpp" />
     <ClCompile Include="SADateTime.cpp" />
     <ClCompile Include="oraAPI.cpp" />
-    <ClCompile Include="oraAPI_linux.cpp">
-      <Filter>linux</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="asaClient.h" />
@@ -489,10 +471,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Filter Include="linux">
-      <UniqueIdentifier>{f110285b-d08c-4864-a449-e1d320944a5e}</UniqueIdentifier>
-      <Extensions>*_linux.cpp</Extensions>
-    </Filter>
     <Filter Include="include">
       <UniqueIdentifier>{e96ac230-9008-4e7b-b520-147e58ae8c1d}</UniqueIdentifier>
       <Extensions>..\include\*.h</Extensions>

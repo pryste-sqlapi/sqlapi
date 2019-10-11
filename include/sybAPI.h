@@ -626,6 +626,13 @@ public:
 	CS_RETCODE Check(CS_RETCODE rcd) const;
 	CS_RETCODE Convert(CS_DATAFMT *srcfmt, CS_BYTE *srcdata, CS_DATAFMT *destfmt, CS_BYTE *destdata, CS_INT *outlen);
 	SAString ConvertToString(CS_INT srctype, CS_BYTE *src, CS_INT srclen);
+
+	// last API pointer used for the error checking
+	static sybAPI* pLastAPI;
+
+	static SASybErrInfo* getSybErrInfo(const sybAPI* pAPI, CS_CONTEXT* context, CS_CONNECTION* connection);
+	static CS_RETCODE CS_PUBLIC DefaultClientMsg_cb(CS_CONTEXT* context, CS_CONNECTION* connection, CS_CLIENTMSG* message);
+	static CS_RETCODE CS_PUBLIC sybAPI::DefaultServerMsg_cb(CS_CONTEXT* context, CS_CONNECTION* connection, CS_SERVERMSG* message);
 };
 
 class SQLAPI_API sybConnectionHandles : public saConnectionHandles

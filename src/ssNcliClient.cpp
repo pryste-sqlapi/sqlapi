@@ -31,16 +31,6 @@
 #define SQL_PC_OFF 0L
 #endif
 
-SAString& SQLWCHAR2String(SAString& dst, const SQLWCHAR* szSrc, size_t nSrcLen = SIZE_MAX)
-{
-#ifdef SQLAPI_WINDOWS
-    dst = SAString(szSrc, SIZE_MAX == nSrcLen ? wcslen(szSrc) : nSrcLen);
-#else // !SQLAPI_WINDOWS
-    dst.SetUTF16Chars(szSrc, nSrcLen);
-#endif
-    return dst;
-}
-
 class CLILongBindInfo
 {
 public:
@@ -50,6 +40,7 @@ public:
     int paramIndex;
     SAParam* pParam;
 };
+
 //////////////////////////////////////////////////////////////////////
 // IssNCliConnection Class
 //////////////////////////////////////////////////////////////////////
@@ -256,7 +247,7 @@ long IssNCliConnection::GetClientVersion() const
         szInfoValue[cbInfoValue / sizeof(SQLWCHAR)] = 0;
 
         SAString sInfo;
-        SQLWCHAR2String(sInfo, szInfoValue);
+        ssNCliAPI::SQLWCHAR2String(sInfo, szInfoValue);
 
         SAChar *sPoint;
         short nMajor = (short)sa_tcstol(sInfo, &sPoint, 10);
@@ -281,7 +272,7 @@ long IssNCliConnection::GetServerVersion() const
     szInfoValue[cbInfoValue / sizeof(SQLWCHAR)] = 0;
 
     SAString sInfo;
-    SQLWCHAR2String(sInfo, szInfoValue);
+	ssNCliAPI::SQLWCHAR2String(sInfo, szInfoValue);
 
     SAChar *sPoint;
     short nMajor = (short)sa_tcstol(sInfo, &sPoint, 10);
@@ -303,12 +294,12 @@ SAString IssNCliConnection::GetServerVersionString() const
     szInfoValue[cbInfoValue / sizeof(SQLWCHAR)] = 0;
 
     SAString s, s2;
-    SQLWCHAR2String(s, szInfoValue);
+	ssNCliAPI::SQLWCHAR2String(s, szInfoValue);
     s += _TSA(" Release ");
 
     DBAPI().SQLGetInfoW(m_handles.m_hdbc, SQL_DBMS_VER, szInfoValue, sizeof(szInfoValue), &cbInfoValue);
     szInfoValue[cbInfoValue / sizeof(SQLWCHAR)] = 0;
-    s += SQLWCHAR2String(s2, szInfoValue);
+    s += ssNCliAPI::SQLWCHAR2String(s2, szInfoValue);
 
     return s;
 }
@@ -472,7 +463,7 @@ void IssNCliConnection::Connect(
         if (StringLength2 > 0)
         {
             OutConnectionString[StringLength2] = '\0';
-            m_pSAConnection->setOption(_TSA("DSN")) = SQLWCHAR2String(sOption, OutConnectionString);
+            m_pSAConnection->setOption(_TSA("DSN")) = ssNCliAPI::SQLWCHAR2String(sOption, OutConnectionString);
         }
 
         if ((GetServerVersion() >> 16) >= 10 && (GetClientVersion() >> 16) >= 10)
@@ -1908,7 +1899,7 @@ void IssNCliCursor::DescribeFields(
             &DecimalDigits,
             &Nullable), SQL_HANDLE_STMT, m_handles.m_hstmt);
 
-        SQLWCHAR2String(sColName, szColName, nColLen);
+		ssNCliAPI::SQLWCHAR2String(sColName, szColName, nColLen);
 
         (m_pCommand->*fn)(
             sColName,
@@ -2812,178 +2803,6 @@ SAPI *globalIssNCliAPI()
 //////////////////////////////////////////////////////////////////////
 // ssNCliAPI Class
 //////////////////////////////////////////////////////////////////////
-
-ssNCliAPI::ssNCliAPI()
-{
-	m_hLibrary = NULL;
-	m_hevn = SQL_NULL_HENV;
-
-	ResetAPI();
-}
-
-/*virtual */
-long ssNCliAPI::GetClientVersion() const
-{
-	return m_nDLLVersionLoaded;
-}
-
-#define SA_MAX_MESSAGE_LENGTH	4096
-
-void ssNCliAPI::Check(
-	SQLRETURN return_code,
-	SQLSMALLINT HandleType,
-	SQLHANDLE Handle)
-{
-	Check(SAString(), return_code, HandleType, Handle);
-}
-
-void ssNCliAPI::Check(
-	const SAString &sCommandText,
-	SQLRETURN return_code,
-	SQLSMALLINT HandleType,
-	SQLHANDLE Handle)
-{
-	if (return_code == SQL_SUCCESS)
-		return;
-
-	if (return_code == SQL_SUCCESS_WITH_INFO)
-		return;
-
-	SQLWCHAR Sqlstate[5 + 1];
-	SQLINTEGER NativeError = SQLINTEGER(0), NativeError2;
-	SQLWCHAR szMsg[SA_MAX_MESSAGE_LENGTH + 1];
-	SAString sMsg, s;
-	SQLSMALLINT TextLength;
-
-	SQLSMALLINT i = SQLSMALLINT(1);
-	SQLRETURN rc;
-	SAException* pNested = NULL;
-
-	do
-	{
-		Sqlstate[0] = '\0';
-		szMsg[0] = '\0';
-
-		rc = this->SQLGetDiagRecW(HandleType, Handle,
-			i++, Sqlstate, &NativeError2,
-			szMsg, SA_MAX_MESSAGE_LENGTH, &TextLength);
-
-		if (SQL_SUCCESS == rc || SQL_SUCCESS_WITH_INFO == rc)
-		{
-			if (sMsg.GetLength() > 0)
-				pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
-
-			NativeError = NativeError2;
-
-			sMsg = SQLWCHAR2String(s, Sqlstate);
-			sMsg += _TSA(" ");
-			sMsg += SQLWCHAR2String(s, szMsg);
-		}
-	} while (SQL_SUCCESS == rc);
-
-
-	if (SQL_SUCCESS != rc &&
-		SQL_SUCCESS_WITH_INFO != rc &&
-		SQL_NO_DATA != rc)
-	{
-		if (!sMsg.IsEmpty())
-			sMsg += _TSA("\n");
-		if (!NativeError)
-			NativeError = return_code;
-		sMsg += _TSA("rc != SQL_SUCCESS");
-	}
-
-	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
-}
-
-void ssNCliAPI::ResetAPI()
-{
-	this->osDriver = false;
-
-	m_nDLLVersionLoaded = 0l;
-
-	this->SQLAllocHandle = NULL;
-	this->SQLBindCol = NULL;
-	this->SQLBindParameter = NULL;
-	this->SQLBrowseConnectW = NULL;
-	this->SQLBulkOperations = NULL;
-	this->SQLCancel = NULL;
-	this->SQLCloseCursor = NULL;
-	this->SQLColAttributeW = NULL;
-	this->SQLColumnPrivilegesW = NULL;
-	this->SQLColumnsW = NULL;
-	this->SQLConnectW = NULL;
-	this->SQLCopyDesc = NULL;
-	this->SQLDescribeColW = NULL;
-	this->SQLDescribeParam = NULL;
-	this->SQLDisconnect = NULL;
-	this->SQLDriverConnectW = NULL;
-	this->SQLEndTran = NULL;
-	this->SQLExecDirectW = NULL;
-	this->SQLExecute = NULL;
-	this->SQLExtendedFetch = NULL;
-	this->SQLFetch = NULL;
-	this->SQLFetchScroll = NULL;
-	this->SQLForeignKeysW = NULL;
-	this->SQLFreeHandle = NULL;
-	this->SQLFreeStmt = NULL;
-	this->SQLGetConnectAttrW = NULL;
-	this->SQLGetConnectOptionW = NULL;
-	this->SQLGetCursorNameW = NULL;
-	this->SQLGetData = NULL;
-	this->SQLGetDescFieldW = NULL;
-	this->SQLGetDescRecW = NULL;
-	this->SQLGetDiagFieldW = NULL;
-	this->SQLGetDiagRecW = NULL;
-	this->SQLGetEnvAttr = NULL;
-	this->SQLGetFunctions = NULL;
-	this->SQLGetInfoW = NULL;
-	this->SQLGetStmtAttrW = NULL;
-	this->SQLGetTypeInfoW = NULL;
-	this->SQLMoreResults = NULL;
-	this->SQLNativeSqlW = NULL;
-	this->SQLNumParams = NULL;
-	this->SQLNumResultCols = NULL;
-	this->SQLParamData = NULL;
-	this->SQLParamOptions = NULL;
-	this->SQLPrepareW = NULL;
-	this->SQLPrimaryKeysW = NULL;
-	this->SQLProcedureColumnsW = NULL;
-	this->SQLProceduresW = NULL;
-	this->SQLPutData = NULL;
-	this->SQLRowCount = NULL;
-	this->SQLSetConnectAttrW = NULL;
-	this->SQLSetConnectOptionW = NULL;
-	this->SQLSetCursorNameW = NULL;
-	this->SQLSetDescFieldW = NULL;
-	this->SQLSetDescRec = NULL;
-	this->SQLSetEnvAttr = NULL;
-	this->SQLSetPos = NULL;
-	this->SQLSetScrollOptions = NULL;
-	this->SQLSetStmtAttrW = NULL;
-	this->SQLSpecialColumnsW = NULL;
-	this->SQLStatisticsW = NULL;
-	this->SQLTablePrivilegesW = NULL;
-	this->SQLTablesW = NULL;
-
-#ifdef SQLAPI_WINDOWS
-	this->OpenSqlFilestream = NULL;
-#endif
-}
-
-void ssNCliAPI::InitEnv()
-{
-	assert(!m_hevn);
-	Check(this->SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &m_hevn), SQL_HANDLE_ENV, m_hevn);
-	assert(m_hevn);
-}
-
-void ssNCliAPI::UnInitEnv()
-{
-	assert(m_hevn);
-	Check(this->SQLFreeHandle(SQL_HANDLE_ENV, m_hevn), SQL_HANDLE_ENV, m_hevn);
-	m_hevn = SQL_NULL_HENV;
-}
 
 /*virtual */
 ISAConnection *ssNCliAPI::NewConnection(SAConnection *pConnection)

@@ -510,16 +510,10 @@
     <ClCompile Include="asaClient.cpp" />
     <ClCompile Include="cubeSqlAPI.cpp" />
     <ClCompile Include="cubeSqlClient.cpp" />
-    <ClCompile Include="oraAPI_linux.cpp" />
     <ClCompile Include="osdep.cpp" />
-    <ClCompile Include="pgAPI_linux.cpp" />
     <ClCompile Include="SADateTime.cpp" />
     <ClCompile Include="SANumeric.cpp" />
     <ClCompile Include="SAString.cpp" />
-    <ClCompile Include="sbAPI_linux.cpp" />
-    <ClCompile Include="sl3API_linux.cpp" />
-    <ClCompile Include="ssNcliAPI_linux.cpp" />
-    <ClCompile Include="sybAPI_linux.cpp" />
     <ClCompile Include="utf16.c" />
     <ClCompile Include="utf8.c" />
     <ClCompile Include="db2API.cpp" />
