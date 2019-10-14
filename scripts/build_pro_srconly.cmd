@@ -34,5 +34,5 @@ rem call install_build.cmd
 set SUBVER=_src
 set SRCDIR=.\SQLAPI
 set DSTDIR=..\
-call create_archive.cmd
+call create_zip_archive.cmd
 

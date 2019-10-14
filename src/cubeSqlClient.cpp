@@ -179,51 +179,12 @@ void IcubeSqlConnection::Check(int nError)
 
 void IcubeSqlConnection::Check(const SAString &sCommandText, int nError)
 {
+	SACriticalSectionScope scope(&m_execMutex);
+
 	if (CUBESQL_NOERR == nError)
 		return;
 
-	SAString sMessage;
-	int nDbError = nError;
-	if (CUBESQL_ERR == nError)
-	{
-		SACriticalSectionScope scope(&m_execMutex);
-
-		if (NULL == m_handles.pDb)
-			throw SAException(SA_Library_Error, nError, -1, _TSA("Fatal error: m_handles.pDb => NULL"));
-
-		nDbError = DBAPI().cubesql_errcode(m_handles.pDb);
-		sMessage = (const char*)DBAPI().cubesql_errmsg(m_handles.pDb);
-	}
-	else if (CUBESQL_PARAMETER_ERROR == nError)
-	{
-		sMessage = _TSA("Parameter error(s)");
-	}
-	else if (CUBESQL_MEMORY_ERROR == nError)
-	{
-		sMessage = _TSA("Memory error(s)");
-	}
-	else if (CUBESQL_PROTOCOL_ERROR == nError)
-	{
-		sMessage = _TSA("Protocol error(s)");
-	}
-	else if (CUBESQL_ZLIB_ERROR == nError)
-	{
-		sMessage = _TSA("ZLIB error(s)");
-	}
-	else if (CUBESQL_SSL_ERROR == nError)
-	{
-		sMessage = _TSA("SSL error(s)");
-	}
-	else if (CUBESQL_SSL_CERT_ERROR == nError)
-	{
-		sMessage = _TSA("SSL sert error(s)");
-	}
-	else if (CUBESQL_SSL_DISABLED_ERROR == nError)
-	{
-		sMessage = _TSA("SSL disabled error(s)");
-	}
-
-	throw SAException(SA_DBMS_API_Error, nDbError, sCommandText, -1, sMessage);
+	DBAPI().Check(m_handles.pDb, sCommandText, nError);
 }
 
 IcubeSqlConnection* IcubeSqlCursor::getConnection()

@@ -127,6 +127,9 @@ protected:
 	void ResetAPI();
 	void LoadAPI();
 	void LoadStaticAPI();
+
+public:
+	void Check(csqldb* pDb, const SAString& sCommandText, int nError);
 };
 
 class SQLAPI_API cubeSqlConnectionHandles : public saConnectionHandles

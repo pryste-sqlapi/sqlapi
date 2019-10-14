@@ -278,3 +278,50 @@ void cubeSqlAPI::LoadStaticAPI()
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_CUBESQL
 }
+
+void cubeSqlAPI::Check(csqldb* pDb, const SAString& sCommandText, int nError)
+{
+	if (CUBESQL_NOERR == nError)
+		return;
+
+	SAString sMessage;
+	int nDbError = nError;
+	if (CUBESQL_ERR == nError)
+	{
+		if (NULL == pDb)
+			throw SAException(SA_Library_Error, nError, -1, _TSA("Fatal error: m_handles.pDb => NULL"));
+
+		nDbError = this->cubesql_errcode(pDb);
+		sMessage = (const char*)this->cubesql_errmsg(pDb);
+	}
+	else if (CUBESQL_PARAMETER_ERROR == nError)
+	{
+		sMessage = _TSA("Parameter error(s)");
+	}
+	else if (CUBESQL_MEMORY_ERROR == nError)
+	{
+		sMessage = _TSA("Memory error(s)");
+	}
+	else if (CUBESQL_PROTOCOL_ERROR == nError)
+	{
+		sMessage = _TSA("Protocol error(s)");
+	}
+	else if (CUBESQL_ZLIB_ERROR == nError)
+	{
+		sMessage = _TSA("ZLIB error(s)");
+	}
+	else if (CUBESQL_SSL_ERROR == nError)
+	{
+		sMessage = _TSA("SSL error(s)");
+	}
+	else if (CUBESQL_SSL_CERT_ERROR == nError)
+	{
+		sMessage = _TSA("SSL sert error(s)");
+	}
+	else if (CUBESQL_SSL_DISABLED_ERROR == nError)
+	{
+		sMessage = _TSA("SSL disabled error(s)");
+	}
+
+	throw SAException(SA_DBMS_API_Error, nDbError, sCommandText, -1, sMessage);
+}

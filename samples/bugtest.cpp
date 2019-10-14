@@ -235,6 +235,10 @@ SAConnection gcon;
 
 int main(int argc, char **argv)
 {
+	SADateTime value;
+
+	value = 1.0;
+
 	printf("Hello!\n");
 
 	SAPI api;
