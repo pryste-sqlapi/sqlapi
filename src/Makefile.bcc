@@ -72,7 +72,6 @@ SA_LIBC = cw32mti
 !ENDIF
 LIBS = $(LIBS) $(SA_LIBC)
 
-SA_API_SRC_SUFFIX=
 SA_INCLUDE_SUFFIX=_win
 
 SA_INCLUDES = -I../include -I$(BCCDIR)\Include

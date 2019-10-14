@@ -42,7 +42,6 @@ SA_LIBC = libcgcrtl.dylib libcgstl.dylib
 !ENDIF
 LIBS = $(LIBS) $(SA_LIBC)
 
-SA_API_SRC_SUFFIX=_linux
 SA_INCLUDE_SUFFIX=_linux
 
 SA_INCLUDES = -I../include

@@ -25,7 +25,6 @@ CPP = CC
 CC = cc
 LIBS =
 
-SA_API_SRC_SUFFIX=_linux
 SA_INCLUDE_SUFFIX=_linux
 
 SA_INCLUDES = -I../include
