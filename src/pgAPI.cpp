@@ -172,7 +172,7 @@ void pgAPI::InitializeClient(const SAOptions *pOptions)
 
 			// load LIBPQ library
 			m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY);
-			if (!(HMODULE)m_hLibrary)
+			if (!m_hLibrary)
 				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 			LoadAPI();

@@ -227,7 +227,7 @@ void sbAPI::InitializeClient(const SAOptions* pOptions)
 			sLibsList = g_sSBDLLNames;
 
 		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY);
-		if (!m_hLibrary)
+		if (NULL == m_hLibrary)
 			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINDOWS
