@@ -632,7 +632,7 @@ public:
 
 	static SASybErrInfo* getSybErrInfo(const sybAPI* pAPI, CS_CONTEXT* context, CS_CONNECTION* connection);
 	static CS_RETCODE CS_PUBLIC DefaultClientMsg_cb(CS_CONTEXT* context, CS_CONNECTION* connection, CS_CLIENTMSG* message);
-	static CS_RETCODE CS_PUBLIC sybAPI::DefaultServerMsg_cb(CS_CONTEXT* context, CS_CONNECTION* connection, CS_SERVERMSG* message);
+	static CS_RETCODE CS_PUBLIC DefaultServerMsg_cb(CS_CONTEXT* context, CS_CONNECTION* connection, CS_SERVERMSG* message);
 };
 
 class SQLAPI_API sybConnectionHandles : public saConnectionHandles
