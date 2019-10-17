@@ -194,7 +194,9 @@ void sbAPI::LoadAPI()
 	this->sqlxsb = (sqlxsb_t)SALoadLibraryFunction(m_hLibrary, "sqlxsb");	SALibraryFuncionAssert(this->sqlxsb != NULL, _TSA("sqlxsb"));
 
 	// load version 7 specific
+#ifdef SQLAPI_WINDOWS
 	if (HIWORD(m_nSBDLLVersionLoaded) >= 7)
+#endif
 	{
 		this->sqlcch = (sqlcch_t)SALoadLibraryFunction(m_hLibrary, "sqlcch");	SALibraryFuncionAssert(this->sqlcch != NULL, _TSA("sqlcch"));
 		this->sqldch = (sqldch_t)SALoadLibraryFunction(m_hLibrary, "sqldch");	SALibraryFuncionAssert(this->sqldch != NULL, _TSA("sqldch"));
@@ -205,7 +207,11 @@ void sbAPI::LoadAPI()
 // detects if version 7 or higher is available
 bool sbAPI::CanBeLoadedSB7()
 {
+#ifdef SQLAPI_WINDOWS
 	return (HIWORD(m_nSBDLLVersionLoaded) >= 7);
+#else
+	return true;
+#endif
 }
 
 /*virtual */
