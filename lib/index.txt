@@ -15,3 +15,6 @@ libsqlapidll.a  - dynamic release import library for MinGW
 libsqlapiddll.a - dynamic debug import library for MinGW
 libsqlapi.a	- static release library for MinGW
 libsqlapid.a	- static debug library for MinGW
+
+libsqlapi.so	- SQLAPI++ dynamic import library for GNU project C and C++ compiler (release)
+libsqlapi.a	- SQLAPI++ static library for GNU project C and C++ compiler (release)

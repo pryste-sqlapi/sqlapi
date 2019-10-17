@@ -1,4 +1,5 @@
 index.txt	- This file
+
 sqlapi.dll	- SQLAPI++ release library compiled with MSVC++
 sqlapid.dll	- SQLAPI++ debug library compiled with MSVC++
 sqlapid.pdb	- SQLAPI++ library MSVC++ debug database
@@ -17,3 +18,6 @@ libsqlapi.dll	- SQLAPI++ release library compiled with MinGW
 libsqlapid.dll	- SQLAPI++ debug library compiled with MinGW
 sqltestg.exe	- Simple test program (uses MinGW libsqlapi.dll)
 sqltestgs.exe	- Simple test statically linked program (with MinGW)
+
+sqltest		- simple test program (uses libsqlapi.so)
+sqltests	- simple test program (linked with SQLAPI++ static library)

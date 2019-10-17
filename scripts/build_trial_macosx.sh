@@ -15,13 +15,8 @@ cd tmp/SQLAPI
 dstdir=`pwd`
 
 install -d $dstdir $dstdir/bin $dstdir/lib
-install -m 0644 \
-    $srcdir/bin/index_linux.txt \
-    $dstdir/bin/index.txt
-
-install -m 0644 \
-    $srcdir/lib/index_linux.txt \
-    $dstdir/lib/index.txt
+install -m 0644 $srcdir/bin/index.txt $dstdir
+install -m 0644 $srcdir/lib/index.txt $dstdir
 
 # install headers
 . $srcdir/scripts/install_headers.sh
