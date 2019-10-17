@@ -276,6 +276,7 @@
     <ClCompile Include="Informix_LOB.cpp" />
     <ClCompile Include="InterBase_Events.cpp" />
     <ClCompile Include="InterBase_last_insert.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="MySQL_InsertID.cpp" />
     <ClCompile Include="MySQL_ShowTables.cpp" />
     <ClCompile Include="ODBC_Excel.cpp" />

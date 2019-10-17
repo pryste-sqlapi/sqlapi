@@ -62,7 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.0.1
 -- CubeSQL: Added cubeSqlAPI::Check method.
--- General: Fixed SAPI/SAConnection loading (thanks Baerten Manuel and Jian Zhang).
+-- General: Fixed SAPI/SAConnection loading (thanks Jacob Pedersen, Baerten Manuel and Jian Zhang).
 -- General: Fixed SAPI/SAConnection destroying (thanks Baerten Manuel).
 -- General: IBM XLCbuildscript fixes (thanks Frank Hilliger).
 -- MySQL: New "UseMySQLKillQueryConnection" option fixes SACommand::Cancel problem (thanks Frank Hilliger).
