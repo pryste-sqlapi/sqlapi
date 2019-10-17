@@ -316,8 +316,6 @@ void sybAPI::InitializeClient(const SAOptions *pOptions)
 
 	if (!m_hDLL_CS || !m_hDLL_CT)
 	{
-		HMODULE hDLL_CT = NULL, hDLL_CS = NULL;
-
 		try
 		{
 			// WARNING:
@@ -360,14 +358,14 @@ void sybAPI::InitializeClient(const SAOptions *pOptions)
 				if (sLibsList.IsEmpty())
 					sLibsList = g_sDLLName_CT;
 				m_hDLL_CT = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName);
-				if (NULL == hDLL_CT)
+				if (NULL == m_hDLL_CT)
 					throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 				sLibsList = pOptions->Option(_TSA("SYBCS.LIBS"));
 				if (sLibsList.IsEmpty())
 					sLibsList = g_sDLLName_CS;
 				m_hDLL_CS = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName);
-				if (NULL == hDLL_CS)
+				if (NULL == m_hDLL_CS)
 					throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 				LoadAPI();
