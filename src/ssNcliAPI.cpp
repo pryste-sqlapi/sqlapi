@@ -85,7 +85,9 @@ void ssNCliAPI::LoadAPI()
 	this->SQLTablePrivilegesW = (SQLTablePrivilegesW_t)SALoadLibraryFunction(m_hLibrary, "SQLTablePrivilegesW");		SALibraryFuncionAssert(this->SQLTablePrivilegesW != NULL, _TSA("SQLTablePrivilegesW"));
 	this->SQLTablesW = (SQLTablesW_t)SALoadLibraryFunction(m_hLibrary, "SQLTablesW");						SALibraryFuncionAssert(this->SQLTablesW != NULL, _TSA("SQLTablesW"));
 
+#ifdef SQLAPI_WINDOWS
 	this->OpenSqlFilestream = (OpenSqlFilestream_t)SALoadLibraryFunction(m_hLibrary, "OpenSqlFilestream");
+#endif
 }
 
 /*virtual */
