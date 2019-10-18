@@ -910,7 +910,10 @@ bool IcubeSqlCursor::ResultSetExists()
 void IcubeSqlCursor::DescribeFields(
 	DescribeFields_cb_t fn)
 {
-	assert(NULL != m_handles.pC);
+	if (NULL == m_handles.pC)
+	{
+		return;
+	}
 
 	int iCol = DBAPI().cubesql_cursor_numcolumns(m_handles.pC);
 

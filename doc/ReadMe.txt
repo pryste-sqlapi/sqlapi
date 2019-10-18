@@ -60,6 +60,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
+Version 5.0.2
+-- CubeSQL: Fixed crashing when the result set fields described without command executed (thanks Christian Schmitz).
+
 Version 5.0.1
 -- CubeSQL: Added cubeSqlAPI::Check method.
 -- General: Fixed SAPI/SAConnection loading (thanks Jacob Pedersen, Baerten Manuel and Jian Zhang).

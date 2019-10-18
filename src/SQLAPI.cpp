@@ -883,7 +883,7 @@ void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
 			pConnection->Destroy();
 			delete (*pp)->pISAConnection;
 			(*pp)->pISAConnection = NULL;
-			
+
 			pp = &(*pp)->Next;
 		}
 
@@ -1293,7 +1293,7 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 
 		SAPI* pSAPI = pISAClient->QueryGlobalAPI(this);
 		if (!pSAPI)
-			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);		
+			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
 		pSAPI->setClient(eSAClient, this);
 
@@ -2726,7 +2726,7 @@ int SACommand::FieldCount() SQLAPI_THROW(SAException)
 
 SAField& SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field number in result set
 {
-	if (!m_bFieldsDescribed)
+	if (m_bExecuted && !m_bFieldsDescribed)
 		DescribeFields();
 
 	if (nField < 1 || nField > FieldCount())
