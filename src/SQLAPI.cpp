@@ -354,6 +354,7 @@ public:
 	SAString get(const SAString& sOptionName) const;
 	int size() const;
 	SAString getAt(int nIndex) const;
+	SAString getNameAt(int nIndex) const;
 };
 
 //////////////////////////////////////////////////////////////////////
@@ -476,6 +477,26 @@ SAString saOptionsStorage::getAt(int nIndex) const
 	return s;
 }
 
+SAString saOptionsStorage::getNameAt(int nIndex) const
+{
+	SAString s;
+
+#ifdef SA_USE_STL
+	if (nIndex >= 0 && nIndex < m_pOptions->size())
+	{
+		SA_STL_MAP<std::string, SAParam*>::iterator i = m_pOptions->begin();
+		for (int n = 0; n < nIndex; ++n)
+			++i;
+		s = i->second->Name();
+	}
+#else
+	if (nIndex >= 0 && nIndex < m_nOptionCount)
+		s = m_ppOptions[nIndex]->Name();
+#endif
+
+	return s;
+}
+
 //////////////////////////////////////////////////////////////////////
 // IsaOptions Class
 //////////////////////////////////////////////////////////////////////
@@ -519,9 +540,9 @@ int SAOptions::TotalOptions() const
 	return m_pOptions->size();
 }
 
-SAString SAOptions::Option(int nIndex) const
+SAString SAOptions::OptionName(int nIndex) const
 {
-	return m_pOptions->getAt(nIndex);
+	return m_pOptions->getNameAt(nIndex);
 }
 
 //////////////////////////////////////////////////////////////////////

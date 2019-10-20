@@ -804,7 +804,7 @@ public:
 	//! Returns the count of options.
 	virtual int TotalOptions() const;
 	//! Returns the string value of an option.
-	virtual SAString Option(int nIndex) const;
+	virtual SAString OptionName(int nIndex) const;
 
 protected:
 	saOptionsStorage* m_pOptions;

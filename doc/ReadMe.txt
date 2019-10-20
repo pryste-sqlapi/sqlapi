@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.2
+-- General: Removed SAOptions::Option(int) method but added SAOptions::OptionName(int) one (thanks Christian Schmitz).
 -- CubeSQL: Fixed crashing when the result set fields described without command executed (thanks Christian Schmitz).
 
 Version 5.0.1
