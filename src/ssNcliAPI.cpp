@@ -24,7 +24,7 @@ void ssNCliAPI::LoadAPI()
 	this->SQLAllocHandle = (SQLAllocHandle_t)SALoadLibraryFunction(m_hLibrary, "SQLAllocHandle");				SALibraryFuncionAssert(this->SQLAllocHandle != NULL, _TSA("SQLAllocHandle"));
 	this->SQLBindCol = (SQLBindCol_t)SALoadLibraryFunction(m_hLibrary, "SQLBindCol");						SALibraryFuncionAssert(this->SQLBindCol != NULL, _TSA("SQLBindCol"));
 	this->SQLBindParameter = (SQLBindParameter_t)SALoadLibraryFunction(m_hLibrary, "SQLBindParameter");			SALibraryFuncionAssert(this->SQLBindParameter != NULL, _TSA("SQLBindParameter"));
-	this->SQLBrowseConnectW = (SQLBrowseConnectW_t)SALoadLibraryFunction(m_hLibrary, "SQLBrowseConnectW");			SALibraryFuncionAssert(this->SQLBrowseConnectW != NULL, _TSA("SQLBrowseConnectW"));
+	this->SQLBrowseConnectW = (SQLBrowseConnectW_t)SALoadLibraryFunction(m_hLibrary, "SQLBrowseConnectW");
 	this->SQLBulkOperations = (SQLBulkOperations_t)SALoadLibraryFunction(m_hLibrary, "SQLBulkOperations");		SALibraryFuncionAssert(this->SQLBulkOperations != NULL, _TSA("SQLBulkOperations"));
 	this->SQLCancel = (SQLCancel_t)SALoadLibraryFunction(m_hLibrary, "SQLCancel");						SALibraryFuncionAssert(this->SQLCancel != NULL, _TSA("SQLCancel"));
 	this->SQLCloseCursor = (SQLCloseCursor_t)SALoadLibraryFunction(m_hLibrary, "SQLCloseCursor");				SALibraryFuncionAssert(this->SQLCloseCursor != NULL, _TSA("SQLCloseCursor"));
