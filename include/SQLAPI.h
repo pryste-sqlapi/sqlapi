@@ -237,17 +237,17 @@ enum eSAParamDirType
 	_SA_ParamDirType_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAParamDirType_t;
 
-//! Long or Lob(CLob) data reading mode. Describes Long or Lob(CLob) data reading modes.
+//! Long or Lob (CLob) data reading mode. Describes Long or Lob(CLob) data reading modes.
 typedef
 enum eSALongOrLobReaderModes
 {
-	SA_LongOrLobReaderDefault, //!< Long or Lob(CLob) data reading mode is default
-	SA_LongOrLobReaderManual, //!< Long or Lob(CLob) data reading mode is manual
+	SA_LongOrLobReaderDefault, //!< Long or Lob (CLob) data reading mode is default
+	SA_LongOrLobReaderManual, //!< Long or Lob (CLob) data reading mode is manual
 	_SA_LongOrLobReaderModes_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SALongOrLobReaderModes_t;
 
-/*! Read piece of LONG or Lob(CLob) data description.
-Describes read piece of LONG or Lob(CLob) data description
+/*! Read piece of LONG or Lob (CLob) data description.
+Describes read piece of LONG or Lob (CLob) data description
 */
 typedef
 enum eSAPieceType
