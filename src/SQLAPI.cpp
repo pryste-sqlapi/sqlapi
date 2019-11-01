@@ -1187,7 +1187,7 @@ SAPI* SAConnection::API() const
 }
 
 /*!
-If SAConnection object already connected with previously assosiated SAPI object then SAConnection object disconnected in the first.
+If SAConnection object already connected with previously associated SAPI object then SAConnection object is disconnected first.
 
 \throws SAException
 */
