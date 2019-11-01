@@ -780,7 +780,11 @@ size_t IssNCliCursor::InputBufferSize(
         case SA_dtDateTime:
             return sizeof(TIMESTAMP_STRUCT);
         case SA_dtString:
-            return (Param.asString().GetLength() * sizeof(TSAChar));
+#ifdef SA_UNICODE
+            return (Param.asString().GetUTF16CharsLength() * sizeof(TSAChar));
+#else
+			return (Param.asString().GetLength() * sizeof(TSAChar));
+#endif
         case SA_dtLongBinary:
         case SA_dtLongChar:
         case SA_dtBLob:
@@ -1540,7 +1544,11 @@ void IssNCliCursor::Bind(
                         sa_min(Param.ParamScale(), ((IssNCliConnection*)m_pISAConnection)->DATETIME_MAX_SCALE));
                     break;
                 case SA_dtString:
-                    assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetLength() * sizeof(TSAChar)));
+#ifdef SA_UNICODE
+                    assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetUTF16CharsLength() * sizeof(TSAChar)));
+#else
+					assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetLength() * sizeof(TSAChar)));
+#endif
                     memcpy(ParameterValuePtr,
 #ifdef SA_UNICODE
                         Param.asString().GetUTF16Chars(),

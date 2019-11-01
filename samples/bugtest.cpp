@@ -247,10 +247,6 @@ int main(int argc, char **argv)
 	SAConnection con;
 	SAConnection con1;
 	cmd.setConnection(&gcon);
-	
-	SAConnection con;
-	con.setOption(_TSA("MyOption")) = _TSA("OptionOne");
-	printf("MyOption = %s\n", con.Option(_TSA("MyOption")).GetMultiByteChars());
 
 	try
 	{

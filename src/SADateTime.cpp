@@ -264,6 +264,8 @@ void SADateTime::Init_Tm()
     memset(&m_tm, 0, sizeof(m_tm));
     m_tm.tm_isdst = -1;
     m_nFraction = 0;
+
+	m_parts.hasDate = m_parts.hasTime = true;
 }
 
 SADateTime::SADateTime()
@@ -286,6 +288,8 @@ SADateTime::SADateTime(const SADateTime &other/*!<A reference to the existing SA
     m_tm.tm_isdst = -1;
     m_nFraction = other.m_nFraction;
     m_timezone = other.m_timezone;
+	
+	m_parts = other.m_parts;
 }
 
 SADateTime::SADateTime(const struct tm &tmValue/*!< A struct tm object represents date/time value in standard C structure.*/)
@@ -293,6 +297,8 @@ SADateTime::SADateTime(const struct tm &tmValue/*!< A struct tm object represent
     m_tm = tmValue;
     m_tm.tm_isdst = -1;
     m_nFraction = 0;
+
+	m_parts.hasDate = m_parts.hasTime = true;
 }
 
 #ifndef UNDER_CE
@@ -314,6 +320,8 @@ SADateTime::SADateTime(const struct timeb &tmbValue/*!< A struct timeb object re
 
     m_tm.tm_isdst = -1;
     m_nFraction = tmbValue.millitm * 1000000;
+
+	m_parts.hasDate = m_parts.hasTime = true;
 }
 
 SADateTime::SADateTime(const struct timeval &tmvValue/*!< A struct timeval object represents date/time value in standard C structure used by gettimeofday routine.*/)
@@ -335,6 +343,8 @@ SADateTime::SADateTime(const struct timeval &tmvValue/*!< A struct timeval objec
 
     m_tm.tm_isdst = -1;
     m_nFraction = (unsigned int)tmvValue.tv_usec * 1000;
+
+	m_parts.hasDate = m_parts.hasTime = true;
 }
 #endif
 
@@ -343,6 +353,8 @@ SADateTime::SADateTime(SYSTEMTIME &st)
 {
     *this = SADateTime(st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
     m_nFraction = st.wMilliseconds * 1000000;
+
+	m_parts.hasDate = m_parts.hasTime = true;
 }
 #endif
 
@@ -356,6 +368,16 @@ SADateTime::operator struct tm() const
     return m_tm;
 }
 
+bool SADateTime::hasDate() const
+{
+	return m_parts.hasDate;
+}
+
+bool SADateTime::hasTime() const
+{
+	return m_parts.hasTime;
+}
+
 /*!
 Days are represented by whole number increments starting with 30 December 1899, midnight as time zero.
 Hour values are expressed as the absolute value of the fractional part of the number.
@@ -367,7 +389,7 @@ SADateTime::SADateTime(double dt/*!< Floating-point value, measuring days from m
         throw SAException(SA_Library_Error, SA_Library_Error_WrongDatetime, -1, IDS_DATETIME_WRONG_ERROR);
 #else
         Init_Tm();
-#endif
+#endif		
 }
 
 /*!
@@ -408,34 +430,57 @@ SADateTime::operator double() const
 SADateTime::operator SAString() const
 {
     SAString s;
-    if (m_nFraction > 0)
+
+    if (m_parts.hasTime && m_nFraction > 0)
     {
-        s.Format(_TSA("%04u-%02u-%02uT%02u:%02u:%02u.%09u"),
-            GetYear(),
-            GetMonth(),
-            GetDay(),
-            GetHour(),
-            GetMinute(),
-            GetSecond(),
-            m_nFraction);
+		if (m_parts.hasDate)
+			s.Format(_TSA("%04u-%02u-%02uT%02u:%02u:%02u.%09u"),
+				GetYear(),
+				GetMonth(),
+				GetDay(),
+				GetHour(),
+				GetMinute(),
+				GetSecond(),
+				m_nFraction);
+		else
+			s.Format(_TSA("%02u:%02u:%02u.%09u"),
+				GetHour(),
+				GetMinute(),
+				GetSecond(),
+				m_nFraction);
         s.TrimRight(_TSA('0'));
     }
-    else
-        s.Format(_TSA("%04u-%02u-%02uT%02u:%02u:%02u"),
-        GetYear(),
-        GetMonth(),
-        GetDay(),
-        GetHour(),
-        GetMinute(),
-        GetSecond());
-    if (!m_timezone.IsEmpty())
+	else
+	{
+		if (m_parts.hasDate && m_parts.hasTime)
+			s.Format(_TSA("%04u-%02u-%02uT%02u:%02u:%02u"),
+				GetYear(),
+				GetMonth(),
+				GetDay(),
+				GetHour(),
+				GetMinute(),
+				GetSecond());
+		else if (m_parts.hasDate)
+			s.Format(_TSA("%04u-%02u-%02u"),
+				GetYear(),
+				GetMonth(),
+				GetDay());
+		else if (m_parts.hasTime)
+			s.Format(_TSA("%02u:%02u:%02u"),
+				GetHour(),
+				GetMinute(),
+				GetSecond());
+	}
+
+    if (m_parts.hasTime && !m_timezone.IsEmpty())
     {
         SAChar sign = m_timezone.GetAt(0);
         if (sign == _TSA('+') || sign == _TSA('-'))
             s += _TSA(' ');
         s += m_timezone;
     }
-    return s;
+    
+	return s;
 }
 
 void SADateTime::Init(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction, const SAChar* timezone)
@@ -499,31 +544,37 @@ void SADateTime::Init(int nYear, int nMonth, int nDay, int nHour, int nMin, int 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay)
 {
     Init(nYear, nMonth, nDay, 0, 0, 0, 0, _TSA(""));
+	m_parts.hasDate = true;  m_parts.hasTime = false;
 }
 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, 0, _TSA(""));
+	m_parts.hasDate = true;  m_parts.hasTime = true;
 }
 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, nFraction, _TSA(""));
+	m_parts.hasDate = true;  m_parts.hasTime = false;
 }
 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, const SAChar* timezone)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, 0, timezone);
+	m_parts.hasDate = true;  m_parts.hasTime = false;
 }
 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction, const SAChar* timezone)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, nFraction, timezone);
+	m_parts.hasDate = true;  m_parts.hasTime = false;
 }
 
 SADateTime::SADateTime(int nHour, int nMin, int nSec, unsigned int nFraction)
 {
     Init(0, 0, 0, nHour, nMin, nSec, nFraction, _TSA(""));
+	m_parts.hasDate = false;  m_parts.hasTime = true;
 }
 
 unsigned int SADateTime::Fraction() const

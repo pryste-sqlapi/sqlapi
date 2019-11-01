@@ -846,7 +846,7 @@ SAPI::~SAPI()
 	{
 		SACriticalSectionScope scope(m_pConnectionsMutex);
 
-		// Unregister and destroy all related SAConnection and SACommand
+		// Destroy and unlink all related SAConnection and SACommand
 		sa_Connections** pp = NULL;
 		do
 		{
@@ -863,6 +863,14 @@ SAPI::~SAPI()
 				pConnection->setAPI(NULL);
 			}
 		} while (*pp);
+	}
+
+	try
+	{
+		setClient(SA_Client_NotSpecified);
+	}
+	catch (SAException&)
+	{
 	}
 
 	delete m_pConnectionsMutex;
@@ -914,7 +922,7 @@ void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
 		m_pISAPI = NULL;
 		m_eSAClient = SA_Client_NotSpecified;
 	}
-
+	
 	// set new client interface
 	if (eSAClient != SA_Client_NotSpecified)
 	{

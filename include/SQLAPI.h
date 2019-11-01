@@ -669,6 +669,11 @@ class SQLAPI_API SADateTime
 	friend class SAValueRead;
 
 	static int m_saMonthDays[13];
+	
+	struct {
+		bool hasDate;
+		bool hasTime;
+	} m_parts;
 
 protected:
 	static bool DateFromTm(
@@ -715,6 +720,11 @@ public:
 #endif
 	//! Copy constructor.
 	SADateTime(const SADateTime& other);
+
+	//! Returns true if stored date part is valid.
+	bool hasDate() const;
+	//! Returns true if stored time part is valid.
+	bool hasTime() const;
 
 	//! Returns a reference to the current value of SADateTime object as struct tm object. You can modify this structure directly.
 	operator struct tm& ();

@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.2
+-- SQLSevrer (ODBC): Fixed bug with string truncation in Unicode version for Linux (thanks Jürgen Thoma).
+-- General: Fixed SAPI initialization related memory leak (thanks Baerten Manuel).
 -- MySQL: Added version 8.x mysqlclient name into default library list (thanks Leo Namuco​).
 -- SQLServer (ODBC): Fixed API loading on Linux.
 -- General: Removed SAOptions::Option(int) method but added SAOptions::OptionName(int) one (thanks Christian Schmitz).
