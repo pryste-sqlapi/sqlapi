@@ -1298,7 +1298,7 @@ void ImyConnection::Connect(
 {
 	InternalConnect(m_handles.mysql, sDBString, sUserID, sPassword, fHandler);
 
-	if (!getOptionValue(_TSA("UseMySQLKillQueryConnection"), false))
+	if (getOptionValue(_TSA("UseMySQLKillQueryConnection"), false))
 	{
 		InternalConnect(m_handles.mysqlKill, sDBString, sUserID, sPassword, NULL);
 	}

@@ -250,7 +250,7 @@ int main(int argc, char **argv)
 
 	try
 	{
-		api.setClient(SA_Oracle_Client);
+		api.setClient(SA_MySQL_Client);
 
 		gcon.setAPI(&api);
 
@@ -345,7 +345,7 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
 	
 
-		gcon.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"));
+		gcon.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""));
 		printf("Connected!\n");		
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);

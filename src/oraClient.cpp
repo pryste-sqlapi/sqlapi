@@ -4675,22 +4675,22 @@ void IoraConnection::CnvtInternalToDateTime(SADateTime &date_time,
 			m_handles.m_pOCIError, *((OCIDateTime**)pInternal),
 			&hour, &min, &sec, &fsec);
 
-		sb1 tz_hour = 0;
-		sb1 tz_min = 0;
-
-		if (SQLT_TIME_TZ == nNativeDataType || SQLT_TIMESTAMP_TZ == nNativeDataType || SQLT_TIMESTAMP_LTZ == nNativeDataType)
-		{
-			DBAPI().OCIDateTimeGetTimeZoneOffset(m_handles.m_pOCISession,
-				m_handles.m_pOCIError, *((OCIDateTime**)pInternal),
-				&tz_hour, &tz_min);
-		}
-
 		date_time = SADateTime(year, month, day, hour, min, sec);
 		date_time.Fraction() = fsec;
 
-		if (0 != tz_hour || 0 != tz_min)
-			date_time.Timezone().Format(_TSA("%") SA_FMT_STR _TSA("%02u:%02u"),
-			(tz_hour < 0 || tz_min < 0) ? _TSA("-") : _TSA("+"), abs(tz_hour), abs(tz_min));
+		if (SQLT_TIME_TZ == nNativeDataType || SQLT_TIMESTAMP_TZ == nNativeDataType || SQLT_TIMESTAMP_LTZ == nNativeDataType)
+		{
+			sb1 tz_hour = 0;
+			sb1 tz_min = 0;
+
+			if (OCI_SUCCESS == DBAPI().OCIDateTimeGetTimeZoneOffset(m_handles.m_pOCISession,
+				m_handles.m_pOCIError, *((OCIDateTime**)pInternal),
+				&tz_hour, &tz_min))
+			{
+				date_time.Timezone().Format(_TSA("%") SA_FMT_STR _TSA("%02u:%02u"),
+					(tz_hour < 0 || tz_min < 0) ? _TSA("-") : _TSA("+"), abs(tz_hour), abs(tz_min));
+			}
+		}
 	}
 	else if ((size_t)nInternalSize == sizeof(OraDATE_t))
 	{
