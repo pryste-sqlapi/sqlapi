@@ -207,84 +207,12 @@ long odbcAPI::GetClientVersion() const
 	return m_nDLLVersionLoaded;
 }
 
-#define SA_ODBC_MAX_MESSAGE_LENGTH	4096
-
 void odbcAPI::Check(
 	SQLRETURN return_code,
 	SQLSMALLINT HandleType,
 	SQLHANDLE Handle)
 {
 	Check(SAString(), return_code, HandleType, Handle);
-}
-
-void odbcAPI::Check(
-	const SAString& sCommandText,
-	SQLRETURN return_code,
-	SQLSMALLINT HandleType,
-	SQLHANDLE Handle)
-{
-	if (return_code == SQL_SUCCESS)
-		return;
-	if (return_code == SQL_SUCCESS_WITH_INFO)
-		return;
-
-	SQLTCHAR Sqlstate[5 + 1];
-	SQLINTEGER NativeError = SQLINTEGER(0), NativeError2;
-	SQLTCHAR szMsg[SA_ODBC_MAX_MESSAGE_LENGTH + 1];
-	SAString sMsg;
-	SQLSMALLINT TextLength;
-
-	SQLSMALLINT i = SQLSMALLINT(1);
-	SQLRETURN rc;
-	SAException* pNested = NULL;
-
-	do
-	{
-		// Zero fill the string buffers - some drivers doesn't null terminate this strings
-		memset(Sqlstate, 0, sizeof(Sqlstate));
-		memset(szMsg, 0, sizeof(szMsg));
-
-		rc = this->SQLGetDiagRec(HandleType, Handle,
-			i++, Sqlstate, &NativeError2,
-			szMsg, SA_ODBC_MAX_MESSAGE_LENGTH, &TextLength);
-
-		if (SQL_SUCCESS == rc || SQL_SUCCESS_WITH_INFO == rc)
-		{
-			if (sMsg.GetLength() > 0)
-				pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
-
-			NativeError = NativeError2;
-
-#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
-			SAString s; s.SetUTF16Chars(Sqlstate);
-			sMsg += s;
-#else
-			sMsg += Sqlstate;
-#endif
-			sMsg += _TSA(" ");
-#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
-			s.SetUTF16Chars(szMsg);
-			sMsg += s;
-#else
-			sMsg += szMsg;
-#endif
-		}
-	} while (SQL_SUCCESS == rc);
-
-
-	if (SQL_SUCCESS != rc &&
-		SQL_SUCCESS_WITH_INFO != rc &&
-		SQL_NO_DATA != rc)
-	{
-		// iODBC can return SQL_ERROR after all errors was fetched successfully
-		if (!sMsg.IsEmpty())
-			sMsg += _TSA("\n");
-		if (!NativeError)
-			NativeError = return_code;
-		sMsg += _TSA("rc != SQL_SUCCESS");
-	}
-
-	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
 }
 
 void odbcAPI::ResetAPI()

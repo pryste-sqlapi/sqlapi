@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.2
+-- ODBC: Fixed error message generation for Unicode Linux/Unix version (thanks Christian Schmitz).
 -- Oracle: Alwasy use timezone infromation when read date/time values wijt timezone.
 -- MySQL: Fixed "UseMySQLKillQueryConnection" option processing.
 -- SQLSevrer (ODBC): Fixed bug with string truncation in Unicode version for Linux (thanks Jürgen Thoma).
