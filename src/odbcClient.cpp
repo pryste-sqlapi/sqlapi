@@ -2921,6 +2921,59 @@ void IodbcConnection::CnvtNumericToInternal(
 #endif
 }
 
+
+//////////////////////////////////////////////////////////////////////
+// odbcExternalConnection Class
+//////////////////////////////////////////////////////////////////////
+
+odbcExternalConnection::odbcExternalConnection(SAConnection* pCon, SQLHENV/* henv*/, SQLHDBC hdbc)
+{
+	m_bAttached = false;
+
+	m_pCon = pCon;
+
+	m_hdbc = hdbc;
+}
+
+void odbcExternalConnection::Attach()
+{
+	Detach();	// if any
+
+	if (m_pCon->isConnected())
+		m_pCon->Disconnect();
+	m_pCon->setClient(SA_ODBC_Client);
+
+	assert(!m_pCon->isConnected());
+	odbcConnectionHandles* pHandles = (odbcConnectionHandles*)m_pCon->NativeHandles();
+	pHandles->m_hdbc = m_hdbc;
+
+	m_bAttached = true;
+}
+
+void odbcExternalConnection::Detach()
+{
+	if (!m_bAttached)
+		return;
+
+	assert(m_pCon->isConnected());
+
+	odbcConnectionHandles* pHandles = (odbcConnectionHandles*)m_pCon->NativeHandles();
+	pHandles->m_hdbc = NULL;
+
+	m_bAttached = false;
+}
+
+odbcExternalConnection::~odbcExternalConnection()
+{
+	try
+	{
+		Detach();
+	}
+	catch (SAException&)
+	{
+	}
+}
+
 //////////////////////////////////////////////////////////////////////
 // odbcAPI Class
 //////////////////////////////////////////////////////////////////////
@@ -3002,56 +3055,4 @@ void odbcAPI::Check(
 	}
 
 	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
-}
-
-//////////////////////////////////////////////////////////////////////
-// odbcExternalConnection Class
-//////////////////////////////////////////////////////////////////////
-
-odbcExternalConnection::odbcExternalConnection(SAConnection *pCon, SQLHENV/* henv*/, SQLHDBC hdbc)
-{
-	m_bAttached = false;
-
-	m_pCon = pCon;
-
-	m_hdbc = hdbc;
-}
-
-void odbcExternalConnection::Attach()
-{
-	Detach();	// if any
-
-	if (m_pCon->isConnected())
-		m_pCon->Disconnect();
-	m_pCon->setClient(SA_ODBC_Client);
-
-	assert(!m_pCon->isConnected());
-	odbcConnectionHandles* pHandles = (odbcConnectionHandles*)m_pCon->NativeHandles();
-	pHandles->m_hdbc = m_hdbc;
-
-	m_bAttached = true;
-}
-
-void odbcExternalConnection::Detach()
-{
-	if (!m_bAttached)
-		return;
-
-	assert(m_pCon->isConnected());
-
-	odbcConnectionHandles* pHandles = (odbcConnectionHandles*)m_pCon->NativeHandles();
-	pHandles->m_hdbc = NULL;
-
-	m_bAttached = false;
-}
-
-odbcExternalConnection::~odbcExternalConnection()
-{
-	try
-	{
-		Detach();
-	}
-	catch (SAException &)
-	{
-	}
 }
