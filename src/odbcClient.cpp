@@ -2984,7 +2984,7 @@ ISAConnection *odbcAPI::NewConnection(SAConnection *pConnection)
 	return new IodbcConnection(pConnection);
 }
 
-// !!! odbcAPI::Check uses SA_ODBC_SQL_WCHART_CONVERT that can be defined locally only !!!
+// !!! Important !!! odbcAPI::Check uses SA_ODBC_SQL_WCHART_CONVERT that can be defined locally only
 #define SA_ODBC_MAX_MESSAGE_LENGTH	4096
 
 void odbcAPI::Check(
