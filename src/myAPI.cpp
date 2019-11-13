@@ -231,6 +231,7 @@ void myAPI::UnInitializeClient(const SAPI *pSAPI)
 myAPI::myAPI()
 {
 	m_hLibrary = NULL;
+	m_bEnvInitialized = false;
 
 	ResetAPI();
 }
