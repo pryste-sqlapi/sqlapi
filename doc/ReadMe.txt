@@ -73,6 +73,7 @@ Version 5.0.2
 -- CubeSQL: Fixed crashing when the result set fields described without command executed (thanks Christian Schmitz).
 
 Version 5.0.1
+17 October 2019
 -- CubeSQL: Added cubeSqlAPI::Check method.
 -- General: Fixed SAPI/SAConnection loading (thanks Jacob Pedersen, Baerten Manuel and Jian Zhang).
 -- General: Fixed SAPI/SAConnection destroying (thanks Baerten Manuel).
@@ -82,6 +83,7 @@ Version 5.0.1
 -- PostgreSQL: Fixed API loading (thanks David Bárcena Hilario).
 
 Version 5.0.0
+20 September 2019
 -- CubeSQL: Added 'data' API functions.
 -- CubeSQL: New connection option supported "SSLCertificatePath" and new SSL related values for "ConnectionEncryption" (thanks Christian Schmitz).
 -- ODBC: Do not check the result of SQL_ATTR_ROW_ARRAY_SIZE statement attribute set (thanks Christian Schmitz).
@@ -106,6 +108,7 @@ Version 5.0.0
 -- General: SA_dtInt64 and SA_dtUInt64 value types added.
 
 Version 4.2.5
+27 February 2019
 -- General: Fixed parameter by name searching (thanks Frank Hilliger).
 -- SQL Anywhere: Fixed API initialization on Linux/Unix (thanks Christian Schmitz).
 -- General: Use safe CRT/LIBC functions when available.
@@ -122,6 +125,7 @@ Version 4.2.5
 -- General: Fixed using native API on Linux/Unix (thanks Peter Klotz).
 
 Version 4.2.4
+28 December 2018
 -- SQL Server (OLEDB): API code reorganized.
 -- SQL Server (ODBC): API code reorganized.
 -- SQLBase: API code reorganized.
@@ -144,6 +148,7 @@ Version 4.2.4
 -- SQL Server (ODBC): Fixed bug with stored procedures have the output parameters and result sets with LOB fields (thanks Mike Moening).
 
 Version 4.2.3
+20 September 2018
 -- General: Added SAConnection::GetNextCommand method (enumerates SACommand-s).
 -- General: SA_USE_STL build option uses a map for input parameter names (improved performance for parameter by name searching).
 -- CubeSQL: Fixed setAutoCommit method (thanks Christian Schmitz).
@@ -155,6 +160,7 @@ Version 4.2.3
 -- CubeSQL: Use GetUTF8Chars instead of GetMultiByteChars for Unicode SQLAPI (thanks Christian Schmitz).
 
 Version 4.2.2
+5 April 2018
 -- SQL Server: Support for Microsoft ODBC Driver 17 for SQL Server on Windows.
 -- ODBC: Fixed binding terminated null character (thanks Jarek Karciarz).
 -- SQL Anywhere: Support for API version 1 (thanks Christian Schmitz).
@@ -162,6 +168,7 @@ Version 4.2.2
 -- InterBase: Fixed bug with boolean type differences for InterBase and Firebird.
 
 Version 4.2.1
+19 December 2017
 -- CubeSQL: Added experimental support of CubeSQL (http://www.sqlabs.com/).
 -- PostgreSQL: Microseconds instead of milliseconds used for the datetime values (thansk Sun-ho Lee).
 -- Oracle: Now UNICODE SQLAPI processes "OCI_ATTR_CHARSET_FORM" option so "SQLCS_IMPLICIT" value can be used instead of default "SQLCS_NCHAR". 
@@ -174,6 +181,7 @@ Version 4.2.1
 -- SQL Anywhere: Fixed setup auto-commit mode (thanks Peter Koukoulis).
 
 Version 4.1.12
+30 August 2017
 -- PostgreSQL: Corrected numeric field precision/scale(set -1) length(set 0) values when they are not defined by the server (thanks Peter Koukoulis).
 -- General: Added Intel Compiler build scripts (thanks Luca Teodori).
 -- SQL Anywhere: Use thread-safe library on Linux/Unix (thanks Peter Koukoulis).
@@ -189,6 +197,7 @@ Version 4.1.12
 -- SQL Server (ODBC): Fixed bug with multi-result statemets and LONG/LOB field dadata fetching (thanks Frederick Couste).
 
 Version 4.1.11
+14 April 2017
 -- General: Fixed bug with ODBC/CLI API and multiresult statement field binding (thanks Raymond Allen).
 -- General: Added build fiels for IBM xlC compiler, fixed DBMS lib names for AIX (thanks Ralph Dagdag).
 -- SQL Server (ODBC): Fixed problem with incorrect driver version number reported by sqlsrv32.dll (thanks Matt Fisher).
@@ -204,6 +213,7 @@ Version 4.1.11
 -- InterBase: Fixed UTF-8 character set name (thanks Maria Harmon).
 
 Version 4.1.10
+4 October 2016
 -- General: Fixed SAInterval internals.
 -- MySQL: Fixed statement API SA_dtInteral binding (thanks Sophia Wang).
 -- SQL Anywhere: Fixed bug with prepared statement execution (thanks Brad Blankenburg).
@@ -216,9 +226,11 @@ Version 4.1.10
 -- MySQL: Added MYSQL_SHARED_MEMORY_BASE_NAME connection option.
 
 Version 4.1.9
+4 May 2016
 -- Oracle: Fixed bug with CLOB reading and using multi-byte client encoding (thanks Peter Klotz).
 
 Version 4.1.8
+27 April 2016
 -- Sybase: Fixed bug with ASE 16.x version detection (thanks Frank Hilliger).
 -- General: Fixed utf8.c code for correct results with and without output buffer, Unicode 3.0 standards (thanks Peter Klotz).
 -- General: Fixed SAComand::Field(index) throws SAException when index is wrong (Christian Schmitz).
@@ -229,6 +241,7 @@ Version 4.1.8
 -- General: Fixed the SAString::SetUTF16Chars method for correct new []/delete [] (thanks Matt Feemster).
 
 Version 4.1.7
+23 December 2015
 -- General: Fixed the query text comments parsing (thanks Georgiy Pakhutin).
 -- SQL Server (OLEDB): Fixed zero-scale numeric reading for SQLCE (thanks Gerardo Goitiandia).
 -- Oracle: fixed INTERVAL data reading (thanks Leo Namuco).
@@ -236,6 +249,7 @@ Version 4.1.7
 -- MySQL: ignore missed myodbc_remove_escape.
 
 Version 4.1.6
+24 October 2015
 -- ODBC: added ODBCAddLongTextBufferSpace command option (thanks Christian Schmitz).
 -- PostgreSQL: fixed function parameters reading.
 -- SQLite: added sqlite3_key and sqlite3_rekey API functions (thanks Christian Schmitz).
@@ -252,6 +266,7 @@ Version 4.1.6
 -- DB2: Fixed bug with LONG/LOB 'NULL' field detection on 64-bit platfroms (thanks Frank Hilliger, also fixed for Informix, ODBC and SQL Server/ODBC).
 
 Version 4.1.5
+5 May 2015
 -- Oracle: Added OCI_ATTR_RECEIVE_TIMEOUT, OCI_ATTR_SEND_TIMEOUT conection options.
 -- SQL Server (ODBC): Fixed datetime parameter precision issue (thanks Balázs Kádár).
 -- PostgreSQL: Fixed SADateTime to internal format conversion at 64-bit (thanks Stefan Csomor).
@@ -270,6 +285,7 @@ Version 4.1.5
 -- SQLite: Added sqlite3_enable_load_extension API function.
 
 Version 4.1.4
+18 October 2014
 -- MySQL: Added support for libmysqlclient.so.18 (thanks Christian Schmitz).
 -- MySQL: Fixed user function execution when there is no any input parameter (thanks Sebastian Hempel).
 -- PostgreSQL: Fixed the connection error text for SAException (thanks Jesus Malo Poyatos).
@@ -286,6 +302,7 @@ Version 4.1.4
 -- General: Added pAddlData parameter for SACommand::setBatchExceptionPreHandler (thanks Georgiy Pakhutin).
 
 Version 4.1.3
+3 May 2014
 -- SQLite: Added ReadLongOrLob support (thanks Jeremy A. Ford).
 -- General: Fixed multi-byte(including UTF-8) to Unicode converter.
 -- General: Added initial support for SQL Anywhere.
@@ -303,6 +320,7 @@ Version 4.1.3
 -- General: Fixed empty string data returned with SAString::GetUTF16Chars (thanks Christian Schmitz).
 
 Version 4.1.2
+30 October 2013
 -- DB2: Use SQL_SSHORT instead of SQL_BIT data binding for SA_dtBool parameters (thanks Frank Hilliger).
 -- MySQL: Added per-connection query execution mutex+lock.
 -- MySQL: Added mysql_library_init call that resolves thread bug (thanks Michael Hufer and Frank Hilliger).
@@ -314,6 +332,7 @@ Version 4.1.2
 -- General: Addded ability to trace the real query text sent to DBMS API (experimental, SAGlobals::SetTraceFunction).
 
 Version 4.1.1
+24 May 2013
 -- General: SAString method GetUTF16Chars, GetUTF16CharsLength, SetUTF16Chars available in not-Unicode version.
 -- SQL Server: Added support for Microsoft ODBC Driver 11 for SQL Server on Linux.
 -- Informix: Fixed bug with data type conversion (thanks Jay Sridhar).
@@ -328,6 +347,7 @@ Version 4.1.1
 -- General: Added 'SetCursorName' SACommand option for ODBC/CLI API-s that uses SQLSetCursorName function (thanks Christian Schmitz).
 
 Version 4.0.3
+20 December 2012
 -- Informix: Added Unicode support.
 -- SQL Server: Use ODBC API by default instead of OLEDB, ODBC client allowed with MinGw.
 -- General: Fixed bug with dummy data converter that can produce LOB/Long data reading problems (thanks Peter Klotz).
@@ -345,6 +365,7 @@ Version 4.0.3
 -- SQLite: Fixed problem with string data conversion in Unicode version (thanks Jacob Pedersen).
 
 Version 4.0.2
+29 October 2012
 -- General: Fixed SAString binary lenght calculation (thanks Christian Schmitz).
 -- PostgreSQL: Added support for executing PostgreSQL function.
 -- General: Bind variable can start with '_' and comment processing added ('--' until end-of-line and /* .. */, thanks Georgiy Pakhutin).
@@ -369,6 +390,7 @@ Version 4.0.2
 -- General: SONAME added for the shared library (thanks Pobinger Gerhard Stefan).
 
 Version 4.0.1
+1 June 2012
 -- MySQL: Fixed VARCHAR field data truncation with statement API (thanks Abhay Rawat).
 -- General: SA_MINDEP build option replaced with SA_RUNTIME=(dynamic|static).
 -- Oracle: Fixed NCLOB/NCHAR/NVARCHAR reading for UTF16 encoding.
@@ -386,6 +408,7 @@ Version 4.0.1
 -- Oracle: Function returned value parameter name changed from "Result" to "RETURN_VALUE".
 
 Version 3.8.3
+4 November 2011
 -- PostgreSQL: Added support for PQfformat API function.
 -- Sybase: Added SA_SYBASE_LARGE_IDENTIFIERS build option (CS_NO_LARGE_IDENTIFIERS uses by default).
 -- Sybase: Added CS_SYB_CHARSET connection option (thanks Leonid O Volkov).
@@ -402,6 +425,7 @@ Version 3.8.3
 -- Oracle: Fixed bug with PL/SQL functions return boolean (thanks Andrew Simmons).  
 
 Version 3.8.2
+22 June 2011
 -- MySQL: Fixed the field describing bug (thanks Brad DeJong).
 -- General: samisc.h header moved into general include folder (SAMutex, SACriticalSectionScope classes).
 -- General: Added SA_ODBC_INCLUDES build option.
@@ -422,6 +446,7 @@ Version 3.8.2
 -- General: Added SA_STATIC_SYBASE build option.
 
 Version 3.8.1
+20 February 2011
 -- General: Removed SA_SCROLLABLE_CURSOR build option, this features is always available now.
 -- DB2: Added scrollable cursor support.
 -- Informix: Added scrollable cursor support.
@@ -434,9 +459,11 @@ Version 3.8.1
 -- MySQL: Now SAField::FieldSize methods returns the 'character' length for character fields (thanks Jonathan Gonz�lez Encarnaci�n).
 
 Version 3.7.35
+26 January 2011
 -- Oracle: Fixed LOB reading with OCI 10 and above (thansk Anca Elena Arhip).
 
 Version 3.7.34
+23 January 2011
 -- SQL Server: OLEDB, fixed the memory leak at 'Check' function (SAExecption throwing, thanks Michael Soliman).
 -- SQL Server: OLEDB, removed assertion for SQL Server 2008 date and time types.
 -- ODBC: FreeTDS, fixed the bug with missing first character of the long text/string data.
@@ -449,6 +476,7 @@ Version 3.7.34
 -- MySQL: Fixed again binding of the binary data (thanks Martin Herb).
 
 Version 3.7.33
+31 August 2010
 -- SQL Server: OLEDB, fixed parameter date type name for ICommandWithParameters::SetParameterInfo (thanks Michael Soliman).
 -- General: SACommand::Param(int) method performance improved.
 -- MySQL: Fixed binding of the binary data (thanks Martin Herb).
@@ -464,6 +492,7 @@ Version 3.7.33
 -- General: Use C runtime routines at SAString::CompareNoCase (thanks iontrading.com).
 
 Version 3.7.32
+2 July 2010
 -- SQLite: Now (if "SQLiteDateValueType" = "DOUBLE") SQLAPI++ interprets a datetime value as a Julian Day JD double value (before we used SADateTime interpretation).
 -- SQLite: Added "SQLiteDateValueType" option, SQLAPI++ uses "YYYY-MM-DD HH:MM:SS.SSS" formatted strings for date/time parameters by default.
 -- SQLite: Changed "SQLiteDateTypes" option default value (now it's "DATE,DATETIME,TIME,TIMESTAMP").
@@ -478,6 +507,7 @@ Version 3.7.32
 -- General: SA_MANIFEST_EMB build option added.
 
 Version 3.7.31
+24 March 2010
 -- ODBC: Numeric data truncation bug fixed (thanks Gebert, Alfred).
 -- SQL Server: OLEDB and ODBC, fixed bug with long/LOB data binding (thanks Thomas H�u�ermann).
 -- SQL Server: OLEDB, added DBPROP_COMMITPRESERVE command parameter.
@@ -485,6 +515,7 @@ Version 3.7.31
 -- Sybase: fixed bug with empty string binding? there was '\0' instead of ' ' (thanks Georgiy Pakhutin).
 
 Version 3.7.30
+10 February 2010
 -- General: Added new methods - SAConnection::Reset() and SACommand::Reset().
 -- PostgreSQL: Fixed memory leak when "UseCursor" option is set (thanks Vlad Romascanu).
 -- Oracle: Fixed problem with OCI version 8.1.x and 9.0.x.
@@ -511,6 +542,7 @@ Version 3.7.30
 -- Sybase: SA_PARAM_USE_DEFAULT support added.
 
 Version 3.7.29
+14 October 2009
 -- General: Added Borland compilation option SA_MINDEP. Now dynamic RTL is used by default with bcc compiler.
 -- DB2: Fixed bug with Unicode DB2 data type(vargraphic) interpretation.
 -- General: Fixed Borland C++ SQL Server OLEDB compilation problem (sa_max() using instead of max()).
@@ -529,6 +561,7 @@ Version 3.7.29
 -- Oracle: Fixed field and output parameter buffer size for multi-byte client character sets (thanks Gebert, Alfred).
 
 Version 3.7.28
+27 May 2009
 -- SQL Server: Added SAConnection OLEDB options "CompactEdition.3.0" and "CompactEdition.3.5" (thanks Johannes Maly).
 -- SQL Server: Fixed processing of 'real' and 'tinyint' field types for SQLCE (thanks Jacob Pedersen).
 -- General: Linux/Unix, added SQLAPI_SOLARIS compilation option and fixed pthread compilation problem (thanks Bogdan Pytlik).
@@ -553,12 +586,14 @@ Version 3.7.28
 -- Oracle: Fixed double values binding - using SQLT_BDOUBLE rather then SQLT_FLT (thanks Alan Hardin).
 
 Version 3.7.27
+22 January 2009
 -- General: Now 'SANumeric::operator double() const' again uses strtod() variant but with '.' replaced by localeconv()->decimal_point (thanks Alasdair Richardson).
 -- General: 'SAGlobals::UnloadAPI() = true' behavior fixed (thanks Christophe Benoit).
 -- MySQL: Fixed bug at ImyCursor::MySQLEscapeString(), if If a string is passed in that only contains escapable chars (thanks Oliver Watson).
 -- SQL Server: Fixed bug with scrollable statement reusing that results in wrong result set processing (thanks Alexander Horak).
 
 Version 3.7.26
+3 December 2008
 - ODBC: Now SA_dtNumeric SQLAPI++ type is used by default for SQL_NUMERIC, SQL_DECIMAL and SQL_BIGINT (before SA_dtDouble was there).
 - ODBC: Added new option SAConnection option ODBCUseNumeric.
 - PostgreSQL: Added support for SA_UNICODE_WITH_UTF8 build option (experimental).
@@ -575,6 +610,7 @@ Version 3.7.26
 - SQL Server: Fixed bug with procedure preparation.
 
 Version 3.7.25
+12 September 2008
 - General: saConnectionHandler_t callback added at SAConnection::Connect method.
 - SQL Server: SQLCE, "CreateDatabase" option added.
 - SQL Server: SQLCE, use SA_dtString program type for uniqueidentifier fields.
@@ -595,6 +631,7 @@ Version 3.7.25
 - Sybase: SAGlobals::SetSybaseMessageCallback method added (EXPERIMENTAL, allows to process Sybase messages manually).
 
 Version 3.7.24
+26 February 2008
 - MySQL: Connection options MYSQL_OPT_READ_TIMEOUT, MYSQL_OPT_WRITE_TIMEOUT and MYSQL_OPT_CONNECT_TIMEOUT added.
 - MySQL: Version 5.1 supported now.
 - Oracle: CLOB/BLOB truncation bug fixed.
@@ -608,6 +645,7 @@ Version 3.7.24
 - MySQL: Added SAInterval parameter processing (thanks Frank Hilliger).
 
 Version 3.7.23
+12 October 2007
 - PostgreSQL: The error message includes the diagnostic trouble code now (thanks Helmut Ebersmann).
 - MySQL: Fixed bug with affected rows value (thanks Christoph Merten).
 - MySQL: Fixed bug with datetime/timestamp second part/fraction (thanks Helmut Ebersmann).
@@ -621,6 +659,7 @@ Version 3.7.23
 - General: Build scripts updated. More samples are provided now.
 
 Version 3.7.22
+25 June 2007
 - PostgreSQL: Fixed string escaping bug (buffer size too small, thanks combit.net).
 - SQL Server: Added statement preparation for each executing when option "ICommandPrepare" = "SetParameterInfo" used (thanks to Chris Hecker).
 - SQL Server: Fixed string parameters buffer size bug on x86_64/SQLOLEDB.
@@ -631,6 +670,7 @@ Version 3.7.22
 - SQL Server: Added SAConnection parameter "OLEDBProvider" (SQLOLEDB connection).
 
 Version 3.7.21
+24 May 2007
 - Oracle: "APPNAME" SAConnection parameter added (OCI_ATTR_CLIENT_IDENTIFIER is used, thanks Frank Hilliger).
 - MySQL: Fixed bug with SAConnection::isAlive().
 - SQL Server: "ICommandPrepare" SACommand parameter value "SetParameterInfo" added (fixes http://support.microsoft.com/kb/235053).
@@ -641,6 +681,7 @@ Version 3.7.21
 - DB2: Fixed possible access violation bug at Idb2Connection::Check (UNICODE).
 
 Version 3.7.20
+30 March 2007
 - Sybase: Version 15.x support for Linux/UNIX (.so names changed - thanks Ronan O'Sullivan).
 - Oracle: Crash fixed with the OCIDateTime descriptor freeing.
 - DB2: Unicode support improved.
@@ -657,6 +698,7 @@ Version 3.7.20
 - DB2: Fixed x86_64 support.
 
 Version 3.7.19
+28 December 2006
 - Oracle: Added procedure/function support for Oracle PL/SQL BOOLEAN type.
 - Oracle: Support for BINARY_FLOAT and BINARY_DOUBLE types.
 - Oracle: Memory leak fixed with SYS_REFCURSOR & TIMESTAMP/BLOB/CLOB fields.
@@ -673,6 +715,7 @@ Version 3.7.19
 - Oracle: Fixed bug with DateTime parameters and an execution of prepared statements.
 
 Version 3.7.18
+27 September 2006
 - General: Added SACommand::operator << (unsigned short Value) and SACommand::operator << (unsigned long Value).
 - MySQL: Added "CharacterSet" SAConnection option.
 - Oracle: Fixed bug with SADateTime to Oracle OCIDateTime conversion.
@@ -681,6 +724,7 @@ Version 3.7.18
 - MySQL: Added mysql_server_end() call before MySQL client library is released.
 
 Version 3.7.17
+16 August 2006
 - General: AIX, HP-UX and MacOS X support improved.
 - SQL Server: Added SSPROP_INIT_MARSCONNECTION connection (OLEDB) option.
 - PostgreSQL: Server side cursor implemented for 'SELECT ...' statements.
@@ -709,9 +753,11 @@ Version 3.7.17
 - MySQL: Fixed the procedure parameters parsing code
 
 Version 3.7.16
+28 November 2005
 - General: SAString::Replace(...) - serious bug fixed.
 
 Version 3.7.15
+18 November 2005
 - General: Fixed SAString::FormatV(...) (thansk Bernd Holz).
 - ODBC: Support for GUID type (thanks Alexander Horak).
 - Oracle: SADateTime fraction support.
@@ -719,6 +765,7 @@ Version 3.7.15
 - MySQL: Fixed the procedure parameters parsing code (thanks Znamenacek Pavel).
 
 Version 3.7.14
+12 October 2005
 - General: Fixed memory leak in SAConnection destructor (thanks Diane Downie).
 - MySQL: Support for NEWDECIMAL data type.
 - SQLBase: Linux/UNIX support.
@@ -734,6 +781,7 @@ Version 3.7.14
 - PostgreSQL: field size, precision, scale support (thanks Alexander Horak).
 
 Version 3.7.12
+5 May 2005
 - SAConnection::~SAConnection(): possible GPF fixed (thanks Diane Downie).
 - SANumeric: 64-bit integer operators and constructor added.
 - MySQL: added alpha support for MySQL 5.x procedures.
@@ -746,6 +794,7 @@ Version 3.7.12
 - SACommand::ParseInputMarkers(...): bug fixed with ':' symbol in string constants.
 
 Version 3.7.11
+11 August 2004
 - ODBC: connection-level option added to control ODBC's connection pooling. 
 - MySQL: added support for MySQL clients version 4.1 and higher.
 - MySQL: connection-level options added to control client_flag parameter when connecting to MySQL.
@@ -754,6 +803,7 @@ Version 3.7.11
 - General: small memory leak fixed.
 
 Version 3.7.10
+10 January 2004
 - ODBC: bulk fetching support improved as a work-around for some non-compliant drivers.
 - Oracle: added support for new date/times types in Oracle 9i.
 - Oracle: added read support for interval types. They are defaulted to strings.
@@ -762,255 +812,317 @@ Version 3.7.10
 - SAString::Format(): small change to better support variable argument list on some picky UNIX platforms.
 
 Version 3.7.9
+13 July 2003
 - SQL Server: new command related option ("SSPROP_INIT_APPNAME") added.
 - Oracle: small memory leak fixed with Oracle 9i client.
 
 Version 3.7.8
+2 March 2003
 - PostgreSQL: support for TIMESTAMPTZOID type added.
 - Oracle: bulk fetch implementation improved for columns of type NUMBER.
 
 Version 3.7.7
+1 December 2002
 - SQL Server (OLE DB): bug fixed when reading large NTEXT columns. 
 - SQLBase: bug fixed when using Receive Long String variables in stored procedures. 
 
 Version 3.7.6
+21 September 2002
 - PostgreSQL: int8 datatype support improved. 
 - Sybase: money datatype support improved. 
 - MySQL: support for MySQL 4.x client improved.
 
 Version 3.7.5
+20 July 2002
 - General: Borland C++ Builder 6 support improved.
 - ODBC: new command related option ("PreFetchRows") added.
 - DB2: Bug fixed when fetching with "PreFetchRows" option.
 - Oracle: "PreFetchRows" option implementation improved.
 
 Version 3.7.4
+13 July 2002
 - InterBase: new connection related options("TPB_LockResolution", "TPB_AccessMode") added.
 - SQL Server (OLE DB): new command related option ("Execute_riid") to set the requested interface for the rowset added.
 - Oracle: support for pls_integer and binary_integer types added.
 
 Version 3.7.3
+22 June 2002
 - PostgreSQL, MySQL: support for binding/retrieving double values improved (bug fixed when current locale's decimal point is not '.').
 
 Version 3.7.2
+15 June 2002
 - SQLBase: support added for stored commands.
 - Oracle: new parameter and field related options added ("OCI_ATTR_CHARSET_ID", "OCI_ATTR_CHARSET_FORM").
 - Linux/Unix: some changes applied to be compatible with Alpha platform.
 
 Version 3.7.1
+1 June 2002
 - SQL Server (OLE DB): memory leaks fixed in SAConnection::ClientVersion(), SAConnection::ServerVersion() and SAConnection::ServerVersionString().
 - SQL Server (OLE DB): new connection related option("CoInitializeEx_COINIT") to set the COM library initialization mode added.
 - DB2: new command related option added ("ReturnStatus").
 
 Version 3.6.9
+18 May 2002
 - ODBC (iODBC on Linux/Unix): bug fixed when executing DELETEs or UPDATEs that don't affect any rows (function sequence error).
 - PostgreSQL: small memory leak fixed.
 - Sybase: new connection related option ("CS_VERSION") to set the version of Client-Library behavior added.
 
 Version 3.6.8
+4 May 2002
 - Oracle (Linux/Unix): bug fixed when calling a stored procedure while server is shutting down.
 - General: Multithreading support improved.
 
 Version 3.6.7
+20 April 2002
 - General: SADateTime::GetCurrentTime() method renamed to SADateTime::currentDateTime().
 - SQLBase: bug fixed with in/out parameters of type NUMBER.
 - SQLBase: bug (microseconds truncation) fixed when selecting date/time values.
 - Oracle: support added for logging in using external authentication.
 
 Version 3.6.6
+6 April 2002
 - SQL Server (OLE DB): New command related option("DBPROP_COMMANDTIMEOUT ") to set command time-out added.
 - Oracle: Bug fixed when selecting ROWID.
 - DB2: Support added for stored procedure return status.
 
 Version 3.6.5
+16 March 2002
 - SQL Server (OLE DB): New command related option ("ICommandPrepare") to control current command preparation added.
 - General: _SA macros changed to _TSA macros to be compatible with Microsoft Visual C++.NET.
 
 Version 3.6.4
+7 March 2002
 - Oracle: Memory leak bug when calling a stored procedure with REF CURSOR parameter(s) fixed.
 - SQL Server: Bug when selecting text and image fields with PreFetchRows option fixed.
 - InterBase: Big and high precision numbers support improved.
 
 Version 3.6.3
+23 February 2002
 - Oracle: Bug when binding using setAsNumeric() has been fixed.
 - DB2 (Linux/Unix): Bug in NUMERIC and DECIMAL data support has been fixed.
 
 Version 3.6.2
+16 February 2002
 - Sybase: Support has been added for new OpenClient 12.5 features.
 - SQL Server (OLE DB): Some new rowset options have been added.
 
 Version 3.6.1
+9 February 2002
 - General: Default parameters value support has been improved.
 
 Version 3.5.9
+29 January 2002
 - Oracle, InterBase, SQLBase, Informix: Big and high precision numbers support has been improved.
 
 Version 3.5.8
+12 January 2002
 - Oracle: bug when retrieving numeric values fixed.
 
 Version 3.5.7
+29 December 2001
 - DB2: big and high precision numbers support has been improved.
 
 Version 3.5.6
+10 December 2001
 - Oracle: bug fixed (access violation) when selecting numeric fileds.
 
 Version 3.5.5
+5 December 2001
 - Sybase: new command option ("CS_BULK_LOGIN") to describe whether or not a connection can perform bulk copy operations into a database is available.
 - Oracle, Sybase, SQL Server, MySQL and PostgreSQL: Big and high precision numbers support has been improved.
 - MySQL: reporting precision, scale and nullability has been improved.
 
 Version 3.5.4
+17 November 2001
 - General: Documentation improved.
 
 Version 3.5.3
+10 November 2001
 - Oracle: new option to specify which overload to call is now available for Oracle command ("Overload").
 - Oracle: bug fixed when reading data of RAW type.
 - DB2: new option is now available for DB2 command ("PreFetchRow").
 - SQL Server (OLE DB): new option ("SSPROP_INIT_AUTOTRANSLATE") for configuring OEM/ANSI character translation is available.
 
 Version 3.5.2
+3 November 2001
 - InterBase: commit management improved.
 - Oracle (OCI7): native error number reporting fixed.
 - SQL Server (OLE DB): bug fixed when reading data of NTEXT type.
 
 Version 3.5.1
+20 October 2001
 - PostgreSQL: added PostgreSQL support.
 - SQL Server (OLE DB): the ability to use DBPROP_SERVERCURSOR rowset property added.
 - General: String and binary data support has been improved.
 
 Version 3.4.7
+15 September 2001
 - InterBase: bug fixed when binding NULL values.
 - MySQL: setting transaction isolation level implemented.
 
 Version 3.4.6
+1 September 2001
 - General: C type 'bool' support added.
 
 Version 3.4.4
+18 August 2001
 - SQL Server (OLE DB): COM initialization improved.
 
 Version 3.4.3
+24 July 2001
 - SQL Server (DB-Library): error when returning output parameters from stored procedures is fixed.
 - InterBase: FireBird client support added.
 
 Version 3.4.2
+21 July 2001
 - Sybase (Sun Solaris): error when connecting is fixed.
 
 Version 3.4.1
+14 July 2001
 - MySQL: added MySQL suport.
 - Sybase: New option is now available for Sybase command (PreFetchNext).
 - General: Documentation improved.
 
 Version 3.3.4
+7 July 2001
 - InterBase: error (stack overflow) when calling stored procedures with no parameters is fixed.
 - Oracle, SQLBase: SACommand::isResultSet implementation fixed. Now it returns false after result set is completely fetched.
 - SQL Server (OLE DB): bug fixed when reading text or image collumns with SQL Server 7.0 client.
 
 Version 3.3.2
+23 June 2001
 - General: Documentation improved.
 
 Version 3.3.1
+16 June 2001
 - SQL Server: Support for using SQL Server OLE DB API added. Default API for accessing SQL Server changed from DB-Library to OLE DB.
 - DB2: fetching multiple result sets from stored procedures implemented.
 - General: SACommand::FetchParamsNext method deprecated.
 - General: Documentation improved.
 
 Version 3.2.5
+2 June 2001
 - SQL Server: the ability to use trusted connection added.
 - General: Numeric data reading methods now support type conversion from string data.
 - General: Documentation improved.
 
 Version 3.2.4
+19 May 2001
 - Sybase: minor changes made to improve multi-threading support.
 
 Version 3.2.3
+29 April 2001
 - General: Minor changes made in SQLAPI++ source codes to make it compatible with Sun Workshop Pro compiler.
 
 Version 3.2.2
+21 April 2001
 - InterBase: Truncation of VARCHAR fields. Bug fixed.
 
 Version 3.2.1
+15 April 2001
 - General: Sun SPARC Solaris - SIGBUS error (non-alignment of numeric data) - bug fixed.
 - Oracle 8i: Ability to bind BLob(CLob) parameters in stored procedures is implemented.
 
 Version 3.1.6
+8 April 2001
 - SQL Server: bug with smalldatetime type fixed.
 
 Version 3.1.5
+31 March 2001
 - SQL Server: Ability to connect to named instances of SQL Server 2000 added.
 
 Version 3.1.4
+25 March 2001
 - Sybase: New options are now available for Sybase connection ("CS_PACKETSIZE", "CS_APPNAME", "CS_HOSTNAME").
 
 Version 3.1.3
+18 March 2001
 - Oracle: Executing a function in Oracle 8i resulted in ORA-01426. Bug fixed.
 - SQL Server: Bug fixed when binding parameters to a command with "OpenCursor" option set.
 - Sybase: Executing a stored procedure through "Exec" statement resulted in access violation. Bug fixed.
 
 Version 3.1.2
+11 March 2001
 - General: Documentation improved (Server Specific Guide).
 - DB2, Informix, ODBC: native error code returned by SAException::NativeError() was invalid. Bug fixed.
 - InterBase: Support for database connection cache added.
 
 Version 3.1.1
+25 February 2001
 - Oracle 8: Access violation when updating/inserting CLob fields. Bug fixed.
 - Oracle (Linux/Unix): Error "Unimplemented or unreasonable conversion requested" when working with output (return) parameters is fixed.
 - Oracle: update/insert SQL statement with two or more BLob (CLob) parameters results in "OCI_INVALID_HANDLE" exception. Bug fixed.
 - ODBC: bug with DateTime values fixed.
 
 Version 3.0.1
+11 February 2001
 - General: Unix version released.
 - Oracle: Support for Oracle REF CURSORs and nested cursors added.
 
 Version 2.3.11
+28 January 2001
 - General: SAString::Right method: bug fixed.
 - SQLBase: Automatic detecting of stored procedure parameters was incorrect when parameter's name include numeric digits, underscore (_) or special characters (#, @ or $). Bug fixed.
 - SQL Server: "Open Cursor" option improved.
 - SQL Server (version 7, version 2000): data type for datetime parameters in stored procedures has been detected as SA_dtUnknown. Bug fixed.
 
 Version 2.3.10
+21 January 2001
 - Sybase: support for returning status result code from stored procedures.
 
 Version 2.3.9
+7 January 2001
 - SQL Server: bug fixed when calling a stored procedure with "owner.proc_name" syntax on SQL Server 2000.
 - ODBC (MS Access): bug fixed when binding long data.
 
 Version 2.3.8
+27 December 2000
 - SQL Server: BIT datatype support added.
 - SQL Server: bug (assertion) fixed when working with DECIMAL or NUMERIC fields in debug version.
 
 Version 2.3.7
+8 December 2000
 - General: Cancelling queries support added.
 
 Version 2.3.6
+29 November 2000
 - Informix: error "String data right truncation" when binding string parameters is fixed.
 
 Version 2.3.5
+19 November 2000
 - SQL Server: Support for using DB-Library cursor functions  added.
 
 Version 2.3.4
+12 November 2000
 - InterBase: Support for client character set declaring added.
 - InterBase: Support for connection with a role added.
 
 Version 2.3.3
+5 November 2000
 - General: Date/time support improved. SADateTime::GetCurrentTime method added.
 
 Version 2.3.2
+29 October 2000
 - SQLBase: Support for Cursor-context preservation.
 - General: SAString &SAConnection::Option(const SAString&) is replaced by SAConnection::setOption
 - General: SAString &SACommand::Option(const SAString&) is replaced by SACommand::setOption
 
 Version 2.3.1
+19 October 2000
 - InterBase: Support for SQL Dialect 2 and 3 added. SQL Dialect is now customizable.
 - InterBase: Bug fixed when reading DECIMAL and NUMERIC fields from database
 
 Version 2.2.1
+15 October 2000
 - General: Fraction of a second (milli, micro, nano seconds) support added.
 - General: Date/time support improved.
 
 Version 2.1.1
+6 October 2000
 - General: Date/time support improved.
 
 Version 2.0.1
+26 September 2000
 - General: Linux version released.
 - Informix: error when calling stored procedures with no parameters is fixed. 
 - Informix: error when describing stored procedure input parameters is fixed. 
@@ -1019,11 +1131,13 @@ Version 2.0.1
 - General: Documentation is improved. A great number of examples added.
 
 Version 1.6.1
+5 September 2000
 - Sybase: returning multiple result sets from stored procedure or batch is implemented. 
 - SQL server: returning multiple result sets from stored procedure or batch is implemented. 
 - General: Error when compiling with Borland compilers using data alignment other than 8 bytes fixed.
 
 Version 1.5.1
+25 August 2000
 - Sybase: added support (both ASE and ASA)
 - Oracle8: Error reporting improved when calling non-existent procedure(function) from existent package (f.ex., sys.dbms_output.aaaaaa). 
 - SQL server: the ability to connect to default database is implemented.
@@ -1036,28 +1150,33 @@ Version 1.5.1
 - General: Error when linking with Borland compilers fixed
 
 Version 1.4.1
+31 July 2000
 - Informix: added support
 - General: Documentation improved
 
 Version 1.3.1
+20 July 2000
 - DB2: added support
 - Oracle: BFILE support in Oracle OCI8
 - Oracle: Bug when binding BLobs fixed
 - SQL Server: Bug when reading timestamp fields fixed
 
 Version 1.2.1
+14 July 2000
 - ODBC: Bug when fetching character data (in some cases data can be truncated) fixed
 - General: Possibility of getting error offset (SAExecption::ErrPos)
 - General: Autocommit management (SAConnection::AutoCommit and SAConnection::setAutoCommit)
 - General: Documentation improved
 
 Version 1.1.1
+10 July 2000
 - General: Support for managing transaction isolation levels added.
 - SQL Server: Transaction policy on SQL Server changed. Now all commands from one connection are in the same transaction.
 - General: Reported bugs fixed.
 - General: Documentation improved.
 
 Version 1.0.1
+19 June 2000
 - General: the first version released
 
 4. ORDERING (for trial version only)
