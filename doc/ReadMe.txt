@@ -606,7 +606,7 @@ Version 3.7.26
 - PostgreSQL: Fixed bug with SAParam::setAsULong (thanks Vlad Romascanu).
 - Sybase: Added 'date' type support for the stored procedure parameters (thanks Vlad Imshenetskiy).
 - Sybase: Fixed problem with the procedure parameters describing when procedure is located in another database (Georgiy Pakhutin).
-- ODBC: Added new connection options - SQL_DRIVER_PROMPT,SQL_DRIVER_COMPLETE,SQL_DRIVER_COMPLETE_REQUIRED,DSN.
+- ODBC: Added new connection options - SQL_DRIVER_PROMPT, SQL_DRIVER_COMPLETE, SQL_DRIVER_COMPLETE_REQUIRED, DSN.
 - SQL Server: Fixed bug with procedure preparation.
 
 Version 3.7.25
@@ -617,7 +617,7 @@ Version 3.7.25
 - Oracle: Fixed memory leak when SYS_REFCURSOR parameters returns a cursor field (thanks mera.ru)
 - General: Added compilation option SA_UNICODE_WITH_UTF8. Used with MySQL to turn on utf-8 client character set for SA_UNICODE configuration.
 - General: SA_UNICODE configuration. Added SAString methods GetUTF8Chars, GetUTF8CharsLength, SetUTF8Chars.
-- Oracle: Fixed option processing OCI_ATTR_CHARSET_FORM=SQLCS_NCHAR for NCLOB binding (thanks Andreas Wenzel).
+- Oracle: Fixed option processing OCI_ATTR_CHARSET_FORM = SQLCS_NCHAR for NCLOB binding (thanks Andreas Wenzel).
 - Oracle: Fixed binding(SA_UNICODE) CLOB procedure parameters (thanks Marcel Rassinger).
 - General: Fixed 'SANumeric::operator double() const' bug with locale settings those use a special character as a decimal delimiter instead of '.'.
 - SQLite: Added new API functions - sqlite3_threadsafe and sqlite3_last_insert_rowid.
@@ -666,7 +666,7 @@ Version 3.7.22
 - MySQL: Fixed access violation bug with fetching empty text field data (thanks Albert Perdon).
 - MySQL: Fixed bug with non-initialized statement handle (thanks Mario Lavalliere).
 - ODBC: The code modified to work correctly with long/blob fields under Linux and FreeTDS driver.
-- ODBC: SAConnection::isAlive() uses SQLGetConnectAttr/SQL_ATTR_CONNECTION_DEAD now.
+- ODBC: SAConnection::isAlive() uses SQLGetConnectAttr with SQL_ATTR_CONNECTION_DEAD now.
 - SQL Server: Added SAConnection parameter "OLEDBProvider" (SQLOLEDB connection).
 
 Version 3.7.21
@@ -731,7 +731,7 @@ Version 3.7.17
 - InterBase: Modified to start transaction only when query executed (thanks Fabrice Aeschbacher).
 - General: New SQLAPI++ data types added: SA_dtUShort and SA_dtULong.
 - General: Added SAString methods SAString::MakeUpper(), SAString::MakeLower().
-- General: Experimental 'scrollable cursor' functionality implemented (PostgreSQL,MSSQL,ODBC thanks combit.net).
+- General: Experimental 'scrollable cursor' functionality implemented (PostgreSQL, MSSQL, ODBC thanks combit.net).
 - General: Fixed SACommand::ParseInputMarkers for '=' parameter name delimiter.
 - Oracle: Fixed memory leaks and troubles with BLOB and TIMESTAMP descriptors.
 - Oracle: UNICODE version uses UCS2 client character set.
