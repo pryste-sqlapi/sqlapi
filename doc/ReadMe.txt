@@ -779,7 +779,7 @@ Version 3.7.6
 - MySQL: support for MySQL 4.x client improved.
 
 Version 3.7.5
-- Borland C++ Builder 6 support improved.
+- General: Borland C++ Builder 6 support improved.
 - ODBC: new command related option ("PreFetchRows") added.
 - DB2: Bug fixed when fetching with "PreFetchRows" option.
 - Oracle: "PreFetchRows" option implementation improved.
@@ -809,10 +809,10 @@ Version 3.6.9
 
 Version 3.6.8
 - Oracle (Linux/Unix): bug fixed when calling a stored procedure while server is shutting down.
-- Multithreading support improved.
+- General: Multithreading support improved.
 
 Version 3.6.7
-- SADateTime::GetCurrentTime() method renamed to SADateTime::currentDateTime().
+- General: SADateTime::GetCurrentTime() method renamed to SADateTime::currentDateTime().
 - SQLBase: bug fixed with in/out parameters of type NUMBER.
 - SQLBase: bug (microseconds truncation) fixed when selecting date/time values.
 - Oracle: support added for logging in using external authentication.
@@ -824,7 +824,7 @@ Version 3.6.6
 
 Version 3.6.5
 - SQL Server (OLE DB): New command related option ("ICommandPrepare") to control current command preparation added.
-- _SA macros changed to _TSA macros to be compatible with Microsoft Visual C++.NET.
+- General: _SA macros changed to _TSA macros to be compatible with Microsoft Visual C++.NET.
 
 Version 3.6.4
 - Oracle: Memory leak bug when calling a stored procedure with REF CURSOR parameter(s) fixed.
@@ -840,10 +840,10 @@ Version 3.6.2
 - SQL Server (OLE DB): Some new rowset options have been added.
 
 Version 3.6.1
-- Default parameters value support has been improved.
+- General: Default parameters value support has been improved.
 
 Version 3.5.9
-- Big and high precision numbers support has been improved (Oracle, InterBase, SQLBase, Informix).
+- Oracle, InterBase, SQLBase, Informix: Big and high precision numbers support has been improved.
 
 Version 3.5.8
 - Oracle: bug when retrieving numeric values fixed.
@@ -856,11 +856,11 @@ Version 3.5.6
 
 Version 3.5.5
 - Sybase: new command option ("CS_BULK_LOGIN") to describe whether or not a connection can perform bulk copy operations into a database is available.
-- Big and high precision numbers support has been improved (Oracle, Sybase, SQL Server, MySQL and PostgreSQL).
+- Oracle, Sybase, SQL Server, MySQL and PostgreSQL: Big and high precision numbers support has been improved.
 - MySQL: reporting precision, scale and nullability has been improved.
 
 Version 3.5.4
-- Documentation improved.
+- General: Documentation improved.
 
 Version 3.5.3
 - Oracle: new option to specify which overload to call is now available for Oracle command ("Overload").
@@ -874,16 +874,16 @@ Version 3.5.2
 - SQL Server (OLE DB): bug fixed when reading data of NTEXT type.
 
 Version 3.5.1
-- PostgreSQL support.
+- PostgreSQL: added PostgreSQL support.
 - SQL Server (OLE DB): the ability to use DBPROP_SERVERCURSOR rowset property added.
-- String and binary data support has been improved.
+- General: String and binary data support has been improved.
 
 Version 3.4.7
 - InterBase: bug fixed when binding NULL values.
 - MySQL: setting transaction isolation level implemented.
 
 Version 3.4.6
-- C type 'bool' supporting added.
+- General: C type 'bool' support added.
 
 Version 3.4.4
 - SQL Server (OLE DB): COM initialization improved.
@@ -896,9 +896,9 @@ Version 3.4.2
 - Sybase (Sun Solaris): error when connecting is fixed.
 
 Version 3.4.1
-- MySQL suport.
+- MySQL: added MySQL suport.
 - Sybase: New option is now available for Sybase command (PreFetchNext).
-- Documentation improved.
+- General: Documentation improved.
 
 Version 3.3.4
 - InterBase: error (stack overflow) when calling stored procedures with no parameters is fixed.
@@ -906,30 +906,30 @@ Version 3.3.4
 - SQL Server (OLE DB): bug fixed when reading text or image collumns with SQL Server 7.0 client.
 
 Version 3.3.2
-- Documentation improved.
+- General: Documentation improved.
 
 Version 3.3.1
-- Support for using SQL Server OLE DB API added. Default API for accessing SQL Server changed from DB-Library to OLE DB.
+- SQL Server: Support for using SQL Server OLE DB API added. Default API for accessing SQL Server changed from DB-Library to OLE DB.
 - DB2: fetching multiple result sets from stored procedures implemented.
-- SACommand::FetchParamsNext method deprecated.
-- Documentation improved.
+- General: SACommand::FetchParamsNext method deprecated.
+- General: Documentation improved.
 
 Version 3.2.5
 - SQL Server: the ability to use trusted connection added.
-- Numeric data reading methods now support type conversion from string data.
-- Documentation improved.
+- General: Numeric data reading methods now support type conversion from string data.
+- General: Documentation improved.
 
 Version 3.2.4
 - Sybase: minor changes made to improve multi-threading support.
 
 Version 3.2.3
-- Minor changes made in SQLAPI++ source codes to make it compatible with Sun Workshop Pro compiler.
+- General: Minor changes made in SQLAPI++ source codes to make it compatible with Sun Workshop Pro compiler.
 
 Version 3.2.2
 - InterBase: Truncation of VARCHAR fields. Bug fixed.
 
 Version 3.2.1
-- Sun SPARC Solaris: SIGBUS error (non-alignment of numeric data). Bug fixed.
+- General: Sun SPARC Solaris - SIGBUS error (non-alignment of numeric data) - bug fixed.
 - Oracle 8i: Ability to bind BLob(CLob) parameters in stored procedures is implemented.
 
 Version 3.1.6
@@ -947,7 +947,7 @@ Version 3.1.3
 - Sybase: Executing a stored procedure through "Exec" statement resulted in access violation. Bug fixed.
 
 Version 3.1.2
-- Documentation improved (Server Specific Guide).
+- General: Documentation improved (Server Specific Guide).
 - DB2, Informix, ODBC: native error code returned by SAException::NativeError() was invalid. Bug fixed.
 - InterBase: Support for database connection cache added.
 
@@ -958,11 +958,11 @@ Version 3.1.1
 - ODBC: bug with DateTime values fixed.
 
 Version 3.0.1
-- Unix version released.
+- General: Unix version released.
 - Oracle: Support for Oracle REF CURSORs and nested cursors added.
 
 Version 2.3.11
-- SAString::Right method: bug fixed.
+- General: SAString::Right method: bug fixed.
 - SQLBase: Automatic detecting of stored procedure parameters was incorrect when parameter's name include numeric digits, underscore (_) or special characters (#, @ or $). Bug fixed.
 - SQL Server: "Open Cursor" option improved.
 - SQL Server (version 7, version 2000): data type for datetime parameters in stored procedures has been detected as SA_dtUnknown. Bug fixed.
@@ -979,7 +979,7 @@ Version 2.3.8
 - SQL Server: bug (assertion) fixed when working with DECIMAL or NUMERIC fields in debug version.
 
 Version 2.3.7
-- Cancelling queries support added.
+- General: Cancelling queries support added.
 
 Version 2.3.6
 - Informix: error "String data right truncation" when binding string parameters is fixed.
@@ -992,73 +992,73 @@ Version 2.3.4
 - InterBase: Support for connection with a role added.
 
 Version 2.3.3
-- Date/time support improved. SADateTime::GetCurrentTime method added.
+- General: Date/time support improved. SADateTime::GetCurrentTime method added.
 
 Version 2.3.2
 - SQLBase: Support for Cursor-context preservation.
-- SAString &SAConnection::Option(const SAString&) is replaced by SAConnection::setOption
-- SAString &SACommand::Option(const SAString&) is replaced by SACommand::setOption
+- General: SAString &SAConnection::Option(const SAString&) is replaced by SAConnection::setOption
+- General: SAString &SACommand::Option(const SAString&) is replaced by SACommand::setOption
 
 Version 2.3.1
 - InterBase: Support for SQL Dialect 2 and 3 added. SQL Dialect is now customizable.
 - InterBase: Bug fixed when reading DECIMAL and NUMERIC fields from database
 
 Version 2.2.1
-- Fraction of a second (milli, micro, nano seconds) support added.
-- Date/time support improved.
+- General: Fraction of a second (milli, micro, nano seconds) support added.
+- General: Date/time support improved.
 
 Version 2.1.1
-- Date/time support improved.
+- General: Date/time support improved.
 
 Version 2.0.1
-- Linux version released. 
+- General: Linux version released.
 - Informix: error when calling stored procedures with no parameters is fixed. 
 - Informix: error when describing stored procedure input parameters is fixed. 
 - Informix, DB2: GPF when handling errors fixed.
 - Oracle OCI7: multi-threaded support added.
-- Documentation is improved. A great number of examples added.
+- General: Documentation is improved. A great number of examples added.
 
 Version 1.6.1
 - Sybase: returning multiple result sets from stored procedure or batch is implemented. 
 - SQL server: returning multiple result sets from stored procedure or batch is implemented. 
-- Error when compiling with Borland compilers using data alignment other than 8 bytes fixed.
+- General: Error when compiling with Borland compilers using data alignment other than 8 bytes fixed.
 
 Version 1.5.1
-- Sybase support (both ASE and ASA)
+- Sybase: added support (both ASE and ASA)
 - Oracle8: Error reporting improved when calling non-existent procedure(function) from existent package (f.ex., sys.dbms_output.aaaaaa). 
 - SQL server: the ability to connect to default database is implemented.
 - SQL Server: SAException::ErrNativeCode always returned 0 (not native error code). Fixed. 
 - DB2, Informix, ODBC: bug fixed when calling stored procedures with schema (f. ex., tester.TestProc) 
-- Microsoft VC++ 5.0 backward compatible. 
-- Oracle 7.3.3 client - loading error fixed. 
+- General: Microsoft VC++ 5.0 backward compatible.
+- Oracle: 7.3.3 client - loading error fixed.
 - DB2, Informix, ODBC: bug fixed when a searched update or delete statement that does not affect any rows is executed. 
 - DB2, Informix, ODBC: bug when returning strings from stored procedures fixed. 
-- Error when linking with Borland compilers fixed
+- General: Error when linking with Borland compilers fixed
 
 Version 1.4.1
-- Informix support 
-- Documentation improved
+- Informix: added support
+- General: Documentation improved
 
 Version 1.3.1
-- DB2 support 
-- BFILE support in Oracle OCI8 
-- Bug in Oracle when binding BLobs fixed 
-- Bug in SQL Server when reading timestamp fields fixed
+- DB2: added support
+- Oracle: BFILE support in Oracle OCI8
+- Oracle: Bug when binding BLobs fixed
+- SQL Server: Bug when reading timestamp fields fixed
 
 Version 1.2.1
-- Bug in ODBC implementation when fetching character data (in some cases data can be truncated) fixed 
-- Possibility of getting error offset (SAExecption::ErrPos) 
-- Autocommit management (SAConnection::AutoCommit and SAConnection::setAutoCommit) 
-- Documentation improved
+- ODBC: Bug when fetching character data (in some cases data can be truncated) fixed
+- General: Possibility of getting error offset (SAExecption::ErrPos)
+- General: Autocommit management (SAConnection::AutoCommit and SAConnection::setAutoCommit)
+- General: Documentation improved
 
 Version 1.1.1
-- Support for managing transaction isolation levels added. 
-- Transaction policy on SQL Server changed. Now all commands from one connection are in the same transaction.
-- Reported bugs fixed. 
-- Documentation improved.
+- General: Support for managing transaction isolation levels added.
+- SQL Server: Transaction policy on SQL Server changed. Now all commands from one connection are in the same transaction.
+- General: Reported bugs fixed.
+- General: Documentation improved.
 
 Version 1.0.1
-- the first version released
+- General: the first version released
 
 4. ORDERING (for trial version only)
 If you like SQLAPI++ Library and you want to receive the registered version
