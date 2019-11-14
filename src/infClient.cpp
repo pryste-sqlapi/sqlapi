@@ -754,7 +754,11 @@ size_t IinfCursor::InputBufferSize(
 		case SA_dtDateTime:
 			return sizeof(TIMESTAMP_STRUCT);
 		case SA_dtString:
+#if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
+			return (Param.asString().GetUTF16CharsLength() * sizeof(TSAChar));
+#else
 			return (Param.asString().GetLength() * sizeof(TSAChar));
+#endif
 			//case SA_dtInterval:
 			//	return sizeof(SQL_INTERVAL_STRUCT);
 		case SA_dtLongBinary:
@@ -1397,7 +1401,11 @@ void IinfCursor::Bind(
 						*(TIMESTAMP_STRUCT*)ParameterValuePtr);
 					break;
 				case SA_dtString:
+#if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
+					assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetUTF16CharsLength() * sizeof(TSAChar)));
+#else
 					assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetLength() * sizeof(TSAChar)));
+#endif
 					memcpy(ParameterValuePtr,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
 						Param.asString().GetUTF16Chars(),

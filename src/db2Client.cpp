@@ -644,7 +644,11 @@ size_t Idb2Cursor::InputBufferSize(
 		case SA_dtDateTime:
 			return sizeof(TIMESTAMP_STRUCT);
 		case SA_dtString:
+#ifdef SA_UNICODE
+			return (Param.asString().GetUTF16CharsLength() * sizeof(TSAChar));
+#else
 			return (Param.asString().GetLength() * sizeof(TSAChar));
+#endif
 		case SA_dtLongBinary:
 		case SA_dtLongChar:
 		case SA_dtBLob:
@@ -1320,7 +1324,11 @@ void Idb2Cursor::Bind(
 						*(TIMESTAMP_STRUCT*)ParameterValuePtr);
 					break;
 				case SA_dtString:
+#ifdef SA_UNICODE
+					assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetUTF16CharsLength() * sizeof(TSAChar)));
+#else
 					assert(*StrLen_or_IndPtr == (SQLLEN)(Param.asString().GetLength() * sizeof(TSAChar)));
+#endif
 					memcpy(ParameterValuePtr,
 #ifdef SA_UNICODE
 						Param.asString().GetUTF16Chars(),

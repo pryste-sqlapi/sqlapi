@@ -846,7 +846,11 @@ size_t IodbcCursor::InputBufferSize(
 		case SA_dtDateTime:
 			return sizeof(TIMESTAMP_STRUCT);
 		case SA_dtString:
+#ifdef SA_UNICODE
+			return (Param.asString().GetUTF16CharsLength() * sizeof(TSAChar) + +sizeof(TSAChar));
+#else
 			return (Param.asString().GetLength() * sizeof(TSAChar) + sizeof(TSAChar));
+#else
 		case SA_dtLongBinary:
 		case SA_dtLongChar:
 		case SA_dtBLob:
@@ -1586,7 +1590,11 @@ void IodbcCursor::Bind(
 						0 >= Param.ParamScale() ? 3 : sa_min(Param.ParamScale(), 3));
 					break;
 				case SA_dtString:
+#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
+					assert(*StrLen_or_IndPtr == (SQLLEN)((Param.asString().GetUTF16Chars() + 1) * sizeof(TSAChar)));
+#else
 					assert(*StrLen_or_IndPtr == (SQLLEN)((Param.asString().GetLength() + 1) * sizeof(TSAChar)));
+#endif
 					*StrLen_or_IndPtr -= sizeof(TSAChar);
 					memcpy(ParameterValuePtr,
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
