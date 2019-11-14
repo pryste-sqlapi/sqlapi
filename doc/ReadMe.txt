@@ -783,7 +783,7 @@ Version 3.7.14
 
 Version 3.7.12
 5 May 2005
-- SAConnection::~SAConnection(): possible GPF fixed (thanks Diane Downie).
+- General: SAConnection::~SAConnection(): possible GPF fixed (thanks Diane Downie).
 - SANumeric: 64-bit integer operators and constructor added.
 - MySQL: added alpha support for MySQL 5.x procedures.
 - SQL Server(OLEDB): MSSQL native error code is returned by SAExeption::ErrNativeCode() now.
@@ -792,7 +792,7 @@ Version 3.7.12
 - General: fixes to compile with VS.NET 2005 under AMD64 (thanks Peter Klotz).
 - General: some improvements for threaded applications.
 - General: Unusual (not ".so") extensions for shared libraries can be defined at compilation process.
-- SACommand::ParseInputMarkers(...): bug fixed with ':' symbol in string constants.
+- General: SACommand::ParseInputMarkers(...) - bug fixed with ':' symbol in string constants.
 
 Version 3.7.11
 11 August 2004
@@ -809,12 +809,12 @@ Version 3.7.10
 - Oracle: added support for new date/times types in Oracle 9i.
 - Oracle: added read support for interval types. They are defaulted to strings.
 - SQL Server: added read support for fields of type VARIANT. They are defaulted to strings.
-- SAString:Format(): bug fixed with "I64" option implementation on Windows platform.
-- SAString::Format(): small change to better support variable argument list on some picky UNIX platforms.
+- General: SAString::Format() - bug fixed with "I64" option implementation on Windows platform.
+- General: SAString::Format() - small change to better support variable argument list on some picky UNIX platforms.
 
 Version 3.7.9
 13 July 2003
-- SQL Server: new command related option ("SSPROP_INIT_APPNAME") added.
+- SQL Server: new command related option SSPROP_INIT_APPNAME added.
 - Oracle: small memory leak fixed with Oracle 9i client.
 
 Version 3.7.8
@@ -864,13 +864,13 @@ Version 3.7.1
 
 Version 3.6.9
 18 May 2002
-- ODBC (iODBC on Linux/Unix): bug fixed when executing DELETEs or UPDATEs that don't affect any rows (function sequence error).
+- ODBC: [Linux/Unix] bug fixed when executing DELETEs or UPDATEs that don't affect any rows (function sequence error).
 - PostgreSQL: small memory leak fixed.
 - Sybase: new connection related option ("CS_VERSION") to set the version of Client-Library behavior added.
 
 Version 3.6.8
 4 May 2002
-- Oracle (Linux/Unix): bug fixed when calling a stored procedure while server is shutting down.
+- Oracle: [Linux/Unix] bug fixed when calling a stored procedure while server is shutting down.
 - General: Multithreading support improved.
 
 Version 3.6.7
@@ -900,7 +900,7 @@ Version 3.6.4
 Version 3.6.3
 23 February 2002
 - Oracle: Bug when binding using setAsNumeric() has been fixed.
-- DB2 (Linux/Unix): Bug in NUMERIC and DECIMAL data support has been fixed.
+- DB2: [Linux/Unix] Bug in NUMERIC and DECIMAL data support has been fixed.
 
 Version 3.6.2
 16 February 2002
@@ -930,7 +930,7 @@ Version 3.5.6
 Version 3.5.5
 5 December 2001
 - Sybase: new command option ("CS_BULK_LOGIN") to describe whether or not a connection can perform bulk copy operations into a database is available.
-- Oracle, Sybase, SQL Server, MySQL and PostgreSQL: Big and high precision numbers support has been improved.
+- Oracle, Sybase, SQL Server, MySQL, PostgreSQL: Big and high precision numbers support has been improved.
 - MySQL: reporting precision, scale and nullability has been improved.
 
 Version 3.5.4
@@ -976,7 +976,7 @@ Version 3.4.3
 
 Version 3.4.2
 21 July 2001
-- Sybase (Sun Solaris): error when connecting is fixed.
+- Sybase: [Sun Solaris] error when connecting is fixed.
 
 Version 3.4.1
 14 July 2001
@@ -1065,7 +1065,7 @@ Version 2.3.11
 - General: SAString::Right method: bug fixed.
 - SQLBase: Automatic detecting of stored procedure parameters was incorrect when parameter's name include numeric digits, underscore (_) or special characters (#, @ or $). Bug fixed.
 - SQL Server: "Open Cursor" option improved.
-- SQL Server (version 7, version 2000): data type for datetime parameters in stored procedures has been detected as SA_dtUnknown. Bug fixed.
+- SQL Server: [version 7, version 2000] data type for datetime parameters in stored procedures has been detected as SA_dtUnknown. Bug fixed.
 
 Version 2.3.10
 21 January 2001
