@@ -867,7 +867,7 @@ SADataType_t IsbCursor::CnvtNativeToStd(
 			break;
 		case SQLEDEC:	// DECIMAL
 			if(sca > 0)
-				eDataType = SA_dtNumeric;
+				eDataType = getOptionValue(_TSA("SQLBaseUseDoubleForDecimal"), false) ? SA_dtDouble : SA_dtNumeric;
 			else	// check for exact type
 			{	
 				if(pre < 5)
@@ -877,7 +877,7 @@ SADataType_t IsbCursor::CnvtNativeToStd(
 				else if (pre <= 19)
 					eDataType = SA_dtInt64;
 				else
-					eDataType = SA_dtNumeric;
+					eDataType = getOptionValue(_TSA("SQLBaseUseDoubleForDecimal"), false) ? SA_dtDouble : SA_dtNumeric;
 			}
 			break;
 		case SQLEDOU:	// DOUBLE

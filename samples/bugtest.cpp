@@ -250,13 +250,13 @@ int main(int argc, char **argv)
 
 	try
 	{
-		api.setClient(SA_MySQL_Client);
+		api.setClient(SA_SQLServer_Client);
 
 		gcon.setAPI(&api);
 
-		api.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		//api.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//api.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
-		api.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+		//api.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		// api.setClient(SA_SQLServer_Client);
 
 		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
@@ -345,15 +345,26 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
 	
 
-		gcon.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""));
+		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
+		
+		gcon.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""));		
+		cmd.setCommandText(_TSA("update t2 set f2=:1 where f1=1"));
+		cmd.Param(1).setAsString().SetUTF8Chars(TEST_STRING);
+		cmd.Execute();
+
+		//gcon.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""));
 		printf("Connected!\n");		
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);
 
-		cmd.setCommandText(_TSA("select * from dual"));
+		cmd.setCommandText(_TSA("select f2 from t2 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
+			SAString s = cmd[1].asString();
+			const char* sz = s.GetUTF8Chars();
+			printf("%s\n", sz);
+			printf("Result is %s\n", 0 == strcmp(TEST_STRING, sz) ? "OK" : "FALSE");
 		}
 
 		//con.setIsolationLevel(SA_Snapshot);
@@ -420,6 +431,7 @@ int main2(int argv, char *argc[])
 		time(&start);
 		while (cmd.FetchNext())
 		{
+			cmd.Field(1).setFieldType()
 		}
 		time(&finish);
 		printf("Time in seconds: %g\n", difftime(finish, start));
