@@ -841,7 +841,7 @@ protected:
 	void RegisterConnection(SAConnection* pConnection);
 	void UnRegisterConnection(SAConnection* pConnection);
 	ISAConnection* GetISAConnection(const SAConnection* pConnection);
-	void setClient(SAClient_t eSAClient, SAOptions* pOptions);
+	void setClientWithOptions(SAClient_t eSAClient, SAOptions* pOptions);
 
 public:
 	//! Defaut constructor.

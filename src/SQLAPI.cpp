@@ -888,10 +888,10 @@ connection will be disconnected and new client will be set.
 */
 void SAPI::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 {
-	setClient(eSAClient, this);
+	setClientWithOptions(eSAClient, this);
 }
 
-void SAPI::setClient(SAClient_t eSAClient, SAOptions* pOptions)
+void SAPI::setClientWithOptions(SAClient_t eSAClient, SAOptions* pOptions)
 {
 	SACriticalSectionScope scope(m_pConnectionsMutex);
 
@@ -1317,8 +1317,7 @@ ISAConnection* SAConnection::GetISAConnection()
 One of the following values from SAClient_t enum.
 \throw SAException
 \remarks
-Reinitializes assosiated DBMS API (see SAPI::setClient).
-Requests the DBMS default SAPI instance if there is no already assosiated one.
+Reinitializes assosiated DBMS API. Requests the DBMS default SAPI instance if there is no already assosiated one.
 \see SAPI::setClient
 */
 void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
@@ -1333,13 +1332,13 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 		if (!pSAPI)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
-		pSAPI->setClient(eSAClient, this);
+		pSAPI->setClientWithOptions(eSAClient, this);
 
 		setAPI(pSAPI);
 	}
 
 	if (eSAClient != SA_Client_NotSpecified && eSAClient != m_pSAPI->Client())
-		m_pSAPI->setClient(eSAClient, this);
+		m_pSAPI->setClientWithOptions(eSAClient, this);
 }
 
 SAClient_t SAConnection::Client() const
