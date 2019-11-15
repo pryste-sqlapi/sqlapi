@@ -697,7 +697,7 @@ void IcubeSqlCursor::Execute(
 	saPlaceHolder ** /*ppPlaceHolders*/)
 {
 	SAString sStmt = m_pCommand->CommandText();
-	bool bSelectCmd = !sStmt.IsEmpty() && 0 == sStmt.Left(6).CompareNoCase(_TSA("SELECT"));
+	bool bSelectCmd = !sStmt.IsEmpty() && (0 == sStmt.Left(6).CompareNoCase(_TSA("SELECT")) || 0 == sStmt.Left(4).CompareNoCase(_TSA("SHOW")));
 	int kServerCursor = !getOptionValue(_TSA("UseServerSideCursor"), true) || getOptionValue(SACMD_SCROLLABLE, false) ? kFALSE : kTRUE;
 	const char* szQuery =
 #ifdef SA_UNICODE

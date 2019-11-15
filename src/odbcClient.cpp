@@ -850,7 +850,7 @@ size_t IodbcCursor::InputBufferSize(
 			return (Param.asString().GetUTF16CharsLength() * sizeof(TSAChar) + +sizeof(TSAChar));
 #else
 			return (Param.asString().GetLength() * sizeof(TSAChar) + sizeof(TSAChar));
-#else
+#endif
 		case SA_dtLongBinary:
 		case SA_dtLongChar:
 		case SA_dtBLob:

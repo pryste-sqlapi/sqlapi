@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.2
+-- CubeSQL: Fixed "SHOW..." command execution (thanks Christian Schmitz).
 -- SQLBase: Added option "SQLBaseUseDoubleForDecimal".
 -- MySQL: Fixed environment initialization flag initial value (thanks Peter Klotz).
 -- ODBC: Fixed error message generation for Unicode Linux/Unix version (thanks Christian Schmitz).

@@ -250,7 +250,7 @@ int main(int argc, char **argv)
 
 	try
 	{
-		api.setClient(SA_SQLServer_Client);
+		api.setClient(SA_CubeSQL_Client);
 
 		gcon.setAPI(&api);
 
@@ -347,17 +347,18 @@ int main(int argc, char **argv)
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 		
-		gcon.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""));		
+		gcon.Connect(_TSA("localhost@test"), _TSA("admin"), _TSA("admin"));		
 		cmd.setCommandText(_TSA("update t2 set f2=:1 where f1=1"));
 		cmd.Param(1).setAsString().SetUTF8Chars(TEST_STRING);
-		cmd.Execute();
+		//cmd.Execute();
 
 		//gcon.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""));
 		printf("Connected!\n");		
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);
 
-		cmd.setCommandText(_TSA("select f2 from t2 where f1=1"));
+		//cmd.setCommandText(_TSA("select f2 from t2 where f1=1"));
+		cmd.setCommandText(_TSA("SHOW DATABASES"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
@@ -431,7 +432,7 @@ int main2(int argv, char *argc[])
 		time(&start);
 		while (cmd.FetchNext())
 		{
-			cmd.Field(1).setFieldType()
+			cmd.Field(1).setFieldType(SA_dtLong);
 		}
 		time(&finish);
 		printf("Time in seconds: %g\n", difftime(finish, start));
