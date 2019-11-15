@@ -907,7 +907,7 @@ public:
 	SAPI* API() const;
 	//! Assosiates SAPI object with SAConnection one.
 	void setAPI(SAPI* pAPI) SQLAPI_THROW(SAException);
-
+	//! Assigns an DBMS client for SAPI assosiated with this SAConnection. 
 	void setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException);
 	//! Returns the current DBMS SAPI object type associated with the connection.
 	SAClient_t Client() const;

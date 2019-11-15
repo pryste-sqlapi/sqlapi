@@ -1312,6 +1312,15 @@ ISAConnection* SAConnection::GetISAConnection()
 	return NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
 }
 
+/*!
+\param eSAClient
+One of the following values from SAClient_t enum.
+\throw SAException
+\remarks
+Reinitializes assosiated DBMS API (see SAPI::setClient).
+Requests the DBMS default SAPI instance if there is no already assosiated one.
+\see SAPI::setClient
+*/
 void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 {
 	if (eSAClient != SA_Client_NotSpecified && (NULL == m_pSAPI || m_pSAPI->Client() != SA_Client_NotSpecified))
