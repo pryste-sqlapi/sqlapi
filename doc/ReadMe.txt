@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.2
+-- General: Fixed SAOptions::Option method bug, the problem with thread-safe execution (thanks Peter Klotz).
 -- CubeSQL: Fixed "SHOW..." command execution (thanks Christian Schmitz).
 -- SQLBase: Added option "SQLBaseUseDoubleForDecimal".
 -- MySQL: Fixed environment initialization flag initial value (thanks Peter Klotz).

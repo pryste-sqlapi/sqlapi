@@ -350,7 +350,7 @@ public:
 	saOptionsStorage();
 	virtual ~saOptionsStorage();
 
-	SAString& get(const SAString& sOptionName);
+	SAString& set(const SAString& sOptionName);
 	SAString get(const SAString& sOptionName) const;
 	int size() const;
 	SAString getAt(int nIndex) const;
@@ -390,7 +390,7 @@ saOptionsStorage::~saOptionsStorage()
 #endif
 }
 
-SAString& saOptionsStorage::get(const SAString& sOptionName)
+SAString& saOptionsStorage::set(const SAString& sOptionName)
 {
 	SAParam* pRef = NULL;
 
@@ -525,7 +525,7 @@ An option related to a particular server does not affect others.
 */
 SAString& SAOptions::setOption(const SAString& sOptionName)
 {
-	SAString& s = m_pOptions->get(sOptionName);
+	SAString& s = m_pOptions->set(sOptionName);
 	return s;
 }
 
