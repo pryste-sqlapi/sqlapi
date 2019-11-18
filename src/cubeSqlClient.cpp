@@ -507,19 +507,14 @@ bool IcubeSqlConnection::CnvtInternalToDateTime(SADateTime &dt, SAString &sVal)
 		n = sscanf(szVal, "%d:%d:%d.%d", &hour, &minute, &sec, &ss);
 #endif
 		if (n >= 2)
-		{
-			year = 2000;
-			month = day = 1;
-			n = 3;
-		}
+			dt = SADateTime(hour, minute, sec, ss * 1000000);
+		else
+			return false;
 	}
-	if (n >= 3)
-	{
-		dt = SADateTime(year, month, day, hour, minute, sec);
-		dt.Fraction() = ss * 1000000;
-	}
-	else
-		return false;
+	else if (n = 3) // date only
+		dt = SADateTime(year, month, day);		
+	else // datetime
+		dt = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
 
 	return true;
 }

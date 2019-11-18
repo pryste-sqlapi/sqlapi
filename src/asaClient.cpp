@@ -591,6 +591,7 @@ SADataType_t IasaConnection::CnvtNativeToStd(
 			return SA_dtNumeric;
 		case DT_LONGVARCHAR:
 			return SA_dtLongChar;
+		// timestamp with timezone field native type is DT_VARCHAR!
 		case DT_DATE:
 		case DT_TIME:
 		case DT_TIMESTAMP:
