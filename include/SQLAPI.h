@@ -848,6 +848,7 @@ public:
 	SAPI(bool unloadAPI = false);
 	//! Initializes the object with specific DBMS API type.
 	SAPI(SAClient_t eSAClient, bool unloadAPI = false) SQLAPI_THROW(SAException);
+	//! A destructor.
 	virtual ~SAPI();
 
 public:
@@ -901,6 +902,7 @@ public:
 	SAConnection();
 	//! Initialize a new SAConnection object associated with SAPI object.
 	SAConnection(SAPI* pAPI);
+	//! A destructor.
 	virtual ~SAConnection();
 
 	//! Returns SAPI object assosiated with current SAConnection one.
@@ -1062,7 +1064,7 @@ public:
 		SAConnection* pConnection,
 		const SAString& sCmd = SAString(),
 		SACommandType_t eCmdType = SA_CmdUnknown);
-
+	//! A destructor.
 	virtual ~SACommand();
 
 	//! Returns a pointer to the current SAConnection object.

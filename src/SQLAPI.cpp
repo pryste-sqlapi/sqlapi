@@ -840,7 +840,9 @@ SAPI::SAPI(SAClient_t eSAClient, bool unloadAPI/* = false*/)
 	setClient(eSAClient);
 }
 
-/*virtual */
+/*!
+Implicitly closes and deassosiates all linked SAConnection. Uninitializes DBMC API library.
+*/
 SAPI::~SAPI()
 {
 	{
@@ -1135,6 +1137,10 @@ SAConnection::SAConnection(SAPI* pAPI)
 	setAPI(pAPI);
 }
 
+/*!
+Implicitly closes and deassosiates all linked SACommand. Releases DBMC specific 
+connection resources and unlinks used SAPI.
+*/
 SAConnection::~SAConnection()
 {
 	{
@@ -1944,7 +1950,9 @@ SACommand::SACommand(
 	setCommandText(sSQL, eCmdType);
 }
 
-/*virtual */
+/*!
+Implicitly releases DBMC specific command resources and unlinks used SAConnection.
+*/
 SACommand::~SACommand()
 {
 	// we are in destructor, so no exception throwing
