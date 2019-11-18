@@ -246,13 +246,12 @@ int main(int argc, char **argv)
 	SACommand cmd;
 	SAConnection con;
 	SAConnection con1;
-	cmd.setConnection(&gcon);
+	cmd.setConnection(&con);
 
 	try
 	{
-		api.setClient(SA_CubeSQL_Client);
-
-		gcon.setAPI(&api);
+		//api.setClient(SA_CubeSQL_Client);
+		//gcon.setAPI(&api);
 
 		//api.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//api.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
@@ -347,34 +346,37 @@ int main(int argc, char **argv)
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 		
-		gcon.Connect(_TSA("localhost@test"), _TSA("admin"), _TSA("admin"));		
-		cmd.setCommandText(_TSA("update t2 set f2=:1 where f1=1"));
-		cmd.Param(1).setAsString().SetUTF8Chars(TEST_STRING);
-		//cmd.Execute();
-
-		//gcon.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""));
-		printf("Connected!\n");		
+		con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
+		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
+		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
+		//SADateTime dt(1970, 9, 7);
+		SADateTime dt(13, 23, 11, 200000);
+		cmd.Param(1).setAsDateTime() = dt;
+		cmd.Execute();
+		
+		con.Commit();
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);
 
-		//cmd.setCommandText(_TSA("select f2 from t2 where f1=1"));
-		cmd.setCommandText(_TSA("SHOW DATABASES"));
+		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t1 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
-			SAString s = cmd[1].asString();
-			const char* sz = s.GetUTF8Chars();
-			printf("%s\n", sz);
-			printf("Result is %s\n", 0 == strcmp(TEST_STRING, sz) ? "OK" : "FALSE");
+			printf("%s, %s, %s, %s, %s\n",
+				cmd[1].asString().GetMultiByteChars(),
+				cmd[2].asString().GetMultiByteChars(),
+				cmd[3].asString().GetMultiByteChars(),
+				cmd[4].asString().GetMultiByteChars(),
+				cmd[5].asString().GetMultiByteChars());
 		}
 
 		//con.setIsolationLevel(SA_Snapshot);
 
-		testBigint(gcon);
+		//testBigint(gcon);
 
-		gcon.Commit();
+		//gcon.Commit();
 
-		testBigint(gcon);
+		//testBigint(gcon);
 
 		//gcon.Disconnect();
 		

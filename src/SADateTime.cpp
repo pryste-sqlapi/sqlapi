@@ -556,19 +556,19 @@ SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, nFraction, _TSA(""));
-	m_parts.hasDate = true;  m_parts.hasTime = false;
+	m_parts.hasDate = true;  m_parts.hasTime = true;
 }
 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, const SAChar* timezone)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, 0, timezone);
-	m_parts.hasDate = true;  m_parts.hasTime = false;
+	m_parts.hasDate = true;  m_parts.hasTime = true;
 }
 
 SADateTime::SADateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction, const SAChar* timezone)
 {
     Init(nYear, nMonth, nDay, nHour, nMin, nSec, nFraction, timezone);
-	m_parts.hasDate = true;  m_parts.hasTime = false;
+	m_parts.hasDate = true;  m_parts.hasTime = true;
 }
 
 SADateTime::SADateTime(int nHour, int nMin, int nSec, unsigned int nFraction)
