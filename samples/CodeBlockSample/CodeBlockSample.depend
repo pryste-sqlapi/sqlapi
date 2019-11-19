@@ -1,0 +1,15 @@
+# depslib dependency file v1.0
+1332176550 source:d:\src\sqlapi\test\codeblocksample\codeblocksample\main.cpp
+	<stdlib.h>
+	<stdio.h>
+	<SQLAPI.h>
+
+1320332751 c:\sqlapi\include\sqlapi.h
+	<wchar.h>
+	<wctype.h>
+	<sys/types.h>
+	<sys/time.h>
+	<sys/timeb.h>
+	<time.h>
+	<stdarg.h>
+
