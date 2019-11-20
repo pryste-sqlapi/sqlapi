@@ -59,7 +59,8 @@ class Idb2Connection : public ISAConnection
 		SQLLEN &StrLen_or_IndPtr);
 	static void CnvtInternalToDateTime(
 		SADateTime &date_time,
-		const TIMESTAMP_STRUCT &Internal);
+		const TIMESTAMP_STRUCT &Internal,
+		int nNativeDataType);
 	static void CnvtDateTimeToInternal(
 		const SADateTime &date_time,
 		TIMESTAMP_STRUCT &Internal);
@@ -157,27 +158,51 @@ void Idb2Connection::CnvtInternalToDateTime(
 	SADateTime &date_time,
 	const void *pInternal,
 	int nInternalSize,
-	int /*nNativeDataType*/)
+	int nNativeDataType)
 {
 	if(nInternalSize != int(sizeof(TIMESTAMP_STRUCT)))
 		return;
-	CnvtInternalToDateTime(date_time, *(const TIMESTAMP_STRUCT*)pInternal);
+	CnvtInternalToDateTime(date_time, *(const TIMESTAMP_STRUCT*)pInternal, nNativeDataType);
 }
 
 /*static */
 void Idb2Connection::CnvtInternalToDateTime(
 	SADateTime &date_time,
-	const TIMESTAMP_STRUCT &Internal)
+	const TIMESTAMP_STRUCT &Internal,
+	int nNativeDataType)
 {
-	date_time = SADateTime(
-		Internal.year,
-		Internal.month,
-		Internal.day,
-		Internal.hour,
-		Internal.minute,
-		Internal.second);
+	switch (nNativeDataType)
+	{
+	case SQL_TIME:
+	case SQL_TYPE_TIME:
+		date_time = SADateTime(
+			Internal.hour,
+			Internal.minute,
+			Internal.second,
+			Internal.fraction);
+		break;
 
-	date_time.Fraction() = Internal.fraction;
+	case SQL_DATE:		// == SQL_DATETIME
+	case SQL_TYPE_DATE:
+		date_time = SADateTime(
+			Internal.year,
+			Internal.month,
+			Internal.day);
+		break;
+
+	case SQL_TYPE_TIMESTAMP:
+	case SQL_TIMESTAMP:
+	default:
+		date_time = SADateTime(
+			Internal.year,
+			Internal.month,
+			Internal.day,
+			Internal.hour,
+			Internal.minute,
+			Internal.second,
+			Internal.fraction);
+		break;
+	}
 }
 
 /*virtual */
@@ -194,9 +219,12 @@ void Idb2Connection::CnvtDateTimeToInternal(
 	const SADateTime &date_time,
 	TIMESTAMP_STRUCT &Internal)
 {
-	Internal.year = (SQLSMALLINT)(date_time.GetYear());
-	Internal.month = (SQLUSMALLINT)(date_time.GetMonth());
-	Internal.day = (SQLUSMALLINT)date_time.GetDay();
+	SADateTime dt = SADateTime::currentDateTime();
+
+	Internal.year = (SQLSMALLINT)(date_time.hasDate() ? date_time.GetYear() : dt.GetYear());
+	Internal.month = (SQLUSMALLINT)(date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth());
+	Internal.day = (SQLUSMALLINT)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay());
+	
 	Internal.hour = (SQLUSMALLINT)date_time.GetHour();
 	Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
 	Internal.second = (SQLUSMALLINT)date_time.GetSecond();

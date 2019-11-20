@@ -346,11 +346,13 @@ int main(int argc, char **argv)
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 		
-		con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
-		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
+		con.Connect(_TSA("SAMPLE"), _TSA(""), _TSA(""), SA_DB2_Client);
+		cmd.setCommandText(_TSA("update t2 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
+		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
+		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
+		//SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
 		//SADateTime dt(1970, 9, 7);
-		SADateTime dt(13, 23, 11, 200000);
+		SADateTime dt(13, 23, 11, 2000);
 		cmd.Param(1).setAsDateTime() = dt;
 		cmd.Execute();
 		
@@ -358,11 +360,11 @@ int main(int argc, char **argv)
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);
 
-		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t1 where f1=1"));
+		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t2 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
-			printf("%s, %s, %s, %s, %s\n",
+			printf("fdate = %s,  fdatetime = %s, ftime = %s, ftimestamp = %s, ftz = %s\n",
 				cmd[1].asString().GetMultiByteChars(),
 				cmd[2].asString().GetMultiByteChars(),
 				cmd[3].asString().GetMultiByteChars(),
