@@ -233,7 +233,7 @@ SASybErrInfo* sybAPI::getSybErrInfo(const sybAPI* pAPI, CS_CONTEXT* context, CS_
 /*virtual */
 void sybAPI::LoadAPI()
 {
-	this->ct_debug = (ct_debug_t)SALoadLibraryFunction(m_hDLL_CT, "ct_debug");	SALibraryFuncionAssert(this->ct_debug != NULL, _TSA("ct_debug"));
+	this->ct_debug = (ct_debug_t)SALoadLibraryFunction(m_hDLL_CT, "ct_debug"); SALibraryFuncionAssert(this->ct_debug != NULL, _TSA("ct_debug"));
 	this->ct_bind = (ct_bind_t)SALoadLibraryFunction(m_hDLL_CT, "ct_bind");	SALibraryFuncionAssert(this->ct_bind != NULL, _TSA("ct_bind"));
 	this->ct_br_column = (ct_br_column_t)SALoadLibraryFunction(m_hDLL_CT, "ct_br_column");	SALibraryFuncionAssert(this->ct_br_column != NULL, _TSA("ct_br_column"));
 	this->ct_br_table = (ct_br_table_t)SALoadLibraryFunction(m_hDLL_CT, "ct_br_table");	SALibraryFuncionAssert(this->ct_br_table != NULL, _TSA("ct_br_table"));
@@ -354,7 +354,7 @@ void sybAPI::InitializeClient(const SAOptions *pOptions)
 				if (NULL == m_hDLL_TCL)
 					throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 #endif
-
+				sLibsList = pOptions->Option(_TSA("SYBCT.LIBS"));
 				if (sLibsList.IsEmpty())
 					sLibsList = g_sDLLName_CT;
 				m_hDLL_CT = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY | RTLD_GLOBAL);
