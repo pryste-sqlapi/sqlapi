@@ -511,7 +511,7 @@ bool IcubeSqlConnection::CnvtInternalToDateTime(SADateTime &dt, SAString &sVal)
 		else
 			return false;
 	}
-	else if (n = 3) // date only
+	else if (n == 3) // date only
 		dt = SADateTime(year, month, day);		
 	else // datetime
 		dt = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
