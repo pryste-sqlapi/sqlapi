@@ -118,14 +118,13 @@ enum eSAClient
 	SA_SQLite_Client, //!< SQLite client
 	SA_SQLAnywhere_Client, //!< SQL Anywere client
 	SA_CubeSQL_Client, //!< CubeSQL client
-	_SA_Client_Reserverd = (int)(((unsigned int)(-1)) / 2)
+	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
 
 //! Possible types of errors. Describes a set of possible types of a error.
 typedef
 enum eSAErrorClass
 {
-	//! no error occurred
 	SA_No_Error, //!< no error occurred
 	SA_UserGenerated_Error, //!< user-generated error
 	SA_Library_Error, //!< the Library-generated error
