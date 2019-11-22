@@ -49,7 +49,8 @@ class IibConnection : public ISAConnection
 		short &sqllen);
 	void CnvtInternalToDateTime(
 		SADateTime &date_time,
-		const ISC_QUAD &Internal);
+		const ISC_QUAD &Internal,
+		int nNativeDataType);
 	void CnvtDateTimeToInternal(
 		const SADateTime &date_time,
 		ISC_QUAD &Internal);
@@ -159,12 +160,12 @@ void IibConnection::CnvtInternalToDateTime(
 	SADateTime &date_time,
 	const void *pInternal,
 	int nInternalSize,
-	int /*nNativeDataType*/)
+	int nNativeDataType)
 {
 	assert((size_t)nInternalSize == sizeof(ISC_QUAD));
 	if ((size_t)nInternalSize != sizeof(ISC_QUAD))
 		return;
-	CnvtInternalToDateTime(date_time, *(const ISC_QUAD*)pInternal);
+	CnvtInternalToDateTime(date_time, *(const ISC_QUAD*)pInternal, nNativeDataType);
 }
 
 // Note: ISC_TIME_SECONDS_PRECISION is defined in ibase.h
@@ -173,11 +174,31 @@ void IibConnection::CnvtInternalToDateTime(
 
 void IibConnection::CnvtInternalToDateTime(
 	SADateTime &date_time,
-	const ISC_QUAD &Internal)
+	const ISC_QUAD &Internal,
+	int nNativeDataType)
 {
-	struct tm &_tm = (struct tm&)date_time;
+	SADateTime dt;
 
-	DBAPI().isc_decode_date((ISC_QUAD*)&Internal, (void*)&_tm);
+	DBAPI().isc_decode_date((ISC_QUAD*)&Internal, (void*)&((struct tm&)dt));
+	dt.Fraction() =
+		(((ISC_TIMESTAMP*)&Internal)->timestamp_time % ISC_TIME_SECONDS_PRECISION)
+		* SQLAPI_FRACTION;
+
+	switch (nNativeDataType)
+	{
+	case SQL_TYPE_DATE:
+		date_time = SADateTime(dt.GetYear(), dt.GetMonth(), dt.GetDay());
+		break;
+
+	case SQL_TYPE_TIME:
+		date_time = SADateTime(dt.GetHour(), dt.GetMinute(), dt.GetSecond(), dt.Fraction());
+		break;
+
+	case SQL_TIMESTAMP:
+	default:
+		date_time = dt;
+		break;
+	}
 
 	date_time.Fraction() =
 		(((ISC_TIMESTAMP*)&Internal)->timestamp_time % ISC_TIME_SECONDS_PRECISION)
@@ -185,12 +206,22 @@ void IibConnection::CnvtInternalToDateTime(
 }
 
 void IibConnection::CnvtDateTimeToInternal(
-	const SADateTime &hire_time,
+	const SADateTime &date_time,
 	ISC_QUAD &time)
 {
-	DBAPI().isc_encode_date((void*)&hire_time, &time);
+	SADateTime now = SADateTime::currentDateTime();
+	
+	SADateTime dt(
+		date_time.hasDate() ? date_time.GetYear() : now.GetYear(),
+		date_time.hasDate() ? date_time.GetMonth() : now.GetMonth(),
+		date_time.hasDate() ? date_time.GetDay() : now.GetDay(),
+		date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(), date_time.Fraction());
+		
+	const struct tm &_tm = (const struct tm &)dt;
 
-	((ISC_TIMESTAMP*)&time)->timestamp_time += hire_time.Fraction() / SQLAPI_FRACTION;
+	DBAPI().isc_encode_date((void*)&_tm, &time);
+
+	((ISC_TIMESTAMP*)&time)->timestamp_time += dt.Fraction() / SQLAPI_FRACTION;
 }
 
 /*virtual */

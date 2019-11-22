@@ -668,11 +668,6 @@ class SQLAPI_API SADateTime
 	friend class SAValueRead;
 
 	static int m_saMonthDays[13];
-	
-	struct {
-		bool hasDate;
-		bool hasTime;
-	} m_parts;
 
 protected:
 	static bool DateFromTm(
@@ -690,6 +685,10 @@ protected:
 	struct tm m_tm;
 	unsigned int m_nFraction;	// 0..999999999
 	SAString m_timezone;
+	struct {
+		bool hasDate;
+		bool hasTime;
+	} m_parts;
 
 public:
 	//! Default constructor creates empty date/time value.
