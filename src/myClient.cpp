@@ -196,7 +196,7 @@ class ImyConnection : public ISAConnection
 
 	static void CnvtInternalToDateTime(
 		SADateTime& date_time,
-		const char* sInternal);
+		const char* sInternal, int nNativeDataType);
 
 	static void CnvtInternalToInterval(
 		SAInterval& interval,
@@ -833,16 +833,14 @@ int ImyConnection::shortYear(const char* sYear)
 /*static */
 void ImyConnection::CnvtInternalToDateTime(
 	SADateTime& date_time,
-	const char* sInternal)
-{
-	// first initialize to default date/time values
-	SADateTime dt(1900, 1, 1, 0, 0, 0);
-	int nYear = dt.GetYear();
-	int nMonth = dt.GetMonth();
-	int nDay = dt.GetDay();
-	int nHour = 0;
-	int nMinute = 0;
-	int nSecond = 0;
+	const char* sInternal, int/* nNativeDataType*/)
+{	
+	int nYear = -1;
+	int nMonth = -1;
+	int nDay = -1;
+	int nHour = -1;
+	int nMinute = -1;
+	int nSecond = -1;
 
 	// also check if date is invalid
 	bool bTimeStamp = ::strchr(sInternal, '-') == NULL && strchr(sInternal, ':') == NULL;
@@ -903,10 +901,18 @@ void ImyConnection::CnvtInternalToDateTime(
 		}
 	}
 
-	if (nMonth != 0 && nDay != 0 && nHour <= 23)	// simple test for validness
-		date_time = SADateTime(nYear, nMonth, nDay, nHour, nMinute, nSecond);
+	// Simple test for validness
+	if (nMonth > 0 && nMonth <= 12 && nDay > 0 && nDay <= 31 && nYear > 0)
+	{
+		if (nHour >= 0 && nHour <= 23 && nMinute >= 0 && nMinute <= 59 && nSecond >= 0 && nSecond <= 59)
+			date_time = SADateTime(nYear, nMonth, nDay, nHour, nMinute, nSecond);
+		else
+			date_time = SADateTime(nYear, nMonth, nDay);
+	}
+	else if (nHour >= 0 && nHour <= 23 && nMinute >= 0 && nMinute <= 59 && nSecond >= 0 && nSecond <= 59)
+		date_time = SADateTime(nHour, nMinute, nSecond, 0);
 	else
-		date_time = dt;
+		date_time = SADateTime();
 
 	fraction(szFraction, date_time.Fraction());
 }
@@ -969,9 +975,13 @@ void ImyConnection::CnvtDateTimeToInternal(
 	const SADateTime& date_time,
 	SAString& sInternal)
 {
+	SADateTime dt = SADateTime::currentDateTime();
+
 	// format should be YYYY-MM-DD HH:MM:SS.fraction
 	sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d"),
-		date_time.GetYear(), date_time.GetMonth(), date_time.GetDay(),
+		date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
+		date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
+		date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
 		date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
 		(int)(date_time.Fraction() / 1000));
 }
@@ -981,13 +991,15 @@ void ImyConnection::CnvtDateTimeToInternal(
 	const SADateTime& date_time,
 	MYSQL_TIME& dtInternal)
 {
+	SADateTime dt = SADateTime::currentDateTime();
+
 	memset(&dtInternal, 0, sizeof(MYSQL_TIME));
 
 	dtInternal.time_type = MYSQL_TIMESTAMP_DATETIME;
 	dtInternal.neg = 0;
-	dtInternal.year = date_time.GetYear();
-	dtInternal.month = date_time.GetMonth();
-	dtInternal.day = date_time.GetDay();
+	dtInternal.year = date_time.hasDate() ? date_time.GetYear() : dt.GetYear();
+	dtInternal.month = date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth();
+	dtInternal.day = date_time.hasDate() ? date_time.GetDay() : dt.GetDay();
 	dtInternal.hour = date_time.GetHour();
 	dtInternal.minute = date_time.GetMinute();
 	dtInternal.second = date_time.GetSecond();
@@ -2336,7 +2348,7 @@ void ImyCursor::ConvertMySQLFieldToParam(int iField, SAParam& value)
 	case SA_dtDateTime:
 		ImyConnection::CnvtInternalToDateTime(
 			*value.m_pDateTime,
-			sValue);
+			sValue, value.ParamNativeType());
 		break;
 	case SA_dtInterval:
 		ImyConnection::CnvtInternalToInterval(
@@ -2447,7 +2459,7 @@ void ImyCursor::ConvertMySQLRowToFields()
 			Field.m_eDataType = SA_dtDateTime;
 			ImyConnection::CnvtInternalToDateTime(
 				*Field.m_pDateTime,
-				sValue);
+				sValue, Field.FieldNativeType());
 			break;
 		case SA_dtInterval:
 			Field.m_eDataType = SA_dtInterval;
