@@ -348,7 +348,7 @@ int main(int argc, char **argv)
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 		
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();

@@ -193,10 +193,12 @@ void IoraConnection::CnvtInternalToInterval(SAInterval & /*interval*/,
 void IoraConnection::CnvtDateTimeToInternal(const SADateTime &date_time,
 	OraDATE_t *pInternal)
 {
-	(*pInternal)[0] = (unsigned char)(((date_time.GetYear()) / 100) + 100); // century in excess-100 notation
-	(*pInternal)[1] = (unsigned char)(((date_time.GetYear()) % 100) + 100); // year in excess-100 notation
-	(*pInternal)[2] = (unsigned char)(date_time.GetMonth()); // month 1..12
-	(*pInternal)[3] = (unsigned char)(date_time.GetDay()); // day 1..31
+	SADateTime dt = SADateTime::currentDateTime();
+
+	(*pInternal)[0] = (unsigned char)(((date_time.hasDate() ? date_time.GetYear() : dt.GetYear()) / 100) + 100); // century in excess-100 notation
+	(*pInternal)[1] = (unsigned char)(((date_time.hasDate() ? date_time.GetYear() : dt.GetYear()) % 100) + 100); // year in excess-100 notation
+	(*pInternal)[2] = (unsigned char)(date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth()); // month 1..12
+	(*pInternal)[3] = (unsigned char)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay()); // day 1..31
 	(*pInternal)[4] = (unsigned char)(date_time.GetHour() + 1); // hour 1..24
 	(*pInternal)[5] = (unsigned char)(date_time.GetMinute() + 1); // min 1..60
 	(*pInternal)[6] = (unsigned char)(date_time.GetSecond() + 1); // sec 1..60
@@ -4724,14 +4726,16 @@ void IoraConnection::CnvtDateTimeToInternal(const SADateTime &date_time, OCIDate
 
 			) : NULL;
 
+		SADateTime dt = SADateTime::currentDateTime();
+
 		DBAPI().Check(
 			DBAPI().OCIDateTimeConstruct(m_handles.m_pOCISession,
 				m_handles.m_pOCIError, pInternal,
-				(sb2)date_time.GetYear(), (ub1)date_time.GetMonth(),
-				(ub1)date_time.GetDay(), (ub1)date_time.GetHour(),
-				(ub1)date_time.GetMinute(),
-				(ub1)date_time.GetSecond(), (ub4)date_time.Fraction(),
-				tz, tzLen), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				(sb2)(date_time.hasDate() ? date_time.GetYear() : dt.GetYear()),
+				(ub1)(date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth()),
+				(ub1)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay()),
+				(ub1)date_time.GetHour(), (ub1)date_time.GetMinute(), (ub1)date_time.GetSecond(),
+				(ub4)date_time.Fraction(), tz, tzLen), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 	}
 }
 
