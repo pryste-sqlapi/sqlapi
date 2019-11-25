@@ -53,7 +53,7 @@ class IpgConnection : public ISAConnection
 	static void CnvtDateTimeToInternal(
 		const SADateTime &date_time,
 		SAString &sInternal);
-	static void ParseInternalTime(const char* sTime, int& nHour, int& nMinute, int& nSecond, int& nNanoSecond, int& nZoneHour);
+	static void ParseInternalTime(const char* sTime, int& nHour, int& nMinute, int& nSecond, int& nNanoSecond, SAString& tz);
 	static void ParseInternalDate(const char* sDate, int& nYear, int& nMonth, int& nDay);
 	char* byte2string(const void* pByte, size_t nBufLen);
 	SAString EscapeString(const char* szString);
@@ -581,7 +581,7 @@ int IpgConnection::year(const char *sYear)
 }
 
 /*static*/
-void IpgConnection::ParseInternalTime(const char* sTime, int& nHour, int& nMinute, int& nSecond, int& nNanoSecond, int& nZoneHour)
+void IpgConnection::ParseInternalTime(const char* sTime, int& nHour, int& nMinute, int& nSecond, int& nNanoSecond, SAString& tz)
 {
 	// 07:37:16-08, 07:37:16.00 PST, 07:37:16 PST
 	assert(sTime[2] == ':');
@@ -601,13 +601,9 @@ void IpgConnection::ParseInternalTime(const char* sTime, int& nHour, int& nMinut
 	}
 
 	if (sTZ[0] == ' ') // 07:37:16 PST
-	{
-		// TODO: PST like timezone
-		// Ignore
-		// assert(false);
-	}
+		tz = sTZ+1;
 	else if (sTZ[0] == '-' || sTZ[0] == '+') // 07:37:16-08
-		nZoneHour = atoi(sTZ);
+		tz = sTZ;
 }
 
 /*static*/
@@ -658,16 +654,14 @@ void IpgConnection::CnvtInternalToDateTime(
 	SADateTime &date_time,
 	const char *sInternal)
 {
-	// first initialize to default date/time values
-	SADateTime dt(1900, 1, 1, 0, 0, 0);
-	int nYear = dt.GetYear();
-	int nMonth = dt.GetMonth();
-	int nDay = dt.GetDay();
-	int nHour = 0;
-	int nMinute = 0;
-	int nSecond = 0;
+	int nYear = -1;
+	int nMonth = -1;
+	int nDay = -1;
+	int nHour = -1;
+	int nMinute = -1;
+	int nSecond = -1;
 	int nNanoSecond = 0;
-	int nZoneHour = 0;
+	SAString tz;
 
 	// Available date time formats
 	// ISO		1997-12-17 07:37:16-08 
@@ -678,7 +672,7 @@ void IpgConnection::CnvtInternalToDateTime(
 	if (::strlen(sInternal) < 19) // date only or time only
 	{
 		if (strchr(sInternal, ':')) // time
-			ParseInternalTime(sInternal, nHour, nMinute, nSecond, nNanoSecond, nZoneHour);
+			ParseInternalTime(sInternal, nHour, nMinute, nSecond, nNanoSecond, tz);
 		else // date
 			ParseInternalDate(sInternal, nYear, nMonth, nDay);
 	}
@@ -688,7 +682,7 @@ void IpgConnection::CnvtInternalToDateTime(
 		{
 			ParseInternalDate(sInternal, nYear, nMonth, nDay);
 			assert(strchr(sInternal, ' '));
-			ParseInternalTime(sInternal + 11, nHour, nMinute, nSecond, nNanoSecond, nZoneHour);
+			ParseInternalTime(sInternal + 11, nHour, nMinute, nSecond, nNanoSecond, tz);
 		}
 		else // Postgres format
 		{
@@ -697,16 +691,19 @@ void IpgConnection::CnvtInternalToDateTime(
 		}
 	}
 
-	if (nZoneHour != 0)
+	// Simple test for validness
+	if (nMonth > 0 && nMonth <= 12 && nDay > 0 && nDay <= 31 && nYear > 0)
 	{
+		if (nHour >= 0 && nHour <= 23 && nMinute >= 0 && nMinute <= 59 && nSecond >= 0 && nSecond <= 59)
+			date_time = SADateTime(nYear, nMonth, nDay, nHour, nMinute, nSecond, nNanoSecond);
+		else
+			date_time = SADateTime(nYear, nMonth, nDay);
 	}
-
-	if (nMonth != 0 && nDay != 0 && nHour <= 23)	// simple test for validness
-		date_time = SADateTime(nYear, nMonth, nDay, nHour, nMinute, nSecond);
+	else if (nHour >= 0 && nHour <= 23 && nMinute >= 0 && nMinute <= 59 && nSecond >= 0 && nSecond <= 59)
+		date_time = SADateTime(nHour, nMinute, nSecond, nNanoSecond);
 	else
-		date_time = dt;
-
-	date_time.Fraction() = nNanoSecond;
+		date_time = SADateTime();
+	date_time.Timezone() = tz;
 }
 
 /*static */
@@ -714,12 +711,37 @@ void IpgConnection::CnvtDateTimeToInternal(
 	const SADateTime &date_time,
 	SAString &sInternal)
 {
+	SADateTime dt = SADateTime::currentDateTime();
+	SAString tz = date_time.Timezone();
+
 	// Datetime's format is YYYY-MM-DD HH:MM:SS.fraction 
-	// TODO: timezone support
-	sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d"),
-		date_time.GetYear(), date_time.GetMonth(), date_time.GetDay(),
-		date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
-		date_time.Fraction() / 1000);
+	if (tz.IsEmpty())
+	{
+		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d"),
+			date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
+			date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
+			date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
+			date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
+			date_time.Fraction() / 1000);
+	}
+	else if (tz.GetAt(0) == _TSA('-') || tz.GetAt(0) == _TSA('+'))
+	{
+		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d%s"),
+			date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
+			date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
+			date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
+			date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
+			date_time.Fraction() / 1000, tz.GetMultiByteChars());
+	}
+	else
+	{
+		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d %s"),
+			date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
+			date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
+			date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
+			date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
+			date_time.Fraction() / 1000, tz.GetMultiByteChars());
+	}
 }
 
 /*virtual */
