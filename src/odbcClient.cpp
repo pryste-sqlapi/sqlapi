@@ -1591,7 +1591,7 @@ void IodbcCursor::Bind(
 					break;
 				case SA_dtString:
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
-					assert(*StrLen_or_IndPtr == (SQLLEN)((Param.asString().GetUTF16Chars() + 1) * sizeof(TSAChar)));
+					assert(*StrLen_or_IndPtr == (SQLLEN)((Param.asString().GetUTF16CharsLength() + 1) * sizeof(TSAChar)));
 #else
 					assert(*StrLen_or_IndPtr == (SQLLEN)((Param.asString().GetLength() + 1) * sizeof(TSAChar)));
 #endif
