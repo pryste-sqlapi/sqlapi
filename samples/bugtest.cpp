@@ -348,7 +348,7 @@ int main(int argc, char **argv)
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 		
-		con.Connect(_TSA("SQL2017"), _TSA(""), _TSA(""), SA_ODBC_Client);
+		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java"), SA_ODBC_Client);
 		cmd.setOption(SACMD_SCROLLABLE) = SAOPT_TRUE;
 		cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
 		cmd.Param(1).setAsInt64() = 1234567890123456ll;
