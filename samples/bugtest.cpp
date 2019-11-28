@@ -347,24 +347,29 @@ int main(int argc, char **argv)
 	
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
-		
-		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java1"), SA_ODBC_Client);
-		cmd.setOption(SACMD_SCROLLABLE) = SAOPT_TRUE;
-		cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
-		cmd.Param(1).setAsInt64() = 1234567890123456ll;
-		cmd.Execute();
-		while (cmd.FetchNext())
-		{
-			printf("f1 = %s\n", cmd["f1"].asString().GetMultiByteChars());
-		}
 
 		/*
-		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
+con.Connect(_TSA("SQL2017OLD"),
+	_TSA("sa"), _TSA("java"), SA_ODBC_Client);
+cmd.setOption(SACMD_SCROLLABLE) = SAOPT_TRUE;
+cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
+cmd.Param(1).setAsInt64() = 1234567890123456ll;
+cmd.Execute();
+while (cmd.FetchNext())
+{
+	printf("f1 = %s, f2 = %s\n", 
+		cmd["f1"].asString().GetMultiByteChars(),
+		cmd["f2"].asString().GetMultiByteChars());
+}
+*/
+		
+		con.Connect(_TSA("island"), _TSA("sysadm"), _TSA("sysadm"), SA_SQLBase_Client);
+		cmd.setCommandText(_TSA("update t2 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
 		//SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
 		//SADateTime dt(1970, 9, 7);
-		//SADateTime dt(13, 23, 11, 200000000);
+		SADateTime dt(13, 23, 11, 200000000);
 		cmd.Param(1).setAsDateTime() = dt;
 		cmd.Execute();
 		
@@ -372,7 +377,7 @@ int main(int argc, char **argv)
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);
 
-		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t1 where f1=1"));
+		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t2 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
@@ -383,8 +388,7 @@ int main(int argc, char **argv)
 				cmd[3].asString().GetMultiByteChars(),
 				cmd[4].asString().GetMultiByteChars(),
 				cmd[5].asString().GetMultiByteChars());
-		}
-		*/
+		}		
 
 		//con.setIsolationLevel(SA_Snapshot);
 

@@ -237,7 +237,7 @@ void IsbConnection::CnvtInternalToDateTime(
 	SADateTime &date_time,
 	const void *pInternal,
 	int nInternalSize,
-	int /*nNativeDataType*/)
+	int nNativeDataType)
 {
 	assert((size_t)nInternalSize <= sizeof(SqlBaseDate_t));
 
@@ -249,16 +249,33 @@ void IsbConnection::CnvtInternalToDateTime(
 		(SQLTNMP)pInternal, (SQLTNML)nInternalSize,
 		(SQLTDAP)sMask, sizeof(sMask)));
 
-	date_time = SADateTime(
-		atoi(sBuf+8),
-		atoi(sBuf+4),
-		atoi(sBuf),
-		atoi(sBuf+14),
-		atoi(sBuf+18),
-		atoi(sBuf+22));
-
-	// convert SQLBase microseconds to SQLAPI++ nanoseconds
-	date_time.Fraction() = atoi(sBuf+26);
+	switch (nNativeDataType)
+	{
+	case SQLEDAT:
+		date_time = SADateTime(
+			atoi(sBuf + 8),
+			atoi(sBuf + 4),
+			atoi(sBuf));
+		break;
+	case SQLETIM:	// TIME
+		date_time = SADateTime(
+			atoi(sBuf + 14),
+			atoi(sBuf + 18),
+			atoi(sBuf + 22),
+			(unsigned int)atoi(sBuf + 26));
+		break;
+	case SQLETMS:	// TIMESTAMP
+	default:
+		date_time = SADateTime(
+			atoi(sBuf + 8),
+			atoi(sBuf + 4),
+			atoi(sBuf),
+			atoi(sBuf + 14),
+			atoi(sBuf + 18),
+			atoi(sBuf + 22),
+			(unsigned int)atoi(sBuf + 26));
+		break;
+	}
 }
 
 /*virtual */
@@ -276,9 +293,13 @@ void IsbConnection::CnvtDateTimeToInternal(
 	SqlBaseDate_t &time,
 	SQLTDAL &dal)
 {
+	SADateTime dt = SADateTime::currentDateTime();
+
 	SAString sTime;
 	sTime.Format(_TSA("%.2d.%.2d.%.4d %.2d:%.2d:%.2d %.9d"),
-		date_time.GetDay(), date_time.GetMonth(), date_time.GetYear(),
+		date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
+		date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
+		date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
 		date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(), (int)date_time.Fraction());
 
 	// SQLBase works correctly only if we have seven 9999999, bug or what?
