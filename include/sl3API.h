@@ -151,6 +151,14 @@ typedef int (*sqlite3_prepare_t)(
   sqlite3_stmt **ppStmt,  /* OUT: Statement handle */
   const void **pzTail     /* OUT: Pointer to unused portion of zSql */
 );
+typedef int(*sqlite3_prepare_v3_t)(
+	sqlite3* db,            /* Database handle */
+	const void* zSql,       /* SQL statement, UTF-16 encoded */
+	int nByte,              /* Maximum length of zSql in bytes. */
+	unsigned int prepFlags, /* Zero or more SQLITE_PREPARE_ flags */
+	sqlite3_stmt** ppStmt,  /* OUT: Statement handle */
+	const void** pzTail     /* OUT: Pointer to unused portion of zSql */
+);
 typedef int (*sqlite3_open_v2_t)(const char *filename, sqlite3 **ppDb, int flags, const char *zVfs);
 
 typedef sqlite3_backup *(*sqlite3_backup_init_t)(
@@ -201,6 +209,7 @@ public:
 	sqlite3_close_t sqlite3_close;
 	sqlite3_exec_t sqlite3_exec;
 	sqlite3_prepare_t sqlite3_prepare;
+	sqlite3_prepare_v3_t sqlite3_prepare_v3;
 	sqlite3_bind_parameter_index_t sqlite3_bind_parameter_index;
 	sqlite3_column_count_t sqlite3_column_count;
 	sqlite3_column_name_t sqlite3_column_name;

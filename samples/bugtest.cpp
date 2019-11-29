@@ -363,8 +363,8 @@ while (cmd.FetchNext())
 }
 */
 		
-		con.Connect(_TSA("island"), _TSA("sysadm"), _TSA("sysadm"), SA_SQLBase_Client);
-		cmd.setCommandText(_TSA("update t2 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
+		con.Connect(_TSA("d:/test.sqlite3"), _TSA(""), _TSA(""), SA_SQLite_Client);
+		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
 		//SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
@@ -377,7 +377,7 @@ while (cmd.FetchNext())
 
 		//gcon.setAutoCommit(SA_AutoCommitOff);
 
-		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t2 where f1=1"));
+		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t1 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{

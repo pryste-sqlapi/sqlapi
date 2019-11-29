@@ -68,7 +68,13 @@ void sl3API::LoadAPI()
 #else
 		"sqlite3_prepare");
 #endif
-	SALibraryFuncionAssert(this->sqlite3_prepare != NULL, _TSA("sqlite3_prepare"));
+	this->sqlite3_prepare_v3 = (sqlite3_prepare_v3_t)SALoadLibraryFunction(m_hLibrary,
+#ifdef SA_UNICODE
+		"sqlite3_prepare16_v3");
+#else
+		"sqlite3_prepare_v3");
+#endif
+	SALibraryFuncionAssert(this->sqlite3_prepare != NULL || this->sqlite3_prepare_v3 != NULL, _TSA("sqlite3_prepare"));
 	this->sqlite3_bind_parameter_index = (sqlite3_bind_parameter_index_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_bind_parameter_index"); SALibraryFuncionAssert(this->sqlite3_bind_parameter_index != NULL, _TSA("sqlite3_bind_parameter_index"));
 	this->sqlite3_column_count = (sqlite3_column_count_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_column_count"); SALibraryFuncionAssert(this->sqlite3_column_count != NULL, _TSA("sqlite3_column_count"));
 	this->sqlite3_column_name = (sqlite3_column_name_t)SALoadLibraryFunction(m_hLibrary,
@@ -219,6 +225,7 @@ void sl3API::ResetAPI()
 	this->sqlite3_close = NULL;
 	this->sqlite3_exec = NULL;
 	this->sqlite3_prepare = NULL;
+	this->sqlite3_prepare_v3 = NULL;
 	this->sqlite3_bind_parameter_index = NULL;
 	this->sqlite3_column_count = NULL;
 	this->sqlite3_column_name = NULL;
@@ -313,6 +320,12 @@ void sl3API::LoadStaticAPI()
 #endif
 	this->sqlite3_close = ::sqlite3_close;
 	this->sqlite3_exec = ::sqlite3_exec;
+	this->sqlite3_prepare_v3 = (sqlite3_prepare_v3_t)
+#ifdef SA_UNICODE
+		::sqlite3_prepare16_v3;
+#else
+		::sqlite3_prepare_v3;
+#endif
 	this->sqlite3_prepare = (sqlite3_prepare_t)
 #ifdef SA_UNICODE
 		::sqlite3_prepare16_v2;

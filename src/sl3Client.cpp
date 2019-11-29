@@ -471,15 +471,18 @@ bool Isl3Connection::CnvtInternalToDateTime(SADateTime &dt, const SAChar *sInter
 				n = sa_stscanf(sInternal, _TSA("%d:%d:%d.%d"), &hour, &minute, &sec, &ss);
 				if (n >= 2)
 				{
-					year = 2000;
-					month = day = 1;
-					n = 3;
+					dt = SADateTime(hour, minute, sec, ss * 1000000);
 				}
+				else
+					return false;
 			}
-			if (n >= 3)
+			else if (n == 3) // date only?
 			{
-				dt = SADateTime(year, month, day, hour, minute, sec);
-				dt.Fraction() = ss * 1000000;
+				dt = SADateTime(year, month, day);
+			}
+			else if (n > 3)
+			{
+				dt = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
 			}
 			else
 				return false;
@@ -702,13 +705,28 @@ void Isl3Cursor::Prepare(
 	const void* szTail = NULL;
 
 	SA_TRACE_CMD(sStmt);
-	Check(DBAPI().sqlite3_prepare(getConnection()->m_handles.pDb,
+	if (NULL != DBAPI().sqlite3_prepare_v3)
+	{
+		unsigned int prepFlags = 0;
+
+		Check(DBAPI().sqlite3_prepare_v3(getConnection()->m_handles.pDb,
 #ifdef SA_UNICODE
-		sStmt.GetUTF16Chars(),
+			sStmt.GetUTF16Chars(),
 #else
-		sStmt.GetMultiByteChars(),
+			sStmt.GetMultiByteChars(),
 #endif
-		- 1, &m_handles.pStmt, &szTail));
+			- 1, prepFlags, &m_handles.pStmt, &szTail));
+	}
+	else
+	{
+		Check(DBAPI().sqlite3_prepare(getConnection()->m_handles.pDb,
+#ifdef SA_UNICODE
+			sStmt.GetUTF16Chars(),
+#else
+			sStmt.GetMultiByteChars(),
+#endif
+			- 1, &m_handles.pStmt, &szTail));
+	}
 
 	if (NULL != szTail)
 	{
@@ -802,17 +820,31 @@ void Isl3Cursor::Execute(
 			{
 				SAString sDate;
 				SADateTime dt = p.asDateTime();
-				sDate.Format(_TSA("%04u-%02u-%02u %02u:%02u:%02u.%03u"),
-					dt.GetYear(), dt.GetMonth(), dt.GetDay(),
-					dt.GetHour(), dt.GetMinute(), dt.GetSecond(),
-					(unsigned int)(dt.Fraction() / 1000000));
+				if (!dt.hasDate())
+				{
+					sDate.Format(_TSA("%02u:%02u:%02u.%03u"),
+						dt.GetHour(), dt.GetMinute(), dt.GetSecond(),
+						(unsigned int)(dt.Fraction() / 1000000));
+				}
+				else if (!dt.hasTime())
+				{
+					sDate.Format(_TSA("%04u-%02u-%02u"),
+						dt.GetYear(), dt.GetMonth(), dt.GetDay());
+				}
+				else
+				{
+					sDate.Format(_TSA("%04u-%02u-%02u %02u:%02u:%02u.%03u"),
+						dt.GetYear(), dt.GetMonth(), dt.GetDay(),
+						dt.GetHour(), dt.GetMinute(), dt.GetSecond(),
+						(unsigned int)(dt.Fraction() / 1000000));
+				}
 				Check(DBAPI().sqlite3_bind_text(m_handles.pStmt, nIdx,
 #ifdef SA_UNICODE
-					sDate.GetUTF16Chars(),  -1, // SQLite needs the size in bytes
+					sDate.GetUTF16Chars(), -1, // SQLite needs the size in bytes
 #else
 					sDate.GetMultiByteChars(), (int)sDate.GetMultiByteCharsLength(), // SQLite needs the size in bytes
 #endif
-					SQLITE_TRANSIENT));
+					SQLITE_TRANSIENT));				
 			}
 			break;
 
