@@ -223,12 +223,6 @@
     <ClInclude Include="..\include\ss_win\sqloledb.h">
       <Filter>include\ss_win</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\ss_win\sqldb.h">
-      <Filter>include\ss_win</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\ss_win\sqlfront.h">
-      <Filter>include\ss_win</Filter>
-    </ClInclude>
     <ClInclude Include="..\include\ss_win\sqlncli.h">
       <Filter>include\ss_win</Filter>
     </ClInclude>

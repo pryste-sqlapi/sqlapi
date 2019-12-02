@@ -1238,6 +1238,9 @@ SACommand* SAConnection::GetNextCommand(sa_Commands** pCmds)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
 
+	if (NULL == m_pCommands)
+		return NULL;
+
 	if (NULL == *pCmds) {
 		pCmds = &m_pCommands;
 	}
