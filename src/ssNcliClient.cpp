@@ -58,31 +58,43 @@ class IssNCliConnection : public ISAConnection
     int DATETIME_DEFAULT_SCALE;
     int DATETIME_MAX_SCALE;
 
+	long m_nServerVersion;
+	long m_nClientVersion;
+
     ssNCliConnectionHandles m_handles;
 
     bool NeedLongDataLen();
     void issueIsolationLevel(
         SAIsolationLevel_t eIsolationLevel);
 
+	SQLSMALLINT CnvtStdToNative(
+		SADataType_t eDataType, int nativeType);
+
     static SADataType_t CnvtNativeToStd(
         int nNativeType,
         SQLULEN ColumnSize,
         SQLULEN nPrec,
         int nScale);
-    static SQLSMALLINT CnvtStdToNative(
-		SADataType_t eDataType, int nativeType);
     static SQLSMALLINT CnvtStdToNativeValueType(
-		SADataType_t eDataType);
+		SADataType_t eDataType, SQLLEN nBuffLenght);
 
     static void CnvtNumericToInternal(
         const SANumeric &numeric,
         SQL_NUMERIC_STRUCT &Internal);
     static void CnvtInternalToDateTime(
         SADateTime &date_time,
-        const TIMESTAMP_STRUCT &Internal);
+        const TIMESTAMP_STRUCT &Internal,
+		int nNativeDataType);
+	static void CnvtInternalToDateTime(
+		SADateTime& date_time,
+		const SQL_SS_TIMESTAMPOFFSET_STRUCT& Internal,
+		int nNativeDataType);
+	static void CnvtDateTimeToInternal(
+		const SADateTime& date_time,
+		TIMESTAMP_STRUCT& Internal, int Precision);
     static void CnvtDateTimeToInternal(
         const SADateTime &date_time,
-        TIMESTAMP_STRUCT &Internal, int Precision);
+		SQL_SS_TIMESTAMPOFFSET_STRUCT &Internal, int Precision);
 
 public:
 	ssNCliAPI& DBAPI() const;
@@ -177,43 +189,152 @@ void IssNCliConnection::CnvtInternalToDateTime(
     SADateTime &date_time,
     const void *pInternal,
     int nInternalSize,
-	int /*nNativeDataType*/)
+	int nNativeDataType)
 {
-    if (nInternalSize != int(sizeof(TIMESTAMP_STRUCT)))
-        return;
-    CnvtInternalToDateTime(date_time, *(const TIMESTAMP_STRUCT*)pInternal);
+    if (nInternalSize == int(sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT)))
+		CnvtInternalToDateTime(date_time, *(const SQL_SS_TIMESTAMPOFFSET_STRUCT*)pInternal, nNativeDataType);
+	else if(nInternalSize == int(sizeof(TIMESTAMP_STRUCT)))
+		CnvtInternalToDateTime(date_time, *(const TIMESTAMP_STRUCT*)pInternal, nNativeDataType);
+}
+
+/*static */
+void IssNCliConnection::CnvtInternalToDateTime(
+	SADateTime& date_time,
+	const TIMESTAMP_STRUCT& Internal,
+	int nNativeDataType)
+{
+	switch (nNativeDataType)
+	{
+	case SQL_TIME:
+	case SQL_TYPE_TIME:
+	case SQL_SS_TIME2:
+		date_time = SADateTime(
+			Internal.hour,
+			Internal.minute,
+			Internal.second,
+			Internal.fraction);
+		break;
+
+	case SQL_DATE: // == SQL_DATETIME
+	case SQL_TYPE_DATE:
+		date_time = SADateTime(
+			Internal.year,
+			Internal.month,
+			Internal.day);
+		break;
+
+	case SQL_TYPE_TIMESTAMP:
+	case SQL_TIMESTAMP:
+	case SQL_SS_TIMESTAMPOFFSET:
+	default:
+		date_time = SADateTime(
+			Internal.year,
+			Internal.month,
+			Internal.day,
+			Internal.hour,
+			Internal.minute,
+			Internal.second,
+			Internal.fraction);
+		break;
+	}
 }
 
 /*static */
 void IssNCliConnection::CnvtInternalToDateTime(
     SADateTime &date_time,
-    const TIMESTAMP_STRUCT &Internal)
+    const SQL_SS_TIMESTAMPOFFSET_STRUCT &Internal,
+	int nNativeDataType)
 {
-    date_time = SADateTime(
-        Internal.year,
-        Internal.month,
-        Internal.day,
-        Internal.hour,
-        Internal.minute,
-        Internal.second);
+	switch (nNativeDataType)
+	{
+	case SQL_TIME:
+	case SQL_TYPE_TIME:
+	case SQL_SS_TIME2:
+		date_time = SADateTime(
+			Internal.hour,
+			Internal.minute,
+			Internal.second,
+			Internal.fraction);
+		break;
 
-    date_time.Fraction() = Internal.fraction;
+	case SQL_DATE: // == SQL_DATETIME
+	case SQL_TYPE_DATE:
+		date_time = SADateTime(
+			Internal.year,
+			Internal.month,
+			Internal.day);
+		break;
+
+	case SQL_SS_TIMESTAMPOFFSET:
+	case SQL_TYPE_TIMESTAMP:
+	case SQL_TIMESTAMP:
+	default:
+		date_time = SADateTime(
+			Internal.year,
+			Internal.month,
+			Internal.day,
+			Internal.hour,
+			Internal.minute,
+			Internal.second,
+			Internal.fraction);
+		break;
+	}
+
+	if (SQL_SS_TIMESTAMPOFFSET == nNativeDataType)
+	{
+		date_time.Timezone().Format(_TSA("%") SA_FMT_STR _TSA("%02u:%02u"),
+			(Internal.timezone_hour < 0 || Internal.timezone_minute < 0) ? _TSA("-") : _TSA("+"),
+			abs(Internal.timezone_hour), abs(Internal.timezone_minute));
+	}
+}
+
+/*static */
+void IssNCliConnection::CnvtDateTimeToInternal(
+	const SADateTime& date_time,
+	TIMESTAMP_STRUCT& Internal, int Precision)
+{
+	SADateTime dt = SADateTime::currentDateTime();
+
+	Internal.year = (SQLSMALLINT)(date_time.hasDate() ? date_time.GetYear() : dt.GetYear());
+	Internal.month = (SQLUSMALLINT)(date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth());
+	Internal.day = (SQLUSMALLINT)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay());
+
+	Internal.hour = (SQLUSMALLINT)date_time.GetHour();
+	Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
+	Internal.second = (SQLUSMALLINT)date_time.GetSecond();
+
+	int nDig = (int)pow(10.0, 9 - Precision);
+	Internal.fraction = date_time.Fraction() / nDig * nDig;
 }
 
 /*static */
 void IssNCliConnection::CnvtDateTimeToInternal(
     const SADateTime &date_time,
-    TIMESTAMP_STRUCT &Internal, int Precision)
+	SQL_SS_TIMESTAMPOFFSET_STRUCT &Internal, int Precision)
 {
-    Internal.year = (SQLSMALLINT)(date_time.GetYear());
-    Internal.month = (SQLUSMALLINT)(date_time.GetMonth());
-    Internal.day = (SQLUSMALLINT)date_time.GetDay();
-    Internal.hour = (SQLUSMALLINT)date_time.GetHour();
-    Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
-    Internal.second = (SQLUSMALLINT)date_time.GetSecond();
+	SADateTime dt = SADateTime::currentDateTime();
+
+	Internal.year = (SQLSMALLINT)(date_time.hasDate() ? date_time.GetYear() : dt.GetYear());
+	Internal.month = (SQLUSMALLINT)(date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth());
+	Internal.day = (SQLUSMALLINT)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay());
+
+	Internal.hour = (SQLUSMALLINT)date_time.GetHour();
+	Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
+	Internal.second = (SQLUSMALLINT)date_time.GetSecond();
 
     int nDig = (int)pow(10.0, 9 - Precision);
     Internal.fraction = date_time.Fraction() / nDig * nDig;
+
+	SAString sTZ = date_time.Timezone();
+	if (!sTZ.IsEmpty())
+	{
+		int tzh, tzm;
+		if (2 == sa_stscanf(date_time.Timezone(), _TSA("%d:%d"), &tzh, &tzm))
+		{
+			Internal.timezone_hour = tzh;
+			Internal.timezone_minute = tzm * (sTZ.GetAt(0) == _TSA('-') ? -1 : 1);
+		}
+	}
 }
 
 /*virtual */
@@ -241,6 +362,9 @@ long IssNCliConnection::GetClientVersion() const
 		if (DBAPI().osDriver)
 			return 6 << 16;  //  Fake out a 6.0 version number for the Windows OS driver.
 
+		if (m_nClientVersion != 0l)
+			return m_nClientVersion;
+
         SQLWCHAR szInfoValue[1024];
         SQLSMALLINT cbInfoValue;
         DBAPI().SQLGetInfoW(m_handles.m_hdbc, SQL_DRIVER_VER, szInfoValue, 1024, &cbInfoValue);
@@ -255,7 +379,8 @@ long IssNCliConnection::GetClientVersion() const
 
         sPoint++;
         short nMinor = (short)sa_tcstol(sPoint, &sPoint, 10);
-        return SA_MAKELONG(nMinor, nMajor);
+		
+		return SA_MAKELONG(nMinor, nMajor);
     }
 
     return DBAPI().GetClientVersion();
@@ -264,6 +389,7 @@ long IssNCliConnection::GetClientVersion() const
 /*virtual */
 long IssNCliConnection::GetServerVersion() const
 {
+
     assert(m_handles.m_hdbc);
 
     SQLWCHAR szInfoValue[1024];
@@ -466,8 +592,13 @@ void IssNCliConnection::Connect(
             m_pSAConnection->setOption(_TSA("DSN")) = ssNCliAPI::SQLWCHAR2String(sOption, OutConnectionString);
         }
 
-        if ((GetServerVersion() >> 16) >= 10 && (GetClientVersion() >> 16) >= 10)
+		// Check the server and client versions
+		m_nServerVersion = GetServerVersion();
+		m_nClientVersion = GetClientVersion();
+
+        if (m_nServerVersion >= SA_MAKELONG(50, 10) && m_nClientVersion >= SA_MAKELONG(1, 10))
         {
+			// Server & Client 2008r2 or above
             DATETIME_DEFAULT_SCALE = 7;
             DATETIME_DEFAULT_PRECISION = 34;
         }
@@ -526,6 +657,9 @@ void IssNCliConnection::Reset()
 
     DATETIME_DEFAULT_SCALE = 3;
     DATETIME_MAX_SCALE = 7;
+
+	m_nServerVersion = 0l;
+	m_nClientVersion = 0l;
 }
 
 /*virtual */
@@ -778,7 +912,8 @@ size_t IssNCliCursor::InputBufferSize(
         case SA_dtNumeric:
             return sizeof(SQL_NUMERIC_STRUCT);	// SQL_C_NUMERIC
         case SA_dtDateTime:
-            return sizeof(TIMESTAMP_STRUCT);
+            return Connection().GetServerVersion() >= SA_MAKELONG(50, 10) && Connection().GetClientVersion() >= SA_MAKELONG(1, 10) ?
+				sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) : sizeof(TIMESTAMP_STRUCT);
         case SA_dtString:
 #ifdef SA_UNICODE
             return (Param.asString().GetUTF16CharsLength() * sizeof(TSAChar));
@@ -906,7 +1041,7 @@ SADataType_t IssNCliConnection::CnvtNativeToStd(
 }
 
 /*static */
-SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType)
+SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType, SQLLEN nBuffLenght)
 {
     SQLSMALLINT ValueType;
 
@@ -942,7 +1077,7 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType)
         ValueType = SQL_C_NUMERIC;
         break;
     case SA_dtDateTime:
-        ValueType = SQL_C_TYPE_TIMESTAMP;
+		ValueType = nBuffLenght == sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) ? SQL_C_SS_TIMESTAMPOFFSET : SQL_C_TYPE_TIMESTAMP;
         break;
     case SA_dtString:
         ValueType = SQL_C_TCHAR;
@@ -966,7 +1101,6 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType)
     return ValueType;
 }
 
-/*static */
 SQLSMALLINT IssNCliConnection::CnvtStdToNative(SADataType_t eDataType, int nativeType)
 {
     SQLSMALLINT dbtype;
@@ -1003,7 +1137,8 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNative(SADataType_t eDataType, int nativ
         dbtype = SQL_NUMERIC;
         break;
     case SA_dtDateTime:
-        dbtype = SQL_TYPE_TIMESTAMP;
+		dbtype = GetServerVersion() >= SA_MAKELONG(50, 10) && GetClientVersion() >= SA_MAKELONG(1, 10) ?
+			SQL_SS_TIMESTAMPOFFSET : SQL_TYPE_TIMESTAMP;
         break;
     case SA_dtCLob: // [N]VARCHAR(MAX) ?
     case SA_dtString:
@@ -1445,23 +1580,23 @@ void IssNCliCursor::Bind(
         void *pValue;
         IncParamBuffer(pBuf, pInd, pSize, nDataBufSize, pValue);
 
-        SADataType_t eDataType = Param.DataType();
-        SADataType_t eParamType = Param.ParamType();
-        if (eParamType == SA_dtUnknown)
-            eParamType = eDataType;	// assume
-        // SA_dtUnknown can be used to bind NULL
-        // but some type should be set in that case as well
-        SQLSMALLINT ParameterType = IssNCliConnection::CnvtStdToNative(
-			eParamType == SA_dtUnknown ? SA_dtString : eParamType, Param.ParamNativeType());
-        SQLSMALLINT ValueType = IssNCliConnection::CnvtStdToNativeValueType(
-            eDataType == SA_dtUnknown ? SA_dtString : eDataType);
-
         SQLLEN *StrLen_or_IndPtr = (SQLLEN *)pInd;
         SQLPOINTER ParameterValuePtr = (SQLPOINTER)pValue;
         SQLLEN BufferLength = (SQLLEN)nDataBufSize;
         SQLULEN ColumnSize = (SQLULEN)Param.ParamSize();
         if (!ColumnSize)	// not set explicitly
             ColumnSize = BufferLength;
+
+		SADataType_t eDataType = Param.DataType();
+		SADataType_t eParamType = Param.ParamType();
+		if (eParamType == SA_dtUnknown)
+			eParamType = eDataType;	// assume
+		// SA_dtUnknown can be used to bind NULL
+		// but some type should be set in that case as well
+		SQLSMALLINT ParameterType = Connection().CnvtStdToNative(
+			eParamType == SA_dtUnknown ? SA_dtString : eParamType, Param.ParamNativeType());
+		SQLSMALLINT ValueType = IssNCliConnection::CnvtStdToNativeValueType(
+			eDataType == SA_dtUnknown ? SA_dtString : eDataType, BufferLength);
 
         SQLSMALLINT InputOutputType;
         switch (Param.ParamDirType())
@@ -1538,10 +1673,24 @@ void IssNCliCursor::Bind(
                         *(SQL_NUMERIC_STRUCT*)ParameterValuePtr);
                     break;
                 case SA_dtDateTime:
-                    assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(TIMESTAMP_STRUCT));
-                    IssNCliConnection::CnvtDateTimeToInternal(Param.asDateTime(), *(TIMESTAMP_STRUCT*)ParameterValuePtr,
-                        0 >= Param.ParamScale() ? ((IssNCliConnection*)m_pISAConnection)->DATETIME_DEFAULT_SCALE :
-                        sa_min(Param.ParamScale(), ((IssNCliConnection*)m_pISAConnection)->DATETIME_MAX_SCALE));
+					if (*StrLen_or_IndPtr == (SQLLEN)sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT))
+					{
+						IssNCliConnection::CnvtDateTimeToInternal(Param.asDateTime(),
+							*(SQL_SS_TIMESTAMPOFFSET_STRUCT*)ParameterValuePtr,
+							0 >= Param.ParamScale() ? Connection().DATETIME_DEFAULT_SCALE :
+							sa_min(Param.ParamScale(), Connection().DATETIME_MAX_SCALE));
+					}
+					else if (*StrLen_or_IndPtr == (SQLLEN)sizeof(TIMESTAMP_STRUCT))
+					{
+						IssNCliConnection::CnvtDateTimeToInternal(Param.asDateTime(),
+							*(TIMESTAMP_STRUCT*)ParameterValuePtr,
+							0 >= Param.ParamScale() ? Connection().DATETIME_DEFAULT_SCALE :
+							sa_min(Param.ParamScale(), Connection().DATETIME_MAX_SCALE));
+					}
+					else
+					{
+						assert(false);
+					}
                     break;
                 case SA_dtString:
 #ifdef SA_UNICODE
@@ -1944,7 +2093,8 @@ size_t IssNCliCursor::OutputBufferSize(
     case SA_dtString:
         return (sizeof(TSAChar) * (nDataSize + 1));	// always allocate space for NULL
     case SA_dtDateTime:
-        return sizeof(TIMESTAMP_STRUCT);
+		return Connection().GetServerVersion() >= SA_MAKELONG(50, 10) && Connection().GetClientVersion() >= SA_MAKELONG(1, 10) ?
+			sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) : sizeof(TIMESTAMP_STRUCT);
     case SA_dtLongBinary:
     case SA_dtLongChar:
     case SA_dtBLob:
@@ -1978,7 +2128,7 @@ void IssNCliCursor::SetFieldBuffer(
     if (Field.FieldType() == SA_dtUnknown) // ignore unknown field type
         return;
 
-    SQLSMALLINT TargetType = IssNCliConnection::CnvtStdToNativeValueType(Field.FieldType());
+    SQLSMALLINT TargetType = IssNCliConnection::CnvtStdToNativeValueType(Field.FieldType(), nBufSize);
     bool bLong = false;
     switch (Field.FieldType())
     {
@@ -2008,8 +2158,8 @@ void IssNCliCursor::SetFieldBuffer(
     case SA_dtNumeric:
         assert(nBufSize == sizeof(SQL_NUMERIC_STRUCT));
         break;
-    case SA_dtDateTime:
-        assert(nBufSize == sizeof(TIMESTAMP_STRUCT));
+    case SA_dtDateTime:		
+        assert(nBufSize == sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) || nBufSize == sizeof(TIMESTAMP_STRUCT));
         break;
     case SA_dtBytes:
         assert(nBufSize == (unsigned int)Field.FieldSize());
@@ -2244,7 +2394,7 @@ bool IssNCliCursor::ConvertValue(
     {
         void *pData = (char*)pValue + nBulkReadingBufPos * nBufSize;
         SQLSMALLINT TargetType = eDataType == SA_dtNumeric ? SQLSMALLINT(SQL_ARD_TYPE) :
-            IssNCliConnection::CnvtStdToNativeValueType(eDataType);
+            IssNCliConnection::CnvtStdToNativeValueType(eDataType, nBufSize);
         SQLLEN *pStrLen_or_IndPtr = (SQLLEN *)pNull;
 
         SQLRETURN rc = DBAPI().SQLGetData(

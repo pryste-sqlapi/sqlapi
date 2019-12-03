@@ -474,9 +474,9 @@ SADateTime::operator SAString() const
 
     if (m_parts.hasTime && !m_timezone.IsEmpty())
     {
-        SAChar sign = m_timezone.GetAt(0);
-        if (!(sign == _TSA('+') || sign == _TSA('-')))
-            s += _TSA(' ');
+        // SAChar sign = m_timezone.GetAt(0);
+        // if (!(sign == _TSA('+') || sign == _TSA('-')))
+        s += _TSA(' ');
         s += m_timezone;
     }
     

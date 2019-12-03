@@ -260,8 +260,8 @@ int main(int argc, char **argv)
 		//api.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		// api.setClient(SA_SQLServer_Client);
 
-		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setClient(SA_SQLServer_Client);
 
 		con.setOption(_TSA("DBPROP_INIT_TIMEOUT")) = _TSA("5"); // 5 second DB connect time out - not network connect time out!
@@ -363,11 +363,13 @@ while (cmd.FetchNext())
 }
 */
 		
-		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java"), SA_ODBC_Client);
+		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
 		SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
+		dt.Timezone() = _TSA("-03:20");
 		//SADateTime dt(1970, 9, 7);
 		//SADateTime dt(13, 23, 11, 200000000);
 		cmd.Param(1).setAsDateTime() = dt;
