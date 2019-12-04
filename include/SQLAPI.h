@@ -719,9 +719,9 @@ public:
 	//! Copy constructor.
 	SADateTime(const SADateTime& other);
 
-	//! Returns true if stored date part is valid.
+	//! Returns true if stored date part is defined with one of SADateTime constructors.
 	bool hasDate() const;
-	//! Returns true if stored time part is valid.
+	//! Returns true if stored time part is defined with one of SADateTime constructors.
 	bool hasTime() const;
 
 	//! Returns a reference to the current value of SADateTime object as struct tm object. You can modify this structure directly.

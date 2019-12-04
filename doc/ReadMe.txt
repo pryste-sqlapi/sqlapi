@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.3
+-- General: Added SADateTime::hasDate and SADateTime::hasTime methods.
 -- General: Fixed possible crashing at SAConnection::GetNextCommand (thanks Christian Schmitz).
 
 Version 5.0.2
