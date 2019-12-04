@@ -61,8 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.3
--- General: Fixed pissible crashing at SAConnection::GetNextCommand (thanks Christian Schmitz).
--- General: Fixed default SADateTime to string output format (no space before TZ if it start with '-' or '+).
+-- General: Fixed possible crashing at SAConnection::GetNextCommand (thanks Christian Schmitz).
 
 Version 5.0.2
 15 November 2019
