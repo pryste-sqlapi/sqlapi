@@ -190,7 +190,8 @@ class IssOleDbConnection : public ISAConnection
 		DB_NUMERIC &Internal);
 	static void CnvtInternalToDateTime(
 		SADateTime &date_time,
-		const DBTIMESTAMP &Internal);
+		const DBTIMESTAMP &Internal,
+		int nNativeDataType);
 	static void CnvtDateTimeToInternal(
 		const SADateTime &date_time,
 		DBTIMESTAMP &Internal);
@@ -699,28 +700,51 @@ void IssOleDbConnection::CnvtInternalToDateTime(
 	SADateTime &date_time,
 	const void *pInternal,
 	int	nInternalSize,
-	int /*nNativeDataType*/)
+	int nNativeDataType)
 {
 	assert((size_t)nInternalSize == sizeof(DBTIMESTAMP));
 	if ((size_t)nInternalSize != sizeof(DBTIMESTAMP))
 		return;
-	CnvtInternalToDateTime(date_time, *(const DBTIMESTAMP*)pInternal);
+	CnvtInternalToDateTime(date_time, *(const DBTIMESTAMP*)pInternal, nNativeDataType);
 }
 
 /*static */
 void IssOleDbConnection::CnvtInternalToDateTime(
 	SADateTime &date_time,
-	const DBTIMESTAMP &Internal)
+	const DBTIMESTAMP &Internal,
+	int nNativeDataType)
 {
-	date_time = SADateTime(
-		(int)Internal.year,
-		(int)Internal.month,
-		(int)Internal.day,
-		(int)Internal.hour,
-		(int)Internal.minute,
-		(int)Internal.second);
+	switch (nNativeDataType)
+	{
+	case DBTYPE_DBDATE:
+		date_time = SADateTime(
+			(int)Internal.year,
+			(int)Internal.month,
+			(int)Internal.day);
+		break;
 
-	date_time.Fraction() = (unsigned long)Internal.fraction;
+	case DBTYPE_DBTIME:
+	case DBTYPE_DBTIME2:
+		date_time = SADateTime(
+			(int)Internal.hour,
+			(int)Internal.minute,
+			(int)Internal.second,
+			(unsigned int)Internal.fraction);
+		break;
+
+	case DBTYPE_DBTIMESTAMPOFFSET:
+	case DBTYPE_DBTIMESTAMP:
+	default:
+		date_time = SADateTime(
+			(int)Internal.year,
+			(int)Internal.month,
+			(int)Internal.day,
+			(int)Internal.hour,
+			(int)Internal.minute,
+			(int)Internal.second,
+			(unsigned int)Internal.fraction);
+		break;
+	}
 }
 
 /*virtual */
@@ -737,9 +761,12 @@ void IssOleDbConnection::CnvtDateTimeToInternal(
 	const SADateTime &date_time,
 	DBTIMESTAMP &Internal)
 {
-	Internal.year = (SHORT)date_time.GetYear();
-	Internal.month = (USHORT)date_time.GetMonth();
-	Internal.day = (USHORT)date_time.GetDay();
+	SADateTime dt = SADateTime::currentDateTime();
+
+	Internal.year = (SHORT)(date_time.hasDate() ? date_time.GetYear() : dt.GetYear());
+	Internal.month = (USHORT)(date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth());
+	Internal.day = (USHORT)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay());
+
 	Internal.hour = (USHORT)date_time.GetHour();
 	Internal.minute = (USHORT)date_time.GetMinute();
 	Internal.second = (USHORT)date_time.GetSecond();

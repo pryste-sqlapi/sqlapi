@@ -364,14 +364,15 @@ while (cmd.FetchNext())
 */
 		
 		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
-		SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
-		dt.Timezone() = _TSA("-03:20");
+		//SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
+		//dt.Timezone() = _TSA("-03:20");
 		//SADateTime dt(1970, 9, 7);
-		//SADateTime dt(13, 23, 11, 200000000);
+		SADateTime dt(13, 23, 11, 200000000);
 		cmd.Param(1).setAsDateTime() = dt;
 		cmd.Execute();
 		
