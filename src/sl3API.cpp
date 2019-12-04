@@ -6,7 +6,7 @@
 #include <sl3API.h>
 
 #ifdef SQLAPI_WINDOWS
-static const SAChar *g_sSQLiteDLLNames = _TSA("sqlite3.dll");
+static const SAChar* g_sSQLiteDLLNames = _TSA("sqlite3.dll");
 #else
 static const char* g_sSQLiteDLLNames = "libsqlite3" SHARED_OBJ_EXT;
 #endif
@@ -64,7 +64,7 @@ void sl3API::LoadAPI()
 	if (NULL == this->sqlite3_prepare)
 		this->sqlite3_prepare = (sqlite3_prepare_t)SALoadLibraryFunction(m_hLibrary,
 #ifdef SA_UNICODE
-		"sqlite3_prepare16");
+			"sqlite3_prepare16");
 #else
 		"sqlite3_prepare");
 #endif
@@ -161,10 +161,14 @@ void sl3API::LoadAPI()
 
 	this->sqlite3_memory_used = (sqlite3_memory_used_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_memory_used");
 	this->sqlite3_memory_highwater = (sqlite3_memory_highwater_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_memory_highwater");
+
+	this->sqlite3_config = (sqlite3_config_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_config");
+	this->sqlite3_initialize = (sqlite3_initialize_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_initialize");
+	this->sqlite3_shutdown = (sqlite3_shutdown_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_shutdown");
 }
 
 /*virtual */
-void sl3API::InitializeClient(const SAOptions *pOptions)
+void sl3API::InitializeClient(const SAOptions* pOptions)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
@@ -188,13 +192,25 @@ void sl3API::InitializeClient(const SAOptions *pOptions)
 
 			LoadAPI();
 		}
+
+		SAString sOption = pOptions->Option(_TSA("SQLiteSkipInitialization"));
+		if (NULL != this->sqlite3_initialize && (sOption.IsEmpty() ||
+			!(0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("YES")) || 0 == sOption.CompareNoCase(_TSA("1")))))
+		{
+			this->sqlite3_initialize();
+		}
 	}
 }
 
 /*virtual */
-void sl3API::UnInitializeClient(const SAPI *pSAPI)
+void sl3API::UnInitializeClient(const SAPI* pSAPI)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
+
+	if (NULL != this->sqlite3_shutdown)
+	{
+		this->sqlite3_shutdown();
+	}
 
 	if (!pSAPI->isUnloadAPI())
 		return;
@@ -284,6 +300,10 @@ void sl3API::ResetAPI()
 
 	this->sqlite3_memory_used = NULL;
 	this->sqlite3_memory_highwater = NULL;
+
+	this->sqlite3_config = NULL;
+	this->sqlite3_initialize = NULL;
+	this->sqlite3_shutdown = NULL;
 }
 
 /*virtual */
@@ -419,6 +439,10 @@ void sl3API::LoadStaticAPI()
 
 	this->sqlite3_memory_used = ::sqlite3_memory_used;
 	this->sqlite3_memory_highwater = ::sqlite3_memory_highwater;
+
+	this->sqlite3_config = ::sqlite3_config;
+	this->sqlite3_initialize = ::sqlite3_initialize;
+	this->sqlite3_shutdown = ::sqlite3_shutdown;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_SQLITE

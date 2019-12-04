@@ -363,7 +363,7 @@ while (cmd.FetchNext())
 }
 */
 				
-		con.Connect(_TSA("BEDLAMM@test"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
+		con.Connect(_TSA("d:/test.sqlite3"), _TSA(""), _TSA(""), SA_SQLite_Client);
 		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();

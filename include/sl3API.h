@@ -194,6 +194,10 @@ typedef void *(*sqlite3_update_hook_t)(
 typedef int(*sqlite3_key_t)(sqlite3 *db, const void *pKey, int nKey);
 typedef int(*sqlite3_rekey_t)(sqlite3 *db, const void *pKey, int nKey);
 
+typedef int(*sqlite3_config_t)(int, ...);
+typedef int(*sqlite3_initialize_t)(void);
+typedef int(*sqlite3_shutdown_t)(void);
+
 // API declarations
 class SQLAPI_API sl3API : public IsaAPI
 {
@@ -268,6 +272,10 @@ public:
 
 	sqlite3_memory_used_t sqlite3_memory_used;
 	sqlite3_memory_highwater_t sqlite3_memory_highwater;
+
+	sqlite3_config_t sqlite3_config;
+	sqlite3_initialize_t sqlite3_initialize;
+	sqlite3_shutdown_t sqlite3_shutdown;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);
