@@ -3011,6 +3011,9 @@ SAException& SAException::operator=(const SAException& other)
 		m_nNativeError = other.m_nNativeError;
 		m_nErrPos = other.m_nErrPos;
 		m_sMsg = other.m_sMsg;
+		m_sCommandText = other.m_sCommandText;
+		if (NULL != m_pNested)
+			delete m_pNested;
 		m_pNested = NULL == other.m_pNested ? NULL : new SAException(*other.m_pNested);
 	}
 

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.3
+-- General: Fixed possible memory leak in SAException::operator= (thanks Georgiy Pakhutin).
 -- SQLite: Added API related option "SQLiteSkipInitialization".
 -- SQLite: Added API functions sqlite3_config, sqlite3_initialize and sqlite3_shutdown.
 -- General: Added SADateTime::hasDate and SADateTime::hasTime methods.
