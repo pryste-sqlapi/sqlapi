@@ -62,44 +62,6 @@ typedef unsigned long long int sa_uint64_t;
 #define SQLAPI_CALLBACK
 #endif // ! SQLAPI_WINDOWS
 
-#ifdef SA_USE_STL
-#include <string>
-#endif
-
-class ISAClient;
-class ISAConnection;
-class ISACursor;
-
-class SAMutex;
-
-class SAPI;
-class SAConnection;
-class SACommand;
-
-struct sa_Connections;
-struct sa_Commands;
-
-class saOptionsStorage;
-class SAOptions;
-
-class saParams;
-class SAParam;
-class SAField;
-
-class SAException;
-
-class saPlaceHolder;
-
-class SABytes;
-class SALongBinary;
-class SALongChar;
-class SABLob;
-class SACLob;
-class SAValueRead;
-class SADateTime;
-class SANumeric;
-class SAInterval;
-
 //! DBMS client type. Describes a list of supported DBMS client types.
 typedef
 enum eSAClient
@@ -258,21 +220,6 @@ enum eSAPieceType
 	_SA_Reserved_PieceType = (int)(((unsigned int)(-1)) / 2)
 } SAPieceType_t;
 
-/*! Describes types of a handle called for DBMS connection.
-The Library allows to define the DBMS connection process handler.
-*/
-typedef
-enum eSAConnectionHandlerType
-{
-	//! The handles is called after DBMS connection structures is allocated
-	SA_PreConnectHandler,
-	//! The handles is called after DBMS connection is esteblished
-	SA_PostConnectHandler
-} SAConnectionHandlerType_t;
-
-//! Callback for exception pre-handling
-typedef bool (SQLAPI_CALLBACK* PreHandleException_t)(SAException& x, void* pAddlData);
-
 //! Long or LOB writer callback, use for parameter binding
 typedef size_t(SQLAPI_CALLBACK* saLongOrLobWriter_t)(SAPieceType_t& ePieceType, void* pBuf, size_t nLen, void* pAddlData);
 
@@ -289,10 +236,72 @@ typedef void (SQLAPI_CALLBACK* saLongOrLobReader_t)(
 	size_t nBlobSize, //!< Maximum size of whole long or Lob field (if DBMS server allows to know it before whole field was read; otherwise 0).
 	void* pAddlData /*!< An additional data user want to pass to the function. */);
 
-//! DBMS connection handling callback
-typedef void (SQLAPI_CALLBACK* saConnectionHandler_t)(SAConnection& con, SAConnectionHandlerType_t eHandlerType);
+#if defined(SA_UNICODE)
+//! SQLAPI++  macros for character constants
+#define _TSA(x)      L ## x
+//! Default type for character symbol
+typedef wchar_t SAChar;
+#else
+//! SQLAPI++  macros for character constants
+#define _TSA(x)      x
+//! Default type for character symbol
+typedef char SAChar;
+#endif
 
-typedef void (SQLAPI_CALLBACK* EnumCursors_t)(ISACursor*, void*);
+// SAConnection options (common for at least several DBMS-es)
+// Worksattion ID
+#define SACON_OPTION_WSID		_TSA("WSID")
+// Application Name
+#define SACON_OPTION_APPNAME	_TSA("APPNAME")
+
+// SACommand options (common for at least several DBMS-es)
+//! Prefetching rows SACommand option.
+#define SACMD_PREFETCH_ROWS		_TSA("PreFetchRows")
+//! Using scrollable cursor SACommand option.
+#define SACMD_SCROLLABLE		_TSA("Scrollable")
+//! Option value
+#define SAOPT_TRUE		_TSA("1")
+
+
+#ifdef __cplusplus
+
+#ifdef SA_USE_STL
+#include <string>
+#endif
+
+class ISAClient;
+class ISAConnection;
+class ISACursor;
+
+class SAMutex;
+
+class SAPI;
+class SAConnection;
+class SACommand;
+
+struct sa_Connections;
+struct sa_Commands;
+
+class saOptionsStorage;
+class SAOptions;
+
+class saParams;
+class SAParam;
+class SAField;
+
+class SAException;
+
+class saPlaceHolder;
+
+class SABytes;
+class SALongBinary;
+class SALongChar;
+class SABLob;
+class SACLob;
+class SAValueRead;
+class SADateTime;
+class SANumeric;
+class SAInterval;
 
 //! Base class for all DBMS API wrappers.
 class SQLAPI_API IsaAPI
@@ -328,18 +337,6 @@ protected:
 public:
 	virtual ~saCommandHandles();
 };
-
-#if defined(SA_UNICODE)
-//! SQLAPI++  macros for character constants
-#define _TSA(x)      L ## x
-//! Default type for character symbol
-typedef wchar_t SAChar;
-#else
-//! SQLAPI++  macros for character constants
-#define _TSA(x)      x
-//! Default type for character symbol
-typedef char SAChar;
-#endif
 
 struct SAStringData;
 
@@ -864,6 +861,23 @@ public:
 	bool isUnloadAPI() const;
 };
 
+/*! Describes types of a handle called for DBMS connection.
+The Library allows to define the DBMS connection process handler.
+*/
+typedef
+enum eSAConnectionHandlerType
+{
+	//! The handles is called after DBMS connection structures is allocated
+	SA_PreConnectHandler,
+	//! The handles is called after DBMS connection is esteblished
+	SA_PostConnectHandler
+} SAConnectionHandlerType_t;
+
+//! DBMS connection handling callback
+typedef void (SQLAPI_CALLBACK* saConnectionHandler_t)(SAConnection& con, SAConnectionHandlerType_t eHandlerType);
+
+typedef void (SQLAPI_CALLBACK* EnumCursors_t)(ISACursor*, void*);
+
 //! The DBMS connection class. Represents an unique session with a data source.
 class SQLAPI_API SAConnection : public SAOptions
 {
@@ -961,11 +975,8 @@ public:
 	SACommand* GetNextCommand(sa_Commands** pCmds);
 };
 
-// SAConnection options (common for at least several DBMS-es)
-// Worksattion ID
-#define SACON_OPTION_WSID		_TSA("WSID")
-// Application Name
-#define SACON_OPTION_APPNAME	_TSA("APPNAME")
+//! Callback for exception pre-handling
+typedef bool (SQLAPI_CALLBACK* PreHandleException_t)(SAException& x, void* pAddlData);
 
 //! Defines a specific command that you intend to execute against a data source.
 class SQLAPI_API SACommand : public SAOptions
@@ -1179,14 +1190,6 @@ public:
 	saCommandHandles* NativeHandles() SQLAPI_THROW(SAException);
 	void setBatchExceptionPreHandler(PreHandleException_t fnHandler, void* pAddlData);
 };
-
-// SACommand options (common for at least several DBMS-es)
-//! Prefetching rows SACommand option.
-#define SACMD_PREFETCH_ROWS		_TSA("PreFetchRows")
-//! Using scrollable cursor SACommand option.
-#define SACMD_SCROLLABLE		_TSA("Scrollable")
-//! Option value
-#define SAOPT_TRUE		_TSA("1")
 
 //! Base DBMS values storage class.
 class SQLAPI_API SAValueRead
@@ -1786,6 +1789,8 @@ public:
 	//! Setups the Library tracing callback function.
 	static void SetTraceFunction(SATraceInfo_t traceInfo, SATraceFunction_t traceFunc, void* pData);
 };
+
+#endif // __cplusplus
 
 #define SQLAPI_VER_MAJOR	5
 #define SQLAPI_VER_MINOR	0
