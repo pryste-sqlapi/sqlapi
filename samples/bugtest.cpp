@@ -362,14 +362,26 @@ while (cmd.FetchNext())
 		cmd["f2"].asString().GetMultiByteChars());
 }
 */
-				
-		con.Connect(_TSA("d:/test.sqlite3"), _TSA(""), _TSA(""), SA_SQLite_Client);
-		cmd.setCommandText(_TSA("update t1 set fdate=:1, fdatetime=:1, ftime=:1, ftimestamp=:1, ftz=:1 where f1=1"));
+	
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
+
+		con.Connect(_TSA("D:\\test.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"), SA_SQLServer_Client);
+		cmd.setCommandText(_TSA("create table t1(f1 int, f2 int)"));
+		cmd.Execute();
+		cmd.setCommandText(_TSA("insert into t1(f1, f2) values(1, :1)"));
+		cmd.Param(1).setAsLong() = 10001l;
+		cmd.Execute();
+		cmd.setCommandText(_TSA("update t1 set f2=:1 where f1=1"));
+		cmd.Param(1).setAsULong() = 10001l;
+		cmd.Execute();
 		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
 		//SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
 		//dt.Timezone() = _TSA("-03:20");
 		//SADateTime dt(1970, 9, 7);
+		/*
 		SADateTime dt(13, 23, 11, 200000000);
 		cmd.Param(1).setAsDateTime() = dt;
 		cmd.Execute();
@@ -390,6 +402,7 @@ while (cmd.FetchNext())
 				cmd[4].asString().GetMultiByteChars(),
 				cmd[5].asString().GetMultiByteChars());
 		}		
+		*/
 
 		//con.setIsolationLevel(SA_Snapshot);
 
