@@ -18,16 +18,16 @@ GMAKE=make
 # SA_CPP_VER=-2.95
 # then at Makefile g++-2.95 will be used
 
-SA_OPTIONS="SA_USE_PTHREAD=1 SA_UNICODE=1 SA_64BIT=1 OBJS=bugtest.obj"
+SA_OPTIONS="SA_USE_PTHREAD=1 SA_UNICODE=1 SA_64BIT=1"
 
 echo ------------------------
 echo --- Building release ---
 echo -----------------------
-#$GMAKE CFG=release CFG_LINK=dynamic $SA_OPTIONS safe_clean all
-#$GMAKE CFG=release CFG_LINK=static $SA_OPTIONS safe_clean all
+$GMAKE CFG=release CFG_LINK=dynamic $SA_OPTIONS safe_clean all
+$GMAKE CFG=release CFG_LINK=static $SA_OPTIONS safe_clean all
 
 echo ----------------------
 echo --- Building debug ---
 echo ----------------------
-#$GMAKE CFG=debug CFG_LINK=dynamic $SA_OPTIONS safe_clean all
+$GMAKE CFG=debug CFG_LINK=dynamic $SA_OPTIONS safe_clean all
 $GMAKE CFG=debug CFG_LINK=static $SA_OPTIONS safe_clean all

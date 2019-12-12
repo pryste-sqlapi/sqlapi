@@ -22,7 +22,7 @@ rem SA_RUNTIME=(dynamic|static)	build with static/dynamic RTL/LIBC
 rem SA_UNICODE		build UNICODE version
 rem OBJS		specify test program object file (sqltest.obj by default)
 
-set SA_OPTIONS=SA_64BIT=1 SA_UNICODE=1 OBJS=bugtest.obj
+set SA_OPTIONS=SA_64BIT=1 SA_UNICODE=1
 
 echo ------------------------
 echo --- Building release ---
