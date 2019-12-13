@@ -308,6 +308,8 @@ void IoraConnection::Connect(const SAString &sDBString,
 
 	SAString s;
 
+	OCISession* pOCISession = NULL;
+
 	try
 	{
 		DBAPI().Check(
@@ -324,7 +326,7 @@ void IoraConnection::Connect(const SAString &sDBString,
 				(dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
 		DBAPI().Check(
 			DBAPI().OCIHandleAlloc(getOCIEnv(),
-			(dvoid**)&m_handles.m_pOCISession, OCI_HTYPE_SESSION,
+			(dvoid**)&pOCISession, OCI_HTYPE_SESSION,
 				0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
 
 		if (m_bUseConnectionPool)
@@ -372,11 +374,11 @@ void IoraConnection::Connect(const SAString &sDBString,
 #ifdef SA_UNICODE
 		if (DBAPI().UseUCS2())
 		{
-			DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCISession, OCI_HTYPE_SESSION,
+			DBAPI().Check(DBAPI().OCIAttrSet(pOCISession, OCI_HTYPE_SESSION,
 				(dvoid*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
 				OCI_ATTR_USERNAME, m_handles.m_pOCIError),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-			DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCISession, OCI_HTYPE_SESSION,
+			DBAPI().Check(DBAPI().OCIAttrSet(pOCISession, OCI_HTYPE_SESSION,
 				(dvoid*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
 				OCI_ATTR_PASSWORD, m_handles.m_pOCIError),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
@@ -389,14 +391,14 @@ void IoraConnection::Connect(const SAString &sDBString,
 #endif
 		{
 			DBAPI().Check(
-				DBAPI().OCIAttrSet(m_handles.m_pOCISession,
+				DBAPI().OCIAttrSet(pOCISession,
 					OCI_HTYPE_SESSION,
 					(dvoid*)sUserID.GetMultiByteChars(),
 					(ub4)sUserID.GetLength(), OCI_ATTR_USERNAME,
 					m_handles.m_pOCIError), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
 			DBAPI().Check(
-				DBAPI().OCIAttrSet(m_handles.m_pOCISession,
+				DBAPI().OCIAttrSet(pOCISession,
 					OCI_HTYPE_SESSION,
 					(dvoid*)sPassword.GetMultiByteChars(),
 					(ub4)sPassword.GetLength(), OCI_ATTR_PASSWORD,
@@ -431,21 +433,24 @@ void IoraConnection::Connect(const SAString &sDBString,
 
 		if (sUserID.IsEmpty()) // identified externally
 			DBAPI().Check(DBAPI().OCISessionBegin(m_handles.m_pOCISvcCtx,
-				m_handles.m_pOCIError, m_handles.m_pOCISession,
+				m_handles.m_pOCIError, pOCISession,
 				OCI_CRED_EXT, mode), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
 		else
 			DBAPI().Check(DBAPI().OCISessionBegin(m_handles.m_pOCISvcCtx,
-				m_handles.m_pOCIError, m_handles.m_pOCISession,
+				m_handles.m_pOCIError, pOCISession,
 				OCI_CRED_RDBMS, mode), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
 
 		bSessionBegin = 1;
 
 		DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX,
-			(dvoid*)m_handles.m_pOCISession, (ub4)0,
+			(dvoid*)pOCISession, (ub4)0,
 			OCI_ATTR_SESSION, m_handles.m_pOCIError),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+		m_handles.m_pOCISession = pOCISession;
+		pOCISession = NULL;
 
 		PostInit();
 
@@ -464,8 +469,9 @@ void IoraConnection::Connect(const SAString &sDBString,
 				m_handles.m_pOCIError, OCI_DEFAULT);
 
 		// frees all child handles too            
-		if (m_handles.m_pOCISession != NULL)
-			DBAPI().OCIHandleFree(m_handles.m_pOCISession, OCI_HTYPE_SESSION);
+		if (m_handles.m_pOCISession != NULL || pOCISession != 0)
+			DBAPI().OCIHandleFree(NULL == m_handles.m_pOCISession ?
+				pOCISession : m_handles.m_pOCISession, OCI_HTYPE_SESSION);
 		m_handles.m_pOCISession = NULL;
 
 		if (m_handles.m_pOCIError != NULL)

@@ -367,22 +367,14 @@ while (cmd.FetchNext())
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-cmd.setCommandText(_TSA("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES"));
-cmd.Execute();
-while (cmd.FetchNext())
-{
+		con.Connect(_TSA("kdx"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
 
-	printf("%s\n", cmd[1].asString().GetMultiByteChars());
-}
-
-		//cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
-		//cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
-		//SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
-		//dt.Timezone() = _TSA("-03:20");
-		//SADateTime dt(1970, 9, 7);
-		/*
-		SADateTime dt(13, 23, 11, 200000000);
+		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
+		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
+		SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
+		dt.Timezone() = _TSA("-03:20");
+		//SADateTime dt(1970, 9, 7);		
+		//SADateTime dt(13, 23, 11, 200000000);
 		cmd.Param(1).setAsDateTime() = dt;
 		cmd.Execute();
 		
@@ -402,7 +394,7 @@ while (cmd.FetchNext())
 				cmd[4].asString().GetMultiByteChars(),
 				cmd[5].asString().GetMultiByteChars());
 		}		
-		*/
+		
 
 		//con.setIsolationLevel(SA_Snapshot);
 
