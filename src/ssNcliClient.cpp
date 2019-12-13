@@ -31,6 +31,10 @@
 #define SQL_PC_OFF 0L
 #endif
 
+#ifndef SQL_C_SS_TIMESTAMPOFFSET
+#define SQL_C_SS_TIMESTAMPOFFSET               (SQL_C_TYPES_EXTENDED+1)
+#endif
+
 class CLILongBindInfo
 {
 public:
