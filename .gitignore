@@ -28,3 +28,4 @@ sqltest
 sqltestu
 sqltestus
 sqltestusd
+*.pch
