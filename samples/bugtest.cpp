@@ -367,7 +367,10 @@ while (cmd.FetchNext())
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
-		con.Connect(_TSA("kdx"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
+		con.Connect(_TSA("(localdb)\\v11.0@"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+
+		cmd.setCommandText(_TSA("select * from tempdb.dbo.t1"));
+		cmd.Execute();
 
 		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
