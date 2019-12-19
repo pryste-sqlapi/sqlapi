@@ -430,8 +430,8 @@
     <ClInclude Include="..\include\ss_linux\unixodbc_conf.h" />
     <ClInclude Include="..\include\ss_linux\uodbc_extras.h" />
     <ClInclude Include="..\include\ss_linux\uodbc_stats.h" />
-    <ClInclude Include="..\include\ss_win\sqlncli.h" />
-    <ClInclude Include="..\include\ss_win\sqloledb.h" />
+    <ClInclude Include="..\include\ss_win\msodbcsql.h" />
+    <ClInclude Include="..\include\ss_win\msoledbsql.h" />
     <ClInclude Include="..\include\sybase\bkpublic.h" />
     <ClInclude Include="..\include\sybase\csconfig.h" />
     <ClInclude Include="..\include\sybase\cspublic.h" />

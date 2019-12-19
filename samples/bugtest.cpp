@@ -364,10 +364,10 @@ while (cmd.FetchNext())
 */
 	
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
-		con.Connect(_TSA("(localdb)\\v11.0@"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java2"), SA_SQLServer_Client);
 
 		cmd.setCommandText(_TSA("select * from tempdb.dbo.t1"));
 		cmd.Execute();

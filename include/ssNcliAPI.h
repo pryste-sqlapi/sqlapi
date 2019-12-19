@@ -61,24 +61,26 @@ typedef UINT64          SQLSETPOSIROW;
 #endif
 #endif
 
-#define SQLNCLI_NO_BCP
-#define _SQLNCLI_OLEDB_IGNORE_DEPRECATION_WARNING_
-#define _SQLUSERINSTANCE_H_
-#ifndef __deref_out
-#define __deref_out
-#define __in_bcount
+//#define SQLNCLI_NO_BCP
+//#define _SQLNCLI_OLEDB_IGNORE_DEPRECATION_WARNING_
+//#define _SQLUSERINSTANCE_H_
+#ifndef __in_bcount
+#define __in_bcount(x)
 #define __in_z
 #define __in
+#define __out
+#define __inout
+#define __in_opt
+#define __inout_opt
+#define __out_ecount(x)
+#define __out_ecount_z(x)
+#define __out_ecount_z_opt(x)
 #endif
 
 // API header(s)
 #include <sql.h>
 #include <sqlext.h>
-#ifdef SQLAPI_WINDOWS
-#include <sqlncli.h>
-#else
 #include <msodbcsql.h>
-#endif
 
 typedef SQLRETURN  (SQL_API *SQLAllocHandle_t)(SQLSMALLINT HandleType,
            SQLHANDLE InputHandle, SQLHANDLE *OutputHandle);

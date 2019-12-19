@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.0.2
+               Welcome to SQLAPI++ Library 5.0.3
 ****************************************************************
 
 1. INTRODUCTION
@@ -61,6 +61,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.3
+-- SQL Server (OLEDB): Added "SSPROP_AUTH_MODE" and "SSPROP_AUTH_ACCESS_TOKEN" connection options.
+-- SQL Server (ODBC): Do not add "Trusted_Connection" option when "Authentication" one provided with the connection string.
+-- SQL Server (ODBC): Added SQL_COPT_SS_ACCESS_TOKEN connection option.
 -- Oracle: Fixed SAConnection::isConnected method returns true even if a long connection procedure fails later in another thread (thanks 
 Jason Formby).
 -- General: Fixed possible memory leak in SAException::operator= (thanks Georgiy Pakhutin).

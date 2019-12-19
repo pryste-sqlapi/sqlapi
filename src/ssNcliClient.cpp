@@ -468,10 +468,12 @@ void IssNCliConnection::Connect(
     assert(DBAPI().m_hevn);	// allocated in InitializeClient
     assert(!m_handles.m_hdbc);
 
+    SQLHDBC	hdbc = NULL;
+
     try
     {
 		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn,
-            &m_handles.m_hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+            &hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
 
         SAString sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_ODBC_CURSORS"));
         if (!sOption.IsEmpty())
@@ -486,8 +488,7 @@ void IssNCliConnection::Connect(
             // 2009-02-18: someone who needs this functionality should define
             // this option because some drivers can crash.
             if (pVal != (SQLPOINTER)-1)
-                DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc,
-                SQL_ATTR_ODBC_CURSORS, pVal, 0);
+                DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_ODBC_CURSORS, pVal, 0);
         }
 
         if (NULL != fHandler)
@@ -515,7 +516,7 @@ void IssNCliConnection::Connect(
 		if (!sOption.IsEmpty())
 		{
 			SQLUINTEGER attrVal = (SQLUINTEGER)sa_tol((const SAChar*)sOption);
-			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_CONNECTION_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
+			DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_CONNECTION_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
 		}
 		*/
 
@@ -523,14 +524,14 @@ void IssNCliConnection::Connect(
 		if (!sOption.IsEmpty())
 		{
 			SQLUINTEGER attrVal = (SQLUINTEGER)sa_tstol((const SAChar*)sOption);
-			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
+			DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_LOGIN_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
 		}
 
 		sOption = m_pSAConnection->Option(_TSA("SQL_COPT_SS_PRESERVE_CURSORS"));
 		if (!sOption.IsEmpty())
 		{
 			SQLPOINTER attrVal = (SQLPOINTER)(0 == sOption.CompareNoCase(_TSA("SQL_PC_ON")) ? SQL_PC_ON : SQL_PC_OFF);
-			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_COPT_SS_PRESERVE_CURSORS, attrVal, 0);
+			DBAPI().SQLSetConnectAttrW(hdbc, SQL_COPT_SS_PRESERVE_CURSORS, attrVal, 0);
 		}
 
         // connection string like:
@@ -540,7 +541,13 @@ void IssNCliConnection::Connect(
         size_t iPosRest = sDBString.Find(_TSA(';'));
         sServerName = sDBString.Left(iPos);
         sDatabase = SIZE_MAX == iPosRest ? sDBString.Mid(iPos + 1) : sDBString.Mid(iPos + 1, iPosRest - iPos - 1);
-        SAString sConnectString;
+        SAString sConnectString, sConnectionOptions, sAuthAccessToken = m_pSAConnection->Option(_TSA("SQL_COPT_SS_ACCESS_TOKEN"));                
+
+        if (iPosRest != SIZE_MAX)
+        {
+            sConnectionOptions += sDBString.Mid(iPosRest);
+            sConnectionOptions.MakeLower();
+        }
 		
 		if ((sServerName.IsEmpty() && SIZE_MAX != sDatabase.Find(_TSA('='))) || (sDatabase.IsEmpty() && SIZE_MAX != sServerName.Find(_TSA('='))))
 		{
@@ -562,19 +569,39 @@ void IssNCliConnection::Connect(
 			}
 		}
 
-        if (!sUserID.IsEmpty())
+        if (sAuthAccessToken.IsEmpty())
         {
-            sConnectString += _TSA(";UID=");
-            sConnectString += sUserID;
-
-            if (!sPassword.IsEmpty())
+            if (!sUserID.IsEmpty())
             {
-                sConnectString += _TSA(";PWD=");
-                sConnectString += sPassword;
+                sConnectString += _TSA(";UID=");
+                sConnectString += sUserID;
+
+                if (!sPassword.IsEmpty())
+                {
+                    sConnectString += _TSA(";PWD=");
+                    sConnectString += sPassword;
+                }
+            }
+            else if (SIZE_MAX == sConnectionOptions.Find(_TSA("authentication=")) &&
+                SIZE_MAX == sConnectionOptions.Find(_TSA("trusted_connection=")))
+            {
+                sConnectString += _TSA(";Trusted_Connection=yes");
             }
         }
         else
-            sConnectString += _TSA(";Trusted_Connection=yes");
+        {
+			// like "eyJ0eXAiOi..." - in the format extracted from an OAuth JSON response
+			const char* accessToken = sAuthAccessToken.GetMultiByteChars();
+			int dataSize = 2 * (int)sAuthAccessToken.GetMultiByteCharsLength();
+			ACCESSTOKEN* pAccToken = (ACCESSTOKEN*)sa_malloc(sizeof(ACCESSTOKEN) + dataSize);
+			pAccToken->dataSize = dataSize;
+			// Expand access token with padding bytes
+			for (int i = 0, j = 0; i < dataSize; i += 2, j++) {
+				pAccToken->data[i] = accessToken[j];
+				pAccToken->data[i + 1] = 0;
+			}
+			DBAPI().SQLSetConnectAttrW(hdbc, SQL_COPT_SS_ACCESS_TOKEN, (SQLPOINTER)pAccToken, SQL_IS_POINTER);
+        }
 
         if (iPosRest != SIZE_MAX)
             sConnectString += sDBString.Mid(iPosRest);
@@ -585,11 +612,15 @@ void IssNCliConnection::Connect(
         if (!sOption.IsEmpty())
             hWnd = (SQLHWND)sa_tcstoul((const SAChar*)sOption, NULL, 16);
 		DBAPI().Check(DBAPI().SQLDriverConnectW(
-            m_handles.m_hdbc, hWnd,
+            hdbc, hWnd,
             (SQLWCHAR *)sConnectString.GetUTF16Chars(), SQL_NTS,
             OutConnectionString, 1024, &StringLength2,
             uDriverCompletion),
-            SQL_HANDLE_DBC, m_handles.m_hdbc);
+            SQL_HANDLE_DBC, hdbc);
+        
+        m_handles.m_hdbc = hdbc;
+        hdbc = NULL;
+
         if (StringLength2 > 0)
         {
             OutConnectionString[StringLength2] = '\0';
@@ -618,6 +649,11 @@ void IssNCliConnection::Connect(
     catch (SAException &)
     {
         // clean up
+        if (hdbc)
+        {
+            DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
+        }
+
         if (m_handles.m_hdbc)
         {
             DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc);

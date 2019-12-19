@@ -486,6 +486,8 @@ void IinfConnection::Connect(
 		//SQLINTEGER val = SQL_TRUE;
 		DBAPI().Check(DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_INFX_ATTR_LO_AUTOMATIC, (SQLPOINTER)SQL_TRUE, SQL_IS_INTEGER), SQL_HANDLE_DBC, m_handles.m_hdbc);
 
+		DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_INFX_ATTR_IDSISAMERRMSG, (SQLPOINTER)SQL_TRUE, SQL_IS_UINTEGER);
+
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}

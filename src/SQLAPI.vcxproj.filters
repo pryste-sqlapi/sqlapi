@@ -220,12 +220,6 @@
     <ClInclude Include="..\include\sqlite\sqlite3.h">
       <Filter>include\sqlite</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\ss_win\sqloledb.h">
-      <Filter>include\ss_win</Filter>
-    </ClInclude>
-    <ClInclude Include="..\include\ss_win\sqlncli.h">
-      <Filter>include\ss_win</Filter>
-    </ClInclude>
     <ClInclude Include="..\include\samisc.h">
       <Filter>include</Filter>
     </ClInclude>
@@ -379,6 +373,12 @@
     <ClInclude Include="cubeSqlClient.h" />
     <ClInclude Include="..\include\cubesql\cubesql.h">
       <Filter>include\cubesql</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_win\msoledbsql.h">
+      <Filter>include\ss_win</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_win\msodbcsql.h">
+      <Filter>include\ss_win</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

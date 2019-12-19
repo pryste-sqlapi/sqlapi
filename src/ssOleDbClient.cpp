@@ -37,28 +37,14 @@ typedef LONG		DB_LPARAMS;
 typedef DWORD DBSTATUS;
 #endif
 
-#define SQLNCLI_NO_BCP
-#define _SQLNCLI_OLEDB_IGNORE_DEPRECATION_WARNING_
-#define _SQLUSERINSTANCE_H_
 #ifndef __deref_out
 #define __deref_out
 #define __in_z
 #define __in
 #endif
 
-#include <sqlncli.h>
+#include <msoledbsql.h>
 #include <oledberr.h>
-
-/*
-// SQLServer 2005
-#ifndef SSPROP_INIT_MARSCONNECTION
-#define SSPROP_INIT_MARSCONNECTION               16
-#endif
-
-#ifndef SSPROP_INIT_FAILOVERPARTNER
-#define SSPROP_INIT_FAILOVERPARTNER              18
-#endif
-*/
 
 const GUID	SA_DBPROPSET_DATASOURCEINFO = { 0xc8b522bb, 0x5cf3, 0x11ce, { 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d } };
 const DBID	SA_DB_NULLID = { { DB_NULLGUID }, { 0 }, { (LPOLESTR)0 } };
@@ -68,21 +54,6 @@ const GUID	SA_DBPROPSET_DATASOURCE = { 0xc8b522ba, 0x5cf3, 0x11ce, { 0xad, 0xe5,
 const GUID	SA_DBPROPSET_ROWSET = { 0xc8b522be, 0x5cf3, 0x11ce, { 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d } };
 const IID	SA_IID_IAccessor = { 0x0c733a8c, 0x2a1c, 0x11ce, { 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d } };
 const GUID	SA_DBSCHEMA_PROCEDURE_PARAMETERS = { 0xc8b522b8, 0x5cf3, 0x11ce, { 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d } };
-//const GUID	SA_DBGUID_MSSQLXML					= {0x5d531cb2L,0xe6ed,0x11d2,{0xb2,0x52,0x00,0xc0,0x4f,0x68,0x1b,0x71}};
-
-/*
-extern const GUID SA_DBPROPSET_DATASOURCEINFO;
-extern const DBID SA_DB_NULLID;
-extern const GUID SA_DBPROPSET_DBINIT;
-extern const GUID SA_DBPROPSET_SQLSERVERDBINIT;
-extern const GUID SA_DBPROPSET_DATASOURCE;
-extern const GUID SA_DBPROPSET_ROWSET;
-extern const IID SA_IID_IAccessor;
-extern const GUID SA_DBSCHEMA_PROCEDURE_PARAMETERS;
-extern const GUID SA_DBGUID_MSSQLXML;
-// Compact Edition
-extern const GUID SA_DBPROPSET_SSCE_DBINIT;
-*/
 
 // SQLServer CompactEdition
 #ifndef DBPROP_SSCE_DBPASSWORD
@@ -148,10 +119,10 @@ const GUID SA_DBPROPSET_SSCE_DBINIT = { 0x2b9ab5ba, 0x4f6c, 0x4ddd, { 0xbf, 0x18
 
 #endif // SQLServer CompactEdition
 
-BSTR SA_SysAllocString(const SAString &s)
+BSTR SA_SysAllocString(const SAString& s)
 {
 #ifdef SA_UNICODE
-	BSTR bstr = ::SysAllocStringLen((const OLECHAR *)s, (UINT)s.GetLength());
+	BSTR bstr = ::SysAllocStringLen((const OLECHAR*)s, (UINT)s.GetLength());
 	assert(bstr != NULL);
 #else
 	int nLen = ::MultiByteToWideChar(CP_ACP, 0, (LPCSTR)s, (int)s.GetLength(), NULL, NULL);
@@ -180,21 +151,21 @@ class IssOleDbConnection : public ISAConnection
 	SADataType_t CnvtNativeToStd(
 		DBTYPE wType,
 		BYTE bPrecision,
-		BYTE &bScale,	// can be adjusted by SQLAPI++ if not set by SQL Server
+		BYTE& bScale,	// can be adjusted by SQLAPI++ if not set by SQL Server
 		DBCOLUMNFLAGS dwFlags);
 	static DBTYPE CnvtStdToNative(
 		SADataType_t eDataType);
 
 	static void CnvtNumericToInternal(
-		const SANumeric &numeric,
-		DB_NUMERIC &Internal);
+		const SANumeric& numeric,
+		DB_NUMERIC& Internal);
 	static void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const DBTIMESTAMP &Internal,
+		SADateTime& date_time,
+		const DBTIMESTAMP& Internal,
 		int nNativeDataType);
 	static void CnvtDateTimeToInternal(
-		const SADateTime &date_time,
-		DBTIMESTAMP &Internal);
+		const SADateTime& date_time,
+		DBTIMESTAMP& Internal);
 
 	void Commit(BOOL fRetaining);
 	void Rollback(BOOL fRetaining);
@@ -204,7 +175,7 @@ public:
 	ssOleDbAPI& DBAPI() const;
 
 public:
-	IssOleDbConnection(SAConnection *pSAConnection);
+	IssOleDbConnection(SAConnection* pSAConnection);
 	virtual ~IssOleDbConnection();
 
 	virtual long GetClientVersion() const;
@@ -214,9 +185,9 @@ public:
 	virtual bool IsConnected() const;
 	virtual bool IsAlive() const;
 	virtual void Connect(
-		const SAString &sDBString,
-		const SAString &sUserID,
-		const SAString &sPassword,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
 		saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
@@ -229,36 +200,36 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *m_pCommand);
+	virtual ISACursor* NewCursor(SACommand* m_pCommand);
 
 	virtual void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const void *pInternal,
+		SANumeric& numeric,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const void *pInternal,
+		SADateTime& date_time,
+		const void* pInternal,
 		int nInternalSize,
 		int nNativeDataType);
 
 	virtual void CnvtInternalToInterval(
-		SAInterval &interval,
-		const void *pInternal,
+		SAInterval& interval,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToCursor(
-		SACommand *pCursor,
-		const void *pInternal);
+		SACommand* pCursor,
+		const void* pInternal);
 };
 
 /*static */
 SADataType_t IssOleDbConnection::CnvtNativeToStd(
 	DBTYPE wType,
 	BYTE bPrecision,
-	BYTE &bScale,	// can be adjusted by SQLAPI++ if not set by SQL Server
+	BYTE& bScale,	// can be adjusted by SQLAPI++ if not set by SQL Server
 	DBCOLUMNFLAGS dwFlags)
 {
 	SADataType_t eDataType = SA_dtUnknown;
@@ -493,7 +464,7 @@ DBTYPE IssOleDbConnection::CnvtStdToNative(
 //////////////////////////////////////////////////////////////////////
 
 IssOleDbConnection::IssOleDbConnection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
 	Reset();
 }
@@ -511,18 +482,18 @@ class IssOleDbCursor : public ISACursor
 	// exported handles
 	ssOleDbCommandHandles	m_handles;
 	// private handles and etc.
-	DBBINDING *m_pDBBINDINGRowData;
+	DBBINDING* m_pDBBINDINGRowData;
 	int m_nDBBINDINGIndex;
-	IAccessor *m_pIAccessorRowData;
+	IAccessor* m_pIAccessorRowData;
 	HACCESSOR m_hAccessorRowData;
-	HROW *m_prghRows;
+	HROW* m_prghRows;
 	DBROWCOUNT m_cRowsToPrefetch;	// defined in ProcessBatchUntilEndOrResultSet
 	DBCOUNTITEM m_cRowsObtained;
 	DBCOUNTITEM m_cRowCurrent;
 
 	DBROWCOUNT m_cRowsAffected;
 
-	IAccessor *m_pIAccessorParamData;
+	IAccessor* m_pIAccessorParamData;
 	HACCESSOR m_hAccessorParamData;
 
 	bool m_bUseScrollableCursor;
@@ -534,19 +505,19 @@ class IssOleDbCursor : public ISACursor
 	void ProcessBatchUntilEndOrResultSet();
 	SAString CallSubProgramSQL();
 	void DescribeParamSP_GetParamCount(
-		bool &bRet,	// has return value?
-		DBCOUNTITEM &cParams);	// without return value if any
+		bool& bRet,	// has return value?
+		DBCOUNTITEM& cParams);	// without return value if any
 	void SetParameterInfo(int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 
 	IssOleDbConnection& Connection() const;
 	ssOleDbAPI& DBAPI() const;
-	void Check(HRESULT hrOLEDB, IUnknown *pUnk, REFIID);
+	void Check(HRESULT hrOLEDB, IUnknown* pUnk, REFIID);
 
 public:
 	IssOleDbCursor(
-		IssOleDbConnection *pIssOleDbConnection,
-		SACommand *pCommand);
+		IssOleDbConnection* pIssOleDbConnection,
+		SACommand* pCommand);
 	virtual ~IssOleDbCursor();
 
 protected:
@@ -558,18 +529,18 @@ protected:
 
 	// prepare statement (also convert to native format if needed)
 	virtual void Prepare(
-		const SAString &sStmt,
+		const SAString& sStmt,
 		SACommandType_t eCmdType,
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// binds parameters
 	void Bind(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// executes statement
 	virtual void Execute(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -587,39 +558,39 @@ protected:
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nValueBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 
 	// Overides
 	virtual void SetFieldBuffer(
 		int nCol,	// 1-based
-		void *pInd,
+		void* pInd,
 		size_t nIndSize,
-		void *pSize,
+		void* pSize,
 		size_t nSizeSize,
-		void *pValue,
+		void* pValue,
 		size_t nValueSize);
 
 	virtual bool ConvertIndicator(
 		int nPos,	// 1-based
 		int nNotConverted,
-		SAValueRead &vr,
+		SAValueRead& vr,
 		ValueType_t eValueType,
-		void *pInd, size_t nIndSize,
-		void *pSize, size_t nSizeSize,
-		size_t &nRealSize,
+		void* pInd, size_t nIndSize,
+		void* pSize, size_t nSizeSize,
+		size_t& nRealSize,
 		size_t nBulkReadingBufPos) const;
 	virtual void ConvertString(
-		SAString &String,
-		const void *pData,
+		SAString& String,
+		const void* pData,
 		size_t nRealSize);
 	// should return false if client binds output/return parameters
 	// according to value type (coersing)
@@ -629,7 +600,7 @@ protected:
 	virtual bool OutputBindingTypeIsParamType();
 
 	virtual size_t InputBufferSize(
-		const SAParam &Param) const;
+		const SAParam& Param) const;
 	virtual size_t OutputBufferSize(
 		SADataType_t eDataType,
 		size_t nDataSize) const;
@@ -641,8 +612,8 @@ protected:
 //////////////////////////////////////////////////////////////////////
 
 IssOleDbCursor::IssOleDbCursor(
-	IssOleDbConnection *pIssOleDbConnection,
-	SACommand *pCommand) :
+	IssOleDbConnection* pIssOleDbConnection,
+	SACommand* pCommand) :
 	ISACursor(pIssOleDbConnection, pCommand)
 {
 	m_pDBBINDINGRowData = NULL;
@@ -673,13 +644,13 @@ ssOleDbAPI& IssOleDbCursor::DBAPI() const
 	return Connection().DBAPI();
 }
 
-void IssOleDbCursor::Check(HRESULT hrOLEDB, IUnknown * pUnk, REFIID refiid)
+void IssOleDbCursor::Check(HRESULT hrOLEDB, IUnknown* pUnk, REFIID refiid)
 {
 	try
 	{
 		DBAPI().Check(m_pCommand->CommandText(), hrOLEDB, pUnk, refiid);
 	}
-	catch (SAException &x)
+	catch (SAException & x)
 	{
 		if (!PreHandleException(x))
 			throw;
@@ -697,8 +668,8 @@ ssOleDbAPI& IssOleDbConnection::DBAPI() const
 
 /*virtual */
 void IssOleDbConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const void *pInternal,
+	SADateTime& date_time,
+	const void* pInternal,
 	int	nInternalSize,
 	int nNativeDataType)
 {
@@ -710,8 +681,8 @@ void IssOleDbConnection::CnvtInternalToDateTime(
 
 /*static */
 void IssOleDbConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const DBTIMESTAMP &Internal,
+	SADateTime& date_time,
+	const DBTIMESTAMP& Internal,
 	int nNativeDataType)
 {
 	switch (nNativeDataType)
@@ -749,8 +720,8 @@ void IssOleDbConnection::CnvtInternalToDateTime(
 
 /*virtual */
 void IssOleDbConnection::CnvtInternalToInterval(
-	SAInterval & /*interval*/,
-	const void * /*pInternal*/,
+	SAInterval& /*interval*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/)
 {
 	assert(false);
@@ -758,8 +729,8 @@ void IssOleDbConnection::CnvtInternalToInterval(
 
 /*static */
 void IssOleDbConnection::CnvtDateTimeToInternal(
-	const SADateTime &date_time,
-	DBTIMESTAMP &Internal)
+	const SADateTime& date_time,
+	DBTIMESTAMP& Internal)
 {
 	SADateTime dt = SADateTime::currentDateTime();
 
@@ -776,16 +747,16 @@ void IssOleDbConnection::CnvtDateTimeToInternal(
 
 /*virtual */
 void IssOleDbConnection::CnvtInternalToCursor(
-	SACommand * /*pCursor*/,
-	const void * /*pInternal*/)
+	SACommand* /*pCursor*/,
+	const void* /*pInternal*/)
 {
 	assert(false);
 }
 
 /*virtual */
 void IssOleDbConnection::CnvtInternalToNumeric(
-	SANumeric &numeric,
-	const void *pInternal,
+	SANumeric& numeric,
+	const void* pInternal,
 	int nInternalSize)
 {
 	if ((size_t)nInternalSize != sizeof(DB_NUMERIC))
@@ -794,7 +765,7 @@ void IssOleDbConnection::CnvtInternalToNumeric(
 		return;
 	}
 
-	DB_NUMERIC *pDB_NUMERIC = (DB_NUMERIC *)pInternal;
+	DB_NUMERIC* pDB_NUMERIC = (DB_NUMERIC*)pInternal;
 	numeric.precision = pDB_NUMERIC->precision;
 	numeric.scale = pDB_NUMERIC->scale;
 	numeric.sign = pDB_NUMERIC->sign;
@@ -810,8 +781,8 @@ void IssOleDbConnection::CnvtInternalToNumeric(
 
 /*static */
 void IssOleDbConnection::CnvtNumericToInternal(
-	const SANumeric &numeric,
-	DB_NUMERIC &Internal)
+	const SANumeric& numeric,
+	DB_NUMERIC& Internal)
 {
 	Internal.precision = numeric.precision;
 	Internal.scale = numeric.scale;
@@ -835,7 +806,7 @@ long IssOleDbConnection::GetClientVersion() const
 	if (NULL != m_handles.pIDBInitialize)
 	{
 		// Get DataSourceInfo properties
-		IDBProperties *pIDBProperties = NULL;
+		IDBProperties* pIDBProperties = NULL;
 		DBAPI().Check(m_handles.pIDBInitialize->QueryInterface(
 			IID_IDBProperties, (void**)&pIDBProperties),
 			m_handles.pIDBInitialize, IID_IDBInitialize);
@@ -851,7 +822,7 @@ long IssOleDbConnection::GetClientVersion() const
 		DataSourcePropIDsSet.guidPropertySet = SA_DBPROPSET_DATASOURCEINFO;
 
 		ULONG cPropertySets = 0l;
-		DBPROPSET *rgPropertySets = NULL;
+		DBPROPSET* rgPropertySets = NULL;
 
 		short nMajor = 0;
 		short nMinor = 0;
@@ -870,8 +841,8 @@ long IssOleDbConnection::GetClientVersion() const
 				if (rgPropertySets[0].rgProperties[i].dwPropertyID == DBPROP_PROVIDERVER)
 				{
 					assert(rgPropertySets[0].rgProperties[i].vValue.vt == VT_BSTR);
-					wchar_t *bstrClientVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
-					wchar_t *sPoint;
+					wchar_t* bstrClientVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
+					wchar_t* sPoint;
 					nMajor = (short)wcstol(bstrClientVer, &sPoint, 10);
 					assert(*sPoint == L'.');
 					sPoint++;
@@ -883,7 +854,7 @@ long IssOleDbConnection::GetClientVersion() const
 			ssOleDbAPI::CheckAndFreePropertySets(cPropertySets, rgPropertySets);
 			pIDBProperties->Release();
 		}
-		catch (SAException &)	// clean-up even on error
+		catch (SAException&)	// clean-up even on error
 		{
 			ssOleDbAPI::CheckAndFreePropertySets(cPropertySets, rgPropertySets);
 			pIDBProperties->Release();
@@ -900,7 +871,7 @@ long IssOleDbConnection::GetClientVersion() const
 long IssOleDbConnection::GetServerVersion() const
 {
 	// Get DataSourceInfo properties
-	IDBProperties *pIDBProperties = NULL;
+	IDBProperties* pIDBProperties = NULL;
 	DBAPI().Check(m_handles.pIDBInitialize->QueryInterface(
 		IID_IDBProperties,
 		(void**)&pIDBProperties),
@@ -917,7 +888,7 @@ long IssOleDbConnection::GetServerVersion() const
 	DataSourcePropIDsSet.guidPropertySet = SA_DBPROPSET_DATASOURCEINFO;
 
 	ULONG cPropertySets = 0l;
-	DBPROPSET *rgPropertySets = NULL;
+	DBPROPSET* rgPropertySets = NULL;
 
 	short nMajor = 0;
 	short nMinor = 0;
@@ -936,8 +907,8 @@ long IssOleDbConnection::GetServerVersion() const
 			if (rgPropertySets[0].rgProperties[i].dwPropertyID == DBPROP_DBMSVER)
 			{
 				assert(rgPropertySets[0].rgProperties[i].vValue.vt == VT_BSTR);
-				wchar_t *bstrDBMSVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
-				wchar_t *sPoint;
+				wchar_t* bstrDBMSVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
+				wchar_t* sPoint;
 				nMajor = (short)wcstol(bstrDBMSVer, &sPoint, 10);
 				assert(*sPoint == L'.');
 				sPoint++;
@@ -949,7 +920,7 @@ long IssOleDbConnection::GetServerVersion() const
 		ssOleDbAPI::CheckAndFreePropertySets(cPropertySets, rgPropertySets);
 		pIDBProperties->Release();
 	}
-	catch (SAException &)	// clean-up even on error
+	catch (SAException&)	// clean-up even on error
 	{
 		ssOleDbAPI::CheckAndFreePropertySets(cPropertySets, rgPropertySets);
 		pIDBProperties->Release();
@@ -963,7 +934,7 @@ long IssOleDbConnection::GetServerVersion() const
 SAString IssOleDbConnection::GetServerVersionString() const
 {
 	// Get DataSourceInfo properties
-	IDBProperties *pIDBProperties = NULL;
+	IDBProperties* pIDBProperties = NULL;
 	DBAPI().Check(m_handles.pIDBInitialize->QueryInterface(
 		IID_IDBProperties,
 		(void**)&pIDBProperties),
@@ -981,7 +952,7 @@ SAString IssOleDbConnection::GetServerVersionString() const
 	DataSourcePropIDsSet.guidPropertySet = SA_DBPROPSET_DATASOURCEINFO;
 
 	ULONG cPropertySets = 0;
-	DBPROPSET *rgPropertySets = NULL;
+	DBPROPSET* rgPropertySets = NULL;
 
 	SAString sDBMSName;
 	SAString sDBMSVer;
@@ -1012,7 +983,7 @@ SAString IssOleDbConnection::GetServerVersionString() const
 		ssOleDbAPI::CheckAndFreePropertySets(cPropertySets, rgPropertySets);
 		pIDBProperties->Release();
 	}
-	catch (SAException &)	// clean-up even on error
+	catch (SAException&)	// clean-up even on error
 	{
 		ssOleDbAPI::CheckAndFreePropertySets(cPropertySets, rgPropertySets);
 		pIDBProperties->Release();
@@ -1048,9 +1019,9 @@ bool IssOleDbConnection::IsAlive() const
 
 /*virtual */
 void IssOleDbConnection::Connect(
-	const SAString &sDBString,
-	const SAString &sUserID,
-	const SAString &sPassword,
+	const SAString& sDBString,
+	const SAString& sUserID,
+	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
 	assert(m_handles.pIDBInitialize == NULL);
@@ -1124,7 +1095,7 @@ void IssOleDbConnection::Connect(
 	}
 
 	// Set initialization properties
-	IDBProperties *pIDBProperties = NULL;
+	IDBProperties* pIDBProperties = NULL;
 	DBAPI().Check(m_handles.pIDBInitialize->QueryInterface(
 		IID_IDBProperties,
 		(void**)&pIDBProperties),
@@ -1148,6 +1119,8 @@ void IssOleDbConnection::Connect(
 	BSTR bsMirrorPartner = NULL;
 	BSTR bsInitFilename = NULL;
 	BSTR bsWorkstationId = NULL;
+	BSTR bsAuthMode = NULL;
+	BSTR bsAuthAccessToken = NULL;
 
 	// set connection properties
 	// can be (SA_DBPROPSET_DBINIT):
@@ -1159,7 +1132,7 @@ void IssOleDbConnection::Connect(
 	// 6) DBPROP_INIT_CATALOG
 	// 7) DBPROP_INIT_TIMEOUT
 	// 8) DBPROP_INIT_LCID
-	// 9) DBPROP_INIT_MODE 
+	// 9) DBPROP_INIT_MODE
 	DBPROP InitProperties[9];
 	// can be (SQLServer - SA_DBPROPSET_SQLSERVERDBINIT):
 	// 1) SSPROP_INIT_AUTOTRANSLATE
@@ -1170,7 +1143,9 @@ void IssOleDbConnection::Connect(
 	// 6) SSPROP_INIT_FILENAME
 	// 7) SSPROP_INIT_ENCRYPT
 	// 8) SSPROP_INIT_WSID
-	// 9) SSPROP_INIT_TRUST_SERVER_CERTIFICATE
+	// 9) SSPROP_INIT_TRUST_SERVER_CERTIFICATE	
+	// 10) SSPROP_AUTH_MODE
+	// 11) SSPROP_AUTH_ACCESS_TOKEN
 	// or can be: (Compact Edition - SA_DBPROPSET_SSCE_DBINIT): 
 	// 1) DBPROP_SSCE_DBPASSWORD
 	// 2) DBPROP_SSCE_ENCRYPTDATABASE
@@ -1250,6 +1225,18 @@ void IssOleDbConnection::Connect(
 			--nProps; // Unknown value
 	}
 
+	sOption = m_pSAConnection->Option(_TSA("SSPROP_AUTH_MODE"));
+	if (!sOption.IsEmpty())
+	{
+		bsAuthMode = SA_SysAllocString(sOption);
+	}
+
+	sOption = m_pSAConnection->Option(_TSA("SSPROP_AUTH_ACCESS_TOKEN"));
+	if (!sOption.IsEmpty())
+	{
+		bsAuthAccessToken = SA_SysAllocString(sOption);
+	}
+
 	if (!CompactEdition())
 	{
 		// Level of prompting that will be be done to complete
@@ -1260,7 +1247,7 @@ void IssOleDbConnection::Connect(
 		++nProps;
 
 		// trusted connection?
-		if (sUserID.IsEmpty())
+		if (NULL == bsAuthMode && NULL == bsAuthAccessToken && sUserID.IsEmpty())
 		{
 			InitProperties[nProps].dwPropertyID = DBPROP_AUTH_INTEGRATED;
 			InitProperties[nProps].vValue.vt = VT_BSTR;
@@ -1270,15 +1257,18 @@ void IssOleDbConnection::Connect(
 		}
 
 		// User ID
-		InitProperties[nProps].dwPropertyID = DBPROP_AUTH_USERID;
-		InitProperties[nProps].vValue.vt = VT_BSTR;
-		InitProperties[nProps].vValue.bstrVal = bsUserID;
-		++nProps;
+		if (NULL == bsAuthAccessToken)
+		{
+			InitProperties[nProps].dwPropertyID = DBPROP_AUTH_USERID;
+			InitProperties[nProps].vValue.vt = VT_BSTR;
+			InitProperties[nProps].vValue.bstrVal = bsUserID;
+			++nProps;
 
-		InitProperties[nProps].dwPropertyID = DBPROP_AUTH_PASSWORD;
-		InitProperties[nProps].vValue.vt = VT_BSTR;
-		InitProperties[nProps].vValue.bstrVal = bsPassword;
-		++nProps;
+			InitProperties[nProps].dwPropertyID = DBPROP_AUTH_PASSWORD;
+			InitProperties[nProps].vValue.vt = VT_BSTR;
+			InitProperties[nProps].vValue.bstrVal = bsPassword;
+			++nProps;
+		}
 
 		// Database (initial catalog)
 		if (!sDatabase.IsEmpty())
@@ -1431,6 +1421,22 @@ void IssOleDbConnection::Connect(
 	}
 	else
 	{
+		if (NULL != bsAuthMode && NULL == bsAuthAccessToken)
+		{
+			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_AUTH_MODE;
+			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
+			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsAuthMode;
+			++nSQLServerProps;
+		}
+
+		if (NULL != bsAuthMode && NULL == bsAuthAccessToken)
+		{
+			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_AUTH_ACCESS_TOKEN;
+			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
+			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsAuthAccessToken;
+			++nSQLServerProps;
+		}
+
 		sOption = m_pSAConnection->Option(_TSA("SSPROP_INIT_AUTOTRANSLATE"));
 		if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
 		{
@@ -1583,7 +1589,7 @@ void IssOleDbConnection::Connect(
 				if (NULL == m_handles.pIDBDataSourceAdmin)
 					throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
-				IUnknown *pIUnknownSession = NULL;
+				IUnknown* pIUnknownSession = NULL;
 				DBAPI().Check(m_handles.pIDBDataSourceAdmin->CreateDataSource(
 					sizeof(rgInitPropSet) / sizeof(rgInitPropSet[0]), rgInitPropSet,
 					NULL, IID_IUnknown, &pIUnknownSession),
@@ -1607,8 +1613,10 @@ void IssOleDbConnection::Connect(
 		SysFreeString(bsMirrorPartner);
 		SysFreeString(bsInitFilename);
 		SysFreeString(bsWorkstationId);
+		SysFreeString(bsAuthMode);
+		SysFreeString(bsAuthAccessToken);
 	}
-	catch (SAException &)	// clean-up even on error
+	catch (SAException&)	// clean-up even on error
 	{
 		pIDBProperties->Release();
 		SysFreeString(bsServerName);
@@ -1619,6 +1627,8 @@ void IssOleDbConnection::Connect(
 		SysFreeString(bsMirrorPartner);
 		SysFreeString(bsInitFilename);
 		SysFreeString(bsWorkstationId);
+		SysFreeString(bsAuthMode);
+		SysFreeString(bsAuthAccessToken);
 		throw;
 	}
 
@@ -1630,10 +1640,10 @@ void IssOleDbConnection::Connect(
 
 	try
 	{
-		IDBCreateSession *pIDBCreateSession = NULL;
+		IDBCreateSession* pIDBCreateSession = NULL;
 		DBAPI().Check(m_handles.pIDBInitialize->QueryInterface(
 			IID_IDBCreateSession,
-			(void **)&pIDBCreateSession),
+			(void**)&pIDBCreateSession),
 			m_handles.pIDBInitialize, IID_IDBInitialize);
 
 		try
@@ -1641,7 +1651,7 @@ void IssOleDbConnection::Connect(
 			DBAPI().Check(pIDBCreateSession->CreateSession(
 				NULL,
 				IID_IDBCreateCommand,
-				(IUnknown **)&m_handles.pIDBCreateCommand),
+				(IUnknown**)&m_handles.pIDBCreateCommand),
 				pIDBCreateSession, IID_IDBCreateSession);
 
 			pIDBCreateSession->Release();
@@ -1649,13 +1659,13 @@ void IssOleDbConnection::Connect(
 			if (NULL != fHandler)
 				fHandler(*m_pSAConnection, SA_PostConnectHandler);
 		}
-		catch (SAException &)	// clean up on error
+		catch (SAException&)	// clean up on error
 		{
 			pIDBCreateSession->Release();
 			throw;
 		}
 	}
-	catch (SAException &)	// clean up on error
+	catch (SAException&)	// clean up on error
 	{
 		m_handles.pIDBInitialize->Uninitialize();
 		m_handles.pIDBInitialize->Release();
@@ -1783,7 +1793,7 @@ void IssOleDbConnection::Rollback()
 }
 
 /*virtual */
-saConnectionHandles *IssOleDbConnection::NativeHandles()
+saConnectionHandles* IssOleDbConnection::NativeHandles()
 {
 	return &m_handles;
 }
@@ -1793,7 +1803,7 @@ void IssOleDbConnection::StartTransaction(
 {
 	assert(m_handles.pITransactionLocal == NULL);
 	DBAPI().Check(m_handles.pIDBCreateCommand->QueryInterface(
-		IID_ITransactionLocal, (void **)&m_handles.pITransactionLocal),
+		IID_ITransactionLocal, (void**)&m_handles.pITransactionLocal),
 		m_handles.pIDBCreateCommand, IID_IDBCreateCommand);
 
 	ISOLEVEL isoLevel = ISOLATIONLEVEL_UNSPECIFIED;
@@ -1831,7 +1841,7 @@ void IssOleDbConnection::StartTransaction(
 			NULL),
 			m_handles.pITransactionLocal, IID_ITransactionLocal);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		m_handles.pITransactionLocal->Release();
 		m_handles.pITransactionLocal = NULL;
@@ -1870,7 +1880,7 @@ void IssOleDbConnection::setAutoCommit(
 }
 
 /*virtual */
-ISACursor *IssOleDbConnection::NewCursor(SACommand *m_pCommand)
+ISACursor* IssOleDbConnection::NewCursor(SACommand* m_pCommand)
 {
 	return new IssOleDbCursor(this, m_pCommand);
 }
@@ -1890,7 +1900,7 @@ void IssOleDbCursor::Open()
 {
 	assert(m_handles.pICommandText == NULL);
 
-	ssOleDbConnectionHandles *pHandles = (ssOleDbConnectionHandles *)
+	ssOleDbConnectionHandles* pHandles = (ssOleDbConnectionHandles*)
 		m_pISAConnection->NativeHandles();
 	Check(pHandles->pIDBCreateCommand->CreateCommand(
 		NULL, IID_ICommandText, (IUnknown**)&m_handles.pICommandText),
@@ -1960,7 +1970,7 @@ SAString IssOleDbCursor::CallSubProgramSQL()
 	int i;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -1974,7 +1984,7 @@ SAString IssOleDbCursor::CallSubProgramSQL()
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -1995,25 +2005,25 @@ SAString IssOleDbCursor::CallSubProgramSQL()
 }
 
 void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
-	ICommandWithParameters *pICommandWithParameters = NULL;
+	ICommandWithParameters* pICommandWithParameters = NULL;
 	Check(m_handles.pICommandText->QueryInterface(
 		IID_ICommandWithParameters,
-		(void **)&pICommandWithParameters),
+		(void**)&pICommandWithParameters),
 		m_handles.pICommandText, IID_ICommandText);
 
 	DB_UPARAMS cParams = nPlaceHolderCount;
-	DB_UPARAMS *pParamOrdinals = (DB_UPARAMS *)
+	DB_UPARAMS* pParamOrdinals = (DB_UPARAMS*)
 		malloc(sizeof(DB_UPARAMS) * cParams);
 	memset(pParamOrdinals, 0, sizeof(DB_UPARAMS) * cParams);
-	DBPARAMBINDINFO *pParamBindInfo = (DBPARAMBINDINFO *)
+	DBPARAMBINDINFO* pParamBindInfo = (DBPARAMBINDINFO*)
 		malloc(sizeof(DBPARAMBINDINFO) * cParams);;
 	memset(pParamBindInfo, 0, sizeof(DBPARAMBINDINFO) * cParams);
 
 	for (int i = 0; i < nPlaceHolderCount; i++)
 	{
-		SAParam *param = ppPlaceHolders[i]->getParam();
+		SAParam* param = ppPlaceHolders[i]->getParam();
 		pParamOrdinals[i] = i + 1;
 
 		switch (param->ParamDirType())
@@ -2111,7 +2121,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			cParams, pParamOrdinals, pParamBindInfo),
 			pICommandWithParameters, IID_ICommandWithParameters);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		pICommandWithParameters->Release();
 		free(pParamOrdinals);
@@ -2123,7 +2133,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 	free(pParamOrdinals);
 	free(pParamBindInfo);
 
-	ICommandPrepare *pICommandPrepare = NULL;
+	ICommandPrepare* pICommandPrepare = NULL;
 	Check(m_handles.pICommandText->QueryInterface(
 		IID_ICommandPrepare, (void**)&pICommandPrepare),
 		m_handles.pICommandText, IID_ICommandText);
@@ -2134,7 +2144,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 		Check(pICommandPrepare->Prepare(0),
 			pICommandPrepare, IID_ICommandPrepare);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		pICommandPrepare->Release();
 		throw;
@@ -2146,10 +2156,10 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 // prepare statement (also convert to native format if needed)
 /*virtual */
 void IssOleDbCursor::Prepare(
-	const SAString &sStmt,
+	const SAString& sStmt,
 	SACommandType_t eCmdType,
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	SAString sStmtOleDb;
 	size_t nPos = 0l;
@@ -2190,7 +2200,7 @@ void IssOleDbCursor::Prepare(
 			m_handles.pICommandText, IID_ICommandText);
 		::SysFreeString(bsStmtOleDb);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		::SysFreeString(bsStmtOleDb);
 		throw;
@@ -2204,7 +2214,7 @@ void IssOleDbCursor::Prepare(
 		0 == sOption.CompareNoCase(_TSA("optional")) /*||
 		(sOption.IsEmpty() && SA_CmdStoredProc == eCmdType)*/)
 	{
-		ICommandPrepare *pICommandPrepare = NULL;
+		ICommandPrepare* pICommandPrepare = NULL;
 		Check(m_handles.pICommandText->QueryInterface(
 			IID_ICommandPrepare, (void**)&pICommandPrepare),
 			m_handles.pICommandText, IID_ICommandText);
@@ -2225,7 +2235,7 @@ void IssOleDbCursor::Prepare(
 			{
 				Check(hr, pICommandPrepare, IID_ICommandPrepare);
 			}
-			catch (SAException &)
+			catch (SAException&)
 			{
 				pICommandPrepare->Release();
 				throw;
@@ -2233,13 +2243,13 @@ void IssOleDbCursor::Prepare(
 		}
 
 		pICommandPrepare->Release();
-		ICommandWithParameters *pICommandWithParameters = NULL;
+		ICommandWithParameters* pICommandWithParameters = NULL;
 		DB_UPARAMS cParams = 0;
-		DBPARAMINFO *rgParamInfo = NULL;
-		OLECHAR *pNamesBuffer = NULL;
+		DBPARAMINFO* rgParamInfo = NULL;
+		OLECHAR* pNamesBuffer = NULL;
 		Check(m_handles.pICommandText->QueryInterface(
 			IID_ICommandWithParameters,
-			(void **)&pICommandWithParameters),
+			(void**)&pICommandWithParameters),
 			m_handles.pICommandText, IID_ICommandText);
 
 		try
@@ -2257,7 +2267,7 @@ void IssOleDbCursor::Prepare(
 			::CoTaskMemFree(pNamesBuffer);
 			pNamesBuffer = NULL;
 		}
-		catch (SAException &)	// try to clean-up
+		catch (SAException&)	// try to clean-up
 		{
 			if (pICommandWithParameters)
 				pICommandWithParameters->Release();
@@ -2273,7 +2283,7 @@ void IssOleDbCursor::Prepare(
 // binds parameters
 void IssOleDbCursor::Bind(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	// we will use separate bindings for input and output parametrs
 	// so: in/out param will be bound twice: as 'pure in' and as 'pure out'
@@ -2287,15 +2297,15 @@ void IssOleDbCursor::Bind(
 		3, SA_ParamInputOutput, SA_ParamOutput, SA_ParamReturn);
 
 	// we should bind for every place holder ('?')
-	DBBINDING *pDBBINDINGBuf = NULL;
+	DBBINDING* pDBBINDINGBuf = NULL;
 	AllocBindBuffer(
 		nPlaceHolderCount,
 		ppPlaceHolders,
 		sizeof(DBSTATUS), sizeof(DBLENGTH),
 		(nInputs + nOutputs) * sizeof(DBBINDING),
 		(void**)&pDBBINDINGBuf);
-	void *pBuf = m_pParamBuffer;
-	DBBINDING *pDBBINDING = pDBBINDINGBuf;
+	void* pBuf = m_pParamBuffer;
+	DBBINDING* pDBBINDING = pDBBINDINGBuf;
 
 	// DBOBJECT structure.
 	static DBOBJECT dbobject;
@@ -2304,23 +2314,23 @@ void IssOleDbCursor::Bind(
 
 	for (int i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 
-		void *pInd;
-		void *pSize;
+		void* pInd;
+		void* pSize;
 		size_t nDataBufSize;
-		void *pValue;
+		void* pValue;
 		IncParamBuffer(pBuf, pInd, pSize, nDataBufSize, pValue);
 
-		void *pobValue = (void*)pValue;
-		DBSTATUS *pobStatus = (DBSTATUS *)pInd;
-		DBLENGTH *pobLength = (DBLENGTH *)pSize;
+		void* pobValue = (void*)pValue;
+		DBSTATUS* pobStatus = (DBSTATUS*)pInd;
+		DBLENGTH* pobLength = (DBLENGTH*)pSize;
 
 		SADataType_t eDataType = Param.DataType();
 		SADataType_t eParamType = Param.ParamType();
 
-		DBBINDING *pBindIn = NULL;
-		DBBINDING *pBindOut = NULL;
+		DBBINDING* pBindIn = NULL;
+		DBBINDING* pBindOut = NULL;
 		DBTYPE wTypeIn = 0;
 		DBTYPE wTypeOut = 0;
 
@@ -2363,13 +2373,13 @@ void IssOleDbCursor::Bind(
 			assert(false);
 		}
 
-		DBBINDING *pBindAll[] = { pBindIn, pBindOut };
+		DBBINDING* pBindAll[] = { pBindIn, pBindOut };
 
-		for (int iBind = 0; iBind < (int)(sizeof(pBindAll) / sizeof(DBBINDING *)); ++iBind)
+		for (int iBind = 0; iBind < (int)(sizeof(pBindAll) / sizeof(DBBINDING*)); ++iBind)
 		{
 			if (pBindAll[iBind])
 			{
-				DBBINDING &dbbinding = *pBindAll[iBind];
+				DBBINDING& dbbinding = *pBindAll[iBind];
 				dbbinding.iOrdinal = (DBORDINAL)i + 1;
 				dbbinding.obValue = (DBBYTEOFFSET)
 					((unsigned char*)pobValue - (unsigned char*)m_pParamBuffer);
@@ -2550,7 +2560,7 @@ void IssOleDbCursor::Bind(
 			NULL),	// Information about binding validity
 			m_pIAccessorParamData, SA_IID_IAccessor);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		if (m_pIAccessorParamData)
 		{
@@ -2598,8 +2608,8 @@ void IssOleDbCursor::ProcessBatchUntilEndOrResultSet()
 				{
 					UnRowset();
 
-					ISSAbort *pISSAbort = NULL;
-					if (S_OK == m_handles.pIMultipleResults->QueryInterface(IID_ISSAbort, (void **)&pISSAbort))
+					ISSAbort* pISSAbort = NULL;
+					if (S_OK == m_handles.pIMultipleResults->QueryInterface(IID_ISSAbort, (void**)&pISSAbort))
 					{
 						pISSAbort->Abort();
 						pISSAbort->Release();
@@ -2718,7 +2728,7 @@ void IssOleDbCursor::UnExecute()
 
 struct RowsetOption
 {
-	const SAChar *NAME;
+	const SAChar* NAME;
 	DWORD dwPropertyID;
 };
 
@@ -2726,7 +2736,7 @@ struct RowsetOption
 /*virtual */
 void IssOleDbCursor::Execute(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	assert(m_handles.pIMultipleResults == NULL);
 
@@ -2844,10 +2854,10 @@ void IssOleDbCursor::Execute(
 			rgPropertySets.cProperties = nProps;
 			rgPropertySets.rgProperties = rgProperties;
 
-			ICommandProperties *pICommandProperties = NULL;
+			ICommandProperties* pICommandProperties = NULL;
 			Check(m_handles.pICommandText->QueryInterface(
 				IID_ICommandProperties,
-				(void **)&pICommandProperties),
+				(void**)&pICommandProperties),
 				m_handles.pICommandText, IID_ICommandText);
 
 			try
@@ -2857,7 +2867,7 @@ void IssOleDbCursor::Execute(
 					&rgPropertySets),
 					pICommandProperties, IID_ICommandProperties);
 			}
-			catch (SAException &)
+			catch (SAException&)
 			{
 				pICommandProperties->Release();
 				throw;
@@ -2866,7 +2876,7 @@ void IssOleDbCursor::Execute(
 		}
 
 		IID riid = IID_IMultipleResults;
-		IUnknown **ppRowset = (IUnknown **)&m_handles.pIMultipleResults;
+		IUnknown** ppRowset = (IUnknown**)&m_handles.pIMultipleResults;
 
 		SAString sExecute_riid = m_pCommand->Option(_TSA("Execute_riid"));
 		if (!sExecute_riid.IsEmpty())
@@ -2876,7 +2886,7 @@ void IssOleDbCursor::Execute(
 			else if (sExecute_riid.CompareNoCase(_TSA("IID_IRowset")) == 0)
 			{
 				riid = IID_IRowset;
-				ppRowset = (IUnknown **)&m_handles.pIRowset;
+				ppRowset = (IUnknown**)&m_handles.pIRowset;
 			}
 			else if (sExecute_riid.CompareNoCase(_TSA("IID_IStream")) == 0)
 			{
@@ -2892,7 +2902,7 @@ void IssOleDbCursor::Execute(
 		else if (Connection().CompactEdition())
 		{
 			riid = IID_IRowset;
-			ppRowset = (IUnknown **)&m_handles.pIRowset;
+			ppRowset = (IUnknown**)&m_handles.pIRowset;
 		}
 
 		::ResetEvent(m_hCancelHandle);
@@ -2905,7 +2915,7 @@ void IssOleDbCursor::Execute(
 
 		ProcessBatchUntilEndOrResultSet();
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		UnExecute();
 		throw;
@@ -2938,17 +2948,17 @@ void IssOleDbCursor::DescribeFields(
 	if (!m_handles.pIRowset)
 		return;
 
-	IColumnsInfo *pIColumnsInfo = NULL;
+	IColumnsInfo* pIColumnsInfo = NULL;
 	Check(m_handles.pIRowset->QueryInterface(
 		IID_IColumnsInfo,
-		(void **)&pIColumnsInfo),
+		(void**)&pIColumnsInfo),
 		m_handles.pIRowset, IID_IRowset);
 
 	try
 	{
 		DBORDINAL cColumns = 0;
-		DBCOLUMNINFO *pDBCOLUMNINFO = NULL;
-		OLECHAR *pStringsBuffer = NULL;
+		DBCOLUMNINFO* pDBCOLUMNINFO = NULL;
+		OLECHAR* pStringsBuffer = NULL;
 		Check(pIColumnsInfo->GetColumnInfo(
 			&cColumns,
 			&pDBCOLUMNINFO,
@@ -3009,7 +3019,7 @@ void IssOleDbCursor::DescribeFields(
 
 		pIColumnsInfo->Release();
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		if (pIColumnsInfo)
 			pIColumnsInfo->Release();
@@ -3052,7 +3062,7 @@ void IssOleDbCursor::SetSelectBuffers()
 				NULL),	// Information about binding validity
 				m_pIAccessorRowData, SA_IID_IAccessor);
 		}
-		catch (SAException &)
+		catch (SAException&)
 		{
 			if (m_pIAccessorRowData)
 			{
@@ -3067,7 +3077,7 @@ void IssOleDbCursor::SetSelectBuffers()
 
 /*virtual */
 size_t IssOleDbCursor::InputBufferSize(
-	const SAParam &Param) const
+	const SAParam& Param) const
 {
 	if (!Param.isNull())
 	{
@@ -3135,21 +3145,21 @@ size_t IssOleDbCursor::OutputBufferSize(
 /*virtual */
 void IssOleDbCursor::SetFieldBuffer(
 	int nCol,	// 1-based
-	void *pInd,
+	void* pInd,
 	size_t/* nIndSize*/,
-	void *pSize,
+	void* pSize,
 	size_t/* nSizeSize*/,
-	void *pValue,
+	void* pValue,
 	size_t nValueSize)
 {
 	assert(m_pDBBINDINGRowData);
 
-	SAField &Field = m_pCommand->Field(nCol);
+	SAField& Field = m_pCommand->Field(nCol);
 
 	if (Field.FieldType() == SA_dtUnknown) // ignore unknown field type
 		return;
 
-	DBBINDING &DBBINDINGColData = m_pDBBINDINGRowData[m_nDBBINDINGIndex++];
+	DBBINDING& DBBINDINGColData = m_pDBBINDINGRowData[m_nDBBINDINGIndex++];
 	DBBINDINGColData.iOrdinal = nCol;
 	DBBINDINGColData.obValue = (DBBYTEOFFSET)((char*)pValue - (char*)m_pSelectBuffer);
 	DBBINDINGColData.obLength = (DBBYTEOFFSET)((char*)pSize - (char*)m_pSelectBuffer);
@@ -3182,11 +3192,11 @@ void IssOleDbCursor::SetFieldBuffer(
 bool IssOleDbCursor::ConvertIndicator(
 	int/* nPos*/,	// 1-based, can be field or param pos
 	int/* nNotConverted*/,
-	SAValueRead &vr,
+	SAValueRead& vr,
 	ValueType_t eValueType,
-	void *pInd, size_t nIndSize,
-	void *pSize, size_t nSizeSize,
-	size_t &nRealSize,
+	void* pInd, size_t nIndSize,
+	void* pSize, size_t nSizeSize,
+	size_t& nRealSize,
 	size_t /*nBulkReadingBufPos*/) const
 {
 	assert(nIndSize == sizeof(DBSTATUS));
@@ -3204,11 +3214,11 @@ bool IssOleDbCursor::ConvertIndicator(
 	}
 
 	// set unknown data size to null
-	*vr.m_pbNull = eDataType == SA_dtUnknown || *(DBSTATUS *)pInd == DBSTATUS_S_ISNULL;
+	*vr.m_pbNull = eDataType == SA_dtUnknown || *(DBSTATUS*)pInd == DBSTATUS_S_ISNULL;
 	if (*vr.m_pbNull)
 		return true;	// converted, no need to convert size
 
-	nRealSize = (*(DBLENGTH *)pSize);
+	nRealSize = (*(DBLENGTH*)pSize);
 	return true;	// converted
 }
 
@@ -3235,7 +3245,7 @@ bool IssOleDbCursor::OutputBindingTypeIsParamType()
 // We overload this because our buffer is multi-byte
 // under multi-byte build, but Unicode under Unicode build
 /*virtual */
-void IssOleDbCursor::ConvertString(SAString &String, const void *pData, size_t nRealSize)
+void IssOleDbCursor::ConvertString(SAString& String, const void* pData, size_t nRealSize)
 {
 	// nRealSize is in bytes but we need in characters,
 	// so nRealSize should be a multiply of character size
@@ -3515,27 +3525,27 @@ long IssOleDbCursor::GetRowsAffected()
 /*virtual */
 void IssOleDbCursor::ReadLongOrLOB(
 	ValueType_t eValueType,
-	SAValueRead &vr,
-	void * pValue,
+	SAValueRead& vr,
+	void* pValue,
 	size_t/* nValueBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
 	DBTYPE wType = 0;	// native type
-	ISequentialStream *pISequentialStream = NULL;
+	ISequentialStream* pISequentialStream = NULL;
 	unsigned int nLongSize = 0;
 
 	// Create the accessor for result set fields
-	IAccessor *pIAccessor = NULL;
+	IAccessor* pIAccessor = NULL;
 	HACCESSOR haccessor = NULL;
 
 	switch (eValueType)
 	{
 	case ISA_FieldValue:
 	{
-		DBORDINAL iOrdinal = ((SAField &)vr).Pos();
-		wType = (DBTYPE)((SAField &)vr).FieldNativeType();
+		DBORDINAL iOrdinal = ((SAField&)vr).Pos();
+		wType = (DBTYPE)((SAField&)vr).FieldNativeType();
 
 		// Set up the DBOBJECT structure.
 		DBOBJECT dbobject;
@@ -3544,7 +3554,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 
 		struct
 		{
-			ISequentialStream *pISequentialStream;
+			ISequentialStream* pISequentialStream;
 			DBLENGTH ulLenght;
 			DBSTATUS dwStatus;
 		} Row =
@@ -3577,7 +3587,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 		{
 			Check(m_handles.pIRowset->QueryInterface(
 				SA_IID_IAccessor,
-				(void **)&pIAccessor),
+				(void**)&pIAccessor),
 				m_handles.pIRowset, IID_IRowset);
 			Check(pIAccessor->CreateAccessor(
 				DBACCESSOR_ROWDATA,
@@ -3610,13 +3620,13 @@ void IssOleDbCursor::ReadLongOrLOB(
 			// the length is either sizeof(IUnknown *)
 			// or the total number of bytes that will be returned
 			// through ISequentialStream.
-			nLongSize = (unsigned int)(Row.ulLenght == sizeof(IUnknown *) ?
+			nLongSize = (unsigned int)(Row.ulLenght == sizeof(IUnknown*) ?
 				0 :	// unknown
 				Row.ulLenght);
 
 			pISequentialStream = Row.pISequentialStream;
 		}
-		catch (SAException &) // try to clean-up
+		catch (SAException&) // try to clean-up
 		{
 			if (NULL != Row.pISequentialStream)
 				Row.pISequentialStream->Release();
@@ -3634,11 +3644,11 @@ void IssOleDbCursor::ReadLongOrLOB(
 	break;
 	case ISA_ParamValue:
 	{
-		wType = (DBTYPE)((SAParam &)vr).ParamNativeType();
+		wType = (DBTYPE)((SAParam&)vr).ParamNativeType();
 		IUnknown* pIUnknown = (IUnknown*)(*(void**)pValue);
 		pIUnknown->QueryInterface(
 			IID_ISequentialStream,
-			(void **)&pISequentialStream);
+			(void**)&pISequentialStream);
 	}
 	break;
 	default:
@@ -3657,7 +3667,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 		SADummyConverter DummyConverter;
 		SAUnicode2MultibyteConverter Unicode2MultibyteConverter;
 		SAMultibyte2UnicodeConverter Multibyte2UnicodeConverter;
-		ISADataConverter *pIConverter = &DummyConverter;
+		ISADataConverter* pIConverter = &DummyConverter;
 		unsigned int nCnvtLongSizeMax = nLongSize;
 #ifdef SA_UNICODE
 		if (wType == DBTYPE_STR)
@@ -3671,7 +3681,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 		{
 			pIConverter = &Unicode2MultibyteConverter;
 			// in the worst case each Unicode char can be converted into MB_CUR_MAX bytes sequence
-			nCnvtLongSizeMax = (nLongSize / sizeof(wchar_t))*MB_CUR_MAX;
+			nCnvtLongSizeMax = (nLongSize / sizeof(wchar_t)) * MB_CUR_MAX;
 		}
 #endif	// !SA_UNICODE
 
@@ -3780,7 +3790,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 			pIAccessor = NULL;
 		}
 	}
-	catch (SAException &) // try to clean-up
+	catch (SAException&) // try to clean-up
 	{
 		if (NULL != pISequentialStream)
 			pISequentialStream->Release();
@@ -3797,13 +3807,13 @@ void IssOleDbCursor::ReadLongOrLOB(
 }
 
 void IssOleDbCursor::DescribeParamSP_GetParamCount(
-	bool &bRet,	// has return value?
-	DBCOUNTITEM &cParams)	// without return value if any
+	bool& bRet,	// has return value?
+	DBCOUNTITEM& cParams)	// without return value if any
 {
-	IDBSchemaRowset *pIDBSchemaRowset = NULL;
-	IRowset *pIParametersRowset = NULL;
+	IDBSchemaRowset* pIDBSchemaRowset = NULL;
+	IRowset* pIParametersRowset = NULL;
 	DBCOUNTITEM cRowsObtained = 0;
-	HROW *rghRows = NULL;
+	HROW* rghRows = NULL;
 
 	SAString sStoredProc = m_pCommand->CommandText();
 	SAString sName, sSchema, sCatalog;
@@ -3835,23 +3845,23 @@ void IssOleDbCursor::DescribeParamSP_GetParamCount(
 	// we only need it to get the number of parameters
 	// to construct proper {?= call spname(?, ?)}
 	// the actual describing then will be done with ICommandWithParameters
-	SAConnection *pConnection = m_pCommand->Connection();
-	ssOleDbConnectionHandles *pssOleDbConnectionHandles = (ssOleDbConnectionHandles *)
+	SAConnection* pConnection = m_pCommand->Connection();
+	ssOleDbConnectionHandles* pssOleDbConnectionHandles = (ssOleDbConnectionHandles*)
 		pConnection->NativeHandles();
 
 	Check(pssOleDbConnectionHandles->pIDBCreateCommand->QueryInterface(
 		IID_IDBSchemaRowset,
-		(void **)&pIDBSchemaRowset),
+		(void**)&pIDBSchemaRowset),
 		pssOleDbConnectionHandles->pIDBCreateCommand, IID_IDBCreateCommand);
 
 	// construct OLE DB restrictions array
-	const SAString *sRestrictions[] =
+	const SAString* sRestrictions[] =
 	{
 		&sCatalog,
 		&sSchema,
 		&sName
 	};
-	VARIANT rgRestrictions[sizeof(sRestrictions) / sizeof(const SAString *)];
+	VARIANT rgRestrictions[sizeof(sRestrictions) / sizeof(const SAString*)];
 	ULONG cRestrictions = sizeof(rgRestrictions) / sizeof(VARIANT);
 	for (ULONG i = 0; i < cRestrictions; ++i)
 	{
@@ -3877,7 +3887,7 @@ void IssOleDbCursor::DescribeParamSP_GetParamCount(
 			IID_IRowset,
 			0,
 			NULL,
-			(IUnknown **)&pIParametersRowset),
+			(IUnknown**)&pIParametersRowset),
 			pIDBSchemaRowset, IID_IDBSchemaRowset);
 
 		pIDBSchemaRowset->Release();
@@ -3924,7 +3934,7 @@ void IssOleDbCursor::DescribeParamSP_GetParamCount(
 		pIParametersRowset->Release();
 		pIParametersRowset = NULL;
 	}
-	catch (SAException &)	// try to clean-up
+	catch (SAException&)	// try to clean-up
 	{
 		if (pIParametersRowset)
 		{
@@ -3988,16 +3998,16 @@ void IssOleDbCursor::DescribeParamSP()
 	SACommand cmd(m_pCommand->Connection(), sSQL);
 	cmd.setOption(_TSA("ICommandPrepare")) = _TSA("required");
 	cmd.Prepare();
-	ssOleDbCommandHandles *pssOleDbCommandHandles = (ssOleDbCommandHandles *)
+	ssOleDbCommandHandles* pssOleDbCommandHandles = (ssOleDbCommandHandles*)
 		cmd.NativeHandles();
 
-	ICommandWithParameters *pICommandWithParameters = NULL;
+	ICommandWithParameters* pICommandWithParameters = NULL;
 	DB_UPARAMS cParams = 0;
-	DBPARAMINFO *rgParamInfo = NULL;
-	OLECHAR *pNamesBuffer = NULL;
+	DBPARAMINFO* rgParamInfo = NULL;
+	OLECHAR* pNamesBuffer = NULL;
 	Check(pssOleDbCommandHandles->pICommandText->QueryInterface(
 		IID_ICommandWithParameters,
-		(void **)&pICommandWithParameters),
+		(void**)&pICommandWithParameters),
 		pssOleDbCommandHandles->pICommandText, IID_ICommandText);
 
 	try
@@ -4071,7 +4081,7 @@ void IssOleDbCursor::DescribeParamSP()
 		::CoTaskMemFree(pNamesBuffer);
 		pNamesBuffer = NULL;
 	}
-	catch (SAException &)	// try to clean-up
+	catch (SAException&)	// try to clean-up
 	{
 		if (pICommandWithParameters)
 			pICommandWithParameters->Release();
@@ -4084,7 +4094,7 @@ void IssOleDbCursor::DescribeParamSP()
 }
 
 /*virtual */
-saCommandHandles *IssOleDbCursor::NativeHandles()
+saCommandHandles* IssOleDbCursor::NativeHandles()
 {
 	return &m_handles;
 }
@@ -4092,14 +4102,14 @@ saCommandHandles *IssOleDbCursor::NativeHandles()
 //////////////////////////////////////////////////////////////////////
 // ssOleDb globals
 //////////////////////////////////////////////////////////////////////
-IsaAPI *newIssOleDbAPI()
+IsaAPI* newIssOleDbAPI()
 {
 	return new ssOleDbAPI();
 }
 
 static SAPI g_ssOleDbAPI;
 
-SAPI *globalIssOleDbAPI()
+SAPI* globalIssOleDbAPI()
 {
 	return &g_ssOleDbAPI;
 }
@@ -4111,13 +4121,13 @@ SAPI *globalIssOleDbAPI()
 ssOleDbAPI::ssOleDbAPI()
 {
 	ResetAPI();
-	
+
 	m_bProcessSQLServerErrorInfo = true;
 }
 
-void ssOleDbAPI::ResetAPI() 
+void ssOleDbAPI::ResetAPI()
 {
-	
+
 }
 
 ssOleDbConnectionHandles::ssOleDbConnectionHandles()
@@ -4144,7 +4154,7 @@ bool& ssOleDbAPI::ProcessSQLServerErrorInfo()
 }
 
 /*virtual */
-ISAConnection *ssOleDbAPI::NewConnection(SAConnection *pConnection)
+ISAConnection* ssOleDbAPI::NewConnection(SAConnection* pConnection)
 {
 	return new IssOleDbConnection(pConnection);
 }
@@ -4152,7 +4162,7 @@ ISAConnection *ssOleDbAPI::NewConnection(SAConnection *pConnection)
 /*static */
 void ssOleDbAPI::CheckAndFreePropertySets(
 	ULONG cPropertySets,
-	DBPROPSET *rgPropertySets)
+	DBPROPSET* rgPropertySets)
 {
 	if (rgPropertySets)
 	{
@@ -4174,7 +4184,7 @@ void ssOleDbAPI::CheckHRESULT(HRESULT hr)
 	if (SUCCEEDED(hr))
 		return;
 
-	void *pMsgBuf;
+	void* pMsgBuf;
 	FormatMessage(
 		FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
 		NULL,
@@ -4196,12 +4206,12 @@ long ssOleDbAPI::GetClientVersion() const
 	return 0;	// unknown
 }
 
-void ssOleDbAPI::Check(HRESULT hrOLEDB, IUnknown * pIUnknown, REFIID riid) const
+void ssOleDbAPI::Check(HRESULT hrOLEDB, IUnknown* pIUnknown, REFIID riid) const
 {
 	Check(SAString(), hrOLEDB, pIUnknown, riid);
 }
 
-void ssOleDbAPI::Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown * /*pIUnknown*/, REFIID /*riid*/) const
+void ssOleDbAPI::Check(const SAString& sCommandText, HRESULT hrOLEDB, IUnknown* /*pIUnknown*/, REFIID /*riid*/) const
 {
 	if (SUCCEEDED(hrOLEDB))
 		return;
@@ -4209,8 +4219,8 @@ void ssOleDbAPI::Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown *
 	SAString sErr;
 	int iErrPos = -1;
 
-	IErrorInfo *pIErrorInfo = NULL;
-	IErrorRecords *pIErrorRecords = NULL;
+	IErrorInfo* pIErrorInfo = NULL;
+	IErrorRecords* pIErrorRecords = NULL;
 	LONG lFinalNativeError = 0l;
 	SAException* pNested = NULL;
 
@@ -4247,8 +4257,8 @@ void ssOleDbAPI::Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown *
 			{
 				LONG lNativeError = 0;
 				SAString sState;
-				ISQLServerErrorInfo * pISQLServerErrorInfo = NULL;
-				ISQLErrorInfo *pISQLErrorInfo = NULL;
+				ISQLServerErrorInfo* pISQLServerErrorInfo = NULL;
+				ISQLErrorInfo* pISQLErrorInfo = NULL;
 
 				// Systematica Custom Edition B: usage of ISQLServerErrorInfo
 				// retrieve ISQLServerErrorInfo
@@ -4266,12 +4276,12 @@ void ssOleDbAPI::Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown *
 					IID_ISQLServerErrorInfo,
 					(IUnknown**)&pISQLServerErrorInfo)) && pISQLServerErrorInfo)
 				{
-					IMalloc * pMalloc = NULL;
+					IMalloc* pMalloc = NULL;
 					CoGetMalloc(1, &pMalloc);
 					if (pMalloc)
 					{
-						SSERRORINFO * pSSERRORINFO = NULL;
-						OLECHAR * pSSErrorStrings = NULL;
+						SSERRORINFO* pSSERRORINFO = NULL;
+						OLECHAR* pSSErrorStrings = NULL;
 						if (SUCCEEDED(pISQLServerErrorInfo->GetErrorInfo(&pSSERRORINFO, &pSSErrorStrings)) && pSSERRORINFO)
 						{
 							lNativeError = pSSERRORINFO->lNative;
@@ -4374,7 +4384,7 @@ void ssOleDbAPI::Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown *
 	else
 	{
 		// There was no Error object, so just display the HRESULT to the user
-		void *pMsgBuf;
+		void* pMsgBuf;
 		::FormatMessage(
 			FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
 			NULL,
@@ -4397,7 +4407,7 @@ void ssOleDbAPI::Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown *
 }
 
 /*virtual */
-void ssOleDbAPI::InitializeClient(const SAOptions *pOptions)
+void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 {
 	// "COINIT_MULTITHREADED"
 	// "COINIT_APARTMENTTHREADED"
