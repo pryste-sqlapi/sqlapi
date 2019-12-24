@@ -356,24 +356,8 @@ int main(int argc, char **argv)
 		con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 
 		
-		cmd.setCommandText(_TSA("update t1 set fbyte=:1, ftext=:2 where f1=1"));
-		cmd.Param(1).setAsLongBinary() = _TSA("sample blob data");
-		cmd.Param(2).setAsLongChar() = _TSA("sample clob data");
+		cmd.setCommandText(_TSA("insert into t2(f1) values(1)"));
 		cmd.Execute();
-
-		cmd.setCommandText(_TSA("update t1 set fclob=ftext, fblob=fbyte where f1=1"));
-		cmd.Execute();
-
-		cmd.setCommandText(_TSA("select fblob, fclob from t1 where f1=1"));
-		cmd.Execute();
-
-		while (cmd.FetchNext())
-		{
-
-			printf("fblob = %s,  fclob = %s\n",
-				cmd[1].asString().GetMultiByteChars(),
-				cmd[2].asString().GetMultiByteChars());
-		}
 
 		/*
 		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
