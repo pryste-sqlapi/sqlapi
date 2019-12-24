@@ -347,31 +347,35 @@ int main(int argc, char **argv)
 	
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
-
-		/*
-con.Connect(_TSA("SQL2017OLD"),
-	_TSA("sa"), _TSA("java"), SA_ODBC_Client);
-cmd.setOption(SACMD_SCROLLABLE) = SAOPT_TRUE;
-cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
-cmd.Param(1).setAsInt64() = 1234567890123456ll;
-cmd.Execute();
-while (cmd.FetchNext())
-{
-	printf("f1 = %s, f2 = %s\n", 
-		cmd["f1"].asString().GetMultiByteChars(),
-		cmd["f2"].asString().GetMultiByteChars());
-}
-*/
 	
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
-		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java2"), SA_SQLServer_Client);
+		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java2"), SA_SQLServer_Client);
+		con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 
-		cmd.setCommandText(_TSA("select * from tempdb.dbo.t1"));
+		
+		cmd.setCommandText(_TSA("update t1 set fbyte=:1, ftext=:2 where f1=1"));
+		cmd.Param(1).setAsLongBinary() = _TSA("sample blob data");
+		cmd.Param(2).setAsLongChar() = _TSA("sample clob data");
 		cmd.Execute();
 
+		cmd.setCommandText(_TSA("update t1 set fclob=ftext, fblob=fbyte where f1=1"));
+		cmd.Execute();
+
+		cmd.setCommandText(_TSA("select fblob, fclob from t1 where f1=1"));
+		cmd.Execute();
+
+		while (cmd.FetchNext())
+		{
+
+			printf("fblob = %s,  fclob = %s\n",
+				cmd[1].asString().GetMultiByteChars(),
+				cmd[2].asString().GetMultiByteChars());
+		}
+
+		/*
 		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
 		SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
@@ -397,7 +401,7 @@ while (cmd.FetchNext())
 				cmd[4].asString().GetMultiByteChars(),
 				cmd[5].asString().GetMultiByteChars());
 		}		
-		
+		*/
 
 		//con.setIsolationLevel(SA_Snapshot);
 
