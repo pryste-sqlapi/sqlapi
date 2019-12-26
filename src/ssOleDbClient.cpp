@@ -41,6 +41,12 @@ typedef DWORD DBSTATUS;
 #define __deref_out
 #define __in_z
 #define __in
+#define __in_opt
+#define __inout
+#define __inout_opt
+#define __out
+#define __out_ecount_z(x)
+#define __out_ecount_z_opt(x)
 #endif
 
 #include <msoledbsql.h>
