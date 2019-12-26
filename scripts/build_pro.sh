@@ -128,13 +128,16 @@ mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 unset saoptions
-saoptions="SA_32BIT=1 SA_ODBC_SQL_WCHART_CONVERT=0"
+saoptions="SA_ODBC_SQL_WCHART_CONVERT=0"
 
 #-------------------------------------------
 cd $dstdir
 cppver="-2.95"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
+
+unset saoptions
+saoptions="SA_32BIT=1 SA_ODBC_SQL_WCHART_CONVERT=0"
 
 #-------------------------------------------
 cd $dstdir
