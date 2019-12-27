@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.3
+27 December 2019
 -- Informix: Added "UseIDSISAMERRMSG" (false by default, thanks Dirk Hellmann).
 -- SQL Server (OLEDB): Added "SSPROP_AUTH_MODE" and "SSPROP_AUTH_ACCESS_TOKEN" connection options.
 -- SQL Server (ODBC): Do not add "Trusted_Connection" option when "Authentication" one provided with the connection string.
