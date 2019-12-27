@@ -103,7 +103,7 @@ void ssNCliAPI::InitializeClient(const SAOptions *pOptions)
 
 		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY | RTLD_GLOBAL);
 		if (!m_hLibrary)
-			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, _TSA(""), (const SAChar*)sLibsList);
+			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINDOWS
 		try
