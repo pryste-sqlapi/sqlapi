@@ -332,9 +332,9 @@ SADateTime::SADateTime(const struct timeval &tmvValue/*!< A struct timeval objec
     time_t lt = tmvValue.tv_sec;
 #ifdef __STDC_LIB_EXT1__
 #ifdef _MSC_VER
-	localtime_s(&m_tm, (const time_t*)lt);	// Convert to local time
+	localtime_s(&m_tm, (const time_t*)&lt);	// Convert to local time
 #else
-	localtime_s((const time_t*)lt, &m_tm);	// Convert to local time
+	localtime_s((const time_t*)&lt, &m_tm);	// Convert to local time
 #endif
 #else
     m_tm = *localtime((const time_t*)&lt);	// Convert to local time

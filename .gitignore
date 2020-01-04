@@ -30,3 +30,4 @@ sqltestus
 sqltestusd
 *.pch
 *.tds
+*.swp

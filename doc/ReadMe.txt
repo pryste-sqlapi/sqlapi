@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.4
+-- General: Fixed bug at SADateTime(const struct timeval &) constructor (thanks Henri Gourgue).
 
 Version 5.0.3
 27 December 2019
