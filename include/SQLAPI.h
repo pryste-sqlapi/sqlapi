@@ -947,7 +947,7 @@ public:
 	void Disconnect() SQLAPI_THROW(SAException);
 	//! Destroys a broken connection.
 	void Destroy();
-	//! Clears all DBMS related handles and sturctures but doesn't destroy them.
+	//! Clears all DBMS related handles and structures but doesn't destroy them.
 	void Reset();
 
 	//! Sets the transaction isolation level.
@@ -1091,7 +1091,7 @@ public:
 	virtual void Close() SQLAPI_THROW(SAException);
 	//! Destroys the command.
 	virtual void Destroy();
-	//! Clears all DBMS related handles and sturctures.
+	//! Clears all DBMS related handles and structures.
 	virtual void Reset();
 
 	//! Sets the command text.
