@@ -63,20 +63,22 @@ SAPI *IssClient::QueryGlobalAPI(SAOptions * pOptions)
 	SAPI* pSAPI = NULL;
 
 #if !defined(SA_NO_OLEDB)
-	if (0 == s.CompareNoCase(_TSA("OLEDB")))
+	if (NULL == pSAPI && 0 == s.CompareNoCase(_TSA("OLEDB")))
 		pSAPI = globalIssOleDbAPI();
 #endif
 
 #if !defined(SA_NO_SQLNCLI)
-	if (0 == s.CompareNoCase(_TSA("ODBC")))
+	if (NULL == pSAPI && 0 == s.CompareNoCase(_TSA("ODBC")))
 		pSAPI = globalIssNCliAPI();
 #endif
 
 #if !defined(SA_NO_SQLNCLI)
-	pSAPI = globalIssNCliAPI();
+	if (NULL == pSAPI)
+		pSAPI = globalIssNCliAPI();
 #else
 #if !defined(SA_NO_OLEDB)
-	pSAPI = globalIssOleDbAPI();
+	if (NULL == pSAPI)
+		pSAPI = globalIssOleDbAPI();
 #endif
 #endif
 	return pSAPI;

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.4
+-- SQL Server: Fixed bug with global(default) SAPI instance used for OLEDB or ODBC API (thanks Sergii Gulyk).
 -- General: Fixed bug at SADateTime(const struct timeval &) constructor (thanks Henri Gourgue).
 
 Version 5.0.3
