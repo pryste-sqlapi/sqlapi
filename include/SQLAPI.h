@@ -831,6 +831,7 @@ private:
 	SAMutex* m_pConnectionsMutex;
 	sa_Connections* m_pConnections;
 	bool m_unloadAPI;
+	bool m_autoUninit;
 
 protected:
 	void RegisterConnection(SAConnection* pConnection);
@@ -972,7 +973,7 @@ public:
 	saConnectionHandles* NativeHandles() SQLAPI_THROW(SAException);
 
 	//! Returns next SACommand instance assosiated with the current connection.
-	SACommand* GetNextCommand(sa_Commands** pCmds);
+	SACommand* GetNextCommand(sa_Commands*& pCmds);
 };
 
 //! Callback for exception pre-handling

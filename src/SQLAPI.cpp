@@ -820,6 +820,7 @@ those require a DBMS aceccing (e.g. SAConnection object).
 */
 SAPI::SAPI(bool unloadAPI/*! */)
 {
+	m_autoUninit = false;
 	m_unloadAPI = unloadAPI;
 	m_pConnectionsMutex = new SAMutex;
 	m_pISAPI = NULL;
@@ -831,6 +832,7 @@ SAPI::SAPI(bool unloadAPI/*! */)
 */
 SAPI::SAPI(SAClient_t eSAClient, bool unloadAPI/* = false*/)
 {
+	m_autoUninit = false;
 	m_unloadAPI = unloadAPI;
 	m_pConnectionsMutex = new SAMutex;
 	m_pISAPI = NULL;
@@ -1019,9 +1021,14 @@ void SAPI::UnRegisterConnection(SAConnection* pConnection)
 			delete (*pp)->pISAConnection;
 			delete* pp;
 			*pp = pNext;
-			return;
+			break;
 		}
 		pp = &(*pp)->Next;
+	}
+
+	if (NULL == (*pp) && m_autoUninit)
+	{
+		setClient(SA_Client_NotSpecified);
 	}
 }
 
@@ -1234,22 +1241,22 @@ void SAConnection::setAPI(SAPI* pAPI)
 	}
 }
 
-SACommand* SAConnection::GetNextCommand(sa_Commands** pCmds)
+SACommand* SAConnection::GetNextCommand(sa_Commands*& pCmds)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
 
 	if (NULL == m_pCommands)
 		return NULL;
 
-	if (NULL == *pCmds) {
-		pCmds = &m_pCommands;
+	if (NULL == pCmds) {
+		pCmds = m_pCommands;
 	}
 	else
 	{
-		pCmds = &(*pCmds)->Next;
+		pCmds = pCmds->Next;
 	}
 
-	return NULL == pCmds ? NULL : (*pCmds)->pCommand;
+	return NULL == pCmds ? NULL : pCmds->pCommand;
 }
 
 void SAConnection::EnumCursors(EnumCursors_t fn, void* pAddlData)
@@ -1340,6 +1347,9 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 		SAPI* pSAPI = pISAClient->QueryGlobalAPI(this);
 		if (!pSAPI)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
+
+		// Any global API should be uninitialized just the latest linked SAConnection unregistered
+		pSAPI->m_autoUninit = true;
 
 		pSAPI->setClientWithOptions(eSAClient, this);
 

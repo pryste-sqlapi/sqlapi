@@ -233,6 +233,7 @@ void testBigint(SAConnection& con)
 
 SAConnection gcon;
 
+
 int main(int argc, char **argv)
 {
 	SADateTime value;
@@ -241,13 +242,14 @@ int main(int argc, char **argv)
 
 	printf("Hello!\n");
 
-	SAPI api;
+	//SAPI api;
 
 	SACommand cmd;
 	
 	SAConnection con;
 
-	SAConnection con1;
+	SAConnection con2;
+
 	cmd.setConnection(&con);
 
 	try
@@ -345,6 +347,7 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
 	
+		con2.setClient(SA_SQLServer_Client);
 
 		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 	
@@ -358,7 +361,7 @@ int main(int argc, char **argv)
 		
 		cmd.setCommandText(_TSA("select fclob from t1"));
 		cmd.Execute();
-
+		cmd[1].FieldNativeType();
 		/*
 		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
