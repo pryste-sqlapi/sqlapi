@@ -1093,7 +1093,7 @@ void IinfCursor::Open()
 	SAString sOption = m_pCommand->Option(_TSA("SQL_ATTR_QUERY_TIMEOUT"));
 	if( ! sOption.IsEmpty() )
 	{
-		SQLPOINTER attrVal = (SQLPOINTER)sa_tstol((const SAChar*)sOption);
+		SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
 		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
 			SQL_ATTR_QUERY_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 	}
@@ -2366,7 +2366,7 @@ void IinfConnection::SafeSetConnectOption(
 		DBAPI().Check(DBAPI().SQLSetConnectAttr(
 		m_handles.m_hdbc,
 		Attribute,
-		(SQLPOINTER)ValuePtr, StringLength), SQL_HANDLE_DBC, m_handles.m_hdbc);
+		(SQLPOINTER)SA_INT_TO_PTR(ValuePtr), StringLength), SQL_HANDLE_DBC, m_handles.m_hdbc);
 	else if (DBAPI().SQLSetConnectOption)
 		DBAPI().Check(DBAPI().SQLSetConnectOption(
 			m_handles.m_hdbc,

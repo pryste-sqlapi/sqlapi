@@ -438,14 +438,14 @@ void IodbcConnection::Connect(
 		SAString sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_LOGIN_TIMEOUT"));
 		if (!sOption.IsEmpty())
 		{
-			SQLPOINTER attrVal = (SQLPOINTER)sa_tstol((const SAChar*)sOption);
+			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
 			DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 		}
 
 		sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_CONNECTION_TIMEOUT"));
 		if (!sOption.IsEmpty())
 		{
-			SQLPOINTER attrVal = (SQLPOINTER)sa_tstol((const SAChar*)sOption);
+			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
 			DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_ATTR_CONNECTION_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 		}
 
@@ -499,7 +499,7 @@ void IodbcConnection::Connect(
 #ifdef SQLAPI_WINDOWS
 			SQLHWND hWnd = NULL;
 			if (!sOption.IsEmpty())
-				hWnd = (SQLHWND)sa_tcstoul((const SAChar*)sOption, NULL, 16);
+				hWnd = (SQLHWND)SA_INT_TO_PTR(sa_tcstoul((const SAChar*)sOption, NULL, 16));
 			DBAPI().Check(DBAPI().SQLDriverConnect(
 				m_handles.m_hdbc, hWnd,
 				(SQLTCHAR *)(const SAChar*)s,
@@ -1247,7 +1247,7 @@ void IodbcCursor::Open()
 	sOption = m_pCommand->Option(_TSA("SQL_ATTR_QUERY_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
-		SQLPOINTER attrVal = (SQLPOINTER)sa_tstol((const SAChar*)sOption);
+		SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
 		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
 			SQL_ATTR_QUERY_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 	}

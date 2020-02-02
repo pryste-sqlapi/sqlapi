@@ -238,6 +238,8 @@ int main(int argc, char **argv)
 {
 	SADateTime value;
 
+	size_t x = sizeof(long);
+
 	value = 1.0;
 
 	printf("Hello!\n");
@@ -532,6 +534,6 @@ void CreateSampleData(SACommand &cmd, int nRows)
 			printf("%d rows inserted...\n", i + 1);
 	}
 
-
+	__PTRDIFF_TYPE__
 }
 

@@ -530,7 +530,7 @@ void IssNCliConnection::Connect(
 		sOption = m_pSAConnection->Option(_TSA("SQL_COPT_SS_PRESERVE_CURSORS"));
 		if (!sOption.IsEmpty())
 		{
-			SQLPOINTER attrVal = (SQLPOINTER)(0 == sOption.CompareNoCase(_TSA("SQL_PC_ON")) ? SQL_PC_ON : SQL_PC_OFF);
+			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(0 == sOption.CompareNoCase(_TSA("SQL_PC_ON")) ? SQL_PC_ON : SQL_PC_OFF);
 			DBAPI().SQLSetConnectAttrW(hdbc, SQL_COPT_SS_PRESERVE_CURSORS, attrVal, 0);
 		}
 
@@ -610,7 +610,7 @@ void IssNCliConnection::Connect(
         SQLSMALLINT StringLength2 = 0;
         SQLHWND hWnd = NULL;
         if (!sOption.IsEmpty())
-            hWnd = (SQLHWND)sa_tcstoul((const SAChar*)sOption, NULL, 16);
+            hWnd = (SQLHWND)SA_INT_TO_PTR(sa_tcstoul((const SAChar*)sOption, NULL, 16));
 		DBAPI().Check(DBAPI().SQLDriverConnectW(
             hdbc, hWnd,
             (SQLWCHAR *)sConnectString.GetUTF16Chars(), SQL_NTS,
@@ -1325,7 +1325,7 @@ void IssNCliCursor::Open()
     sOption = m_pCommand->Option(_TSA("SQL_ATTR_QUERY_TIMEOUT"));
     if (!sOption.IsEmpty())
     {
-        SQLPOINTER attrVal = (SQLPOINTER)sa_tstol((const SAChar*)sOption);
+        SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
         DBAPI().SQLSetStmtAttrW(m_handles.m_hstmt,
             SQL_ATTR_QUERY_TIMEOUT, attrVal, SQL_IS_UINTEGER);
     }
@@ -2263,9 +2263,9 @@ void IssNCliCursor::SetFieldBuffer(
                 Check(DBAPI().SQLSetDescFieldW(hdesc, (SQLSMALLINT)nCol, SQL_DESC_TYPE,
                     (SQLPOINTER)SQL_C_NUMERIC, 0), SQL_HANDLE_DESC, hdesc);
                 Check(DBAPI().SQLSetDescFieldW(hdesc, (SQLSMALLINT)nCol, SQL_DESC_PRECISION,
-                    (SQLPOINTER)Field.FieldPrecision(), 0), SQL_HANDLE_DESC, hdesc);
+                    (SQLPOINTER)SA_INT_TO_PTR(Field.FieldPrecision()), 0), SQL_HANDLE_DESC, hdesc);
                 Check(DBAPI().SQLSetDescFieldW(hdesc, (SQLSMALLINT)nCol, SQL_DESC_SCALE,
-                    (SQLPOINTER)Field.FieldScale(), 0), SQL_HANDLE_DESC, hdesc);
+                    (SQLPOINTER)SA_INT_TO_PTR(Field.FieldScale()), 0), SQL_HANDLE_DESC, hdesc);
             }
         }
     }

@@ -47,6 +47,16 @@
 #define SYB_LP64 1 // for Sybase
 #endif
 
+#if defined(__PTRDIFF_TYPE__)  /* This case should work for GCC */
+# define SA_INT_TO_PTR(X)  ((void*)(__PTRDIFF_TYPE__)(X))
+#elif !defined(__GNUC__)       /* Works for compilers other than LLVM */
+# define SA_INT_TO_PTR(X)  ((void*)&((char*)0)[X])
+#elif defined(HAVE_STDINT_H)   /* Use this case if we have ANSI headers */
+# define SA_INT_TO_PTR(X)  ((void*)(intptr_t)(X))
+#else                          /* Generates a warning - but it always works     */
+# define SA_INT_TO_PTR(X)  ((void*)(X))
+#endif
+
 #include <SQLAPI.h>
 
 // special constant for 'static' API shared library handle
