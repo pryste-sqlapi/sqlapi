@@ -305,7 +305,7 @@ int main(int argc, char **argv)
 		//api.setClient(SA_Sybase_Client);
 		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
 		
-		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
+		con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
 		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
 
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
@@ -357,7 +357,7 @@ int main(int argc, char **argv)
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
-		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 
 		
@@ -533,7 +533,5 @@ void CreateSampleData(SACommand &cmd, int nRows)
 		if (((i + 1) % 1000) == 0)
 			printf("%d rows inserted...\n", i + 1);
 	}
-
-	__PTRDIFF_TYPE__
 }
 

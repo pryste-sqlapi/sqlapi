@@ -363,62 +363,42 @@ void Idb2Connection::Connect(
 	assert(DBAPI().m_hevn);
 	assert(!m_handles.m_hdbc);
 
+	SQLHDBC hdbc = SQL_NULL_HDBC;
+
 	try
 	{
 		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn,
-			&m_handles.m_hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+			&hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
 
-		/* this doesn't work
-		if( sUserID.IsEmpty() ) // trusted connection
-		DBAPI().Check(DBAPI().SQLSetConnectAttr(m_handles.m_hdbc,
-		SQL_ATTR_USE_TRUSTED_CONTEXT, (void*)SQL_TRUE, SQL_IS_INTEGER),
-		SQL_HANDLE_DBC, m_handles.m_hdbc);
-		*/
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
-		/*
-		if( SIZE_MAX == sDBString.Find(_TSA('=')) )	// it's not a valid connection string, but it can be DSN name
-		DBAPI().Check(DBAPI().SQLConnect(m_handles.m_hdbc, 
-		#ifdef SA_UNICODE
-		(SQLTCHAR *)sDBString.GetUTF16Chars(), SQL_NTS,
-		(SQLTCHAR *)sUserID.GetUTF16Chars(), SQL_NTS,
-		(SQLTCHAR *)sPassword.GetUTF16Chars(), SQL_NTS),
-		#else
-		(SQLTCHAR *)(const SAChar*)sDBString, SQL_NTS,
-		(SQLTCHAR *)(const SAChar*)sUserID, SQL_NTS,
-		(SQLTCHAR *)(const SAChar*)sPassword, SQL_NTS),
-		#endif
-		SQL_HANDLE_DBC, m_handles.m_hdbc);
+		SAString s = (SIZE_MAX == sDBString.Find(_TSA('=')) ? _TSA("DSN="):_TSA(""));
+		s += sDBString;
+
+		if( sUserID.IsEmpty())
+			s+= _TSA(";Trusted_Connection=Yes");
 		else
-		*/
 		{
-			SAString s = (SIZE_MAX == sDBString.Find(_TSA('=')) ? _TSA("DSN="):_TSA(""));
-			s += sDBString;
-
-			if( sUserID.IsEmpty())
-				s+= _TSA(";Trusted_Connection=Yes");
-			else
-			{
-				s += _TSA(";UID=");
-				s += sUserID;
-			}
-			if( ! sPassword.IsEmpty())
-			{
-				s += _TSA(";PWD=");
-				s += sPassword;
-			}
-
-			DBAPI().Check(DBAPI().SQLDriverConnect(m_handles.m_hdbc, NULL,
-#ifdef SA_UNICODE
-				(SQLTCHAR *)s.GetUTF16Chars(),
-#else
-				(SQLTCHAR *)(const SAChar*)s,
-#endif
-				SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT),
-				SQL_HANDLE_DBC, m_handles.m_hdbc);
+			s += _TSA(";UID=");
+			s += sUserID;
 		}
+		if( ! sPassword.IsEmpty())
+		{
+			s += _TSA(";PWD=");
+			s += sPassword;
+		}
+
+		DBAPI().Check(DBAPI().SQLDriverConnect(hdbc, NULL,
+#ifdef SA_UNICODE
+			(SQLTCHAR *)s.GetUTF16Chars(),
+#else
+			(SQLTCHAR *)(const SAChar*)s,
+#endif
+			SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT), SQL_HANDLE_DBC, hdbc);
+
+		m_handles.m_hdbc = hdbc;
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
@@ -426,10 +406,10 @@ void Idb2Connection::Connect(
 	catch(SAException &)
 	{
 		// clean up
-		if(m_handles.m_hdbc)
+		if(NULL != hdbc)
 		{
-			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc);
-			m_handles.m_hdbc = SQL_NULL_HDBC;
+			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
+			hdbc = SQL_NULL_HDBC;
 		}
 
 		throw;
