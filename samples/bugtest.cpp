@@ -1,6 +1,4 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
-
-#include <stdio.h>
+﻿#include <stdio.h>
 #include <stdlib.h>
 #ifdef WIN32
 #include <conio.h>
@@ -14,9 +12,6 @@
 
 #include <SQLAPI.h>
 #include <samisc.h>
-
-#include <string>
-#include <iostream>
 
 /*
 static FILE *pFile = NULL;
@@ -152,118 +147,16 @@ void IntoFileReader(
 
 //#include "Scrollable_Cursor.cpp"
 
-#include <stdio.h>
-#include <stdlib.h>
-//#include <conio.h>
-#include <ctype.h>
-
-#ifdef WIN32
-#include <windows.h>
-#include <tchar.h>
-#endif
-
-#include <SQLAPI.h>
-#include <samisc.h>
-
-#include <string>
-#include <iostream>
-#include <vector>
-
-void fetchAll(SACommand& cmd)
-{
-	while (cmd.FetchNext())
-	{
-		for (int i = 1; i <= cmd.FieldCount(); ++i)
-		{
-			SAField& f = cmd[i];
-			if (f.FieldType() == SA_dtCursor)
-			{
-				printf("%s\t= cursor - start fetch all data\n", f.Name().GetMultiByteChars());
-				fetchAll(*f.asCursor());				
-				printf("%s\t= cursor - end fetch all data\n", f.Name().GetMultiByteChars());
-			}
-			else
-			{
-				SAString v = f.asString();
-				printf("%s\t= %s\n", f.Name().GetMultiByteChars(), v.GetMultiByteChars());
-			}
-		}
-	}
-}
-
-#include "samisc.h"
-
-void testBigint(SAConnection& con)
-{
-	SACommand cmd;
-	SAValueRead v(SA_dtBLob);
-	SAString s;
-	SANumeric num;
-	SAInterval interval;
-	size_t n = sizeof(s);
-	n = sizeof(cmd);
-	n = sizeof(interval);
-	n = sizeof(num);
-	n = sizeof(v);
-
-	cmd.setConnection(&con);
-
-	cmd.setOption(_TSA("UseStatement")) = _TSA("true");
-	cmd.setCommandText(_TSA("select f1,f2 from t1"));
-	//cmd.setCommandText(_TSA("select f1,f2 from t1 where f1=:0"));
-	//cmd << SAPos(0) << (sa_int64_t)1234567890123456;
-	//cmd.Param(_TSA("unicode")).setAsInt64() = (sa_int64_t)1234567890123456;
-
-	/*
-	SADateTime val = SADateTime::currentDateTimeWithFraction();
-	cmd.Param(1).setAsDateTime() = val;
-	*/
-
-	cmd.Execute();
-	printf("\nExecuted!\n");
-
-	while (cmd.isResultSet()) {
-		while (cmd.FetchNext())
-		{
-			printf("f1=%s\tf2=%s\n", cmd[1].asString().GetMultiByteChars(), cmd[2].asString().GetMultiByteChars());
-			cmd.Cancel();
-		}
-	}
-}
-
-SAConnection gcon;
-
-
 int main(int argc, char **argv)
 {
-	SADateTime value;
-
-	size_t x = sizeof(long);
-
-	value = 1.0;
-
-	printf("Hello!\n");
-
-	//SAPI api;
-
 	SACommand cmd;
 	
 	SAConnection con;
-
-	SAConnection con2;
 
 	cmd.setConnection(&con);
 
 	try
 	{
-		//api.setClient(SA_CubeSQL_Client);
-		//gcon.setAPI(&api);
-
-		//api.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		//api.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
-		//api.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		// api.setClient(SA_SQLServer_Client);
-
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setClient(SA_SQLServer_Client);
@@ -278,14 +171,6 @@ int main(int argc, char **argv)
 		con.setOption(_TSA("DBPROP_SSCE_AUTO_SHRINK_THRESHOLD")) = _TSA("100"); // disable auto shrink
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_TIMEOUT")) = _TSA("500"); // 0.5 seconds
 		//con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
-
-		/*
-		con1.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		con1.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		con1.setOption(_TSA("CoInitializeEx_COINIT")) = _TSA("Skip");
-		con1.setClient(SA_SQLServer_Client);
-		con1.Connect(_TSA("D:\\1b722c9d-6a2b-476e-90f7-e8d6d474b1eb.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
-		*/
 
 		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
 
@@ -305,7 +190,7 @@ int main(int argc, char **argv)
 		//api.setClient(SA_Sybase_Client);
 		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
 		
-		con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
+		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
 		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
 
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
@@ -344,26 +229,21 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 		
-		//api.setClient(SA_MySQL_Client);
-		//printf("Client set!\n");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-	
-		con2.setClient(SA_SQLServer_Client);
-
-		const char* TEST_STRING = "\xf0\x9f\x91\xa9\xf0\x9f\x8f\xbc\xe2\x80\x8d\xf0\x9f\x9a\x92 12345678";
 	
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
-		//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
-
-		
-		cmd.setCommandText(_TSA("select fclob from t1"));
+		con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
+	
+		cmd.setCommandText(_TSA("insert into t2(f1,f2) values(1,:1)"));
+		cmd.Param(1).setAsLongChar() = _TSA("Test string!");
 		cmd.Execute();
-		cmd[1].FieldNativeType();
+		con.Commit();
+		//cmd[1].FieldNativeType();
 		/*
 		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
 		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
@@ -375,42 +255,15 @@ int main(int argc, char **argv)
 		cmd.Execute();
 		
 		//con.Commit();
+		*/
 
-		//gcon.setAutoCommit(SA_AutoCommitOff);
-
-		cmd.setCommandText(_TSA("select fdate, fdatetime, ftime, ftimestamp, ftz from t1 where f1=1"));
+		cmd.setCommandText(_TSA("select f2 from t2 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
-
-			printf("fdate = %s,  fdatetime = %s, ftime = %s, ftimestamp = %s, ftz = %s\n",
-				cmd[1].asString().GetMultiByteChars(),
-				cmd[2].asString().GetMultiByteChars(),
-				cmd[3].asString().GetMultiByteChars(),
-				cmd[4].asString().GetMultiByteChars(),
-				cmd[5].asString().GetMultiByteChars());
+			printf("f2 = %s\n", cmd[1].asString().GetMultiByteChars());
 		}		
-		*/
 
-		//con.setIsolationLevel(SA_Snapshot);
-
-		//testBigint(gcon);
-
-		//gcon.Commit();
-
-		//testBigint(gcon);
-
-		//gcon.Disconnect();
-		
-		/*
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-
-		printf("Connected!\n");
-
-		testBigint(con);
-
-		con.Disconnect();
-		*/
 	}
 	catch (SAException& x)
 	{
@@ -420,118 +273,5 @@ int main(int argc, char **argv)
 	return 0;
 }
 
-void CreateSampleData(SACommand &cmd, int nRows);
 
-int main2(int argv, char *argc[])
-{
-	SAConnection con; // connection object
-	SACommand cmd(&con);
-
-	try
-	{
-		//con.setOption(_TSA("UseTimeStamp")) = _TSA("0");
-		con.Connect(
-			_TSA("ora12c"),
-				_TSA("user1"),
-					_TSA("java"), SA_Oracle_Client);
-		//        con.setOption( "UseAPI" ) = "OLEDB";
-		//        con.Connect(
-		//            "server\\instance@db",
-		//            "tester",
-		//            "tester", SA_SQLServer_Client);
-
-				// Create and Insert test table
-		bool bCreateTable = false;	// set to true if you want to create sample data
-		if (bCreateTable)	// set to false when table is created and populated
-		{
-			CreateSampleData(cmd, 200000);
-			con.Commit();
-		}
-
-		time_t start, finish;
-
-		printf("Reading data without bulk support (default)...\n");
-		cmd.setCommandText(_TSA("Select * from TEST_BULK"));
-		cmd.Execute();
-		time(&start);
-		while (cmd.FetchNext())
-		{
-			cmd.Field(1).setFieldType(SA_dtLong);
-		}
-		time(&finish);
-		printf("Time in seconds: %g\n", difftime(finish, start));
-
-		int nBulkSize = 1000;
-		printf("Reading data with bulk support (Size=%d)...\n", nBulkSize);
-		SAString sBulkSize;
-		//sBulkSize.Format(_TSA("%d"), nBulkSize);
-		cmd.setCommandText("Select * from TEST_BULK");
-		cmd.setOption("PreFetchRows") = sBulkSize;
-		cmd.Execute();
-		time(&start);
-		while (cmd.FetchNext())
-		{
-		}
-		time(&finish);
-		printf("Time in seconds: %g\n", difftime(finish, start));
-	}
-	catch (SAException &x)
-	{
-		try
-		{
-			// on error rollback changes
-			con.Rollback();
-		}
-		catch (SAException &)
-		{
-		}
-		// print error message
-		printf("%s\n", x.ErrText().GetMultiByteChars());
-	}
-
-	printf("Please, press any key:");
-#ifdef WIN32
-	int ch = _getch();
-#else
-#endif
-	return 0;
-}
-
-void CreateSampleData(SACommand &cmd, int nRows)
-{
-	printf("Creating test table...\n");
-	cmd.setCommandText(
-		"CREATE TABLE TEST_BULK ("
-		"       FINTEGER             INTEGER NOT NULL,"
-		"       FVARCHAR20           VARCHAR(20),"
-		"       FTIMESTAMP1          TIMESTAMP(6),"
-		"       FTIMESTAMP2          TIMESTAMP(6),"
-		"       PRIMARY KEY (FINTEGER)"
-		")");
-	//    cmd.setCommandText(
-	//        "CREATE TABLE TEST_BULK ("
-	//        "       FINTEGER             INTEGER NOT NULL,"
-	//        "       FVARCHAR20           NVARCHAR(20),"
-	//        "       FTIMESTAMP1          DATETIME,"
-	//        "       FTIMESTAMP2          DATETIME,"
-	//        "       PRIMARY KEY NONCLUSTERED (FINTEGER)"
-	//        ")");
-
-	cmd.Execute();
-	printf("Populating test table (rows=%d)...\n", nRows);
-	cmd.setCommandText(
-		_TSA("Insert into TEST_BULK (FINTEGER, FVARCHAR20, FTIMESTAMP1, FTIMESTAMP2) values (:1, :2, :3, :4)"));
-
-	for (int i = 0; i < nRows; ++i)
-	{
-		SAString s;
-		SADateTime dt(2018, 12, 3, 12, 11, 0);
-		s.Format(_TSA("VC%d"), i);
-		cmd << (long)i << s << dt << dt;
-		cmd.Execute();
-
-		if (((i + 1) % 1000) == 0)
-			printf("%d rows inserted...\n", i + 1);
-	}
-}
 

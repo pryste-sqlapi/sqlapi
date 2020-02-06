@@ -35,8 +35,8 @@ class IinfConnection : public ISAConnection
 		const SANumeric &numeric,
 		SQL_NUMERIC_STRUCT &Internal);
 
-	void SafeAllocConnect();
-	void SafeFreeConnect();
+	SQLHDBC SafeAllocConnect();
+	void SafeFreeConnect(SQLHDBC hdbc);
 	void SafeCommit();
 	void SafeRollback();
 	void SafeSetConnectOption(
@@ -387,30 +387,32 @@ bool IinfConnection::IsAlive() const
 	return true;
 }
 
-void IinfConnection::SafeAllocConnect()
+SQLHDBC IinfConnection::SafeAllocConnect()
 {
 	assert(DBAPI().m_hevn);
 
+	SQLHDBC hdbc = SQL_NULL_HDBC;
+
 	if(DBAPI().SQLAllocHandle)
-		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn, &m_handles.m_hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn, &hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
 	else if( DBAPI(). SQLAllocConnect )
-		DBAPI().Check(DBAPI(). SQLAllocConnect(DBAPI().m_hevn, &m_handles.m_hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+		DBAPI().Check(DBAPI(). SQLAllocConnect(DBAPI().m_hevn, &hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
 	else
 		SAException::throwUserException(-1, _TSA("API bug"));
+
+	return hdbc;
 }
 
-void IinfConnection::SafeFreeConnect()
+void IinfConnection::SafeFreeConnect(SQLHDBC hdbc)
 {
-	assert(m_handles.m_hdbc);
+	assert(hdbc);
 
 	if(DBAPI().SQLFreeHandle)
-		DBAPI().Check(DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc), SQL_HANDLE_DBC, m_handles.m_hdbc);
+		DBAPI().Check(DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc), SQL_HANDLE_DBC, hdbc);
 	else if(DBAPI().SQLFreeConnect)
-		DBAPI().Check(DBAPI().SQLFreeConnect(m_handles.m_hdbc), SQL_HANDLE_DBC, m_handles.m_hdbc);
+		DBAPI().Check(DBAPI().SQLFreeConnect(hdbc), SQL_HANDLE_DBC, hdbc);
 	else
 		SAException::throwUserException(-1, _TSA("API bug"));
-
-	m_handles.m_hdbc = SQL_NULL_HDBC;
 }
 
 /*virtual */
@@ -423,22 +425,24 @@ void IinfConnection::Connect(
 	assert(DBAPI().m_hevn);
 	assert(!m_handles.m_hdbc);
 
+	SQLHDBC hdbc = SQL_NULL_HDBC;
+
 	try
 	{
-		SafeAllocConnect();
+		hdbc = SafeAllocConnect();
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
 #ifdef SQL_ATTR_USE_TRUSTED_CONTEXT
 		if( sUserID.IsEmpty() ) // trusted connection, also TCTX=1
-			DBAPI().Check(DBAPI().SQLSetConnectAttr(m_handles.m_hdbc,
+			DBAPI().Check(DBAPI().SQLSetConnectAttr(hdbc,
 			SQL_ATTR_USE_TRUSTED_CONTEXT, (void*)SQL_TRUE, SQL_IS_INTEGER),
-			SQL_HANDLE_DBC, m_handles.m_hdbc);
+			SQL_HANDLE_DBC, hdbc);
 #endif
 
 		if( SIZE_MAX == sDBString.Find(_TSA('=')) )	// it's not a valid connection string, but it can be DSN name
-			DBAPI().Check(DBAPI().SQLConnect(m_handles.m_hdbc, 
+			DBAPI().Check(DBAPI().SQLConnect(hdbc, 
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
 			(SQLTCHAR *)sDBString.GetUTF16Chars(), SQL_NTS,
 			(SQLTCHAR *)sUserID.GetUTF16Chars(), SQL_NTS,
@@ -448,7 +452,7 @@ void IinfConnection::Connect(
 			(SQLTCHAR *)(const SAChar*)sUserID, SQL_NTS,
 			(SQLTCHAR *)(const SAChar*)sPassword, SQL_NTS),
 #endif
-			SQL_HANDLE_DBC, m_handles.m_hdbc);
+			SQL_HANDLE_DBC, hdbc);
 		else
 		{
 			SAString s = sDBString;
@@ -463,38 +467,40 @@ void IinfConnection::Connect(
 				s += sPassword;
 			}
 
-			DBAPI().Check(DBAPI().SQLDriverConnect(m_handles.m_hdbc, NULL,
+			DBAPI().Check(DBAPI().SQLDriverConnect(hdbc, NULL,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
 				(SQLTCHAR *)s.GetUTF16Chars(),
 #else
 				(SQLTCHAR *)(const SAChar*)s,
 #endif
 				SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT),
-				SQL_HANDLE_DBC, m_handles.m_hdbc);
+				SQL_HANDLE_DBC, hdbc);
 		}
 
 		char sVer[512];
 		SQLSMALLINT StringLength;
 		DBAPI().Check(DBAPI().SQLGetInfo(
-			m_handles.m_hdbc,
+			hdbc,
 			SQL_DRIVER_ODBC_VER,
 			sVer,
 			512,
-			&StringLength), SQL_HANDLE_DBC, m_handles.m_hdbc);
+			&StringLength), SQL_HANDLE_DBC, hdbc);
 		m_nDriverODBCVer = SAExtractVersionFromString(sVer);
 
 		//SQLINTEGER val = SQL_TRUE;
 		DBAPI().Check(
-			DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_INFX_ATTR_LO_AUTOMATIC, (SQLPOINTER)SQL_TRUE, SQL_IS_INTEGER),
-			SQL_HANDLE_DBC, m_handles.m_hdbc);
+			DBAPI().SQLSetConnectAttr(hdbc, SQL_INFX_ATTR_LO_AUTOMATIC, (SQLPOINTER)SQL_TRUE, SQL_IS_INTEGER),
+			SQL_HANDLE_DBC, hdbc);
 
 		
 		if (getOptionValue(_TSA("UseIDSISAMERRMSG"), false))
 		{
 			DBAPI().Check(
-				DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_INFX_ATTR_IDSISAMERRMSG, (SQLPOINTER)SQL_TRUE, SQL_IS_INTEGER),
-				SQL_HANDLE_DBC, m_handles.m_hdbc);
+				DBAPI().SQLSetConnectAttr(hdbc, SQL_INFX_ATTR_IDSISAMERRMSG, (SQLPOINTER)SQL_TRUE, SQL_IS_INTEGER),
+				SQL_HANDLE_DBC, hdbc);
 		}
+
+		m_handles.m_hdbc = hdbc;
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
@@ -502,11 +508,11 @@ void IinfConnection::Connect(
 	catch(...)
 	{
 		// clean up
-		if( m_handles.m_hdbc )
+		if( hdbc )
 		{
 			try
 			{
-				SafeFreeConnect();
+				SafeFreeConnect(hdbc);
 			}
 			catch(SAException &)
 			{
@@ -523,7 +529,8 @@ void IinfConnection::Disconnect()
 	assert(m_handles.m_hdbc);
 
 	DBAPI().Check(DBAPI().SQLDisconnect(m_handles.m_hdbc), SQL_HANDLE_DBC, m_handles.m_hdbc);
-	SafeFreeConnect();
+	SafeFreeConnect(m_handles.m_hdbc);
+	m_handles.m_hdbc = SQL_NULL_HDBC;
 
 	m_nDriverODBCVer = 0l;
 }
@@ -537,7 +544,7 @@ void IinfConnection::Destroy()
 
 	try
 	{
-		SafeFreeConnect();
+		SafeFreeConnect(m_handles.m_hdbc);
 	}
 	catch(SAException &)
 	{
