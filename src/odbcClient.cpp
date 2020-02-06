@@ -427,10 +427,12 @@ void IodbcConnection::Connect(
 	assert(DBAPI().m_henv);	// allocated in InitializeClient
 	assert(!m_handles.m_hdbc);
 
+	SQLHDBC hdbc = SQL_NULL_HDBC;
+
 	try
 	{
 		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_henv,
-			&m_handles.m_hdbc), SQL_HANDLE_ENV, DBAPI().m_henv);
+			&hdbc), SQL_HANDLE_ENV, DBAPI().m_henv);
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PreConnectHandler);
@@ -439,14 +441,14 @@ void IodbcConnection::Connect(
 		if (!sOption.IsEmpty())
 		{
 			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
-			DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, attrVal, SQL_IS_UINTEGER);
+			DBAPI().SQLSetConnectAttr(hdbc, SQL_ATTR_LOGIN_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 		}
 
 		sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_CONNECTION_TIMEOUT"));
 		if (!sOption.IsEmpty())
 		{
 			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
-			DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_ATTR_CONNECTION_TIMEOUT, attrVal, SQL_IS_UINTEGER);
+			DBAPI().SQLSetConnectAttr(hdbc, SQL_ATTR_CONNECTION_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 		}
 
 		SQLUSMALLINT uDriverCompletion = SQL_DRIVER_NOPROMPT;
@@ -467,7 +469,7 @@ void IodbcConnection::Connect(
 		}
 
 		if (sOption.IsEmpty() && sDBString.Find(_TSA('=')) == SIZE_MAX)	// it's not a valid connection string, but it can be DSN name
-			DBAPI().Check(DBAPI().SQLConnect(m_handles.m_hdbc,
+			DBAPI().Check(DBAPI().SQLConnect(hdbc,
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 			(SQLTCHAR *)sDBString.GetUTF16Chars(), SQL_NTS,
 			(SQLTCHAR *)sUserID.GetUTF16Chars(), SQL_NTS,
@@ -477,7 +479,7 @@ void IodbcConnection::Connect(
 			(SQLTCHAR *)(const SAChar*)sUserID, SQL_NTS,
 			(SQLTCHAR *)(const SAChar*)sPassword, SQL_NTS),
 #endif				
-			SQL_HANDLE_DBC, m_handles.m_hdbc);
+			SQL_HANDLE_DBC, hdbc);
 		else
 		{
 			SAString s = sDBString;
@@ -501,20 +503,20 @@ void IodbcConnection::Connect(
 			if (!sOption.IsEmpty())
 				hWnd = (SQLHWND)SA_INT_TO_PTR(sa_tcstoul((const SAChar*)sOption, NULL, 16));
 			DBAPI().Check(DBAPI().SQLDriverConnect(
-				m_handles.m_hdbc, hWnd,
+				hdbc, hWnd,
 				(SQLTCHAR *)(const SAChar*)s,
 				SQL_NTS, OutConnectionString, 1024, &StringLength2, uDriverCompletion),
-				SQL_HANDLE_DBC, m_handles.m_hdbc);
+				SQL_HANDLE_DBC, hdbc);
 #else
 			DBAPI().Check(DBAPI().SQLDriverConnect(
-				m_handles.m_hdbc, NULL,
+				hdbc, NULL,
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 				(SQLTCHAR *)s.GetUTF16Chars(),
 #else
 				(SQLTCHAR *)(const SAChar*)s,
 #endif				
 				SQL_NTS, OutConnectionString, 1024, &StringLength2, uDriverCompletion),
-				SQL_HANDLE_DBC, m_handles.m_hdbc);
+				SQL_HANDLE_DBC, hdbc);
 #endif
 
 			if (StringLength2 > 0)
@@ -541,9 +543,12 @@ void IodbcConnection::Connect(
 			// 2009-02-18: someone who needs this functionality should define
 			// this option because some drivers can crash.
 			if (pVal != (SQLPOINTER)-1)
-				DBAPI().SQLSetConnectAttr(m_handles.m_hdbc,
+				DBAPI().SQLSetConnectAttr(hdbc,
 				SQL_ATTR_ODBC_CURSORS, pVal, 0);
 		}
+
+		m_handles.m_hdbc = hdbc;
+		hdbc = SQL_NULL_HDBC;
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
@@ -551,10 +556,10 @@ void IodbcConnection::Connect(
 	catch (SAException &)
 	{
 		// clean up
-		if (m_handles.m_hdbc)
+		if (hdbc)
 		{
-			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc);
-			m_handles.m_hdbc = SQL_NULL_HDBC;
+			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
+			hdbc = SQL_NULL_HDBC;
 		}
 
 		throw;

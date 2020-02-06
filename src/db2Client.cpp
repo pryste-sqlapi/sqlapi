@@ -399,6 +399,7 @@ void Idb2Connection::Connect(
 			SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT), SQL_HANDLE_DBC, hdbc);
 
 		m_handles.m_hdbc = hdbc;
+		hdbc = SQL_NULL_HDBC;
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);

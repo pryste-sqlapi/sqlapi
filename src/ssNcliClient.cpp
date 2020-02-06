@@ -619,7 +619,7 @@ void IssNCliConnection::Connect(
             SQL_HANDLE_DBC, hdbc);
         
         m_handles.m_hdbc = hdbc;
-        hdbc = NULL;
+        hdbc = SQL_NULL_HDBC;
 
         if (StringLength2 > 0)
         {
@@ -652,12 +652,6 @@ void IssNCliConnection::Connect(
         if (hdbc)
         {
             DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
-        }
-
-        if (m_handles.m_hdbc)
-        {
-            DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc);
-			m_handles.m_hdbc = SQL_NULL_HDBC;
         }
 
         throw;

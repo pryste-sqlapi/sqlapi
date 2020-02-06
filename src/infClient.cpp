@@ -501,6 +501,7 @@ void IinfConnection::Connect(
 		}
 
 		m_handles.m_hdbc = hdbc;
+		hdbc = SQL_NULL_HDBC;
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
