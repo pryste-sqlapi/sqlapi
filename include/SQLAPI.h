@@ -165,7 +165,7 @@ enum eSADataType
 	SA_dtLongChar, //!< data type is long character data (SAString)
 	SA_dtBLob, //!< data type is BLob data (SAString)
 	SA_dtCLob, //!< data type is CLob data (SAString)
-	SA_dtCursor, //!< data type is Oracle REF CURSOR (SACommand - for Oracel only)
+	SA_dtCursor, //!< data type is Oracle REF CURSOR (SACommand - for Oracle only)
 	SA_dtSpecificToDBMS,  //!< data type is server-specific and not interpreted by SQLAPI++
 	_SA_DataType_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SADataType_t;
