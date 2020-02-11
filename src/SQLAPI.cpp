@@ -3723,11 +3723,11 @@ SANumeric SAValueRead::asNumeric() const
 	switch (m_eDataType)
 	{
 	case SA_dtUInt64:
-		*m_pNumeric = asInt64();
+		*m_pNumeric = asUInt64();
 		return *m_pNumeric;
 
 	case SA_dtInt64:
-		*m_pNumeric = asUInt64();
+		*m_pNumeric = asInt64();
 		return *m_pNumeric;
 
 	default:

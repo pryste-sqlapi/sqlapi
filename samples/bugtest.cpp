@@ -219,7 +219,7 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		//con1.Connect(_TSA("ora12c"), _TSA("user1"), _TSA("java"), SA_Oracle_Client);
+		con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
@@ -237,12 +237,17 @@ int main(int argc, char **argv)
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
-		con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
+		//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 	
-		cmd.setCommandText(_TSA("insert into t2(f1,f2) values(1,:1)"));
-		cmd.Param(1).setAsLongChar() = _TSA("Test string!");
+		int64_t val1 = 9223372036854775807;
+		int64_t val2 = -9223372036854775807;
+
+		cmd.setCommandText(_TSA("insert into test_tbl values(:1)"));
+		cmd.Param(1).setAsInt64() = val1;
 		cmd.Execute();
-		con.Commit();
+		cmd.Param(1).setAsInt64() = val2;
+		cmd.Execute();
+		//con.Commit();
 		//cmd[1].FieldNativeType();
 		/*
 		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
@@ -257,13 +262,14 @@ int main(int argc, char **argv)
 		//con.Commit();
 		*/
 
-		cmd.setCommandText(_TSA("select f2 from t2 where f1=1"));
+		cmd.setCommandText(_TSA("select * from test_tbl"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
-			printf("f2 = %s\n", cmd[1].asString().GetMultiByteChars());
+			printf("val = %lld\n", cmd[1].asInt64());
 		}		
 
+		con.Rollback();
 	}
 	catch (SAException& x)
 	{

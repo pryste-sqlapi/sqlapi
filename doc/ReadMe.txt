@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.4
+-- General: Fixed SAValueRead::asNumeric() for SA_dtInt64/SA_dt_UInt64 (thanks Jason Formby).
 -- General: Default(implicitly used) SAPI object automatically de-initialized when the latest SAConnection unlinked.
 -- General: Fixed SAConnection::GetNextCommand method (thanks Jason Formby).
 -- SQL Server: Fixed bug with global(default) SAPI instance used for OLEDB or ODBC API (thanks Sergii Gulyk).
