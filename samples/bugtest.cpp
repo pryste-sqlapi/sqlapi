@@ -219,7 +219,7 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
@@ -236,16 +236,15 @@ int main(int argc, char **argv)
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
 
-		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 	
 		int64_t val1 = 9223372036854775807;
 		int64_t val2 = -9223372036854775807;
 
-		cmd.setCommandText(_TSA("insert into test_tbl values(:1)"));
-		cmd.Param(1).setAsInt64() = val1;
-		cmd.Execute();
-		cmd.Param(1).setAsInt64() = val2;
+		SAString s1(_TSA('X'), 10000);
+		cmd.setCommandText(_TSA("p1"));
+		cmd.Param(_TSA("val")).setAsString() = s1;
 		cmd.Execute();
 		//con.Commit();
 		//cmd[1].FieldNativeType();

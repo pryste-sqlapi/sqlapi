@@ -657,6 +657,7 @@ void Isl3Cursor::Open()
 void Isl3Cursor::Close()
 {
 	assert(m_bOpened);
+	m_bOpened = false;
 
 	if (NULL != m_handles.pStmt)
 	{
