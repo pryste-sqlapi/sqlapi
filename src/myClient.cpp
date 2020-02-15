@@ -1081,8 +1081,10 @@ void ImyConnection::InternalConnect(
 	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
-	assert(mysql == NULL);
-
+	assert(NULL == mysql);
+	
+	MYSQL* mysqlConnect = NULL;
+	
 	// check if any options are provided
 	struct ConnectOption CLIENT_FLAGS[] =
 	{
@@ -1159,44 +1161,44 @@ void ImyConnection::InternalConnect(
 		sUnixSocket = sServerName;
 #endif
 
-	mysql = DBAPI().mysql_init(NULL);
+	mysqlConnect = DBAPI().mysql_init(NULL);
 
-	if (!mysql)
+	if (!mysqlConnect)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientInitFails, -1, _TSA("mysql_init -> NULL"));
 
 	SAString sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_READ_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
 		unsigned int nVal = sa_tstoi(sOption);
-		DBAPI().mysql_options(mysql,
+		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_OPT_READ_TIMEOUT, (const char*)& nVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_WRITE_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
 		unsigned int nVal = sa_tstoi(sOption);
-		DBAPI().mysql_options(mysql,
+		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_OPT_WRITE_TIMEOUT, (const char*)& nVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_CONNECT_TIMEOUT"));
 	if (!sOption.IsEmpty())
 	{
 		unsigned int nVal = sa_tstoi(sOption);
-		DBAPI().mysql_options(mysql,
+		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_OPT_CONNECT_TIMEOUT, (const char*)& nVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_RECONNECT"));
 	if (!sOption.IsEmpty())
 	{
 		my_bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
-		DBAPI().mysql_options(mysql,
+		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_OPT_RECONNECT, (const char*)& bVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_SECURE_AUTH"));
 	if (!sOption.IsEmpty())
 	{
 		my_bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
-		DBAPI().mysql_options(mysql,
+		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_SECURE_AUTH, (const char*)& bVal);
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_SHARED_MEMORY_BASE_NAME"));
@@ -1228,18 +1230,18 @@ void ImyConnection::InternalConnect(
 		const char* szCipher = sCipher.IsEmpty() ? NULL : sCipher.GetMultiByteChars();
 #endif
 		if (NULL != szKey || NULL != szCert || NULL != szCa || NULL != szCapath || NULL != szCipher)
-			DBAPI().mysql_ssl_set(mysql, szKey, szCert, szCa, szCapath, szCipher);
+			DBAPI().mysql_ssl_set(mysqlConnect, szKey, szCert, szCa, szCapath, szCipher);
 	}
 
 #ifdef SA_UNICODE_WITH_UTF8
-	DBAPI().mysql_options(mysql, MYSQL_SET_CHARSET_NAME, "utf8");
+	DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, "utf8");
 	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetUTF8Chars();
 	const char* szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetUTF8Chars();
 	const char* szDatabase = sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetUTF8Chars();
 #else
 	sOption = m_pSAConnection->Option(_TSA("CharacterSet"));
 	if (!sOption.IsEmpty())
-		DBAPI().mysql_options(mysql, MYSQL_SET_CHARSET_NAME, sOption.GetMultiByteChars());
+		DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, sOption.GetMultiByteChars());
 	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetMultiByteChars();
 	const char* szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetMultiByteChars();
 	const char* szDatabase = sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetMultiByteChars();
@@ -1253,27 +1255,30 @@ void ImyConnection::InternalConnect(
 		if (DBAPI().mysql_real_connect2) // version with database name
 		{
 			if (!DBAPI().mysql_real_connect2(
-				mysql,
+				mysqlConnect,
 				sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
 				szUsername, szPassword, szDatabase,
 				port,
 				sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
 				client_flag))
-				DBAPI().Check(mysql);
+				DBAPI().Check(mysqlConnect);
 		}
 		else
 		{
 			if (!DBAPI().mysql_real_connect1(
-				mysql,
+				mysqlConnect,
 				sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
 				szUsername, szPassword,
 				port,
 				sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
 				client_flag))
-				DBAPI().Check(mysql);
-			if (!sDatabase.IsEmpty() && DBAPI().mysql_select_db(mysql, szDatabase))
-				DBAPI().Check(mysql);
+				DBAPI().Check(mysqlConnect);
+			if (!sDatabase.IsEmpty() && DBAPI().mysql_select_db(mysqlConnect, szDatabase))
+				DBAPI().Check(mysqlConnect);
 		}
+
+		mysql = mysqlConnect;
+		mysqlConnect = NULL;
 
 #ifdef SA_UNICODE_WITH_UTF8
 		if (NULL != DBAPI().mysql_set_character_set &&
@@ -1291,10 +1296,10 @@ void ImyConnection::InternalConnect(
 	}
 	catch (SAException&)	// clean up
 	{
-		if (mysql)
+		if (mysqlConnect)
 		{
-			DBAPI().mysql_close(mysql);
-			mysql = NULL;
+			DBAPI().mysql_close(mysqlConnect);
+			mysqlConnect = NULL;
 		}
 
 		throw;
@@ -1307,7 +1312,7 @@ void ImyConnection::Connect(
 	const SAString& sUserID,
 	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
-{
+{	
 	InternalConnect(m_handles.mysql, sDBString, sUserID, sPassword, fHandler);
 
 	if (getOptionValue(_TSA("UseMySQLKillQueryConnection"), false))

@@ -67,8 +67,8 @@ public:
 		const void* pInternal);
 
 protected:
-	void Check();
-	void Check(const SAString& sCommandText);
+	void Check(a_sqlany_connection* pDb = NULL);
+	void Check(const SAString& sCommandText, a_sqlany_connection* pDb = NULL);
 	void Cancel();
 	static a_sqlany_data_type CnvtStdToNative(SADataType_t eDataType);
 	static SADataType_t CnvtNativeToStd(
@@ -215,19 +215,21 @@ SAPI* IasaClient::QueryGlobalAPI(SAOptions* pOptions)
 //////////////////////////////////////////////////////////////////////
 #define ERROR_BUFFER_LENGTH 256
 
-void IasaConnection::Check()
+void IasaConnection::Check(a_sqlany_connection* pDb/* = NULL*/)
 {
-	Check(SAString());
+	Check(SAString(), pDb);
 }
 
-void IasaConnection::Check(const SAString& sCommandText)
+void IasaConnection::Check(const SAString& sCommandText, a_sqlany_connection* pDb/* = NULL*/)
 {
 	SACriticalSectionScope scope(&m_execMutex);
+	if(NULL == pDb)
+		pDb = m_handles.pDb;
 
-	assert(NULL != m_handles.pDb);
+	assert(NULL != pDb);
 
 	char szError[ERROR_BUFFER_LENGTH];
-	sacapi_i32 nError = DBAPI().sqlany_error(m_handles.pDb, szError, ERROR_BUFFER_LENGTH);
+	sacapi_i32 nError = DBAPI().sqlany_error(pDb, szError, ERROR_BUFFER_LENGTH);
 	if (nError < 0)
 	{
 		SAString sMessage;
@@ -236,7 +238,7 @@ void IasaConnection::Check(const SAString& sCommandText)
 #else
 		sMessage = szError;
 #endif
-		size_t nLen = DBAPI().sqlany_sqlstate(m_handles.pDb, szError, ERROR_BUFFER_LENGTH);
+		size_t nLen = DBAPI().sqlany_sqlstate(pDb, szError, ERROR_BUFFER_LENGTH);
 		SAString s;
 		if (nLen > 0)
 		{
@@ -245,7 +247,7 @@ void IasaConnection::Check(const SAString& sCommandText)
 		}
 		s += sMessage;
 
-		DBAPI().sqlany_clear_error(m_handles.pDb);
+		DBAPI().sqlany_clear_error(pDb);
 
 		throw SAException(SA_DBMS_API_Error, (int)nError, sCommandText, -1, s);
 	}
@@ -318,10 +320,12 @@ void IasaConnection::Connect(
 
 	assert(NULL == m_handles.pDb);
 
+	a_sqlany_connection* pDb = NULL;
+
 	try
 	{
-		m_handles.pDb = DBAPI().sqlany_new_connection();
-		if (NULL == m_handles.pDb)
+		pDb = DBAPI().sqlany_new_connection();
+		if (NULL == pDb)
 		{
 			throw SAException(SA_DBMS_API_Error, -1, -1, _TSA("sqlany_new_connection failed."));
 		}
@@ -341,15 +345,23 @@ void IasaConnection::Connect(
 
 		sConnectString += sDBString;
 
-		if (!DBAPI().sqlany_connect(m_handles.pDb, sConnectString.GetMultiByteChars()))
-			Check();
+		if (!DBAPI().sqlany_connect(pDb, sConnectString.GetMultiByteChars()))
+			Check(pDb);
+
+		m_handles.pDb = pDb;
+		pDb = NULL;
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}
 	catch (SAException&)
 	{
-		Destroy();
+		if (pDb)
+		{
+			DBAPI().sqlany_free_connection(m_handles.pDb);
+			pDb = NULL;
+		}
+
 		throw;
 	}
 }
