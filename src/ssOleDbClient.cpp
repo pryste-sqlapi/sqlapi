@@ -1641,11 +1641,11 @@ void IssOleDbConnection::Connect(
 	if (NULL != fHandler)
 		fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
-	DBAPI().Check(m_handles.pIDBInitialize->Initialize(),
-		m_handles.pIDBInitialize, IID_IDBInitialize);
-
 	try
 	{
+		DBAPI().Check(m_handles.pIDBInitialize->Initialize(),
+			m_handles.pIDBInitialize, IID_IDBInitialize);
+
 		IDBCreateSession* pIDBCreateSession = NULL;
 		DBAPI().Check(m_handles.pIDBInitialize->QueryInterface(
 			IID_IDBCreateSession,
