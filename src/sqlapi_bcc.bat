@@ -78,7 +78,7 @@ rem SA_DB2_ODBC64
 rem ***********************************
 
 rem set SA_OPTIONS=SA_64BIT=1 SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UICODE=1
-set SA_OPTIONS=SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UICODE=1
+set SA_OPTIONS=SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_32BIT=1 SA_UICODE=1
 
 echo ------------------------------------------
 echo --- Building SQLAPI++ release

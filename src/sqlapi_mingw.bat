@@ -68,7 +68,7 @@ rem SA_INFORMIX_ODBC64
 rem SA_DB2_ODBC64
 rem ***********************************
 
-set SA_OPTIONS=SA_32BIT=1 SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UNICODE=1
+set SA_OPTIONS=SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_32BIT=1 SA_UNICODE=1
 
 echo ------------------------
 echo --- Building release ---

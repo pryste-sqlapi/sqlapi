@@ -19,7 +19,7 @@ rem SA_64BIT		build 64-bit version
 rem SA_32BIT		build 32-bit version
 rem ***********************************
 
-set SA_OPTIONS=SA_UNICODE=1
+set SA_OPTIONS=SA_32BIT=1 SA_UNICODE=1
 
 echo ------------------------
 echo --- Building release ---
