@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.4
+20 February 2020
 -- SQLite: Fixed ::Close() method (thanks Jason Formby).
 -- General: Fixed SAValueRead::asNumeric() for SA_dtInt64/SA_dt_UInt64 (thanks Jason Formby).
 -- General: Default(implicitly used) SAPI object automatically de-initialized when the latest SAConnection unlinked.

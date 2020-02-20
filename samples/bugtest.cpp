@@ -226,7 +226,8 @@ int main(int argc, char **argv)
 	
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		con.setOption("CharacterSet") = "utf8";
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 		
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
@@ -239,12 +240,7 @@ int main(int argc, char **argv)
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 	
-		int64_t val1 = 9223372036854775807;
-		int64_t val2 = -9223372036854775807;
-
-		SAString s1(_TSA('X'), 10000);
-		cmd.setCommandText(_TSA("p1"));
-		cmd.Param(_TSA("val")).setAsString() = s1;
+		cmd.setCommandText("insert into t1(f1, f2) values(1, '\xE7\xBF\x9F\xE9\x93\x81\xE5\x8D\x8E')");
 		cmd.Execute();
 		//con.Commit();
 		//cmd[1].FieldNativeType();
@@ -261,11 +257,15 @@ int main(int argc, char **argv)
 		//con.Commit();
 		*/
 
-		cmd.setCommandText(_TSA("select * from test_tbl"));
+		cmd.setCommandText(_TSA("select f2 from t1 where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
-			printf("val = %lld\n", cmd[1].asInt64());
+			printf("val = %s\n", cmd[1].asString().GetMultiByteChars());
+			
+			FILE* f = fopen("d://test.out", "w");
+			fwrite(cmd[1].asString().GetMultiByteChars(), 1, cmd[1].asString().GetMultiByteCharsLength(), f);
+			fclose(f);
 		}		
 
 		con.Rollback();
