@@ -407,7 +407,7 @@ void Idb2Connection::Connect(
 	catch(SAException &)
 	{
 		// clean up
-		if(NULL != hdbc)
+		if(SQL_NULL_HDBC != hdbc)
 		{
 			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
 			hdbc = SQL_NULL_HDBC;

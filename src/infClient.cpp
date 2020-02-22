@@ -1858,7 +1858,7 @@ void IinfCursor::SetSelectBuffers()
 	// Declare the rowset size with the SQL_ATTR_ROW_ARRAY_SIZE
 	// statement attribute.
 	Check(
-		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)m_cRowsToPrefetch, 0),
+		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)SA_INT_TO_PTR(m_cRowsToPrefetch), 0),
 		SQL_HANDLE_STMT, m_handles.m_hstmt);
 	// Set the SQL_ATTR_ROWS_FETCHED_PTR statement attribute
 	// to point to m_cRowsObtained

@@ -147,11 +147,12 @@ void IntoFileReader(
 
 //#include "Scrollable_Cursor.cpp"
 
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
 	SACommand cmd;
 	
 	SAConnection con;
+
 
 	cmd.setConnection(&con);
 
@@ -230,32 +231,39 @@ int main(int argc, char **argv)
 		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 		
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
-		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-	
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
+		{
+			SAConnection con2;
+			con2.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 
-		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
-		//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
-	
-		cmd.setCommandText("insert into t1(f1, f2) values(1, '\xE7\xBF\x9F\xE9\x93\x81\xE5\x8D\x8E')");
-		cmd.Execute();
-		//con.Commit();
-		//cmd[1].FieldNativeType();
-		/*
-		cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
-		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
-		SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
-		dt.Timezone() = _TSA("-03:20");
-		//SADateTime dt(1970, 9, 7);		
-		//SADateTime dt(13, 23, 11, 200000000);
-		cmd.Param(1).setAsDateTime() = dt;
-		cmd.Execute();
-		
-		//con.Commit();
-		*/
+			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""));
+			//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
+
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+			//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+			//con.setOption(_TSA("CreateDatabase")) = SAOPT_TRUE;
+
+			//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+			//con.Connect(_TSA("ol_informix1210"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
+
+			cmd.setCommandText("insert into t1(f1, f2) values(1, '\xE7\xBF\x9F\xE9\x93\x81\xE5\x8D\x8E')");
+			cmd.Execute();
+			//con.Commit();
+			//cmd[1].FieldNativeType();
+			/*
+			cmd.setCommandText(_TSA("update t2 set ftime=:1 where f1=1"));
+			cmd.Param(1).setAsDateTime() = SADateTime::currentDateTime();
+			SADateTime dt(1970, 9, 7, 16, 44, 10, 200000000);
+			dt.Timezone() = _TSA("-03:20");
+			//SADateTime dt(1970, 9, 7);
+			//SADateTime dt(13, 23, 11, 200000000);
+			cmd.Param(1).setAsDateTime() = dt;
+			cmd.Execute();
+
+			//con.Commit();
+			*/
+
+			con2.Disconnect();
+		}
 
 		cmd.setCommandText(_TSA("select f2 from t1 where f1=1"));
 		cmd.Execute();
