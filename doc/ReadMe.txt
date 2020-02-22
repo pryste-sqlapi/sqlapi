@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.5
+22 February 2020
 -- General: Fixed bug with global(default) SAPI instance (thanks babylon73).
 
 Version 5.0.4
