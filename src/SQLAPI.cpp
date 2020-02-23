@@ -1026,7 +1026,7 @@ void SAPI::UnRegisterConnection(SAConnection* pConnection)
 		pp = &(*pp)->Next;
 	}
 
-	if (NULL == (&m_pConnections) && m_autoUninit)
+	if (NULL == m_pConnections && m_autoUninit)
 	{
 		setClient(SA_Client_NotSpecified);
 	}
