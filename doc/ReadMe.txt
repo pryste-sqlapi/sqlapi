@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.0.5
+               Welcome to SQLAPI++ Library 5.0.6
 ****************************************************************
 
 1. INTRODUCTION
@@ -59,6 +59,9 @@ src\sqlapi_ss		- batch file to compile SQLAPI++ Solaris Studio C++ compiler (rel
 We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
+
+Version 5.0.6
+-- SQL Server (OLEDB): Fixed negative 64-bit integers reading (thanks Ralph Spaulding).
 
 Version 5.0.5
 22 February 2020

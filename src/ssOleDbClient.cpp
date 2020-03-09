@@ -300,7 +300,7 @@ SADataType_t IssOleDbConnection::CnvtNativeToStd(
 			bScale = 0;
 		break;
 	case DBTYPE_I8:	// bigint
-		eDataType = SA_dtUInt64;
+		eDataType = SA_dtInt64;
 		assert(bPrecision != (BYTE)-1);
 		if (bScale == (BYTE)-1)
 			bScale = 0;

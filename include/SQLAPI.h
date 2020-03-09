@@ -1795,7 +1795,7 @@ public:
 
 #define SQLAPI_VER_MAJOR	5
 #define SQLAPI_VER_MINOR	0
-#define SQLAPI_VER_BUILD	5
+#define SQLAPI_VER_BUILD	6
 
 #endif // !defined(__SQLAPI_H__)
 
