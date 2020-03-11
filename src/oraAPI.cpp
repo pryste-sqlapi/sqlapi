@@ -221,6 +221,12 @@ void oraAPI::LoadAPI()
 	this->OCIConnectionPoolCreate = (OCIConnectionPoolCreate_t)SALoadLibraryFunction(m_hLibrary, "OCIConnectionPoolCreate");
 	this->OCIConnectionPoolDestroy = (OCIConnectionPoolDestroy_t)SALoadLibraryFunction(m_hLibrary, "OCIConnectionPoolDestroy");
 
+    // Session Pooling
+	this->OCISessionPoolCreate = (OCISessionPoolCreate_t)SALoadLibraryFunction(m_hLibrary, "OCISessionPoolCreate");
+	this->OCISessionPoolDestroy = (OCISessionPoolDestroy_t)SALoadLibraryFunction(m_hLibrary, "OCISessionPoolDestroy");
+	this->OCISessionGet = (OCISessionGet_t)SALoadLibraryFunction(m_hLibrary, "OCISessionGet");
+	this->OCISessionRelease = (OCISessionRelease_t)SALoadLibraryFunction(m_hLibrary, "OCISessionRelease");
+
 	// Direct Path
 	this->OCIDirPathAbort = (OCIDirPathAbort_t)SALoadLibraryFunction(m_hLibrary, "OCIDirPathAbort");
 	this->OCIDirPathDataSave = (OCIDirPathDataSave_t)SALoadLibraryFunction(m_hLibrary, "OCIDirPathDataSave");
@@ -440,6 +446,12 @@ void oraAPI::ResetAPI()
 	this->OCIConnectionPoolCreate = NULL;
 	this->OCIConnectionPoolDestroy = NULL;
 
+    // Session Pooling
+    this->OCISessionPoolCreate = NULL;
+    this->OCISessionPoolDestroy = NULL;
+    this->OCISessionGet = NULL;
+    this->OCISessionRelease = NULL;
+
 	// Direct Path
 	this->OCIDirPathAbort = NULL;
 	this->OCIDirPathDataSave = NULL;
@@ -567,6 +579,12 @@ void oraAPI::LoadStaticAPI()
 
 	this->OCIConnectionPoolCreate = ::OCIConnectionPoolCreate;
 	this->OCIConnectionPoolDestroy = ::OCIConnectionPoolDestroy;
+
+    // Session Pooling
+    this->OCISessionPoolCreate = ::OCISessionPoolCreate;
+    this->OCISessionPoolDestroy = ::OCISessionPoolDestroy;
+    this->OCISessionGet = ::OCISessionGet;
+    this->OCISessionRelease = ::OCISessionRelease;
 
 	// Direct Path
 	this->OCIDirPathAbort = ::OCIDirPathAbort;

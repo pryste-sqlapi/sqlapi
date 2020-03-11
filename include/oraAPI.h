@@ -388,6 +388,30 @@ typedef sword (*OCIConnectionPoolCreate_t)(OCIEnv *envhp, OCIError *errhp, OCICP
 typedef sword (*OCIConnectionPoolDestroy_t)(OCICPool *poolhp,
     OCIError *errhp, ub4 mode);
 
+/*----------------- Session Pooling Prototypes ---------------------------*/
+typedef sword (*OCISessionPoolCreate_t)(OCIEnv *envhp, OCIError *errhp, OCISPool *spoolhp,
+                            OraText **poolName, ub4 *poolNameLen,
+                            const OraText *connStr, ub4 connStrLen,
+                            ub4 sessMin, ub4 sessMax, ub4 sessIncr,
+                            OraText *userid, ub4 useridLen,
+                            OraText *password, ub4 passwordLen,
+                            ub4 mode);
+
+typedef sword (*OCISessionPoolDestroy_t)(OCISPool *spoolhp,
+                             OCIError *errhp,
+                             ub4 mode);
+
+typedef sword (*OCISessionGet_t)(OCIEnv *envhp, OCIError *errhp, OCISvcCtx **svchp,
+                     OCIAuthInfo *authhp,
+                     OraText *poolName, ub4 poolName_len,
+                     const OraText *tagInfo, ub4 tagInfo_len,
+                     OraText **retTagInfo, ub4 *retTagInfo_len,
+                     boolean *found, ub4 mode);
+
+typedef sword (*OCISessionRelease_t)(OCISvcCtx *svchp, OCIError *errhp,
+                         OraText *tag, ub4 tag_len,
+                         ub4 mode);
+
 /*----------------- OCILobGetLength2 prototypes ---------------------------*/
 typedef sword (*OCILobGetLength2_t)(OCISvcCtx *svchp, OCIError *errhp,
     OCILobLocator *locp, oraub8 *lenp);
@@ -578,6 +602,12 @@ public:
 	// Conection pooling
 	OCIConnectionPoolCreate_t OCIConnectionPoolCreate;
 	OCIConnectionPoolDestroy_t OCIConnectionPoolDestroy;
+
+	// Session Pooling
+    OCISessionPoolCreate_t OCISessionPoolCreate;
+    OCISessionPoolDestroy_t OCISessionPoolDestroy;
+    OCISessionGet_t OCISessionGet;
+    OCISessionRelease_t OCISessionRelease;	
 
 	// Direct Path
 	OCIDirPathAbort_t OCIDirPathAbort;
