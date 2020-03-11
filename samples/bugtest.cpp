@@ -149,6 +149,16 @@ void IntoFileReader(
 
 int main(int argc, char** argv)
 {
+	SADateTime dt = SADateTime::currentDateTime();
+
+	SANumeric num(1.111);
+
+	double ddt = dt;
+
+	SAString sdt = (SAString)dt;
+
+	SAString snum = (SAString)num;
+
 	SACommand cmd;
 	
 	SAConnection con;

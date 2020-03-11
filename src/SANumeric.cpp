@@ -215,7 +215,7 @@ bool SANumeric::setFromExpString(const SAString &sVal)
 
 	SAString sSign;
 	SAString sInt;
-	if (sVal.Left(1) == _TSA('-'))
+	if (sVal.Left(1).GetAt(0) == _TSA('-'))
 	{
 		sSign = sVal.Left(1);
 		sInt = sVal.Mid(1, p - 1);

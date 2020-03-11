@@ -651,7 +651,7 @@ SAString::SAString(const unsigned char *psz)
 // More sophisticated construction
 
 //! Initializes SAString from a single character
-SAString::SAString(SAChar ch, size_t nRepeat/* = 1*/)
+SAString::SAString(SAChar ch, size_t nRepeat)
 {
 	Init();
 	if (nRepeat >= 1)

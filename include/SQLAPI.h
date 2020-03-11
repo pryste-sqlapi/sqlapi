@@ -348,7 +348,7 @@ public:
 	//! Each of SAString constructors initializes a new SAString object with the specified data.
 	SAString();
 	SAString(const SAString& stringSrc);
-	SAString(SAChar ch, size_t nRepeat = 1);
+	SAString(SAChar ch, size_t nRepeat);
 	SAString(const char* lpsz);
 	SAString(const wchar_t* lpsz);
 	SAString(const char* lpch, size_t nLength);
