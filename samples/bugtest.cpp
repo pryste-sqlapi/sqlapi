@@ -166,6 +166,8 @@ int main(int argc, char** argv)
 
 	cmd.setConnection(&con);
 
+	SAPI api;
+
 	try
 	{
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
@@ -235,21 +237,52 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 	
-		con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 		
-		cmd.setCommandText(_TSA("select f2 from t1 where f1=:1"));
-		cmd.Param(1).setAsInt64() = (sa_int64_t)1234567890123456ll;
-		cmd.Execute();
-		while (cmd.FetchNext())
-		{
-			printf("f2 = %s\n", cmd.Field(1).asString().GetMultiByteChars());
-		}		
+		//cmd.setCommandText(_TSA("select f2 from t1 where f1=:1"));
+		//cmd.Param(1).setAsInt64() = (sa_int64_t)1234567890123456ll;
+		//cmd.Execute();
+		//while (cmd.FetchNext())
+		//{
+		//	printf("f2 = %s\n", cmd.Field(1).asString().GetMultiByteChars());
+		//}		
 
-		con.Rollback();
+		//con.Rollback();
+
+
+		api.setClient(SA_Oracle_Client);
+
+		LARGE_INTEGER StartingTime, EndingTime, ElapsedMicroseconds;
+		LARGE_INTEGER Frequency;
+
+		QueryPerformanceFrequency(&Frequency);
+		QueryPerformanceCounter(&StartingTime);
+
+		for (int i = 0; i < 1000; ++i)
+		{
+			SAConnection con(&api);
+
+			con.setOption(_TSA("UseSessionPool")) = _TSA("1");
+			con.Connect(_TSA("KDX"), _TSA("yas"), _TSA("java"));
+			SACommand cmd(&con, _TSA("select f1 from t1"));
+			cmd.Execute();
+			while (cmd.FetchNext())
+			{
+				sa_int64_t v = cmd[1].asUInt64();
+			}
+		}
+
+		QueryPerformanceCounter(&EndingTime);
+		ElapsedMicroseconds.QuadPart = EndingTime.QuadPart - StartingTime.QuadPart;
+
+		ElapsedMicroseconds.QuadPart *= 1000000;
+		ElapsedMicroseconds.QuadPart /= Frequency.QuadPart;
+
+		printf("Totla time: %lld", ElapsedMicroseconds.QuadPart);
 	}
 	catch (SAException& x)
 	{

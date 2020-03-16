@@ -488,6 +488,41 @@ public:
     void Close(oraAPI& api);
 };
 
+class SQLAPI_API oraSessionPool
+{
+public:
+	oraSessionPool();
+
+private:
+	// disable copy constructor
+	oraSessionPool(const oraSessionPool&);
+	// disable assignment operator
+	oraSessionPool& operator = (const oraSessionPool&);
+
+public:
+	OCISPool* poolhp;
+	OraText* poolName;
+	ub4 poolNameLen;
+};
+
+class SQLAPI_API oraSessionPools
+{
+	int		m_nCount;
+	oraSessionPool** m_pPools;
+
+private:
+	// disable copy constructor
+	oraSessionPools(const oraSessionPools&);
+	// disable assignment operator
+	oraSessionPools& operator = (const oraSessionPools&);
+
+public:
+	oraSessionPools();
+
+	oraSessionPool& operator[](int poolIndex);
+	void Close(oraAPI& api);
+};
+
 // API declarations
 class SQLAPI_API oraAPI : public IsaAPI
 {
@@ -627,6 +662,8 @@ public:
 
 	oraConnectionPools connecionPools;
 
+	oraSessionPools sessionPools;
+
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);
 	virtual void UnInitializeClient(const SAPI *pSAPI);
@@ -669,6 +706,7 @@ public:
 	OCISvcCtx	*m_pOCISvcCtx;
 	OCIServer	*m_pOCIServer;
 	OCISession	*m_pOCISession;
+	OCIAuthInfo *m_pOCIAuthInfo;
 };
 
 class SQLAPI_API oraCommandHandles : public saCommandHandles

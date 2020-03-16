@@ -23,11 +23,10 @@ typedef enum SAOraTempLobSupport
 class IoraConnection : public ISAConnection
 {
 	friend class IoraCursor;
-	
+
 	oraConnectionHandles m_handles;
 
 	bool m_bUseTimeStamp;
-	bool m_bUseConnectionPool;
 
 	sb4 m_mb_cur_max;
 
@@ -39,17 +38,17 @@ class IoraConnection : public ISAConnection
 		MaxLongPiece = (unsigned int)SA_DefaultMaxLong
 	};
 
-	static void CnvtNumericToInternal(const SANumeric &numeric,
-		OraVARNUM_t &Internal);
-	static void CnvtInternalToDateTime(SADateTime &date_time,
-		const OraDATE_t *pInternal);
-	static void CnvtDateTimeToInternal(const SADateTime &date_time,
-		OraDATE_t *pInternal);
+	static void CnvtNumericToInternal(const SANumeric& numeric,
+		OraVARNUM_t& Internal);
+	static void CnvtInternalToDateTime(SADateTime& date_time,
+		const OraDATE_t* pInternal);
+	static void CnvtDateTimeToInternal(const SADateTime& date_time,
+		OraDATE_t* pInternal);
 
 	SAIsolationLevel_t m_eSwitchToIsolationLevelAfterCommit;
 	void issueIsolationLevel(SAIsolationLevel_t eIsolationLevel);
 
-	void CnvtInternalToCursor(SACommand &Cursor, const OCIStmt *pInternal);
+	void CnvtInternalToCursor(SACommand& Cursor, const OCIStmt* pInternal);
 	void PostInit();
 
 public:
@@ -61,14 +60,14 @@ protected:
 	virtual ~IoraConnection();
 
 public:
-	IoraConnection(SAConnection *pSAConnection);
+	IoraConnection(SAConnection* pSAConnection);
 
 	virtual long GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
-	virtual void Connect(const SAString &sDBString, const SAString &sUserID,
-		const SAString &sPassword, saConnectionHandler_t fHandler);
+	virtual void Connect(const SAString& sDBString, const SAString& sUserID,
+		const SAString& sPassword, saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
 	virtual void Reset();
@@ -77,25 +76,25 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *m_pCommand);
+	virtual ISACursor* NewCursor(SACommand* m_pCommand);
 
-	virtual void CnvtInternalToDateTime(SADateTime &date_time,
-		const void *pInternal, int nInternalSize, int nNativeDataType);
+	virtual void CnvtInternalToDateTime(SADateTime& date_time,
+		const void* pInternal, int nInternalSize, int nNativeDataType);
 
-	void CnvtDateTimeToInternal(const SADateTime &date_time,
-		OCIDateTime *pInternal);
+	void CnvtDateTimeToInternal(const SADateTime& date_time,
+		OCIDateTime* pInternal);
 
-	virtual void CnvtInternalToCursor(SACommand *pCursor,
-		const void *pInternal);
+	virtual void CnvtInternalToCursor(SACommand* pCursor,
+		const void* pInternal);
 	virtual void setIsolationLevel(SAIsolationLevel_t eIsolationLevel);
 
-	virtual void CnvtInternalToNumeric(SANumeric &numeric,
-		const void *pInternal, int nInternalSize);
+	virtual void CnvtInternalToNumeric(SANumeric& numeric,
+		const void* pInternal, int nInternalSize);
 
-	virtual void CnvtInternalToInterval(SAInterval &interval,
-		const void *pInternal, int nInternalSize);
+	virtual void CnvtInternalToInterval(SAInterval& interval,
+		const void* pInternal, int nInternalSize);
 
 	virtual bool IsAlive() const;
 
@@ -108,7 +107,7 @@ public:
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-IoraConnection::IoraConnection(SAConnection *pSAConnection) :
+IoraConnection::IoraConnection(SAConnection* pSAConnection) :
 	ISAConnection(pSAConnection)
 {
 	Reset();
@@ -176,22 +175,22 @@ SAString IoraConnection::GetServerVersionString() const
 
 
 /*static */
-void IoraConnection::CnvtInternalToDateTime(SADateTime &date_time,
-	const OraDATE_t *pInternal)
+void IoraConnection::CnvtInternalToDateTime(SADateTime& date_time,
+	const OraDATE_t* pInternal)
 {
 
 }
 
 /*virtual */
-void IoraConnection::CnvtInternalToInterval(SAInterval & /*interval*/,
-	const void * /*pInternal*/, int /*nInternalSize*/)
+void IoraConnection::CnvtInternalToInterval(SAInterval& /*interval*/,
+	const void* /*pInternal*/, int /*nInternalSize*/)
 {
 	assert(false);
 }
 
 /*static */
-void IoraConnection::CnvtDateTimeToInternal(const SADateTime &date_time,
-	OraDATE_t *pInternal)
+void IoraConnection::CnvtDateTimeToInternal(const SADateTime& date_time,
+	OraDATE_t* pInternal)
 {
 	SADateTime dt = SADateTime::currentDateTime();
 
@@ -235,12 +234,12 @@ bool IoraConnection::IsTemporaryLobSupported()
 		else
 		{
 			// server test
-			OCILobLocator *pLoc = NULL;
+			OCILobLocator* pLoc = NULL;
 			try
 			{
 				DBAPI().Check(
 					DBAPI().OCIDescriptorAlloc(getOCIEnv(),
-					(dvoid **)&pLoc, OCI_DTYPE_LOB, 0, NULL),
+					(dvoid**)&pLoc, OCI_DTYPE_LOB, 0, NULL),
 					getOCIEnv(), OCI_HTYPE_ENV);
 
 				DBAPI().Check(
@@ -252,7 +251,7 @@ bool IoraConnection::IsTemporaryLobSupported()
 
 				m_eOra8TempLobSupport = SA_OCI8TempLobSupport_True;
 			}
-			catch (SAException &)
+			catch (SAException&)
 			{
 				m_eOra8TempLobSupport = SA_OCI8TempLobSupport_False;
 			}
@@ -267,7 +266,7 @@ bool IoraConnection::IsTemporaryLobSupported()
 							m_handles.m_pOCIError, pLoc),
 						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 			}
-			catch (SAException &)
+			catch (SAException&)
 			{
 				assert(false);
 			}
@@ -289,13 +288,10 @@ bool IoraConnection::IsConnected() const
 
 static SAMutex OCIEnvMutex;
 /*virtual */
-void IoraConnection::Connect(const SAString &sDBString,
-	const SAString &sUserID, const SAString &sPassword,
+void IoraConnection::Connect(const SAString& sDBString,
+	const SAString& sUserID, const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
-	int poolIndex = getOptionValue(_TSA("UseConnectionPool"), 0);
-	m_bUseConnectionPool = NULL != DBAPI().OCIConnectionPoolCreate && poolIndex > 0;
-
 	assert(DBAPI().m_pOCIEnv != NULL);
 
 	assert(m_handles.m_pOCIError == NULL);
@@ -306,148 +302,236 @@ void IoraConnection::Connect(const SAString &sDBString,
 	short bServerAttach = 0;
 	short bSessionBegin = 0;
 
-	SAString s;
-
 	OCISession* pOCISession = NULL;
 
 	try
 	{
 		DBAPI().Check(
-			DBAPI().OCIHandleAlloc(getOCIEnv(),
-			(dvoid**)&m_handles.m_pOCIError, OCI_HTYPE_ERROR, 0,
-				(dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
-		DBAPI().Check(
-			DBAPI().OCIHandleAlloc(getOCIEnv(),
-			(dvoid**)&m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX, 0,
-				(dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
-		DBAPI().Check(
-			DBAPI().OCIHandleAlloc(getOCIEnv(),
-			(dvoid**)&m_handles.m_pOCIServer, OCI_HTYPE_SERVER, 0,
-				(dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
-		DBAPI().Check(
-			DBAPI().OCIHandleAlloc(getOCIEnv(),
-			(dvoid**)&pOCISession, OCI_HTYPE_SESSION,
-				0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+			DBAPI().OCIHandleAlloc(getOCIEnv(), (dvoid**)&m_handles.m_pOCIError,
+				OCI_HTYPE_ERROR, 0, (dvoid**)0),
+			getOCIEnv(), OCI_HTYPE_ENV);
 
-		if (m_bUseConnectionPool)
+		int poolIndex = getOptionValue(_TSA("UseSessionPool"), 0);
+		if (NULL != DBAPI().OCISessionPoolCreate && poolIndex > 0)
 		{
-			SACriticalSectionScope scope(&OCIEnvMutex);
-
-			if (NULL == DBAPI().connecionPools[poolIndex].poolhp)
 			{
-				DBAPI().Check(DBAPI().OCIHandleAlloc((void *)getOCIEnv(),
-					(void **)&DBAPI().connecionPools[poolIndex].poolhp, OCI_HTYPE_CPOOL,
-					(size_t)0, (dvoid **)0), getOCIEnv(), OCI_HTYPE_ENV);
+				// Create the session pool
+				SACriticalSectionScope scope(&OCIEnvMutex);
 
-				ub4 connMin = getOptionValue(_TSA("UseConnectionPool_MinConn"), 10);
-				ub4 connMax = getOptionValue(_TSA("UseConnectionPool_MaxConn"), 100);
-				ub4 connIncr = getOptionValue(_TSA("UseConnectionPool_ConnIncr"), 10);
+				if (NULL == DBAPI().sessionPools[poolIndex].poolhp)
+				{
+					DBAPI().Check(DBAPI().OCIHandleAlloc((void*)getOCIEnv(),
+						(dvoid**)&DBAPI().sessionPools[poolIndex].poolhp, OCI_HTYPE_SPOOL,
+						(size_t)0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+
+					int timeout = getOptionValue(_TSA("UseSessionPool_Timeout"), 0);
+					if (timeout != 0)
+						DBAPI().Check(DBAPI().OCIAttrSet(DBAPI().sessionPools[poolIndex].poolhp,
+							OCI_HTYPE_SPOOL, (dvoid*)&timeout, (ub4)0, OCI_ATTR_SPOOL_TIMEOUT, m_handles.m_pOCIError),
+							m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+					ub4 sessMin = getOptionValue(_TSA("UseSessionPool_MinConn"), 10);
+					ub4 sessMax = getOptionValue(_TSA("UseSessionPool_MaxConn"), 100);
+					ub4 sessIncr = getOptionValue(_TSA("UseSessionPool_ConnIncr"), 10);
 
 #ifdef SA_UNICODE
-				if (DBAPI().UseUCS2())
-					DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
-						m_handles.m_pOCIError, DBAPI().connecionPools[poolIndex].poolhp,
-						&DBAPI().connecionPools[poolIndex].poolName, &DBAPI().connecionPools[poolIndex].poolNameLen,
-						(const OraText*)sDBString.GetUTF16Chars(), (sb4)sDBString.GetUTF16CharsLength() * sizeof(utext),
-						connMin, connMax, connIncr,
-						(const OraText*)sUserID.GetUTF16Chars(), (sb4)sUserID.GetUTF16CharsLength() * sizeof(utext),
-						(const OraText*)sPassword.GetUTF16Chars(), (sb4)sPassword.GetUTF16CharsLength() * sizeof(utext),
-						OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-				else
+					if (DBAPI().UseUCS2())
+						DBAPI().Check(DBAPI().OCISessionPoolCreate(getOCIEnv(), m_handles.m_pOCIError,
+							DBAPI().sessionPools[poolIndex].poolhp,
+							&DBAPI().sessionPools[poolIndex].poolName, &DBAPI().sessionPools[poolIndex].poolNameLen,
+							(const OraText*)sDBString.GetUTF16Chars(), (ub4)sDBString.GetUTF16CharsLength() * sizeof(utext),
+							sessMin, sessMax, sessIncr,
+							(OraText*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
+							(OraText*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
+							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					else
 #endif
-					DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
-						m_handles.m_pOCIError, DBAPI().connecionPools[poolIndex].poolhp,
-						&DBAPI().connecionPools[poolIndex].poolName, &DBAPI().connecionPools[poolIndex].poolNameLen,
-						(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
-						connMin, connMax, connIncr,
-						(const OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
-						(const OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
+						DBAPI().Check(DBAPI().OCISessionPoolCreate(getOCIEnv(), m_handles.m_pOCIError,
+							DBAPI().sessionPools[poolIndex].poolhp,
+							&DBAPI().sessionPools[poolIndex].poolName, &DBAPI().sessionPools[poolIndex].poolNameLen,
+							(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
+							sessMin, sessMax, sessIncr,
+							(OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
+							(OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
+							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				}
+
+				DBAPI().Check(DBAPI().OCIHandleAlloc(getOCIEnv(),
+					(dvoid**)&m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO, (size_t)0, (dvoid**)0),
+					getOCIEnv(), OCI_HTYPE_ENV);
+			}
+
+#ifdef SA_UNICODE
+			if (DBAPI().UseUCS2())
+			{
+				DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO,
+					(dvoid*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
+					OCI_ATTR_USERNAME, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+				DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO,
+					(dvoid*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
+					OCI_ATTR_PASSWORD, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			}
+			else
+#endif
+			{
+				DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO,
+					(dvoid*)sUserID.GetMultiByteChars(), (ub4)sUserID.GetLength(),
+					OCI_ATTR_USERNAME, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+				DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO,
+					(dvoid*)sPassword.GetMultiByteChars(), (ub4)sPassword.GetLength(),
+					OCI_ATTR_PASSWORD, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			}
+
+			DBAPI().Check(DBAPI().OCISessionGet(getOCIEnv(), m_handles.m_pOCIError, &m_handles.m_pOCISvcCtx, m_handles.m_pOCIAuthInfo,
+				DBAPI().sessionPools[poolIndex].poolName, DBAPI().sessionPools[poolIndex].poolNameLen, NULL,
+				0, NULL, NULL, NULL, OCI_SESSGET_SPOOL), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+			DBAPI().Check(DBAPI().OCIAttrGet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX, &m_handles.m_pOCIServer,
+				NULL, OCI_ATTR_SERVER, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+			DBAPI().Check(DBAPI().OCIAttrGet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX, &pOCISession,
+				NULL, OCI_ATTR_SESSION, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}
+		else
+		{
+			poolIndex = getOptionValue(_TSA("UseConnectionPool"), 0);
+			bool bUseConnectionPool = NULL != DBAPI().OCIConnectionPoolCreate && poolIndex > 0;
+
+			DBAPI().Check(
+				DBAPI().OCIHandleAlloc(getOCIEnv(),
+				(dvoid**)&m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX, 0,
+					(dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+			DBAPI().Check(
+				DBAPI().OCIHandleAlloc(getOCIEnv(),
+				(dvoid**)&m_handles.m_pOCIServer, OCI_HTYPE_SERVER, 0,
+					(dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+			DBAPI().Check(
+				DBAPI().OCIHandleAlloc(getOCIEnv(),
+				(dvoid**)&pOCISession, OCI_HTYPE_SESSION,
+					0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+
+			if (bUseConnectionPool)
+			{
+				SACriticalSectionScope scope(&OCIEnvMutex);
+
+				if (NULL == DBAPI().connecionPools[poolIndex].poolhp)
+				{
+					DBAPI().Check(DBAPI().OCIHandleAlloc((void*)getOCIEnv(),
+						(void**)&DBAPI().connecionPools[poolIndex].poolhp, OCI_HTYPE_CPOOL,
+						(size_t)0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+
+					ub4 connMin = getOptionValue(_TSA("UseConnectionPool_MinConn"), 10);
+					ub4 connMax = getOptionValue(_TSA("UseConnectionPool_MaxConn"), 100);
+					ub4 connIncr = getOptionValue(_TSA("UseConnectionPool_ConnIncr"), 10);
+
+#ifdef SA_UNICODE
+					if (DBAPI().UseUCS2())
+						DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
+							m_handles.m_pOCIError, DBAPI().connecionPools[poolIndex].poolhp,
+							&DBAPI().connecionPools[poolIndex].poolName, &DBAPI().connecionPools[poolIndex].poolNameLen,
+							(const OraText*)sDBString.GetUTF16Chars(), (sb4)sDBString.GetUTF16CharsLength() * sizeof(utext),
+							connMin, connMax, connIncr,
+							(const OraText*)sUserID.GetUTF16Chars(), (sb4)sUserID.GetUTF16CharsLength() * sizeof(utext),
+							(const OraText*)sPassword.GetUTF16Chars(), (sb4)sPassword.GetUTF16CharsLength() * sizeof(utext),
+							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					else
+#endif
+						DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
+							m_handles.m_pOCIError, DBAPI().connecionPools[poolIndex].poolhp,
+							&DBAPI().connecionPools[poolIndex].poolName, &DBAPI().connecionPools[poolIndex].poolNameLen,
+							(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
+							connMin, connMax, connIncr,
+							(const OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
+							(const OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
+							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				}
+			}
+
+			if (bUseConnectionPool)
+				DBAPI().Check(DBAPI().OCIServerAttach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
+				(CONST text*)DBAPI().connecionPools[poolIndex].poolName, DBAPI().connecionPools[poolIndex].poolNameLen,
+					OCI_CPOOL), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+#ifdef SA_UNICODE
+			if (DBAPI().UseUCS2())
+			{
+				DBAPI().Check(DBAPI().OCIAttrSet(pOCISession, OCI_HTYPE_SESSION,
+					(dvoid*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
+					OCI_ATTR_USERNAME, m_handles.m_pOCIError),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				DBAPI().Check(DBAPI().OCIAttrSet(pOCISession, OCI_HTYPE_SESSION,
+					(dvoid*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
+					OCI_ATTR_PASSWORD, m_handles.m_pOCIError),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				if (!bUseConnectionPool)
+					DBAPI().Check(DBAPI().OCIServerAttach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
+					(CONST text*)sDBString.GetUTF16Chars(), (sb4)sDBString.GetUTF16CharsLength() * sizeof(utext),
 						OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 			}
-		}
-
-		if (m_bUseConnectionPool)
-			DBAPI().Check(DBAPI().OCIServerAttach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
-			(CONST text *)DBAPI().connecionPools[poolIndex].poolName, DBAPI().connecionPools[poolIndex].poolNameLen,
-				OCI_CPOOL), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-#ifdef SA_UNICODE
-		if (DBAPI().UseUCS2())
-		{
-			DBAPI().Check(DBAPI().OCIAttrSet(pOCISession, OCI_HTYPE_SESSION,
-				(dvoid*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
-				OCI_ATTR_USERNAME, m_handles.m_pOCIError),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-			DBAPI().Check(DBAPI().OCIAttrSet(pOCISession, OCI_HTYPE_SESSION,
-				(dvoid*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
-				OCI_ATTR_PASSWORD, m_handles.m_pOCIError),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-			if (!m_bUseConnectionPool)
-				DBAPI().Check(DBAPI().OCIServerAttach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
-				(CONST text *)sDBString.GetUTF16Chars(), (sb4)sDBString.GetUTF16CharsLength() * sizeof(utext),
-					OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		}
-		else
+			else
 #endif
-		{
-			DBAPI().Check(
-				DBAPI().OCIAttrSet(pOCISession,
-					OCI_HTYPE_SESSION,
-					(dvoid*)sUserID.GetMultiByteChars(),
-					(ub4)sUserID.GetLength(), OCI_ATTR_USERNAME,
-					m_handles.m_pOCIError), m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
-			DBAPI().Check(
-				DBAPI().OCIAttrSet(pOCISession,
-					OCI_HTYPE_SESSION,
-					(dvoid*)sPassword.GetMultiByteChars(),
-					(ub4)sPassword.GetLength(), OCI_ATTR_PASSWORD,
-					m_handles.m_pOCIError), m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
-			if (!m_bUseConnectionPool)
+			{
 				DBAPI().Check(
-					DBAPI().OCIServerAttach(m_handles.m_pOCIServer,
-						m_handles.m_pOCIError,
-						(CONST text *) sDBString.GetMultiByteChars(),
-						(sb4)sDBString.GetLength(), OCI_DEFAULT),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					DBAPI().OCIAttrSet(pOCISession,
+						OCI_HTYPE_SESSION,
+						(dvoid*)sUserID.GetMultiByteChars(),
+						(ub4)sUserID.GetLength(), OCI_ATTR_USERNAME,
+						m_handles.m_pOCIError), m_handles.m_pOCIError,
+					OCI_HTYPE_ERROR);
+				DBAPI().Check(
+					DBAPI().OCIAttrSet(pOCISession,
+						OCI_HTYPE_SESSION,
+						(dvoid*)sPassword.GetMultiByteChars(),
+						(ub4)sPassword.GetLength(), OCI_ATTR_PASSWORD,
+						m_handles.m_pOCIError), m_handles.m_pOCIError,
+					OCI_HTYPE_ERROR);
+				if (!bUseConnectionPool)
+					DBAPI().Check(
+						DBAPI().OCIServerAttach(m_handles.m_pOCIServer,
+							m_handles.m_pOCIError,
+							(CONST text*) sDBString.GetMultiByteChars(),
+							(sb4)sDBString.GetLength(), OCI_DEFAULT),
+						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			}
+
+			bServerAttach = 1;
+
+			DBAPI().Check(
+				DBAPI().OCIAttrSet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX,
+				(dvoid*)m_handles.m_pOCIServer, (ub4)0,
+					OCI_ATTR_SERVER, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+			ub4 mode = OCI_DEFAULT;
+			SAString s = m_pSAConnection->Option(_TSA("ConnectAs"));
+			if (0 == s.CompareNoCase(_TSA("SYSDBA")))
+				mode = OCI_SYSDBA;
+			else if (0 == s.CompareNoCase(_TSA("SYSOPER")))
+				mode = OCI_SYSOPER;
+
+			if (NULL != fHandler)
+				fHandler(*m_pSAConnection, SA_PreConnectHandler);
+
+			if (sUserID.IsEmpty()) // identified externally
+				DBAPI().Check(DBAPI().OCISessionBegin(m_handles.m_pOCISvcCtx,
+					m_handles.m_pOCIError, pOCISession,
+					OCI_CRED_EXT, mode), m_handles.m_pOCIError,
+					OCI_HTYPE_ERROR);
+			else
+				DBAPI().Check(DBAPI().OCISessionBegin(m_handles.m_pOCISvcCtx,
+					m_handles.m_pOCIError, pOCISession,
+					OCI_CRED_RDBMS, mode), m_handles.m_pOCIError,
+					OCI_HTYPE_ERROR);
+
+			bSessionBegin = 1;
+
+			DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX,
+				(dvoid*)pOCISession, (ub4)0,
+				OCI_ATTR_SESSION, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 		}
-
-		bServerAttach = 1;
-
-		DBAPI().Check(
-			DBAPI().OCIAttrSet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX,
-			(dvoid*)m_handles.m_pOCIServer, (ub4)0,
-				OCI_ATTR_SERVER, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-		ub4 mode = OCI_DEFAULT;
-		s = m_pSAConnection->Option(_TSA("ConnectAs"));
-		if (0 == s.CompareNoCase(_TSA("SYSDBA")))
-			mode = OCI_SYSDBA;
-		else if (0 == s.CompareNoCase(_TSA("SYSOPER")))
-			mode = OCI_SYSOPER;
-
-		if (NULL != fHandler)
-			fHandler(*m_pSAConnection, SA_PreConnectHandler);
-
-		if (sUserID.IsEmpty()) // identified externally
-			DBAPI().Check(DBAPI().OCISessionBegin(m_handles.m_pOCISvcCtx,
-				m_handles.m_pOCIError, pOCISession,
-				OCI_CRED_EXT, mode), m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
-		else
-			DBAPI().Check(DBAPI().OCISessionBegin(m_handles.m_pOCISvcCtx,
-				m_handles.m_pOCIError, pOCISession,
-				OCI_CRED_RDBMS, mode), m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
-
-		bSessionBegin = 1;
-
-		DBAPI().Check(DBAPI().OCIAttrSet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX,
-			(dvoid*)pOCISession, (ub4)0,
-			OCI_ATTR_SESSION, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		m_handles.m_pOCISession = pOCISession;
 		pOCISession = NULL;
@@ -457,30 +541,41 @@ void IoraConnection::Connect(const SAString &sDBString,
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		// clean up
 		if (bSessionBegin)
 			DBAPI().OCISessionEnd(m_handles.m_pOCISvcCtx,
-				m_handles.m_pOCIError, m_handles.m_pOCISession,
-				OCI_DEFAULT);
+				m_handles.m_pOCIError, m_handles.m_pOCISession, OCI_DEFAULT);
+
 		if (bServerAttach)
 			DBAPI().OCIServerDetach(m_handles.m_pOCIServer,
 				m_handles.m_pOCIError, OCI_DEFAULT);
 
-		// frees all child handles too            
-		if (m_handles.m_pOCISession != NULL || pOCISession != 0)
-			DBAPI().OCIHandleFree(NULL == m_handles.m_pOCISession ?
-				pOCISession : m_handles.m_pOCISession, OCI_HTYPE_SESSION);
-		m_handles.m_pOCISession = NULL;
+		if (NULL != m_handles.m_pOCIAuthInfo)
+		{
+			if (m_handles.m_pOCISvcCtx != NULL)
+				DBAPI().OCISessionRelease(m_handles.m_pOCISvcCtx, m_handles.m_pOCIError, NULL, 0, OCI_DEFAULT);
+			m_handles.m_pOCISvcCtx = NULL;
+			m_handles.m_pOCISession = NULL;
+			m_handles.m_pOCIServer = NULL;
+		}
+		else
+		{
+			// frees all child handles too            
+			if (m_handles.m_pOCISession != NULL || pOCISession != 0)
+				DBAPI().OCIHandleFree(NULL == m_handles.m_pOCISession ?
+					pOCISession : m_handles.m_pOCISession, OCI_HTYPE_SESSION);
+			m_handles.m_pOCISession = NULL;
 
-		if (m_handles.m_pOCIError != NULL)
-			DBAPI().OCIHandleFree(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX);
-		m_handles.m_pOCISvcCtx = NULL;
+			if (m_handles.m_pOCISvcCtx != NULL)
+				DBAPI().OCIHandleFree(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX);
+			m_handles.m_pOCISvcCtx = NULL;
 
-		if (m_handles.m_pOCIServer != NULL)
-			DBAPI().OCIHandleFree(m_handles.m_pOCIServer, OCI_HTYPE_SERVER);
-		m_handles.m_pOCIServer = NULL;
+			if (m_handles.m_pOCIServer != NULL)
+				DBAPI().OCIHandleFree(m_handles.m_pOCIServer, OCI_HTYPE_SERVER);
+			m_handles.m_pOCIServer = NULL;
+		}
 
 		if (m_handles.m_pOCIError != NULL)
 			DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR);
@@ -512,8 +607,8 @@ void IoraConnection::PostInit()
 	s = m_pSAConnection->Option(SACON_OPTION_APPNAME);
 	if (!s.IsEmpty())
 		DBAPI().Check(
-			DBAPI().OCIAttrSet((dvoid *)m_handles.m_pOCISession,
-				OCI_HTYPE_SESSION, (dvoid *)(const SAChar*)s,
+			DBAPI().OCIAttrSet((dvoid*)m_handles.m_pOCISession,
+				OCI_HTYPE_SESSION, (dvoid*)(const SAChar*)s,
 				(ub4)s.GetLength(), OCI_ATTR_CLIENT_IDENTIFIER,
 				m_handles.m_pOCIError), m_handles.m_pOCIError,
 			OCI_HTYPE_ERROR);
@@ -522,8 +617,8 @@ void IoraConnection::PostInit()
 	if (!s.IsEmpty())
 	{
 		ub4 timeout = sa_tstoi(s);
-		DBAPI().Check(DBAPI().OCIAttrSet((dvoid *)m_handles.m_pOCIServer,
-			OCI_HTYPE_SERVER, (dvoid *)&timeout,
+		DBAPI().Check(DBAPI().OCIAttrSet((dvoid*)m_handles.m_pOCIServer,
+			OCI_HTYPE_SERVER, (dvoid*)&timeout,
 			(ub4)0, OCI_ATTR_RECEIVE_TIMEOUT,
 			m_handles.m_pOCIError), m_handles.m_pOCIError,
 			OCI_HTYPE_ERROR);
@@ -533,8 +628,8 @@ void IoraConnection::PostInit()
 	if (!s.IsEmpty())
 	{
 		ub4 timeout = sa_tstoi(s);
-		DBAPI().Check(DBAPI().OCIAttrSet((dvoid *)m_handles.m_pOCIServer,
-			OCI_HTYPE_SERVER, (dvoid *)&timeout,
+		DBAPI().Check(DBAPI().OCIAttrSet((dvoid*)m_handles.m_pOCIServer,
+			OCI_HTYPE_SERVER, (dvoid*)&timeout,
 			(ub4)0, OCI_ATTR_SEND_TIMEOUT,
 			m_handles.m_pOCIError), m_handles.m_pOCIError,
 			OCI_HTYPE_ERROR);
@@ -616,27 +711,44 @@ void IoraConnection::Disconnect()
 	assert(m_handles.m_pOCIServer != NULL);
 	assert(m_handles.m_pOCISession != NULL);
 
-	DBAPI().Check(
-		DBAPI().OCISessionEnd(m_handles.m_pOCISvcCtx,
-			m_handles.m_pOCIError, m_handles.m_pOCISession,
-			OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-	DBAPI().Check(
-		DBAPI().OCIServerDetach(m_handles.m_pOCIServer,
-			m_handles.m_pOCIError, OCI_DEFAULT), m_handles.m_pOCIError,
-		OCI_HTYPE_ERROR);
+	if (NULL != m_handles.m_pOCIAuthInfo)
+	{
+		if(NULL != m_handles.m_pOCISvcCtx)
+			DBAPI().Check(DBAPI().OCISessionRelease(m_handles.m_pOCISvcCtx, m_handles.m_pOCIError, NULL, 0, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-	// frees all child handles too          
-	DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCISession, OCI_HTYPE_SESSION),
-		getOCIEnv(), OCI_HTYPE_ENV);
-	m_handles.m_pOCISession = NULL;
+		m_handles.m_pOCISvcCtx = NULL;
+		m_handles.m_pOCIServer = NULL;
+		m_handles.m_pOCISession = NULL;
 
-	DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX),
-		getOCIEnv(), OCI_HTYPE_ENV);
-	m_handles.m_pOCISvcCtx = NULL;
+		DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO),
+			getOCIEnv(), OCI_HTYPE_ENV);
+		m_handles.m_pOCIAuthInfo = NULL;
+	}
+	else
+	{
+		DBAPI().Check(
+			DBAPI().OCISessionEnd(m_handles.m_pOCISvcCtx,
+				m_handles.m_pOCIError, m_handles.m_pOCISession,
+				OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		DBAPI().Check(
+			DBAPI().OCIServerDetach(m_handles.m_pOCIServer,
+				m_handles.m_pOCIError, OCI_DEFAULT), m_handles.m_pOCIError,
+			OCI_HTYPE_ERROR);
 
-	DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCIServer, OCI_HTYPE_SERVER),
-		getOCIEnv(), OCI_HTYPE_ENV);
-	m_handles.m_pOCIServer = NULL;
+		// frees all child handles too          
+		DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCISession, OCI_HTYPE_SESSION),
+			getOCIEnv(), OCI_HTYPE_ENV);
+		m_handles.m_pOCISession = NULL;
+
+		DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX),
+			getOCIEnv(), OCI_HTYPE_ENV);
+		m_handles.m_pOCISvcCtx = NULL;
+
+		DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCIServer, OCI_HTYPE_SERVER),
+			getOCIEnv(), OCI_HTYPE_ENV);
+		m_handles.m_pOCIServer = NULL;
+	}
 
 	DBAPI().Check(DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR),
 		getOCIEnv(), OCI_HTYPE_ENV);
@@ -655,19 +767,34 @@ void IoraConnection::Destroy()
 	assert(m_handles.m_pOCIServer != NULL);
 	assert(m_handles.m_pOCISession != NULL);
 
-	DBAPI().OCISessionEnd(m_handles.m_pOCISvcCtx, m_handles.m_pOCIError,
-		m_handles.m_pOCISession, OCI_DEFAULT);
-	DBAPI().OCIServerDetach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
-		OCI_DEFAULT);
+	if (NULL != m_handles.m_pOCIAuthInfo)
+	{
+		if (NULL != m_handles.m_pOCISvcCtx)
+			DBAPI().OCISessionRelease(m_handles.m_pOCISvcCtx, m_handles.m_pOCIError, NULL, 0, OCI_DEFAULT);
 
-	DBAPI().OCIHandleFree(m_handles.m_pOCISession, OCI_HTYPE_SESSION);
-	m_handles.m_pOCISession = NULL;
+		m_handles.m_pOCISvcCtx = NULL;
+		m_handles.m_pOCIServer = NULL;
+		m_handles.m_pOCISession = NULL;
 
-	DBAPI().OCIHandleFree(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX);
-	m_handles.m_pOCISvcCtx = NULL;
+		DBAPI().OCIHandleFree(m_handles.m_pOCIAuthInfo, OCI_HTYPE_AUTHINFO);
+		m_handles.m_pOCIAuthInfo = NULL;
+	}
+	else
+	{
+		DBAPI().OCISessionEnd(m_handles.m_pOCISvcCtx, m_handles.m_pOCIError,
+			m_handles.m_pOCISession, OCI_DEFAULT);
+		DBAPI().OCIServerDetach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
+			OCI_DEFAULT);
 
-	DBAPI().OCIHandleFree(m_handles.m_pOCIServer, OCI_HTYPE_SERVER);
-	m_handles.m_pOCIServer = NULL;
+		DBAPI().OCIHandleFree(m_handles.m_pOCISession, OCI_HTYPE_SESSION);
+		m_handles.m_pOCISession = NULL;
+
+		DBAPI().OCIHandleFree(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX);
+		m_handles.m_pOCISvcCtx = NULL;
+
+		DBAPI().OCIHandleFree(m_handles.m_pOCIServer, OCI_HTYPE_SERVER);
+		m_handles.m_pOCIServer = NULL;
+	}
 
 	DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 	m_handles.m_pOCIError = NULL;
@@ -746,7 +873,7 @@ IoraClient::~IoraClient()
 }
 
 /*virtual */
-IsaAPI *IoraClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI* IoraClient::QueryAPIInterface(SAOptions* pOptions)
 {
 	return new oraAPI();
 }
@@ -754,7 +881,7 @@ IsaAPI *IoraClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_oraAPI;
 
 /*virtual */
-SAPI *IoraClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI* IoraClient::QueryGlobalAPI(SAOptions* pOptions)
 {
 	return &g_oraAPI;
 }
@@ -767,13 +894,13 @@ SAPI *IoraClient::QueryGlobalAPI(SAOptions * pOptions)
 typedef struct tagBlobReturningContext
 {
 	oraAPI* pAPI;
-	SAParam *pParam;
-	OCIError *pOCIError;
-	OCILobLocator ***pppOCILobLocators;
-	ub4 **ppLobLocatorsLens;
+	SAParam* pParam;
+	OCIError* pOCIError;
+	OCILobLocator*** pppOCILobLocators;
+	ub4** ppLobLocatorsLens;
 	int nLobLocatorCol;
-	ub4 *pnLobReturnBindsColCount;
-	ub4 *pnBLobBindsRowCount;
+	ub4* pnLobReturnBindsColCount;
+	ub4* pnBLobBindsRowCount;
 } BlobReturningContext_t;
 
 typedef enum SALongContextState
@@ -789,10 +916,10 @@ typedef enum SALongContextState
 typedef struct tagLongContext
 {
 	LongContextState_t eState;
-	SAValueRead *pReader;
-	SAValue *pWriter;
-	sb2 *pInd;
-	unsigned char *pBuf;
+	SAValueRead* pReader;
+	SAValue* pWriter;
+	sb2* pInd;
+	unsigned char* pBuf;
 	ub4 Len;
 } LongContext_t;
 
@@ -802,7 +929,7 @@ class IoraCursor : public ISACursor
 	SAString OraStatementSQL() const;
 	SAString CallSubProgramSQL() const;
 
-	int *m_pDTY; // array of bound parameters types
+	int* m_pDTY; // array of bound parameters types
 
 	unsigned char m_PiecewiseNullCheckPreFetch[1];
 	bool m_bPiecewiseFetchPending;
@@ -811,7 +938,7 @@ class IoraCursor : public ISACursor
 	OCIEnv* getOCIEnv() const;
 	IoraConnection& Connection() const;
 	oraConnectionHandles& ConnectionHandles() const;
-	void Check(sword status, dvoid *hndlp, ub4 type, OCIStmt *pOCIStmt = NULL) const;
+	void Check(sword status, dvoid* hndlp, ub4 type, OCIStmt* pOCIStmt = NULL) const;
 
 	oraCommandHandles m_handles;
 
@@ -821,57 +948,57 @@ class IoraCursor : public ISACursor
 	ub4 implicitResultCount;
 
 	void DiscardPiecewiseFetch();
-	void ReadLong(ValueType_t eValueType, SAValueRead &vr,
-		LongContext_t *pLongContext, saLongOrLobReader_t fnReader,
-		size_t nReaderWantedPieceSize, void *pAddlData);
+	void ReadLong(ValueType_t eValueType, SAValueRead& vr,
+		LongContext_t* pLongContext, saLongOrLobReader_t fnReader,
+		size_t nReaderWantedPieceSize, void* pAddlData);
 	void CheckPiecewiseNull();
-	SAField *WhichFieldIsPiecewise() const;
-	void ReadLob(ValueType_t eValueType, SAValueRead &vr,
+	SAField* WhichFieldIsPiecewise() const;
+	void ReadLob(ValueType_t eValueType, SAValueRead& vr,
 		OCILobLocator* pOCILobLocator, saLongOrLobReader_t fnReader,
-		size_t nReaderWantedPieceSize, void *pAddlData);
-	void ReadLob2(ValueType_t eValueType, SAValueRead &vr,
+		size_t nReaderWantedPieceSize, void* pAddlData);
+	void ReadLob2(ValueType_t eValueType, SAValueRead& vr,
 		OCILobLocator* pOCILobLocator, saLongOrLobReader_t fnReader,
-		size_t nReaderWantedPieceSize, void *pAddlData);
-	void CreateTemporaryLob(OCILobLocator **ppLob, SAParam &Param);
+		size_t nReaderWantedPieceSize, void* pAddlData);
+	void CreateTemporaryLob(OCILobLocator** ppLob, SAParam& Param);
 	// returns total size written
-	ub4 BindLob(OCILobLocator *pLob, SAParam &Param);
+	ub4 BindLob(OCILobLocator* pLob, SAParam& Param);
 
-	static sb4 LongInBind(dvoid *ictxp, OCIBind *bindp, ub4 iter, ub4 index,
-		dvoid **bufpp, ub4 *alenp, ub1 *piecep, dvoid **indpp);
-	static sb4 LongOutBind(dvoid *ictxp, OCIBind *bindp, ub4 iter, ub4 index,
-		dvoid **bufpp, ub4 **alenp, ub1 *piecep, dvoid **indpp,
-		ub2 **rcodep);
-	static sb4 LongDefine(dvoid *octxp, OCIDefine *defnp, ub4 iter,
-		dvoid **bufpp, ub4 **alenp, ub1 *piecep, dvoid **indp,
-		ub2 **rcodep);
+	static sb4 LongInBind(dvoid* ictxp, OCIBind* bindp, ub4 iter, ub4 index,
+		dvoid** bufpp, ub4* alenp, ub1* piecep, dvoid** indpp);
+	static sb4 LongOutBind(dvoid* ictxp, OCIBind* bindp, ub4 iter, ub4 index,
+		dvoid** bufpp, ub4** alenp, ub1* piecep, dvoid** indpp,
+		ub2** rcodep);
+	static sb4 LongDefine(dvoid* octxp, OCIDefine* defnp, ub4 iter,
+		dvoid** bufpp, ub4** alenp, ub1* piecep, dvoid** indp,
+		ub2** rcodep);
 
-	static sb4 LongDefineOrOutBind(dvoid *octxp, dvoid **bufpp, ub4 **alenpp,
-		ub1 *piecep, dvoid **indpp);
+	static sb4 LongDefineOrOutBind(dvoid* octxp, dvoid** bufpp, ub4** alenpp,
+		ub1* piecep, dvoid** indpp);
 
-	void SetCharSetOptions(const SAString &sOCI_ATTR_CHARSET_FORM,
-		const SAString &sOCI_ATTR_CHARSET_ID, dvoid *trgthndlp,
+	void SetCharSetOptions(const SAString& sOCI_ATTR_CHARSET_FORM,
+		const SAString& sOCI_ATTR_CHARSET_ID, dvoid* trgthndlp,
 		ub4 trghndltyp);
 
 	// binding LOBs with not NULL values (add returning into clause)
 	ub4 m_nLobReturnBindsColCount;
 	ub4 m_nBLobBindsRowCount;
-	saPlaceHolder **m_ppLobReturnPlaceHolders; // m_ppLobReturnPlaceHolders[m_nLobReturnBindsColCount]
-	OCILobLocator ***m_pppBLobReturningLocs; // m_pppBLobReturningLocs[m_nLobReturnBindsColCount][m_nBLobBindsRowCount]
-	ub4 **m_ppLobReturningLens; // m_ppLobReturningLens[m_nLobReturnBindsColCount][m_nBLobBindsRowCount]
+	saPlaceHolder** m_ppLobReturnPlaceHolders; // m_ppLobReturnPlaceHolders[m_nLobReturnBindsColCount]
+	OCILobLocator*** m_pppBLobReturningLocs; // m_pppBLobReturningLocs[m_nLobReturnBindsColCount][m_nBLobBindsRowCount]
+	ub4** m_ppLobReturningLens; // m_ppLobReturningLens[m_nLobReturnBindsColCount][m_nBLobBindsRowCount]
 	void DestroyLobsReturnBinding();
 	void CheckForReparseBeforeBinding(int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
-	virtual void InternalPrepare(const SAString &sStmt);
+		saPlaceHolder** ppPlaceHolders);
+	virtual void InternalPrepare(const SAString& sStmt);
 	static sb2 stat_m_BLobReturningNullInd;
-	static sb4 LobReturningInBind(dvoid *ictxp, OCIBind *bindp, ub4 iter,
-		ub4 index, dvoid **bufpp, ub4 *alenp, ub1 *piecep, dvoid **indpp);
-	static sb4 LobReturningOutBind(dvoid *octxp, OCIBind *bindp, ub4 iter,
-		ub4 index, dvoid **bufpp, ub4 **alenp, ub1 *piecep, dvoid **indp,
-		ub2 **rcodep);
+	static sb4 LobReturningInBind(dvoid* ictxp, OCIBind* bindp, ub4 iter,
+		ub4 index, dvoid** bufpp, ub4* alenp, ub1* piecep, dvoid** indpp);
+	static sb4 LobReturningOutBind(dvoid* octxp, OCIBind* bindp, ub4 iter,
+		ub4 index, dvoid** bufpp, ub4** alenp, ub1* piecep, dvoid** indp,
+		ub2** rcodep);
 	void BindReturningLobs();
 
 	// binding using temporary Lobs
-	OCILobLocator **m_ppTempLobs;
+	OCILobLocator** m_ppTempLobs;
 	unsigned int m_cTempLobs;
 	void FreeTemporaryLobsIfAny();
 	void FreeLobIfTemporary(OCILobLocator* pOCILobLocator);
@@ -892,20 +1019,20 @@ public:
 	void ReadStatementType(bool bSetResultSetCanBe);
 
 protected:
-	virtual size_t InputBufferSize(const SAParam &Param) const;
+	virtual size_t InputBufferSize(const SAParam& Param) const;
 	virtual size_t OutputBufferSize(SADataType_t eDataType,
 		size_t nDataSize) const;
 	virtual void SetFieldBuffer(
 		int nCol, // 1-based
-		void *pInd, size_t nIndSize, void *pSize, size_t nSizeSize,
-		void *pValue, size_t nValueSize);
+		void* pInd, size_t nIndSize, void* pSize, size_t nSizeSize,
+		void* pValue, size_t nValueSize);
 
 	virtual SADataType_t CnvtNativeToStd(int nNativeType, int nNativeSubType,
 		int nSize, int nPrec, int nScale) const;
 	virtual int CnvtStdToNative(SADataType_t eDataType) const;
 
 public:
-	IoraCursor(IoraConnection *pIora8Connection, SACommand *pCommand);
+	IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand);
 	virtual ~IoraCursor();
 
 	virtual bool IsOpened();
@@ -914,12 +1041,12 @@ public:
 	virtual void Destroy();
 	virtual void Reset();
 
-	virtual void Prepare(const SAString &sStmt, SACommandType_t eCmdType,
-		int nPlaceHolderCount, saPlaceHolder **ppPlaceHolders);
+	virtual void Prepare(const SAString& sStmt, SACommandType_t eCmdType,
+		int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders);
 	// binds parameters
-	void Bind(int nPlaceHolderCount, saPlaceHolder **ppPlaceHolders);
+	void Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders);
 	// executes statement
-	virtual void Execute(int nPlaceHolderCount, saPlaceHolder **ppPlaceHolders);
+	virtual void Execute(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -935,15 +1062,15 @@ public:
 
 	virtual long GetRowsAffected();
 
-	virtual void ReadLongOrLOB(ValueType_t eValueType, SAValueRead &vr,
-		void *pValue, size_t nFieldBufSize, saLongOrLobReader_t fnReader,
-		size_t nReaderWantedPieceSize, void *pAddlData);
+	virtual void ReadLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
+		void* pValue, size_t nFieldBufSize, saLongOrLobReader_t fnReader,
+		size_t nReaderWantedPieceSize, void* pAddlData);
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 
-	virtual void ConvertString(SAString &String, const void *pData,
+	virtual void ConvertString(SAString& String, const void* pData,
 		size_t nRealSize);
 };
 
@@ -954,7 +1081,7 @@ public:
 /*static */
 sb2 IoraCursor::stat_m_BLobReturningNullInd = OCI_IND_NULL;
 
-IoraCursor::IoraCursor(IoraConnection *pIora8Connection, SACommand *pCommand) :
+IoraCursor::IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand) :
 	ISACursor(pIora8Connection, pCommand)
 {
 	m_pDTY = NULL;
@@ -984,12 +1111,12 @@ IoraCursor::~IoraCursor()
 	{
 		DestroyLobsReturnBinding();
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 	}
 }
 
-void IoraCursor::Check(sword status, dvoid *hndlp, ub4 type, OCIStmt *pOCIStmt/* = NULL*/) const
+void IoraCursor::Check(sword status, dvoid* hndlp, ub4 type, OCIStmt* pOCIStmt/* = NULL*/) const
 {
 	DBAPI().Check(m_pCommand->CommandText(), status, hndlp, type, pOCIStmt);
 }
@@ -1015,7 +1142,7 @@ IoraConnection& IoraCursor::Connection() const
 }
 
 /*virtual */
-ISACursor *IoraConnection::NewCursor(SACommand *m_pCommand)
+ISACursor* IoraConnection::NewCursor(SACommand* m_pCommand)
 {
 	return new IoraCursor(this, m_pCommand);
 }
@@ -1033,10 +1160,10 @@ void IoraCursor::ReadStatementType(bool bSetResultSetCanBe)
 }
 
 /*virtual */
-size_t IoraCursor::InputBufferSize(const SAParam &Param) const
+size_t IoraCursor::InputBufferSize(const SAParam& Param) const
 {
 	if (Param.DataType() == SA_dtCursor)
-		return sizeof(OCIStmt *);
+		return sizeof(OCIStmt*);
 
 	switch (Param.DataType())
 	{
@@ -1047,18 +1174,18 @@ size_t IoraCursor::InputBufferSize(const SAParam &Param) const
 	case SA_dtInt64: // VARNUM can be used only with 64-bit integers
 	case SA_dtUInt64:
 	case SA_dtNumeric:
-		return sizeof(OraVARNUM_t);	
+		return sizeof(OraVARNUM_t);
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 		return sizeof(LongContext_t);
 	case SA_dtBLob:
 	case SA_dtCLob:
 		return sa_max(
-			sizeof(OCILobLocator *), // if binding using temporary Lob
+			sizeof(OCILobLocator*), // if binding using temporary Lob
 			sizeof(BlobReturningContext_t)); // if binding 'returning into' clause
 	case SA_dtDateTime:
 		if (Connection().m_bUseTimeStamp)
-			return sizeof(OCIDateTime *);
+			return sizeof(OCIDateTime*);
 		else
 			return sizeof(OraDATE_t); // Oracle internal date/time representation
 		break;
@@ -1071,7 +1198,7 @@ size_t IoraCursor::InputBufferSize(const SAParam &Param) const
 	default:
 		break;
 	}
-	
+
 	return ISACursor::InputBufferSize(Param);
 }
 
@@ -1087,12 +1214,12 @@ size_t IoraCursor::OutputBufferSize(SADataType_t eDataType,
 		return sizeof(OraVARNUM_t);
 	case SA_dtBLob:
 	case SA_dtCLob:
-		return sizeof(OCILobLocator *);
+		return sizeof(OCILobLocator*);
 	case SA_dtCursor:
-		return sizeof(OCIStmt *);
+		return sizeof(OCIStmt*);
 	case SA_dtDateTime:
 		if (Connection().m_bUseTimeStamp && nDataSize != sizeof(OraDATE_t))
-			return sizeof(OCIDateTime *);
+			return sizeof(OCIDateTime*);
 		else
 			return sizeof(OraDATE_t);
 		break;
@@ -1228,7 +1355,7 @@ void IoraCursor::DestroyLobsReturnBinding()
 	{
 		while (m_nBLobBindsRowCount)
 		{
-			OCILobLocator *&pLoc =
+			OCILobLocator*& pLoc =
 				m_pppBLobReturningLocs[m_nLobReturnBindsColCount - 1][m_nBLobBindsRowCount
 				- 1];
 			if (pLoc)
@@ -1284,7 +1411,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	// declare boolean parameters
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType())
 			sSQL += _TSA("bool") + Param.Name() + _TSA(" boolean;\n");
 	}
@@ -1296,7 +1423,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	SAString sExec;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType()
 			&& (SA_ParamInput == Param.ParamDirType()
 				|| SA_ParamInputOutput == Param.ParamDirType()))
@@ -1319,7 +1446,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 		if (Param.isDefault())
@@ -1338,7 +1465,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	// set boolean output parameters
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType()
 			&& (SA_ParamReturn == Param.ParamDirType()
 				|| SA_ParamOutput == Param.ParamDirType()
@@ -1362,7 +1489,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 // 2) if statement was executed and we rebind with
 //		different bind variable datatype (see ORA-01475 error)
 void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	// first check if we have to modify SQL statement and reparse
 	// due to Lobs operations and lack of temporary Lobs support
@@ -1376,7 +1503,7 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 		SAString sReturning;
 		SAString sInto;
 
-		saPlaceHolder **ppLobReturnPlaceHolders = NULL;
+		saPlaceHolder** ppLobReturnPlaceHolders = NULL;
 		int nLobReturnBindsColCount = 0;
 		size_t nPos = 0l;
 		for (int i = 0; i < nPlaceHolderCount; ++i)
@@ -1459,7 +1586,7 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 			{
 				InternalPrepare(sModifiedStmt);
 			}
-			catch (SAException &)
+			catch (SAException&)
 			{
 				if (ppLobReturnPlaceHolders)
 					::free(ppLobReturnPlaceHolders);
@@ -1472,10 +1599,10 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 			m_ppLobReturnPlaceHolders = ppLobReturnPlaceHolders;
 
 			m_pppBLobReturningLocs =
-				new OCILobLocator**[nLobReturnBindsColCount];
+				new OCILobLocator * *[nLobReturnBindsColCount];
 			memset(m_pppBLobReturningLocs, 0,
 				sizeof(OCILobLocator**) * nLobReturnBindsColCount);
-			m_ppLobReturningLens = new ub4*[nLobReturnBindsColCount];
+			m_ppLobReturningLens = new ub4 * [nLobReturnBindsColCount];
 			memset(m_ppLobReturningLens, 0,
 				sizeof(ub4*) * nLobReturnBindsColCount);
 			m_nLobReturnBindsColCount = nLobReturnBindsColCount;
@@ -1487,7 +1614,7 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 	{
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam &Param = m_pCommand->ParamByIndex(i);
+			SAParam& Param = m_pCommand->ParamByIndex(i);
 
 			SADataType_t eDataType = Param.DataType();
 			int dty = CnvtStdToNative(
@@ -1503,7 +1630,7 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 }
 
 /*virtual */
-void IoraCursor::InternalPrepare(const SAString &sStmt)
+void IoraCursor::InternalPrepare(const SAString& sStmt)
 {
 	// save because (extraction from Oracle docs):
 	// "The pointer to the text of the statement must be available
@@ -1549,7 +1676,7 @@ void IoraCursor::InternalPrepare(const SAString &sStmt)
 }
 
 /*virtual */
-void IoraCursor::Prepare(const SAString &/*sStmt*/,
+void IoraCursor::Prepare(const SAString&/*sStmt*/,
 	SACommandType_t/* eCmdType*/, int/* nPlaceHolderCount*/,
 	saPlaceHolder** /*ppPlaceHolders*/)
 {
@@ -1558,7 +1685,7 @@ void IoraCursor::Prepare(const SAString &/*sStmt*/,
 }
 
 // *ppLob should be allocated
-void IoraCursor::CreateTemporaryLob(OCILobLocator **ppLob, SAParam &Param)
+void IoraCursor::CreateTemporaryLob(OCILobLocator** ppLob, SAParam& Param)
 {
 	if (!DBAPI().OCILobCreateTemporary)
 	{
@@ -1592,21 +1719,21 @@ void IoraCursor::CreateTemporaryLob(OCILobLocator **ppLob, SAParam &Param)
 
 	Check(
 		DBAPI().OCILobCreateTemporary(
-		Connection().m_handles.m_pOCISvcCtx,
+			Connection().m_handles.m_pOCISvcCtx,
 			m_handles.m_pOCIError, *ppLob, OCI_DEFAULT, csfrm, lobtype,
 			OCI_ATTR_NOCACHE, OCI_DURATION_SESSION),
 		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 	sa_realloc((void**)&m_ppTempLobs,
-		(m_cTempLobs + 1) * sizeof(OCILobLocator *));
+		(m_cTempLobs + 1) * sizeof(OCILobLocator*));
 	m_ppTempLobs[m_cTempLobs] = *ppLob;
 	++m_cTempLobs;
 
 	BindLob(*ppLob, Param);
 }
 
-void IoraCursor::SetCharSetOptions(const SAString &sOCI_ATTR_CHARSET_FORM,
-	const SAString &sOCI_ATTR_CHARSET_ID, dvoid *trgthndlp, ub4 trghndltyp)
+void IoraCursor::SetCharSetOptions(const SAString& sOCI_ATTR_CHARSET_FORM,
+	const SAString& sOCI_ATTR_CHARSET_ID, dvoid* trgthndlp, ub4 trghndltyp)
 {
 	if (!sOCI_ATTR_CHARSET_FORM.IsEmpty())
 	{
@@ -1614,7 +1741,7 @@ void IoraCursor::SetCharSetOptions(const SAString &sOCI_ATTR_CHARSET_FORM,
 		{
 			ub1 form = SQLCS_IMPLICIT;
 			Check(
-				DBAPI().OCIAttrSet(trgthndlp, trghndltyp, (dvoid *)&form,
+				DBAPI().OCIAttrSet(trgthndlp, trghndltyp, (dvoid*)&form,
 				(ub4)0, (ub4)OCI_ATTR_CHARSET_FORM,
 					m_handles.m_pOCIError), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
@@ -1624,7 +1751,7 @@ void IoraCursor::SetCharSetOptions(const SAString &sOCI_ATTR_CHARSET_FORM,
 		{
 			ub1 form = SQLCS_NCHAR;
 			Check(
-				DBAPI().OCIAttrSet(trgthndlp, trghndltyp, (dvoid *)&form,
+				DBAPI().OCIAttrSet(trgthndlp, trghndltyp, (dvoid*)&form,
 				(ub4)0, (ub4)OCI_ATTR_CHARSET_FORM,
 					m_handles.m_pOCIError), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
@@ -1636,7 +1763,7 @@ void IoraCursor::SetCharSetOptions(const SAString &sOCI_ATTR_CHARSET_FORM,
 		ub2 id = DBAPI().GetCharsetId(sOCI_ATTR_CHARSET_ID);
 
 		Check(
-			DBAPI().OCIAttrSet(trgthndlp, trghndltyp, (dvoid *)&id,
+			DBAPI().OCIAttrSet(trgthndlp, trghndltyp, (dvoid*)&id,
 			(ub4)0, (ub4)OCI_ATTR_CHARSET_ID,
 				m_handles.m_pOCIError), m_handles.m_pOCIError,
 			OCI_HTYPE_ERROR);
@@ -1651,18 +1778,18 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 
 	// we should bind all params, not place holders in Oracle
 	AllocBindBuffer(sizeof(sb2), sizeof(ub2));
-	void *pBuf = m_pParamBuffer;
+	void* pBuf = m_pParamBuffer;
 
 	ub4 nLobReturnBindsColCount = 0;
 
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 
-		void *pInd;
-		void *pSize;
+		void* pInd;
+		void* pSize;
 		size_t nDataBufSize;
-		void *pValue;
+		void* pValue;
 		IncParamBuffer(pBuf, pInd, pSize, nDataBufSize, pValue);
 
 		if (Param.isDefault())
@@ -1678,10 +1805,10 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 
 		m_pDTY[i] = (int)dty;
 
-		sb2 *indp = (sb2 *)pInd; // bind null indicator
-		dvoid *valuep = pValue;
+		sb2* indp = (sb2*)pInd; // bind null indicator
+		dvoid* valuep = pValue;
 		sb4 value_sz = (sb4)nDataBufSize; // allocated
-		ub2 *alenp = (ub2 *)pSize;
+		ub2* alenp = (ub2*)pSize;
 
 		// this will be adjusted if Param is input
 		*alenp = (ub2)nDataBufSize;
@@ -1691,7 +1818,7 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 		{
 			*indp = OCI_IND_NOTNULL; // field is not null
 
-			assert(nDataBufSize == sizeof(OCIStmt *));
+			assert(nDataBufSize == sizeof(OCIStmt*));
 			Param.setAsCursor()->setConnection(m_pCommand->Connection());
 			*((OCIStmt**)valuep) =
 				((oraCommandHandles*)Param.asCursor()->NativeHandles())->m_pOCIStmt;
@@ -1797,7 +1924,7 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 					case SA_dtBLob:
 					case SA_dtCLob:
 						assert(
-							*alenp == sizeof(OCILobLocator *) || *alenp == sizeof(BlobReturningContext_t));
+							*alenp == sizeof(OCILobLocator*) || *alenp == sizeof(BlobReturningContext_t));
 						break;
 					case SA_dtCursor:
 						assert(false);
@@ -1843,7 +1970,7 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 						dty, indp, NULL, NULL, 0, NULL, OCI_DATA_AT_EXEC),
 					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-			LongContext_t *pLongContext = (LongContext_t *)pValue;
+			LongContext_t* pLongContext = (LongContext_t*)pValue;
 			pLongContext->pReader = &Param;
 			pLongContext->pWriter = &Param;
 			pLongContext->pInd = indp;
@@ -1881,11 +2008,11 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 							m_handles.m_pOCIError,
 							(CONST text*) Param.Name().GetMultiByteChars(),
 							(sb4)Param.Name().GetLength(), NULL,
-							(sb4) sizeof(OCILobLocator*), dty, NULL, NULL,
+							(sb4)sizeof(OCILobLocator*), dty, NULL, NULL,
 							NULL, 0, NULL, OCI_DATA_AT_EXEC),
 						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-				BlobReturningContext_t *pCtx = (BlobReturningContext_t *)valuep;
+				BlobReturningContext_t* pCtx = (BlobReturningContext_t*)valuep;
 				pCtx->pParam = &Param;
 				pCtx->pOCIError = m_handles.m_pOCIError;
 				pCtx->pAPI = &DBAPI();
@@ -1906,12 +2033,12 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 				Check(
 					DBAPI().OCIDescriptorAlloc(
 						getOCIEnv(),
-						(dvoid **)valuep, OCI_DTYPE_LOB, 0, NULL),
+						(dvoid**)valuep, OCI_DTYPE_LOB, 0, NULL),
 					getOCIEnv(),
 					OCI_HTYPE_ENV);
 
 				if (!Param.isNull())
-					CreateTemporaryLob((OCILobLocator **)valuep, Param);
+					CreateTemporaryLob((OCILobLocator**)valuep, Param);
 
 #ifdef SA_UNICODE
 				if (DBAPI().UseUCS2())
@@ -2005,7 +2132,7 @@ void IoraCursor::AllocDateTimeParam(OCIDateTime** ppParam)
 		OCI_HTYPE_ENV);
 
 	sa_realloc((void**)&m_ppDateTimeParams,
-		(m_cDateTimeParams + 1) * sizeof(OCIDateTime *));
+		(m_cDateTimeParams + 1) * sizeof(OCIDateTime*));
 	m_ppDateTimeParams[m_cDateTimeParams] = *ppParam;
 	++m_cDateTimeParams;
 }
@@ -2021,9 +2148,9 @@ void IoraCursor::UnExecute()
 		m_pCommand->m_bSelectBuffersSet
 		&& nField <= m_pCommand->FieldCount(); ++nField)
 	{
-		SAField &Field = m_pCommand->Field(nField);
+		SAField& Field = m_pCommand->Field(nField);
 		size_t nDataBufSize;
-		void *pValue;
+		void* pValue;
 
 		GetFieldBuffer(nField, pValue, nDataBufSize);
 
@@ -2083,7 +2210,7 @@ void IoraCursor::UnExecute()
 }
 
 /*virtual */
-void IoraCursor::Execute(int nPlaceHolderCount, saPlaceHolder **ppPlaceHolders)
+void IoraCursor::Execute(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 {
 	if (m_pCommand->ParamCount() > 0)
 		Bind(nPlaceHolderCount, ppPlaceHolders);
@@ -2169,14 +2296,14 @@ void IoraCursor::Execute(int nPlaceHolderCount, saPlaceHolder **ppPlaceHolders)
 
 		ConvertOutputParams(); // if any
 	}
-	catch (SAException &) // clean-up
+	catch (SAException&) // clean-up
 	{
 		try
 		{
 			FreeTemporaryLobsIfAny();
 			FreeDateTimeParamsIfAny();
 		}
-		catch (SAException &)
+		catch (SAException&)
 		{
 		}
 		throw;
@@ -2188,17 +2315,17 @@ void IoraCursor::Cancel()
 {
 	Check(
 		DBAPI().OCIBreak(
-		Connection().m_handles.m_pOCISvcCtx,
+			Connection().m_handles.m_pOCISvcCtx,
 			m_handles.m_pOCIError), m_handles.m_pOCIError,
 		OCI_HTYPE_ERROR);
 }
 
 // returns total size written
-ub4 IoraCursor::BindLob(OCILobLocator *pLob, SAParam &Param)
+ub4 IoraCursor::BindLob(OCILobLocator* pLob, SAParam& Param)
 {
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 
 	ub4 offset = 1;
 	ub1 csfrm = SQLCS_IMPLICIT;
@@ -2207,7 +2334,7 @@ ub4 IoraCursor::BindLob(OCILobLocator *pLob, SAParam &Param)
 			_TSA("SQLCS_NCHAR")))
 		csfrm = SQLCS_NCHAR;
 	SADummyConverter DummyConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 	size_t nCnvtSize, nCnvtPieceSize = 0l;
 	SAPieceType_t eCnvtPieceType;
 #ifdef SA_UNICODE
@@ -2237,7 +2364,7 @@ ub4 IoraCursor::BindLob(OCILobLocator *pLob, SAParam &Param)
 				nCnvtSize);
 			Check(
 				DBAPI().OCILobWrite(
-				Connection().m_handles.m_pOCISvcCtx,
+					Connection().m_handles.m_pOCISvcCtx,
 					m_handles.m_pOCIError, pLob, &amt, offset, pBuf,
 					(ub4)nCnvtSize, OCI_ONE_PIECE, NULL, NULL, (ub2)(
 #ifdef SA_UNICODE
@@ -2259,7 +2386,7 @@ void IoraCursor::BindReturningLobs()
 {
 	for (unsigned int nCol = 0; nCol < m_nLobReturnBindsColCount; ++nCol)
 	{
-		SAParam &Param = *m_ppLobReturnPlaceHolders[nCol]->getParam();
+		SAParam& Param = *m_ppLobReturnPlaceHolders[nCol]->getParam();
 
 		ub4 nLobSize = 0;
 
@@ -2271,7 +2398,7 @@ void IoraCursor::BindReturningLobs()
 			{
 				Check(
 					DBAPI().OCILobCopy(
-					Connection().m_handles.m_pOCISvcCtx,
+						Connection().m_handles.m_pOCISvcCtx,
 						m_handles.m_pOCIError,
 						m_pppBLobReturningLocs[nCol][nRow],
 						m_pppBLobReturningLocs[nCol][0], nLobSize, 1,
@@ -2282,13 +2409,13 @@ void IoraCursor::BindReturningLobs()
 }
 
 /*static */
-sb4 IoraCursor::LongInBind(dvoid *ictxp, OCIBind * /*bindp*/, ub4/* iter*/,
-	ub4/* index*/, dvoid **bufpp, ub4 *alenp, ub1 *piecep, dvoid **indpp)
+sb4 IoraCursor::LongInBind(dvoid* ictxp, OCIBind* /*bindp*/, ub4/* iter*/,
+	ub4/* index*/, dvoid** bufpp, ub4* alenp, ub1* piecep, dvoid** indpp)
 {
-	LongContext_t *pLongContext = (LongContext_t*)ictxp;
+	LongContext_t* pLongContext = (LongContext_t*)ictxp;
 
 	SADummyConverter DummyConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 	SAPieceType_t eCnvtPieceType;
 #if defined(SA_UNICODE) && ! defined(SQLAPI_WINDOWS)
 	SAUnicodeUTF16Converter UnicodeUtf2Converter;
@@ -2337,17 +2464,17 @@ sb4 IoraCursor::LongInBind(dvoid *ictxp, OCIBind * /*bindp*/, ub4/* iter*/,
 }
 
 /*static */
-sb4 IoraCursor::LongOutBind(dvoid *octxp, OCIBind * /*bindp*/, ub4/* iter*/,
-	ub4/* index*/, dvoid **bufpp, ub4 **alenpp, ub1 *piecep, dvoid **indpp,
-	ub2 ** /*rcodep*/)
+sb4 IoraCursor::LongOutBind(dvoid* octxp, OCIBind* /*bindp*/, ub4/* iter*/,
+	ub4/* index*/, dvoid** bufpp, ub4** alenpp, ub1* piecep, dvoid** indpp,
+	ub2** /*rcodep*/)
 {
 	return LongDefineOrOutBind(octxp, bufpp, alenpp, piecep, indpp);
 }
 
 /*static */
-sb4 IoraCursor::LobReturningInBind(dvoid * /*ictxp*/, OCIBind * /*bindp*/,
-	ub4/* iter*/, ub4/* index*/, dvoid **bufpp, ub4 *alenp, ub1 *piecep,
-	dvoid **indpp)
+sb4 IoraCursor::LobReturningInBind(dvoid* /*ictxp*/, OCIBind* /*bindp*/,
+	ub4/* iter*/, ub4/* index*/, dvoid** bufpp, ub4* alenp, ub1* piecep,
+	dvoid** indpp)
 {
 	*bufpp = NULL;
 	*alenp = 0;
@@ -2358,11 +2485,11 @@ sb4 IoraCursor::LobReturningInBind(dvoid * /*ictxp*/, OCIBind * /*bindp*/,
 }
 
 /*static */
-sb4 IoraCursor::LobReturningOutBind(dvoid *octxp, OCIBind *bindp, ub4/* iter*/,
-	ub4 index, dvoid **bufpp, ub4 **alenp, ub1 *piecep, dvoid ** /*indpp*/,
-	ub2 ** /*rcodep*/)
+sb4 IoraCursor::LobReturningOutBind(dvoid* octxp, OCIBind* bindp, ub4/* iter*/,
+	ub4 index, dvoid** bufpp, ub4** alenp, ub1* piecep, dvoid** /*indpp*/,
+	ub2** /*rcodep*/)
 {
-	BlobReturningContext_t *pCtx = (BlobReturningContext_t *)octxp;
+	BlobReturningContext_t* pCtx = (BlobReturningContext_t*)octxp;
 	oraAPI* pAPI = pCtx->pAPI;
 
 	if (index == 0 && pCtx->nLobLocatorCol == 0)
@@ -2378,7 +2505,7 @@ sb4 IoraCursor::LobReturningOutBind(dvoid *octxp, OCIBind *bindp, ub4/* iter*/,
 		{
 			assert(pCtx->pppOCILobLocators[nCol] == NULL);
 			pCtx->pppOCILobLocators[nCol] =
-				new OCILobLocator*[*pCtx->pnBLobBindsRowCount];
+				new OCILobLocator * [*pCtx->pnBLobBindsRowCount];
 			memset(pCtx->pppOCILobLocators[nCol], 0,
 				sizeof(OCILobLocator*) * *pCtx->pnBLobBindsRowCount);
 			assert(pCtx->ppLobLocatorsLens[nCol] == NULL);
@@ -2393,7 +2520,7 @@ sb4 IoraCursor::LobReturningOutBind(dvoid *octxp, OCIBind *bindp, ub4/* iter*/,
 						OCI_DTYPE_LOB, 0, NULL), pAPI->m_pOCIEnv,
 					OCI_HTYPE_ENV);
 				pCtx->ppLobLocatorsLens[nCol][nRow] =
-					(ub4) sizeof(OCILobLocator*);
+					(ub4)sizeof(OCILobLocator*);
 			}
 		}
 	}
@@ -2431,7 +2558,7 @@ bool IoraCursor::ResultSetExists()
 		{
 			if (NULL == m_handles.m_pOCIStmtImplRes)
 			{
-				OCIStmt	* pStmt = NULL;
+				OCIStmt* pStmt = NULL;
 				ub4 rtype = 0;
 				sword rc = DBAPI().OCIStmtGetNextResult(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (void**)&pStmt, &rtype, OCI_DEFAULT);
 				switch (rc)
@@ -2656,9 +2783,9 @@ void IoraCursor::DescribeFields(DescribeFields_cb_t fn)
 		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 #ifdef SA_UNICODE
-	utext *sColNameWide = NULL;
+	utext* sColNameWide = NULL;
 #endif
-	char *sColName = NULL;
+	char* sColName = NULL;
 	ub4 nColNameLen;
 	ub2 dbsize;
 	ub2 dbtype;
@@ -2668,7 +2795,7 @@ void IoraCursor::DescribeFields(DescribeFields_cb_t fn)
 
 	for (ub4 iField = 1; iField <= cFields; ++iField)
 	{
-		OCIParam *pOCIParam = NULL;
+		OCIParam* pOCIParam = NULL;
 		Check(
 			DBAPI().OCIParamGet(m_handles.getStmtForFetch(), OCI_HTYPE_STMT,
 				m_handles.m_pOCIError, (dvoid**)&pOCIParam, iField),
@@ -2771,7 +2898,7 @@ long IoraCursor::GetRowsAffected()
 	return rows;
 }
 
-SAField *IoraCursor::WhichFieldIsPiecewise() const
+SAField* IoraCursor::WhichFieldIsPiecewise() const
 {
 	// because of a serious bug in 8i
 	// with piecewise reading of LONG
@@ -2804,14 +2931,14 @@ SAField *IoraCursor::WhichFieldIsPiecewise() const
 /*virtual */
 void IoraCursor::SetFieldBuffer(
 	int nCol, // 1-based
-	void *pInd, size_t nIndSize, void *pSize, size_t/* nSizeSize*/,
-	void *pValue, size_t nValueSize)
+	void* pInd, size_t nIndSize, void* pSize, size_t/* nSizeSize*/,
+	void* pValue, size_t nValueSize)
 {
 	assert(nIndSize == sizeof(sb2));
 	if (nIndSize != sizeof(sb2))
 		return;
 
-	SAField &Field = m_pCommand->Field(nCol);
+	SAField& Field = m_pCommand->Field(nCol);
 
 	ub4 i;
 	ub2 dty;
@@ -2867,7 +2994,7 @@ void IoraCursor::SetFieldBuffer(
 						dtype, 0, NULL),
 					getOCIEnv(),
 					OCI_HTYPE_ENV);
-				*((ub2*)pSize + i) = (ub2) sizeof(OCIDateTime*);
+				*((ub2*)pSize + i) = (ub2)sizeof(OCIDateTime*);
 			}
 		}
 		else
@@ -2951,7 +3078,7 @@ void IoraCursor::SetFieldBuffer(
 		// unknown type
 	}
 
-	OCIDefine *pOCIDefine = NULL;
+	OCIDefine* pOCIDefine = NULL;
 	if (bLong)
 	{
 		Check(
@@ -2960,7 +3087,7 @@ void IoraCursor::SetFieldBuffer(
 				(ub2*)pSize, NULL, OCI_DYNAMIC_FETCH),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-		LongContext_t *pLongContext = (LongContext_t *)pValue;
+		LongContext_t* pLongContext = (LongContext_t*)pValue;
 		pLongContext->pReader = &Field;
 		pLongContext->pWriter = 0;
 		pLongContext->pInd = (sb2*)pInd;
@@ -3036,17 +3163,17 @@ void IoraCursor::CheckPiecewiseNull()
 	// so this function will never be called
 	assert(false);
 
-	SAField *pField = WhichFieldIsPiecewise();
+	SAField* pField = WhichFieldIsPiecewise();
 	assert(pField);
-	void *pValue;
+	void* pValue;
 	size_t nFieldBufSize;
 	GetFieldBuffer(pField->Pos(), pValue, nFieldBufSize);
 	assert(nFieldBufSize == sizeof(LongContext_t));
-	LongContext_t *pLongContext = (LongContext_t *)pValue;
+	LongContext_t* pLongContext = (LongContext_t*)pValue;
 
 	// to check if piecewise fetched column is null (or not)
 	// we have to read at least one byte from piecewise stream
-	OCIDefine *pOCIDefine;
+	OCIDefine* pOCIDefine;
 	ub4 type;
 	ub1 in_out;
 	ub4 iter, idx;
@@ -3058,7 +3185,7 @@ void IoraCursor::CheckPiecewiseNull()
 			m_handles.m_pOCIError, (dvoid**)&pOCIDefine, &type,
 			&in_out, &iter, &idx, &piece), m_handles.m_pOCIError,
 		OCI_HTYPE_ERROR);
-	pLongContext->Len = (ub4) sizeof(m_PiecewiseNullCheckPreFetch);
+	pLongContext->Len = (ub4)sizeof(m_PiecewiseNullCheckPreFetch);
 	Check(
 		DBAPI().OCIStmtSetPieceInfo(pOCIDefine, type,
 			m_handles.m_pOCIError, &m_PiecewiseNullCheckPreFetch[0],
@@ -3086,7 +3213,7 @@ void IoraCursor::CheckPiecewiseNull()
 }
 
 /*virtual */
-void IoraCursor::ConvertString(SAString &String, const void *pData,
+void IoraCursor::ConvertString(SAString& String, const void* pData,
 	size_t nRealSize)
 {
 #ifdef SA_UNICODE
@@ -3317,7 +3444,7 @@ bool IoraCursor::FetchNextArray()
 
 void IoraCursor::DiscardPiecewiseFetch()
 {
-	OCIDefine *pOCIDefine;
+	OCIDefine* pOCIDefine;
 	ub4 type;
 	ub1 in_out;
 	ub4 iter, idx;
@@ -3347,12 +3474,12 @@ void IoraCursor::DiscardPiecewiseFetch()
 	m_bPiecewiseFetchPending = false;
 }
 
-void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead &vr,
-	LongContext_t *pLongContext, saLongOrLobReader_t fnReader,
-	size_t nReaderWantedPieceSize, void *pAddlData)
+void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead& vr,
+	LongContext_t* pLongContext, saLongOrLobReader_t fnReader,
+	size_t nReaderWantedPieceSize, void* pAddlData)
 {
 	SADummyConverter DummyConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 #if defined(SA_UNICODE) && ! defined(SQLAPI_WINDOWS)
 	SAUTF16UnicodeConverter Utf2UnicodeConverter;
 	if (DBAPI().UseUCS2() && (eValueType == ISA_FieldValue ?
@@ -3406,7 +3533,7 @@ void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead &vr,
 			sword rc;
 			do
 			{
-				OCIDefine *pOCIDefine;
+				OCIDefine* pOCIDefine;
 				ub4 type;
 				ub1 in_out;
 				ub4 iter, idx;
@@ -3474,7 +3601,7 @@ void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead &vr,
 		// Convert the data when it's necessary
 		SAString sLong = *pLongContext->pReader->m_pString;
 		size_t nLongSize = sLong.GetBinaryLength();
-		const char *data = (const char *)sLong.GetBinaryBuffer(nLongSize);
+		const char* data = (const char*)sLong.GetBinaryBuffer(nLongSize);
 
 		unsigned char* pBuf;
 		size_t nPortionSize = vr.PrepareReader(0, SB4MAXVAL, pBuf, fnReader,
@@ -3516,9 +3643,9 @@ void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead &vr,
 	}
 }
 
-void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead &vr,
+void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead& vr,
 	OCILobLocator* pOCILobLocator, saLongOrLobReader_t fnReader,
-	size_t nReaderWantedPieceSize, void *pAddlData)
+	size_t nReaderWantedPieceSize, void* pAddlData)
 {
 	bool bFileLobOpen = false;
 	if (eValueType == ISA_FieldValue)
@@ -3527,7 +3654,7 @@ void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead &vr,
 		{
 			Check(
 				DBAPI().OCILobFileOpen(
-				Connection().m_handles.m_pOCISvcCtx,
+					Connection().m_handles.m_pOCISvcCtx,
 					m_handles.m_pOCIError, pOCILobLocator,
 					OCI_FILE_READONLY), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
@@ -3544,7 +3671,7 @@ void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead &vr,
 		nExpectedLobSize = len;
 
 	SADummyConverter DummyConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 	bool clob = (eValueType == ISA_FieldValue ?
 		((SAField&)vr).FieldNativeType() : ((SAParam&)vr).ParamNativeType()) == SQLT_CLOB;
 #ifdef SA_UNICODE
@@ -3594,7 +3721,7 @@ void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead &vr,
 				nPortionSize);
 			status =
 				DBAPI().OCILobRead(
-				Connection().m_handles.m_pOCISvcCtx,
+					Connection().m_handles.m_pOCISvcCtx,
 					m_handles.m_pOCIError, pOCILobLocator, &amt,
 					offset + 1, pBuf, (ub4)nPortionSize, NULL, NULL,
 					(ub2)(
@@ -3659,12 +3786,12 @@ void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead &vr,
 				break;
 		} while ((ub4)offset < (nBlobSize + amt) && ePieceType == SA_NextPiece);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		// try to clean up
 		if (bFileLobOpen)
 			DBAPI().OCILobFileClose(
-			Connection().m_handles.m_pOCISvcCtx,
+				Connection().m_handles.m_pOCISvcCtx,
 				m_handles.m_pOCIError, pOCILobLocator);
 		throw;
 	}
@@ -3672,14 +3799,14 @@ void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead &vr,
 	if (bFileLobOpen)
 		Check(
 			DBAPI().OCILobFileClose(
-			Connection().m_handles.m_pOCISvcCtx,
+				Connection().m_handles.m_pOCISvcCtx,
 				m_handles.m_pOCIError, pOCILobLocator),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 }
 
-void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead &vr,
+void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead& vr,
 	OCILobLocator* pOCILobLocator, saLongOrLobReader_t fnReader,
-	size_t nReaderWantedPieceSize, void *pAddlData)
+	size_t nReaderWantedPieceSize, void* pAddlData)
 {
 	bool bFileLobOpen = false;
 
@@ -3689,7 +3816,7 @@ void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead &vr,
 		{
 			Check(
 				DBAPI().OCILobFileOpen(
-				Connection().m_handles.m_pOCISvcCtx,
+					Connection().m_handles.m_pOCISvcCtx,
 					m_handles.m_pOCIError, pOCILobLocator,
 					OCI_FILE_READONLY), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
@@ -3706,7 +3833,7 @@ void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead &vr,
 		nExpectedLobSize = size_t(len);
 
 	SADummyConverter DummyConverter;
-	ISADataConverter *pIConverter = &DummyConverter;
+	ISADataConverter* pIConverter = &DummyConverter;
 	bool clob = (eValueType == ISA_FieldValue ?
 		((SAField&)vr).FieldNativeType() : ((SAParam&)vr).ParamNativeType()) == SQLT_CLOB;
 #ifdef SA_UNICODE
@@ -3754,7 +3881,7 @@ void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead &vr,
 		{
 			status =
 				DBAPI().OCILobRead2(
-				Connection().m_handles.m_pOCISvcCtx,
+					Connection().m_handles.m_pOCISvcCtx,
 					m_handles.m_pOCIError, pOCILobLocator, &amt, NULL,
 					offset, pBuf, nPortionSize, piece, NULL, NULL,
 					(ub2)(
@@ -3792,12 +3919,12 @@ void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead &vr,
 				piece = OCI_NEXT_PIECE;
 		} while (OCI_NEED_DATA == status);
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 		// try to clean up
 		if (bFileLobOpen)
 			DBAPI().OCILobFileClose(
-			Connection().m_handles.m_pOCISvcCtx,
+				Connection().m_handles.m_pOCISvcCtx,
 				m_handles.m_pOCIError, pOCILobLocator);
 		throw;
 	}
@@ -3805,7 +3932,7 @@ void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead &vr,
 	if (bFileLobOpen)
 		Check(
 			DBAPI().OCILobFileClose(
-			Connection().m_handles.m_pOCISvcCtx,
+				Connection().m_handles.m_pOCISvcCtx,
 				m_handles.m_pOCIError, pOCILobLocator),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
@@ -3826,15 +3953,15 @@ void IoraCursor::FreeLobIfTemporary(OCILobLocator* pOCILobLocator)
 	if (is_temporary)
 		Check(
 			DBAPI().OCILobFreeTemporary(
-			Connection().m_handles.m_pOCISvcCtx,
+				Connection().m_handles.m_pOCISvcCtx,
 				m_handles.m_pOCIError, pOCILobLocator),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 }
 
 /*virtual */
-void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead &vr,
-	void *pValue, size_t nBufSize, saLongOrLobReader_t fnReader,
-	size_t nReaderWantedPieceSize, void *pAddlData)
+void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
+	void* pValue, size_t nBufSize, saLongOrLobReader_t fnReader,
+	size_t nReaderWantedPieceSize, void* pAddlData)
 {
 	ub4 LocatorPosInArray = 0;
 
@@ -3857,7 +3984,7 @@ void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead &vr,
 		assert(nBufSize == sizeof(LongContext_t));
 		if (nBufSize != sizeof(LongContext_t))
 			return;
-		ReadLong(eValueType, vr, (LongContext_t *)pValue, fnReader,
+		ReadLong(eValueType, vr, (LongContext_t*)pValue, fnReader,
 			nReaderWantedPieceSize, pAddlData);
 		break;
 	case SA_dtBLob:
@@ -3883,18 +4010,18 @@ void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead &vr,
 }
 
 /*static */
-sb4 IoraCursor::LongDefine(dvoid *octxp, OCIDefine * /*defnp*/, ub4/* iter*/,
-	dvoid **bufpp, ub4 **alenpp, ub1 *piecep, dvoid **indpp,
-	ub2 ** /*rcodep*/)
+sb4 IoraCursor::LongDefine(dvoid* octxp, OCIDefine* /*defnp*/, ub4/* iter*/,
+	dvoid** bufpp, ub4** alenpp, ub1* piecep, dvoid** indpp,
+	ub2** /*rcodep*/)
 {
 	return LongDefineOrOutBind(octxp, bufpp, alenpp, piecep, indpp);
 }
 
 /*static */
-sb4 IoraCursor::LongDefineOrOutBind(dvoid *octxp, dvoid **bufpp, ub4 **alenpp,
-	ub1 *piecep, dvoid **indpp)
+sb4 IoraCursor::LongDefineOrOutBind(dvoid* octxp, dvoid** bufpp, ub4** alenpp,
+	ub1* piecep, dvoid** indpp)
 {
-	LongContext_t *pLongContext = (LongContext_t*)octxp;
+	LongContext_t* pLongContext = (LongContext_t*)octxp;
 
 	if (*piecep == OCI_ONE_PIECE || *piecep == OCI_FIRST_PIECE)
 	{
@@ -3938,7 +4065,7 @@ void IoraCursor::DescribeParamSP()
 
 	SAString sName = m_pCommand->CommandText();
 
-	OCIDescribe *pDescr = NULL;
+	OCIDescribe* pDescr = NULL;
 	Check(
 		DBAPI().OCIHandleAlloc(
 			getOCIEnv(),
@@ -3950,13 +4077,13 @@ void IoraCursor::DescribeParamSP()
 	{
 		sword status;
 		ub4 nDescNameLen;
-		dvoid *szDescName;
-		OCIParam *parmh = NULL;
+		dvoid* szDescName;
+		OCIParam* parmh = NULL;
 
 		// try to search public synonyms
 		long one = 1;
 		status = DBAPI().OCIAttrSet(pDescr, OCI_HTYPE_DESCRIBE,
-			(dvoid *)&one, (ub4)4, OCI_ATTR_DESC_PUBLIC,
+			(dvoid*)&one, (ub4)4, OCI_ATTR_DESC_PUBLIC,
 			m_handles.m_pOCIError);
 		Check(status, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
@@ -4002,7 +4129,7 @@ void IoraCursor::DescribeParamSP()
 
 			status =
 				DBAPI().OCIDescribeAny(
-				Connection().m_handles.m_pOCISvcCtx,
+					Connection().m_handles.m_pOCISvcCtx,
 					m_handles.m_pOCIError, szDescName, nDescNameLen,
 					OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PKG, pDescr);
 
@@ -4011,7 +4138,7 @@ void IoraCursor::DescribeParamSP()
 				Check(status, m_handles.m_pOCIError,
 					OCI_HTYPE_ERROR);
 			}
-			catch (SAException &x)
+			catch (SAException & x)
 			{
 				if (x.ErrNativeCode() != 4043) // object "string" does not exist
 					throw;
@@ -4024,7 +4151,7 @@ void IoraCursor::DescribeParamSP()
 					// if not package then may be synonym
 					Check(
 						DBAPI().OCIDescribeAny(
-						Connection().m_handles.m_pOCISvcCtx,
+							Connection().m_handles.m_pOCISvcCtx,
 							m_handles.m_pOCIError, szDescName,
 							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
 							OCI_PTYPE_SYN, pDescr),
@@ -4056,7 +4183,7 @@ void IoraCursor::DescribeParamSP()
 					sMethod = sName2;
 					eNameType = NamePkg;
 				}
-				catch (SAException &x)
+				catch (SAException & x)
 				{
 					if (x.ErrNativeCode() != 4043) // object "string" does not exist
 						throw;
@@ -4092,7 +4219,7 @@ void IoraCursor::DescribeParamSP()
 
 				status =
 					DBAPI().OCIDescribeAny(
-					Connection().m_handles.m_pOCISvcCtx,
+						Connection().m_handles.m_pOCISvcCtx,
 						m_handles.m_pOCIError, szDescName, nDescNameLen,
 						OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PKG,
 						pDescr);
@@ -4103,7 +4230,7 @@ void IoraCursor::DescribeParamSP()
 						OCI_HTYPE_ERROR);
 					eNameType = NamePkgDescribed;
 				}
-				catch (SAException &x)
+				catch (SAException & x)
 				{
 					if (x.ErrNativeCode() != 4043) // object "string" does not exist
 						throw;
@@ -4114,7 +4241,7 @@ void IoraCursor::DescribeParamSP()
 					// if not package then may be synonym
 					Check(
 						DBAPI().OCIDescribeAny(
-						Connection().m_handles.m_pOCISvcCtx,
+							Connection().m_handles.m_pOCISvcCtx,
 							m_handles.m_pOCIError, szDescName,
 							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
 							OCI_PTYPE_SYN, pDescr),
@@ -4149,7 +4276,7 @@ void IoraCursor::DescribeParamSP()
 			} while (eNameType == NameUnknown);
 		}
 
-		OCIParam *sublisth = NULL;
+		OCIParam* sublisth = NULL;
 		ub4 nSubs = 0, nSub;
 		ub2 nOverload;
 
@@ -4191,7 +4318,7 @@ void IoraCursor::DescribeParamSP()
 #ifdef SA_UNICODE
 				if (DBAPI().UseUCS2())
 				{
-					utext *szNameWide = NULL;
+					utext* szNameWide = NULL;
 					Check(DBAPI().OCIAttrGet(
 						parmh, OCI_DTYPE_PARAM, &szNameWide, &nLen, OCI_ATTR_NAME,
 						m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
@@ -4200,7 +4327,7 @@ void IoraCursor::DescribeParamSP()
 				else
 #endif
 				{
-					char *szName = NULL;
+					char* szName = NULL;
 					Check(
 						DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
 							&szName, &nLen, OCI_ATTR_NAME,
@@ -4249,7 +4376,7 @@ void IoraCursor::DescribeParamSP()
 
 				Check(
 					DBAPI().OCIDescribeAny(
-					Connection().m_handles.m_pOCISvcCtx,
+						Connection().m_handles.m_pOCISvcCtx,
 						m_handles.m_pOCIError, szDescName, nDescNameLen,
 						OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PROC,
 						pDescr), m_handles.m_pOCIError,
@@ -4273,7 +4400,7 @@ void IoraCursor::DescribeParamSP()
 
 				status =
 					DBAPI().OCIDescribeAny(
-					Connection().m_handles.m_pOCISvcCtx,
+						Connection().m_handles.m_pOCISvcCtx,
 						m_handles.m_pOCIError, szDescName, nDescNameLen,
 						OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PROC,
 						pDescr);
@@ -4284,7 +4411,7 @@ void IoraCursor::DescribeParamSP()
 						OCI_HTYPE_ERROR);
 					eNameType = NameProc;
 				}
-				catch (SAException &x)
+				catch (SAException & x)
 				{
 					if (x.ErrNativeCode() != 4043) // object "string" does not exist
 						throw;
@@ -4295,7 +4422,7 @@ void IoraCursor::DescribeParamSP()
 					// if not procedure then may be function
 					status =
 						DBAPI().OCIDescribeAny(
-						Connection().m_handles.m_pOCISvcCtx,
+							Connection().m_handles.m_pOCISvcCtx,
 							m_handles.m_pOCIError, szDescName,
 							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
 							OCI_PTYPE_FUNC, pDescr);
@@ -4306,7 +4433,7 @@ void IoraCursor::DescribeParamSP()
 							OCI_HTYPE_ERROR);
 						eNameType = NameFunc;
 					}
-					catch (SAException &x)
+					catch (SAException & x)
 					{
 						if (x.ErrNativeCode() != 4043) // object "string" does not exist
 							throw;
@@ -4318,7 +4445,7 @@ void IoraCursor::DescribeParamSP()
 					// if not procedure then may be synonym
 					Check(
 						DBAPI().OCIDescribeAny(
-						Connection().m_handles.m_pOCISvcCtx,
+							Connection().m_handles.m_pOCISvcCtx,
 							m_handles.m_pOCIError, szDescName,
 							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
 							OCI_PTYPE_SYN, pDescr),
@@ -4364,7 +4491,7 @@ void IoraCursor::DescribeParamSP()
 
 		assert(eNameType == NameProc || eNameType == NameFunc);
 		// now we can describe subprogram params
-		OCIParam *phArgLst;
+		OCIParam* phArgLst;
 		ub2 nArgs;
 		// Get the number of arguments and the arg list
 		Check(
@@ -4376,12 +4503,12 @@ void IoraCursor::DescribeParamSP()
 				OCI_ATTR_NUM_PARAMS, m_handles.m_pOCIError),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-		OCIParam *phArg;
+		OCIParam* phArg;
 
 #ifdef SA_UNICODE
-		utext *szNameWide = NULL;
+		utext* szNameWide = NULL;
 #endif
-		char *szName = NULL;
+		char* szName = NULL;
 		ub4 nLen;
 		ub2 dtype, dsize;
 		OCITypeParamMode iomode;
@@ -4500,11 +4627,11 @@ void IoraCursor::DescribeParamSP()
 				getOCIEnv(),
 				OCI_HTYPE_ENV);
 		}
-		catch (SAException &)
+		catch (SAException&)
 		{
 		}
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{ // clean up
 		DBAPI().OCIHandleFree(pDescr, OCI_HTYPE_DESCRIBE);
 		throw;
@@ -4512,13 +4639,13 @@ void IoraCursor::DescribeParamSP()
 }
 
 /*virtual */
-saConnectionHandles *IoraConnection::NativeHandles()
+saConnectionHandles* IoraConnection::NativeHandles()
 {
 	return &m_handles;
 }
 
 /*virtual */
-saCommandHandles *IoraCursor::NativeHandles()
+saCommandHandles* IoraCursor::NativeHandles()
 {
 	return &m_handles;
 }
@@ -4578,24 +4705,24 @@ void IoraConnection::setAutoCommit(SAAutoCommit_t eAutoCommit)
 }
 
 /*virtual */
-void IoraConnection::CnvtInternalToCursor(SACommand *pCursor,
-	const void *pInternal)
+void IoraConnection::CnvtInternalToCursor(SACommand* pCursor,
+	const void* pInternal)
 {
 	assert(pCursor);
 
 	if (pCursor->Connection() == NULL)
 		pCursor->setConnection(getSAConnection());
 
-	CnvtInternalToCursor(*pCursor, *(const OCIStmt **)pInternal);
+	CnvtInternalToCursor(*pCursor, *(const OCIStmt**)pInternal);
 }
 
-void IoraConnection::CnvtInternalToCursor(SACommand &Cursor,
-	const OCIStmt *pInternal)
+void IoraConnection::CnvtInternalToCursor(SACommand& Cursor,
+	const OCIStmt* pInternal)
 {
 	// We need this because Cursor.NativeHandles() opens it.
 	bool bWasOpened = Cursor.isOpened();
 
-	oraCommandHandles *pH = (oraCommandHandles *)Cursor.NativeHandles();
+	oraCommandHandles* pH = (oraCommandHandles*)Cursor.NativeHandles();
 
 	if (!bWasOpened)
 	{
@@ -4611,7 +4738,7 @@ void IoraConnection::CnvtInternalToCursor(SACommand &Cursor,
 	}
 
 	// Assign newly fetched statement handle
-	pH->m_pOCIStmt = (OCIStmt *)pInternal;
+	pH->m_pOCIStmt = (OCIStmt*)pInternal;
 	// Set the executed flag
 	Cursor.m_bExecuted = true;
 
@@ -4626,7 +4753,7 @@ void IoraCursor::FreeTemporaryLobsIfAny()
 	{
 		Check(
 			DBAPI().OCILobFreeTemporary(
-			Connection().m_handles.m_pOCISvcCtx,
+				Connection().m_handles.m_pOCISvcCtx,
 				m_handles.m_pOCIError, m_ppTempLobs[m_cTempLobs - 1]),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
@@ -4664,8 +4791,8 @@ void IoraCursor::FreeDateTimeParamsIfAny()
 }
 
 /*virtual */
-void IoraConnection::CnvtInternalToDateTime(SADateTime &date_time,
-	const void *pInternal, int nInternalSize, int nNativeDataType)
+void IoraConnection::CnvtInternalToDateTime(SADateTime& date_time,
+	const void* pInternal, int nInternalSize, int nNativeDataType)
 {
 	if (m_bUseTimeStamp && (size_t)nInternalSize != sizeof(OraDATE_t))
 	{
@@ -4712,7 +4839,7 @@ void IoraConnection::CnvtInternalToDateTime(SADateTime &date_time,
 	}
 }
 
-void IoraConnection::CnvtDateTimeToInternal(const SADateTime &date_time, OCIDateTime *pInternal)
+void IoraConnection::CnvtDateTimeToInternal(const SADateTime& date_time, OCIDateTime* pInternal)
 {
 	if (m_bUseTimeStamp)
 	{
@@ -4724,7 +4851,7 @@ void IoraConnection::CnvtDateTimeToInternal(const SADateTime &date_time, OCIDate
 			sTZ.GetLength();
 
 
-		OraText *tz = tzLen ? (OraText*)(
+		OraText* tz = tzLen ? (OraText*)(
 #ifdef SA_UNICODE
 			DBAPI().UseUCS2() ? sTZ.GetUTF16Chars() :
 #endif
@@ -4746,10 +4873,10 @@ void IoraConnection::CnvtDateTimeToInternal(const SADateTime &date_time, OCIDate
 }
 
 /*virtual */
-void IoraConnection::CnvtInternalToNumeric(SANumeric &numeric,
-	const void *pInternal, int/* nInternalSize*/)
+void IoraConnection::CnvtInternalToNumeric(SANumeric& numeric,
+	const void* pInternal, int/* nInternalSize*/)
 {
-	OraVARNUM_t &OraVARNUM = *(OraVARNUM_t *)pInternal;
+	OraVARNUM_t& OraVARNUM = *(OraVARNUM_t*)pInternal;
 
 	unsigned int OraNumSize = OraVARNUM[0];
 	assert(OraNumSize > 0);
@@ -4778,7 +4905,7 @@ void IoraConnection::CnvtInternalToNumeric(SANumeric &numeric,
 	else
 		Exponent = ExponentOffset65 - 65;
 
-	unsigned char *pOracleCodedDigits = OraVARNUM + 1 + 1;
+	unsigned char* pOracleCodedDigits = OraVARNUM + 1 + 1;
 
 	unsigned char OracleCodedDigits[128]; // this is enough for the biggest number Oracle can support
 	memset(OracleCodedDigits, PositiveBit ? 1 : 101, sizeof(OracleCodedDigits));
@@ -4857,7 +4984,7 @@ void IoraConnection::CnvtInternalToNumeric(SANumeric &numeric,
 // extract two digits and convert them to 100-based number
 // adjust pDigits to point to the digits net yet extracted
 // if bLeadingZero is true then first digit is assumed to be zero, second is really extracted
-static int Extract100BaseDigit(const SAChar *&pDigits,
+static int Extract100BaseDigit(const SAChar*& pDigits,
 	bool bLeadingZero = false)
 {
 	int n1 = 0;
@@ -4886,8 +5013,8 @@ static int Extract100BaseDigit(const SAChar *&pDigits,
 }
 
 /*static */
-void IoraConnection::CnvtNumericToInternal(const SANumeric &numeric,
-	OraVARNUM_t &Internal)
+void IoraConnection::CnvtNumericToInternal(const SANumeric& numeric,
+	OraVARNUM_t& Internal)
 {
 	if (AllBytesAreZero(numeric.val, sizeof(numeric.val)))
 	{
@@ -4913,9 +5040,9 @@ void IoraConnection::CnvtNumericToInternal(const SANumeric &numeric,
 	size_t nWhereDigitsStart = s.FindOneOf(_TSA("0123456789"));
 	assert(nWhereDigitsStart != SIZE_MAX);
 
-	const SAChar *sNumBuf = s;
+	const SAChar* sNumBuf = s;
 	bool bPositive = *sNumBuf != _TSA('-');
-	const SAChar *pDigits = sNumBuf + nWhereDigitsStart;
+	const SAChar* pDigits = sNumBuf + nWhereDigitsStart;
 
 	// skip leading zeros
 	while ((_TSA('0') == *pDigits || _TSA('.') == *pDigits)
@@ -4999,14 +5126,14 @@ void IoraConnection::CnvtNumericToInternal(const SANumeric &numeric,
 //////////////////////////////////////////////////////////////////////
 
 oraExternalConnection::oraExternalConnection(
-	SAConnection *pCon,
-	OCIEnv *pOCIEnv,
-	OCISvcCtx *pOCISvcCtx)
+	SAConnection* pCon,
+	OCIEnv* pOCIEnv,
+	OCISvcCtx* pOCISvcCtx)
 {
 	m_bAttached = false;
 
 	m_pCon = pCon;
-	
+
 	m_pOCIEnv = pOCIEnv;
 	m_pOCISvcCtx = pOCISvcCtx;
 }
@@ -5016,12 +5143,12 @@ void oraExternalConnection::Attach()
 	Detach();	// if any
 
 	if (m_pCon->isConnected())
-		m_pCon->Disconnect();	
+		m_pCon->Disconnect();
 	m_pCon->setClient(SA_Oracle_Client);
 
 	assert(!m_pCon->isConnected());
 
-	ISAConnection *pISAConnection = m_pCon->GetISAConnection();
+	ISAConnection* pISAConnection = m_pCon->GetISAConnection();
 
 	if (NULL != pISAConnection)
 	{
@@ -5037,7 +5164,7 @@ void oraExternalConnection::Detach()
 
 	assert(m_pCon->isConnected());
 
-	ISAConnection *pISAConnection = m_pCon->GetISAConnection();
+	ISAConnection* pISAConnection = m_pCon->GetISAConnection();
 
 	if (NULL != pISAConnection)
 	{
@@ -5052,7 +5179,7 @@ oraExternalConnection::~oraExternalConnection()
 	{
 		Detach();
 	}
-	catch (SAException &)
+	catch (SAException&)
 	{
 	}
 }
@@ -5062,7 +5189,7 @@ oraExternalConnection::~oraExternalConnection()
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-ISAConnection *oraAPI::NewConnection(SAConnection *pConnection)
+ISAConnection* oraAPI::NewConnection(SAConnection* pConnection)
 {
 	return new IoraConnection(pConnection);
 }

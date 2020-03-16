@@ -73,7 +73,80 @@ void oraConnectionPools::Close(oraAPI& api)
 		m_pPools[i]->poolhp = NULL;
 		m_pPools[i]->poolName = NULL;
 		m_pPools[i]->poolNameLen = 0;
+		delete m_pPools[i];
 	}
+
+	free(m_pPools);
+	m_nCount = 0;
+	m_pPools = NULL;
+}
+
+//////////////////////////////////////////////////////////////////////
+// oraSessionPool Class
+//////////////////////////////////////////////////////////////////////
+
+oraSessionPool::oraSessionPool()
+{
+	poolhp = NULL;
+	poolName = NULL;
+	poolNameLen = 0;
+}
+
+//////////////////////////////////////////////////////////////////////
+// oraSessionPools Class
+//////////////////////////////////////////////////////////////////////
+
+oraSessionPools::oraSessionPools()
+{
+	m_nCount = 0;
+	m_pPools = NULL;
+}
+
+oraSessionPools::oraSessionPools(const oraSessionPools&)
+{
+
+}
+
+// disable assignment operator
+oraSessionPools& oraSessionPools::operator = (const oraSessionPools&)
+{
+	return *this;
+}
+
+oraSessionPool& oraSessionPools::operator[](int poolIndex)
+{
+	if (m_nCount <= poolIndex)
+	{
+		sa_realloc((void**)&m_pPools, sizeof(oraSessionPool*) * poolIndex);
+		for (int i = m_nCount; i < poolIndex; ++i)
+			m_pPools[i] = new oraSessionPool();
+		m_nCount = poolIndex;
+	}
+
+	return *m_pPools[poolIndex - 1];
+}
+
+void oraSessionPools::Close(oraAPI& api)
+{
+
+	OCIError* errph;
+	api.OCIHandleAlloc(api.m_pOCIEnv, (dvoid**)&errph, OCI_HTYPE_ERROR, 0, (dvoid**)0);
+
+	for (int i = 0; i < m_nCount; ++i)
+	{
+		if (NULL != m_pPools[i]->poolhp)
+		{
+			api.OCISessionPoolDestroy(m_pPools[i]->poolhp, errph, OCI_DEFAULT);
+			api.OCIHandleFree(m_pPools[i]->poolhp, OCI_HTYPE_SPOOL);
+		}
+
+		m_pPools[i]->poolhp = NULL;
+		m_pPools[i]->poolName = NULL;
+		m_pPools[i]->poolNameLen = 0;
+		delete m_pPools[i];
+	}
+
+	api.OCIHandleFree(errph, OCI_HTYPE_ERROR);
 
 	free(m_pPools);
 	m_nCount = 0;
@@ -91,6 +164,7 @@ oraConnectionHandles::oraConnectionHandles()
 	m_pOCISvcCtx = NULL;
 	m_pOCIServer = NULL;
 	m_pOCISession = NULL;
+	m_pOCIAuthInfo = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -656,6 +730,8 @@ void oraAPI::UnInitEnv()
 	assert(m_pOCIEnv != NULL);
 
 	connecionPools.Close(*this);
+
+	sessionPools.Close(*this);
 
 	this->OCIHandleFree(m_pOCIEnv, OCI_HTYPE_ENV);
 	m_pOCIEnv = NULL;
