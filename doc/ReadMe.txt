@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.6
+-- General: Fixed small binary data writing bug (thanks Jürgen Thoma).
 -- Oracle: Implemented OCI session pooling (thanks Christian Maurer).
 -- General: Modified SAString(SAChar ch, size_t nRepeat) to avoid the 'call of overloaded ... is ambiguous' problem with g++ (thanks David Clarke).
 -- SQL Server (OLEDB): Fixed negative 64-bit integers reading (thanks Ralph Spaulding).

@@ -1505,7 +1505,7 @@ SQLRETURN IssNCliCursor::BindLongs()
                     Check(DBAPI().SQLPutData(m_handles.m_hstmt, pBuf, nCnvtSize),
                     SQL_HANDLE_STMT, m_handles.m_hstmt);
 
-                if (ePieceType == SA_LastPiece)
+                if (ePieceType == SA_LastPiece || ePieceType == SA_OnePiece)
                     break;
             } while (nActualWrite != 0);
         }

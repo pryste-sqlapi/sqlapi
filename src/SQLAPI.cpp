@@ -926,7 +926,7 @@ void SAPI::setClientWithOptions(SAClient_t eSAClient, SAOptions* pOptions)
 		m_pISAPI = NULL;
 		m_eSAClient = SA_Client_NotSpecified;
 	}
-	
+
 	// set new client interface
 	if (eSAClient != SA_Client_NotSpecified)
 	{
@@ -1145,7 +1145,7 @@ SAConnection::SAConnection(SAPI* pAPI)
 }
 
 /*!
-Implicitly closes and deassosiates all linked SACommand. Releases DBMC specific 
+Implicitly closes and deassosiates all linked SACommand. Releases DBMC specific
 connection resources and unlinks used SAPI.
 */
 SAConnection::~SAConnection()
@@ -4401,8 +4401,10 @@ size_t SAValue::InvokeWriter(
 	size_t nSize =
 		sa_min(m_nWriterSize ? m_nWriterSize : SA_DefaultMaxLong, nCallerMaxSize);
 #ifdef SA_UNICODE
-	nSize /= sizeof(SAChar);
-	nSize *= sizeof(SAChar);
+	if (nSize > 0)
+	{
+		nSize = ((nSize - 1) / sizeof(SAChar) + 1) * sizeof(SAChar);
+	}
 #endif
 
 	if (ePieceType == SA_FirstPiece)
