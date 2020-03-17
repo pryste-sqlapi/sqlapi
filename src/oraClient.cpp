@@ -330,9 +330,9 @@ void IoraConnection::Connect(const SAString& sDBString,
 							OCI_HTYPE_SPOOL, (dvoid*)&timeout, (ub4)0, OCI_ATTR_SPOOL_TIMEOUT, m_handles.m_pOCIError),
 							m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-					ub4 sessMin = getOptionValue(_TSA("UseSessionPool_MinConn"), 10);
-					ub4 sessMax = getOptionValue(_TSA("UseSessionPool_MaxConn"), 100);
-					ub4 sessIncr = getOptionValue(_TSA("UseSessionPool_ConnIncr"), 10);
+					ub4 sessMin = getOptionValue(_TSA("UseSessionPool_Min"), 10);
+					ub4 sessMax = getOptionValue(_TSA("UseSessionPool_Max"), 100);
+					ub4 sessIncr = getOptionValue(_TSA("UseSessionPool_Incr"), 10);
 
 #ifdef SA_UNICODE
 					if (DBAPI().UseUCS2())
