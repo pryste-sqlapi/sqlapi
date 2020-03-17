@@ -1565,7 +1565,7 @@ void IodbcCursor::Bind(
 					else
 					{
 						assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(SA_ODBC_SQL_NUMERIC_STRUCT));
-						SAString sNum; sNum.Format(_TSA("%llu"), Param.asUInt64());
+						SAString sNum; sNum.Format(_TSA("%lld"), Param.asUInt64());
 						*StrLen_or_IndPtr = sNum.GetLength() * sizeof(TSAChar);
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 						memcpy(*((SA_ODBC_SQL_NUMERIC_STRUCT*)ParameterValuePtr),
