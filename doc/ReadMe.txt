@@ -100,7 +100,7 @@ Version 5.0.2
 -- SQLBase: Added option "SQLBaseUseDoubleForDecimal".
 -- MySQL: Fixed environment initialization flag initial value (thanks Peter Klotz).
 -- ODBC: Fixed error message generation for Unicode Linux/Unix version (thanks Christian Schmitz).
--- Oracle: Alwasy use timezone infromation when read date/time values with timezone.
+-- Oracle: Alwasy use timezone information when read date/time values with timezone.
 -- MySQL: Fixed "UseMySQLKillQueryConnection" option processing.
 -- SQL Server (ODBC): Fixed bug with string truncation in Unicode version for Linux (thanks Jürgen Thoma).
 -- General: Fixed SAPI initialization related memory leak (thanks Baerten Manuel).
