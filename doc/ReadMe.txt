@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.6
+26 March 2020
 -- ODBC: Fixed passing negative 64-bit integers if "ODBCUseNumeric" = "false" (thanks Christian Schmitz).
 -- General: Fixed small binary data writing bug (thanks Jürgen Thoma).
 -- Oracle: Implemented OCI session pooling (thanks Christian Maurer).
