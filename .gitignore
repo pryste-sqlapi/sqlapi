@@ -31,3 +31,4 @@ sqltestusd
 *.pch
 *.tds
 *.swp
+/samples/out/build/x64-Debug
