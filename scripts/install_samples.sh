@@ -3,6 +3,7 @@ echo --- Install samples ---
 install -d $dstdir/samples
 install -m 0644 \
     $srcdir/samples/*.cpp \
+    $srcdir/samples/*.txt \
     $dstdir/samples
 
 install -m 0644 \
