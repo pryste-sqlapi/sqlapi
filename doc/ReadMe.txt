@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.7
+-- ODBC: Added "ODBCOmitSQLFreeStmt" connection option (thanks Patrick Bangert).
 
 Version 5.0.6
 26 March 2020

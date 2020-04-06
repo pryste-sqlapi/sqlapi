@@ -149,24 +149,11 @@ void IntoFileReader(
 
 int main(int argc, char** argv)
 {
-	SADateTime dt = SADateTime::currentDateTime();
-
-	SANumeric num(1.111);
-
-	double ddt = dt;
-
-	SAString sdt = (SAString)dt;
-
-	SAString snum = (SAString)num;
-
 	SACommand cmd;
 	
 	SAConnection con;
 
-
 	cmd.setConnection(&con);
-
-	SAPI api;
 
 	try
 	{
@@ -174,6 +161,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setClient(SA_SQLServer_Client);
 
+		/*
 		con.setOption(_TSA("DBPROP_INIT_TIMEOUT")) = _TSA("5"); // 5 second DB connect time out - not network connect time out!
 		con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
 		con.setOption(_TSA("DBPROP_SSCE_ENCRYPTDATABASE")) = _TSA("VARIANT_TRUE");
@@ -183,6 +171,7 @@ int main(int argc, char** argv)
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_ESCALATION")) = _TSA("250000");  // http://msdn.microsoft.com/en-us/library/ms172010(SQL.100).aspx
 		con.setOption(_TSA("DBPROP_SSCE_AUTO_SHRINK_THRESHOLD")) = _TSA("100"); // disable auto shrink
 		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_TIMEOUT")) = _TSA("500"); // 0.5 seconds
+		*/
 		//con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
 
 		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
@@ -254,35 +243,25 @@ int main(int argc, char** argv)
 		//con.Rollback();
 
 
-		api.setClient(SA_Oracle_Client);
+		cmd.setCommandText(_TSA("select user"));
 
-		LARGE_INTEGER StartingTime, EndingTime, ElapsedMicroseconds;
-		LARGE_INTEGER Frequency;
+		con.Connect(_TSA("bedlam-m\\sql2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 
-		QueryPerformanceFrequency(&Frequency);
-		QueryPerformanceCounter(&StartingTime);
-
-		for (int i = 0; i < 1000; ++i)
+		cmd.Execute();
+		while (cmd.FetchNext())
 		{
-			SAConnection con(&api);
-
-			con.setOption(_TSA("UseSessionPool")) = _TSA("1");
-			con.Connect(_TSA("KDX"), _TSA("yas"), _TSA("java"));
-			SACommand cmd(&con, _TSA("select f1 from t1"));
-			cmd.Execute();
-			while (cmd.FetchNext())
-			{
-				sa_int64_t v = cmd[1].asUInt64();
-			}
+			printf("1. %s\n", cmd[1].asString().GetMultiByteChars());
 		}
 
-		QueryPerformanceCounter(&EndingTime);
-		ElapsedMicroseconds.QuadPart = EndingTime.QuadPart - StartingTime.QuadPart;
+		con.Disconnect();
 
-		ElapsedMicroseconds.QuadPart *= 1000000;
-		ElapsedMicroseconds.QuadPart /= Frequency.QuadPart;
+		con.Connect(_TSA("bedlam-m\\sql2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 
-		printf("Totla time: %lld", ElapsedMicroseconds.QuadPart);
+		cmd.Execute();
+		while (cmd.FetchNext())
+		{
+			printf("2. %s\n", cmd[1].asString().GetMultiByteChars());
+		}		
 	}
 	catch (SAException& x)
 	{

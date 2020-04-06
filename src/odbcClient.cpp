@@ -31,6 +31,7 @@ typedef SAChar SA_ODBC_SQL_NUMERIC_STRUCT[1024];
 #define SA_OPT_ODBC_USE_SQLGETDATA				_TSA("ODBCUseSQLGetData")
 #define SA_OPT_ODBC_ADD_LONGTEXTBUFSPACE		_TSA("ODBCAddLongTextBufferSpace")
 #define SA_OPT_ODBC_DISABLE_LONG_LENGTH_QUERY	_TSA("ODBCDisableLongLengthQuery")
+#define SA_OPT_ODBC_OMIT_SQL_FREE_STMT			_TSA("ODBCOmitSQLFreeStmt")
 
 //////////////////////////////////////////////////////////////////////
 // IodbcConnection Class
@@ -1335,13 +1336,16 @@ void IodbcCursor::Prepare(
 		assert(false);
 	}
 
-	// a bit of clean up
-	Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_CLOSE),
-		SQL_HANDLE_STMT, m_handles.m_hstmt);
-	Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_UNBIND),
-		SQL_HANDLE_STMT, m_handles.m_hstmt);
-	Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_RESET_PARAMS),
-		SQL_HANDLE_STMT, m_handles.m_hstmt);
+	if (!getOptionValue(SA_OPT_ODBC_OMIT_SQL_FREE_STMT, false))
+	{
+		// a bit of clean up
+		Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_CLOSE),
+			SQL_HANDLE_STMT, m_handles.m_hstmt);
+		Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_UNBIND),
+			SQL_HANDLE_STMT, m_handles.m_hstmt);
+		Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_RESET_PARAMS),
+			SQL_HANDLE_STMT, m_handles.m_hstmt);
+	}
 
 	SA_TRACE_CMD(sStmtODBC);
 	if (getOptionValue(_TSA("ExecDirect"), false))
@@ -1882,7 +1886,10 @@ void IodbcCursor::Execute(
 	}
 
 	SQLRETURN rc;
-	DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_CLOSE);
+	if (!getOptionValue(SA_OPT_ODBC_OMIT_SQL_FREE_STMT, false))
+	{
+		DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_CLOSE);
+	}
 
 	if (getOptionValue(_TSA("ExecDirect"), false))
 	{
@@ -1962,8 +1969,11 @@ void IodbcCursor::DescribeFields(
 	DescribeFields_cb_t fn)
 {
 	// Unbind all early binded result set columns
-	Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_UNBIND),
-		SQL_HANDLE_STMT, m_handles.m_hstmt);
+	if (!getOptionValue(SA_OPT_ODBC_OMIT_SQL_FREE_STMT, false))
+	{
+		Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_UNBIND),
+			SQL_HANDLE_STMT, m_handles.m_hstmt);
+	}
 
 	m_nFirstLongFieldIndex = -1;
 
