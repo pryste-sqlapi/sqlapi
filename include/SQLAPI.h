@@ -1851,9 +1851,12 @@ SQLAPI_API const SAValueRead* sqlapi_field_value(SACommand* cmd, int nField, SAE
 SQLAPI_API const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
 SQLAPI_API const SAValueRead* sqlapi_field_value_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
 SQLAPI_API SAString* sqlapi_value_as_string(const SAValueRead* val);
+SQLAPI_API short sqlapi_value_as_short(const SAValueRead* val);
+SQLAPI_API unsigned short sqlapi_value_as_ushort(const SAValueRead* val);
 SQLAPI_API long sqlapi_value_as_int32(const SAValueRead* val);
 SQLAPI_API unsigned long sqlapi_value_as_uint32(const SAValueRead* val);
-SQLAPI_API SAString* sqlapi_field_as_string(SACommand* cmd, int nField, SAException* err);
+SQLAPI_API sa_int64_t sqlapi_value_as_int64(const SAValueRead* val);
+SQLAPI_API sa_uint64_t sqlapi_value_as_uint64(const SAValueRead* val);
 SQLAPI_API const char* sqlapi_mb_string(SAString* str);
 SQLAPI_API size_t sqlapi_mb_string_length(SAString* str);
 SQLAPI_API const wchar_t* sqlapi_wide_string(SAString* str);
@@ -1862,6 +1865,8 @@ SQLAPI_API size_t sqlapi_wide_string_length(SAString* str);
 SQLAPI_API const char* sqlapi_utf8_string(SAString* str);
 SQLAPI_API size_t sqlapi_utf8_string_length(SAString* str);
 #endif
+SQLAPI_API const void* sqlapi_binary_string(SAString* str);
+SQLAPI_API size_t sqlapi_binary_string_length(SAString* str);
 
 #ifdef __cplusplus  
 } // extern "C"  

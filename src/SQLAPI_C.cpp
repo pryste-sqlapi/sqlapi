@@ -420,6 +420,19 @@ extern "C" {
 		return new SAString(val->asString());
 	}
 
+	short sqlapi_value_as_short(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asShort();
+	}
+
+	unsigned short sqlapi_value_as_ushort(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asUShort();
+	}
+
+
 	long sqlapi_value_as_int32(const SAValueRead* val)
 	{
 		assert(val);
@@ -432,25 +445,16 @@ extern "C" {
 		return val->asULong();
 	}
 
-	SAString* sqlapi_field_as_string(SACommand* cmd, int nField, SAException* err)
+	sa_int64_t sqlapi_value_as_int64(const SAValueRead* val)
 	{
-		assert(cmd);
+		assert(val);
+		return val->asInt64();
+	}
 
-		SAString* pString = new SAString();
-
-		try
-		{
-			*pString = cmd->Field(nField).asString();
-		}
-		catch (SAException& x)
-		{
-			if (NULL != err)
-			{
-				*err = x;
-			}
-		}
-
-		return pString;
+	sa_uint64_t sqlapi_value_as_uint64(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asUInt64();
 	}
 
 	const char* sqlapi_mb_string(SAString* str)
@@ -490,4 +494,16 @@ extern "C" {
 		return str->GetUTF8CharsLength();
 	}
 #endif
+
+	const void* sqlapi_binary_string(SAString* str)
+	{
+		assert(str);
+		return (const void*)(*str);
+	}
+
+	size_t sqlapi_binary_string_length(SAString* str)
+	{
+		assert(str);
+		return str->GetBinaryLength();
+	}
 }
