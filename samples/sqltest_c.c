@@ -24,6 +24,7 @@ int main()
     SAConnection* conn = sqlapi_alloc_connection(api);
     SACommand* cmd = sqlapi_alloc_command(conn);
     SAString* str = 0;
+    const SAValueRead* val = 0;
 
     if (SA_No_Error != sqlapi_init(api, SA_Oracle_Client, err))
     {
@@ -50,13 +51,17 @@ int main()
     {
         while (SA_False == sqlapi_has_error(err) &&
             SA_True == sqlapi_fetch_next(cmd, err))
-        {
+        {          
+            val = sqlapi_field_value(cmd, 1, err);
             if (SA_False == sqlapi_has_error(err))
-                printf("VAL1 = %d, ", sqlapi_mb_string(str));
+                printf("VAL1 = %d, ", sqlapi_value_as_int32(val));
 
-            str = sqlapi_field_as_string(cmd, 2, err);            
+            val = sqlapi_field_value(cmd, 2, err);                         
             if (SA_False == sqlapi_has_error(err))
+            {
+                str = sqlapi_value_as_string(val);
                 printf("VAL2 = %s\n", sqlapi_mb_string(str));
+            }
             sqlapi_free(&str);
         }
     }

@@ -366,7 +366,7 @@ extern "C" {
 		return 0;
 	}
 
-	SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err)
+	const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err)
 	{
 		assert(cmd);
 
@@ -385,7 +385,12 @@ extern "C" {
 		return NULL;
 	}
 
-	SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err)
+	const SAValueRead* sqlapi_field_value(SACommand* cmd, int nField, SAException* err)
+	{
+		return sqlapi_field(cmd, nField, err);
+	}
+
+	const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err)
 	{
 		assert(cmd);
 
@@ -402,6 +407,29 @@ extern "C" {
 		}
 
 		return NULL;
+	}
+
+	const SAValueRead* sqlapi_field_value_by_name(SACommand* cmd, const SAChar* szField, SAException* err)
+	{
+		return sqlapi_field_by_name(cmd, szField, err);
+	}
+
+	SAString* sqlapi_value_as_string(const SAValueRead* val)
+	{
+		assert(val);
+		return new SAString(val->asString());
+	}
+
+	long sqlapi_value_as_int32(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asLong();
+	}
+
+	unsigned long sqlapi_value_as_uint32(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asULong();
 	}
 
 	SAString* sqlapi_field_as_string(SACommand* cmd, int nField, SAException* err)

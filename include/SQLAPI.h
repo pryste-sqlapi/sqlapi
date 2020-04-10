@@ -1804,6 +1804,7 @@ typedef struct SAException SAException;
 typedef struct SAConnection SAConnection;
 typedef struct SACommand SACommand;
 typedef struct SAString SAString;
+typedef struct SAValueRead SAValueRead;
 typedef struct SAField SAField;
 #endif
 
@@ -1845,8 +1846,13 @@ SQLAPI_API void sqlapi_reset_command(SACommand* cmd);
 SQLAPI_API SAReturn_t sqlapi_is_result_set(SACommand* cmd, SAException* err);
 SQLAPI_API SAReturn_t sqlapi_fetch_next(SACommand* cmd, SAException* err);
 SQLAPI_API int sqlapi_field_count(SACommand* cmd, SAException* err);
-SQLAPI_API SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err);
-SQLAPI_API SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
+SQLAPI_API const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err);
+SQLAPI_API const SAValueRead* sqlapi_field_value(SACommand* cmd, int nField, SAException* err);
+SQLAPI_API const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
+SQLAPI_API const SAValueRead* sqlapi_field_value_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
+SQLAPI_API SAString* sqlapi_value_as_string(const SAValueRead* val);
+SQLAPI_API long sqlapi_value_as_int32(const SAValueRead* val);
+SQLAPI_API unsigned long sqlapi_value_as_uint32(const SAValueRead* val);
 SQLAPI_API SAString* sqlapi_field_as_string(SACommand* cmd, int nField, SAException* err);
 SQLAPI_API const char* sqlapi_mb_string(SAString* str);
 SQLAPI_API size_t sqlapi_mb_string_length(SAString* str);
