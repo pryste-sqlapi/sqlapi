@@ -414,6 +414,76 @@ extern "C" {
 		return sqlapi_field_by_name(cmd, szField, err);
 	}
 
+	const SAChar* sqlapi_field_name(const SAField* field)
+	{
+		assert(field);
+		return field->Name();
+	}
+
+	SADataType_t sqlapi_field_type(const SAField* field)
+	{
+		assert(field);
+		return field->FieldType();
+	}
+
+	int sqlapi_field_native_type(const SAField* field)
+	{
+		assert(field);
+		return field->FieldNativeType();
+	}
+
+	size_t sqlapi_field_data_size(const SAField* field)
+	{
+		assert(field);
+		return field->FieldSize();
+	}
+
+	int sqlapi_field_precision(const SAField* field)
+	{
+		assert(field);
+		return field->FieldPrecision();
+	}
+
+	int sqlapi_field_scale(const SAField* field)
+	{
+		assert(field);
+		return field->FieldScale();
+	}
+
+	SAString* sqlapi_value_as_bytes(const SAValueRead* val)
+	{
+		assert(val);
+		return new SAString(val->asBytes());
+	}
+
+	const SACommand* sqlapi_value_as_cursor(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asCursor();
+	}
+
+	double sqlapi_value_as_double(const SAValueRead* val)
+	{
+		assert(val);
+		return val->asDouble();
+	}
+
+	SADateTime* sqlapi_value_as_datetime(const SAValueRead* val)
+	{
+		assert(val);
+		SADateTime* dt = new SADateTime();
+		*dt = val->asDateTime();
+		return dt;
+	}
+
+	SANumeric* sqlapi_value_as_numeric(const SAValueRead* val)
+	{
+		assert(val);
+		SANumeric* numeric = new SANumeric();
+		*numeric = val->asNumeric();
+		return numeric;
+	}
+
 	SAString* sqlapi_value_as_string(const SAValueRead* val)
 	{
 		assert(val);
@@ -457,53 +527,88 @@ extern "C" {
 		return val->asUInt64();
 	}
 
-	const char* sqlapi_mb_string(SAString* str)
+	SAString* sqlapi_alloc_string()
+	{
+		return new SAString();
+	}
+
+	const char* sqlapi_string_mb(const SAString* str)
 	{
 		assert(str);
 		return str->GetMultiByteChars();
 	}
 
-	size_t sqlapi_mb_string_length(SAString* str)
+	size_t sqlapi_string_mb_length(const SAString* str)
 	{
 		assert(str);
 		return str->GetMultiByteCharsLength();
 	}
 
-	const wchar_t* sqlapi_wide_string(SAString* str)
+	void sqlapi_string_set_mb_string(SAString* str, const char* src, size_t len)
+	{
+		assert(str);
+		SAString s(src, len);
+		*str = s;
+	}
+
+	const wchar_t* sqlapi_string_wide(const SAString* str)
 	{
 		assert(str);
 		return str->GetWideChars();
 	}
 
-	size_t sqlapi_wide_string_length(SAString* str)
+	size_t sqlapi_string_wide_length(const SAString* str)
 	{
 		assert(str);
 		return str->GetWideCharsLength();
 	}
 
+	void sqlapi_string_set_wide_string(SAString* str, const wchar_t* src, size_t len)
+	{
+		assert(str);
+		SAString s(src, len);
+		*str = s;
+	}
+
 #ifdef SA_UNICODE
-	const char* sqlapi_utf8_string(SAString* str)
+	const char* sqlapi_string_utf8(const SAString* str)
 	{
 		assert(str);
 		return str->GetUTF8Chars();
 	}
 
-	size_t sqlapi_utf8_string_length(SAString* str)
+	size_t sqlapi_string_utf8_length(const SAString* str)
 	{
 		assert(str);
 		return str->GetUTF8CharsLength();
 	}
+
+	void sqlapi_string_set_utf8_string(SAString* str, const char* src, size_t len)
+	{
+		assert(str);
+		SAString s;
+		s.SetUTF8Chars(src, len);
+		*str = s;
+	}
 #endif
 
-	const void* sqlapi_binary_string(SAString* str)
+	const void* sqlapi_string_binary(const SAString* str)
 	{
 		assert(str);
 		return (const void*)(*str);
 	}
 
-	size_t sqlapi_binary_string_length(SAString* str)
+	size_t sqlapi_string_binary_length(const SAString* str)
 	{
 		assert(str);
 		return str->GetBinaryLength();
 	}
+
+	void sqlapi_string_set_binary_string(SAString* str, const void* src, size_t len)
+	{
+		assert(str);
+		SAString s(src, len);
+		*str = s;
+	}
+
 }

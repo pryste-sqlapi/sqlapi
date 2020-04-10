@@ -10,7 +10,7 @@ void showError(SAException* err)
     while (next)
     {
         SAString* str = sqlapi_error_text(err);
-        printf("ERROR: %s\n", sqlapi_mb_string(str));
+        printf("ERROR: %s\n", sqlapi_string_mb(str));
         sqlapi_free(&str);
         next = sqlapi_error_nested(next);
     }
@@ -60,7 +60,7 @@ int main()
             if (SA_False == sqlapi_has_error(err))
             {
                 str = sqlapi_value_as_string(val);
-                printf("VAL2 = %s\n", sqlapi_mb_string(str));
+                printf("VAL2 = %s\n", sqlapi_string_mb(str));
             }
             sqlapi_free(&str);
         }

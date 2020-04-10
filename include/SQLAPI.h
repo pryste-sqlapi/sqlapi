@@ -1806,6 +1806,8 @@ typedef struct SACommand SACommand;
 typedef struct SAString SAString;
 typedef struct SAValueRead SAValueRead;
 typedef struct SAField SAField;
+typedef struct SANumeric SANumeric;
+typedef struct SADateTime SADateTime;
 #endif
 
 typedef
@@ -1817,6 +1819,7 @@ enum eSAReturn
 } SAReturn_t;
 
 SQLAPI_API void sqlapi_free(void** pp);
+
 SQLAPI_API SAException* sqlapi_alloc_error();
 SQLAPI_API SAString* sqlapi_error_text(const SAException* error);
 SQLAPI_API const SAChar* sqlapi_error_message(const SAException* error);
@@ -1825,9 +1828,11 @@ SQLAPI_API int sqlapi_error_pos(const SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_error_class(const SAException* err);
 SQLAPI_API const SAException* sqlapi_error_nested(const SAException* err);
 SQLAPI_API SAReturn_t sqlapi_has_error(const SAException* error);
+
 SQLAPI_API SAPI* sqlapi_alloc_api();
 SQLAPI_API void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar *szValue);
 SQLAPI_API SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err);
+
 SQLAPI_API SAConnection* sqlapi_alloc_connection(SAPI* api);
 SQLAPI_API void sqlapi_set_connection_option(SAConnection* conn, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_connect(SAConnection* conn, const SAChar* szConnectionStr, const SAChar* szUser, const SAChar* szPassword, SAException* err);
@@ -1839,34 +1844,55 @@ SQLAPI_API SAErrorClass_t sqlapi_commit(SAConnection* conn, SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_rollback(SAConnection* conn, SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_set_auto_commit(SAConnection* conn, SAAutoCommit_t mode, SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_set_isolation_level(SAConnection* conn, SAIsolationLevel_t level, SAException* err);
+
 SQLAPI_API SACommand* sqlapi_alloc_command(SAConnection* con);
 SQLAPI_API void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException* err);
 SQLAPI_API void sqlapi_reset_command(SACommand* cmd);
 SQLAPI_API SAReturn_t sqlapi_is_result_set(SACommand* cmd, SAException* err);
 SQLAPI_API SAReturn_t sqlapi_fetch_next(SACommand* cmd, SAException* err);
+
 SQLAPI_API int sqlapi_field_count(SACommand* cmd, SAException* err);
 SQLAPI_API const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err);
 SQLAPI_API const SAValueRead* sqlapi_field_value(SACommand* cmd, int nField, SAException* err);
 SQLAPI_API const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
 SQLAPI_API const SAValueRead* sqlapi_field_value_by_name(SACommand* cmd, const SAChar* szField, SAException* err);
-SQLAPI_API SAString* sqlapi_value_as_string(const SAValueRead* val);
+
+SQLAPI_API const SAChar* sqlapi_field_name(const SAField* field);
+SQLAPI_API SADataType_t sqlapi_field_type(const SAField* field);
+SQLAPI_API int sqlapi_field_native_type(const SAField* field);
+SQLAPI_API size_t sqlapi_field_data_size(const SAField* field);
+SQLAPI_API int sqlapi_field_precision(const SAField* field);
+SQLAPI_API int sqlapi_field_scale(const SAField* field);
+
 SQLAPI_API short sqlapi_value_as_short(const SAValueRead* val);
 SQLAPI_API unsigned short sqlapi_value_as_ushort(const SAValueRead* val);
 SQLAPI_API long sqlapi_value_as_int32(const SAValueRead* val);
 SQLAPI_API unsigned long sqlapi_value_as_uint32(const SAValueRead* val);
 SQLAPI_API sa_int64_t sqlapi_value_as_int64(const SAValueRead* val);
 SQLAPI_API sa_uint64_t sqlapi_value_as_uint64(const SAValueRead* val);
-SQLAPI_API const char* sqlapi_mb_string(SAString* str);
-SQLAPI_API size_t sqlapi_mb_string_length(SAString* str);
-SQLAPI_API const wchar_t* sqlapi_wide_string(SAString* str);
-SQLAPI_API size_t sqlapi_wide_string_length(SAString* str);
+SQLAPI_API SAString* sqlapi_value_as_string(const SAValueRead* val);
+SQLAPI_API SANumeric* sqlapi_value_as_numeric(const SAValueRead* val);
+SQLAPI_API SADateTime* sqlapi_value_as_datetime(const SAValueRead* val);
+SQLAPI_API double sqlapi_value_as_double(const SAValueRead* val);
+SQLAPI_API const SACommand* sqlapi_value_as_cursor(const SAValueRead* val);
+SQLAPI_API SAString* sqlapi_value_as_bytes(const SAValueRead* val);
+
+SQLAPI_API SAString* sqlapi_alloc_string();
+SQLAPI_API const char* sqlapi_string_mb(const SAString* str);
+SQLAPI_API size_t sqlapi_string_mb_length(const SAString* str);
+SQLAPI_API void sqlapi_string_set_mb_string(SAString* str, const char* src, size_t len);
+SQLAPI_API const wchar_t* sqlapi_string_wide(const SAString* str);
+SQLAPI_API size_t sqlapi_string_wide_length(const SAString* str);
+SQLAPI_API void sqlapi_string_set_wide_string(SAString* str, const wchar_t* src, size_t len);
 #ifdef SA_UNICODE
-SQLAPI_API const char* sqlapi_utf8_string(SAString* str);
-SQLAPI_API size_t sqlapi_utf8_string_length(SAString* str);
+SQLAPI_API const char* sqlapi_string_utf8(const SAString* str);
+SQLAPI_API size_t sqlapi_string_utf8_length(const SAString* str);
+SQLAPI_API void sqlapi_string_set_utf8_string(SAString* str, const char* src, size_t len);
 #endif
-SQLAPI_API const void* sqlapi_binary_string(SAString* str);
-SQLAPI_API size_t sqlapi_binary_string_length(SAString* str);
+SQLAPI_API const void* sqlapi_string_binary(const SAString* str);
+SQLAPI_API size_t sqlapi_string_binary_length(const SAString* str);
+SQLAPI_API void sqlapi_string_set_binary_string(SAString* str, const void* src, size_t len);
 
 #ifdef __cplusplus  
 } // extern "C"  
