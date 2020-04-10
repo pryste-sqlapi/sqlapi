@@ -13,6 +13,16 @@
 #include <SQLAPI.h>
 #include <samisc.h>
 
+size_t FromStringWriter(SAPieceType_t& ePieceType,
+	void* pBuf, size_t nLen, void* pAddlData);
+
+void IntoStringReader(
+	SAPieceType_t ePieceType,
+	void* pBuf,
+	size_t nLen,
+	size_t nBlobSize,
+	void* pAddlData);
+
 /*
 static FILE *pFile = NULL;
 size_t nTotalBound;
@@ -243,25 +253,53 @@ int main(int argc, char** argv)
 		//con.Rollback();
 
 
-		cmd.setCommandText(_TSA("select user"));
+		con.Connect("kdx", "yas", "java", SA_Oracle_Client);
+		cmd.setConnection(&con);		
 
-		con.Connect(_TSA("bedlam-m\\sql2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+///* Manual
+cmd.setCommandText("BEGIN EJF_INOUT_INT(:PINOUTMYINT, :PNOUTMYPK); END;");
+// ::setCommandText parses the query and creates the parameters!
+cmd.DestroyParams();
 
-		cmd.Execute();
-		while (cmd.FetchNext())
-		{
-			printf("1. %s\n", cmd[1].asString().GetMultiByteChars());
-		}
+SAParam& pMYINT = cmd.CreateParam("PINOUTMYINT", SA_dtLong, SA_ParamInputOutput);
+pMYINT.setAsLong() = 4l;
 
-		con.Disconnect();
+SAParam& pMYPK = cmd.CreateParam("PNOUTMYPK", SA_dtLong, SA_ParamOutput);
+pMYPK.setAsLong();
 
-		con.Connect(_TSA("bedlam-m\\sql2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+cmd.Execute();
 
-		cmd.Execute();
-		while (cmd.FetchNext())
-		{
-			printf("2. %s\n", cmd[1].asString().GetMultiByteChars());
-		}		
+int pnOutMYPK = pMYPK.asLong();
+//*/
+
+/* Manual but use parameters created by SQLAPI
+cmd.setCommandText("BEGIN EJF_INOUT_INT(:PINOUTMYINT, :PNOUTMYPK); END;");
+
+SAParam& pMYINT = cmd.Param(_TSA("PINOUTMYINT"));
+pMYINT.setParamDirType(SA_ParamInputOutput);
+pMYINT.setAsLong() = 4l;
+pMYINT.setParamType(SA_dtLong);
+		
+SAParam& pMYPK = cmd.Param(_TSA("PNOUTMYPK"));
+pMYPK.setParamDirType(SA_ParamOutput);
+pMYPK.setAsLong();
+pMYPK.setParamType(SA_dtLong);	
+				
+cmd.Execute();
+
+int pnOutMYPK = pMYPK.asLong();
+*/
+
+/* All done by SQLAPI
+cmd.setCommandText("EJF_INOUT_INT");
+cmd.Param(_TSA("pInOutVAL")).setAsLong() = 4;
+
+cmd.Execute();
+		
+int pnOutMYPK = cmd.Param(_TSA("pnOutMYPK")).asLong();
+*/
+
+		con.Commit();
 	}
 	catch (SAException& x)
 	{
@@ -271,5 +309,25 @@ int main(int argc, char** argv)
 	return 0;
 }
 
+size_t FromStringWriter(SAPieceType_t& ePieceType,
+	void* pBuf, size_t nLen, void* pAddlData)
+{
+	SAString* data = (SAString*)pAddlData;	
+	memcpy(pBuf, (const void*)(*data), nLen);
+	ePieceType = SA_LastPiece;
+	return nLen;
+}
 
+void IntoStringReader(
+	SAPieceType_t ePieceType,
+	void* pBuf,
+	size_t nLen,
+	size_t nBlobSize,
+	void* pAddlData)
+{
+	SAString* data = (SAString*)pAddlData;
+	size_t oldLen = data->GetBinaryLength();
+	memcpy((char*)data->GetBinaryBuffer(oldLen + nLen) + oldLen, pBuf, nLen);
+	data->ReleaseBinaryBuffer(oldLen + nLen);
+}
 

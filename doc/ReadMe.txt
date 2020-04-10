@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.7
+-- Oracle: Fixed IN OUT LOB parameters processing (thanks Jason Formby).
 -- ODBC: Added "ODBCOmitSQLFreeStmt" connection option (thanks Patrick Bangert).
 
 Version 5.0.6

@@ -3990,18 +3990,22 @@ void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
 	case SA_dtBLob:
 	case SA_dtCLob:
 	{
-		assert(nBufSize == sizeof(OCILobLocator*));
-		if (nBufSize != sizeof(OCILobLocator*))
-			return;
-		OCILobLocator* pOCILobLocator = *((OCILobLocator**)pValue
-			+ LocatorPosInArray);
-		if (NULL != DBAPI().OCILobRead2)
-			ReadLob2(eValueType, vr, pOCILobLocator, fnReader,
-				nReaderWantedPieceSize, pAddlData);
+		if (nBufSize == sizeof(OCILobLocator*) || nBufSize == sizeof(BlobReturningContext_t))
+		{
+			OCILobLocator* pOCILobLocator = *((OCILobLocator**)pValue
+				+ LocatorPosInArray);
+			if (NULL != DBAPI().OCILobRead2)
+				ReadLob2(eValueType, vr, pOCILobLocator, fnReader,
+					nReaderWantedPieceSize, pAddlData);
+			else
+				ReadLob(eValueType, vr, pOCILobLocator, fnReader,
+					nReaderWantedPieceSize, pAddlData);
+			FreeLobIfTemporary(pOCILobLocator);
+		}
 		else
-			ReadLob(eValueType, vr, pOCILobLocator, fnReader,
-				nReaderWantedPieceSize, pAddlData);
-		FreeLobIfTemporary(pOCILobLocator);
+		{
+			assert(false);
+		}
 	}
 	break;
 	default:
