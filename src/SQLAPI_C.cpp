@@ -1,0 +1,465 @@
+#include "osdep.h"
+
+static SAException noErrorException(SA_No_Error, 0, 0, _TSA(""));
+
+extern "C" {
+	void sqlapi_free(void** pp)
+	{
+		assert(pp);
+		if (NULL != *pp)
+			delete* pp;
+		*pp = NULL;
+	}
+
+	SAException* sqlapi_alloc_error()
+	{
+		return new SAException(SA_No_Error, 0, 0, _TSA(""));
+	}
+
+	SAString* sqlapi_error_text(const SAException* err)
+	{
+		assert(err);
+		return new SAString(err->ErrText());
+	}
+
+	const SAChar* sqlapi_error_message(const SAException* err)
+	{
+		assert(err);
+		return err->ErrMessage();
+	}
+
+	int sqlapi_error_native_code(const SAException* err)
+	{
+		assert(err);
+		return err->ErrNativeCode();
+	}
+
+	int sqlapi_error_pos(const SAException* err)
+	{
+		assert(err);
+		return err->ErrPos();
+	}
+
+	SAErrorClass_t sqlapi_error_class(const SAException* err)
+	{
+		assert(err);
+		return err->ErrClass();
+	}
+
+	const SAException* sqlapi_error_nested(const SAException* err)
+	{
+		assert(err);
+		return err->NestedException();
+	}
+
+	SAReturn_t sqlapi_has_error(const SAException* err)
+	{
+		assert(err);
+		return err->ErrClass() == SA_No_Error ? SA_False : SA_True;
+	}
+
+	SAPI* sqlapi_alloc_api()
+	{
+		return new SAPI();
+	}
+
+	void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar* szValue)
+	{
+		assert(api);
+
+		api->setOption(szOption) = szValue;
+	}
+
+	SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err/* = 0*/)
+	{
+		assert(api);
+
+		try
+		{
+			api->setClient(type);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SAConnection* sqlapi_alloc_connection(SAPI* api)
+	{
+		assert(api);
+
+		return new SAConnection(api);
+	}
+
+	void sqlapi_set_connection_option(SAConnection* conn, const SAChar* szOption, const SAChar* szValue)
+	{
+		assert(conn);
+
+		conn->setOption(szOption) = szValue;
+	}
+
+	SAErrorClass_t sqlapi_connect(SAConnection* conn, const SAChar* szConnectionStr, const SAChar* szUser, const SAChar* szPassword, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			conn->Connect(szConnectionStr, szUser, szPassword);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SAErrorClass_t sqlapi_disconnect(SAConnection* conn, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			conn->Disconnect();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SAReturn_t sqlapi_is_connected(SAConnection* conn, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			return conn->isConnected() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+
+			return SA_ReturnError;
+		}
+	}
+
+	SAReturn_t sqlapi_is_alive(SAConnection* conn, SAException* err)
+	{
+		assert(conn);
+		
+		try
+		{
+			return conn->isAlive() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+
+			return SA_ReturnError;
+		}
+	}
+
+	void sqlapi_reset_connection(SAConnection* conn)
+	{
+		assert(conn);
+		conn->Reset();
+	}
+
+	SAErrorClass_t sqlapi_commit(SAConnection* conn, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			conn->Commit();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SAErrorClass_t sqlapi_rollback(SAConnection* conn, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			conn->Rollback();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SAErrorClass_t sqlapi_set_auto_commit(SAConnection* conn, SAAutoCommit_t mode, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			conn->setAutoCommit(mode);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SAErrorClass_t sqlapi_set_isolation_level(SAConnection* conn, SAIsolationLevel_t level, SAException* err)
+	{
+		assert(conn);
+
+		try
+		{
+			conn->setIsolationLevel(level);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	SACommand* sqlapi_alloc_command(SAConnection* conn)
+	{
+		assert(conn);
+
+		return new SACommand(conn);
+	}
+
+	void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAChar* szValue)
+	{
+		assert(cmd);
+
+		cmd->setOption(szOption) = szValue;
+	}
+
+	SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			if (szQuery)
+				cmd->setCommandText(szQuery);
+
+			cmd->Execute();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return x.ErrClass();
+		}
+
+		return SA_No_Error;
+	}
+
+	void sqlapi_reset_command(SACommand* cmd)
+	{
+		assert(cmd);
+		cmd->Reset();
+	}
+
+	SAReturn_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->isResultSet() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return SA_ReturnError;
+		}
+	}
+
+	SAReturn_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->FetchNext() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return SA_ReturnError;
+		}
+	}
+
+	int sqlapi_field_count(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->FieldCount();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return 0;
+	}
+
+	SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return &cmd->Field(nField);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return NULL;
+	}
+
+	SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return &cmd->Field(szField);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return NULL;
+	}
+
+	SAString* sqlapi_field_as_string(SACommand* cmd, int nField, SAException* err)
+	{
+		assert(cmd);
+
+		SAString* pString = new SAString();
+
+		try
+		{
+			*pString = cmd->Field(nField).asString();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return pString;
+	}
+
+	const char* sqlapi_mb_string(SAString* str)
+	{
+		assert(str);
+		return str->GetMultiByteChars();
+	}
+
+	size_t sqlapi_mb_string_length(SAString* str)
+	{
+		assert(str);
+		return str->GetMultiByteCharsLength();
+	}
+
+	const wchar_t* sqlapi_wide_string(SAString* str)
+	{
+		assert(str);
+		return str->GetWideChars();
+	}
+
+	size_t sqlapi_wide_string_length(SAString* str)
+	{
+		assert(str);
+		return str->GetWideCharsLength();
+	}
+
+#ifdef SA_UNICODE
+	const char* sqlapi_utf8_string(SAString* str)
+	{
+		assert(str);
+		return str->GetUTF8Chars();
+	}
+
+	size_t sqlapi_utf8_string_length(SAString* str)
+	{
+		assert(str);
+		return str->GetUTF8CharsLength();
+	}
+#endif
+}

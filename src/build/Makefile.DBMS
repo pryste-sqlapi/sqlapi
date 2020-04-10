@@ -1,5 +1,5 @@
 SA_CLI_DEFS=
-SA_OBJS=SQLAPI.obj ISAClient.obj samisc.obj SANumeric.obj SAString.obj SADateTime.obj
+SA_OBJS=SQLAPI.obj SQLAPI_C.obj ISAClient.obj samisc.obj SANumeric.obj SAString.obj SADateTime.obj
 SA_OBJS_TLIB = +SQLAPI.obj +ISAClient.obj +samisc.obj +SANumeric.obj +SAString.obj +SADateTime.obj
 
 !IFDEF SA_USE_PCH

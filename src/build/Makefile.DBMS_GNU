@@ -1,5 +1,5 @@
 SA_CLI_DEFS=
-SA_OBJS=SQLAPI.obj ISAClient.obj samisc.obj SANumeric.obj SAString.obj SADateTime.obj
+SA_OBJS=SQLAPI.obj SQLAPI_C.obj ISAClient.obj samisc.obj SANumeric.obj SAString.obj SADateTime.obj
 
 ifneq "$(SQLAPI_OS)" "SQLAPI_WINDOWS"
 SA_OBJS += utf16.obj 
