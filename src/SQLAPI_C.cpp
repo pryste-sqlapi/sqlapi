@@ -166,7 +166,7 @@ extern "C" {
 	SAReturn_t sqlapi_is_alive(SAConnection* conn, SAException* err)
 	{
 		assert(conn);
-		
+
 		try
 		{
 			return conn->isAlive() ? SA_True : SA_False;
@@ -345,6 +345,128 @@ extern "C" {
 			}
 			return SA_ReturnError;
 		}
+	}
+
+	int sqlapi_param_count(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->ParamCount();
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return 0;
+	}
+
+	SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return &cmd->ParamByIndex(nIndex);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return 0;
+	}
+
+	SAParam* sqlapi_param_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return &cmd->Param(szParamByName);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return 0;
+	}
+
+	SADataType_t sqlapi_param_type(const SAParam* par)
+	{
+		assert(par);
+		return par->ParamType();
+	}
+
+	SAParamDirType_t sqlapi_param_direction(const SAParam* par)
+	{
+		assert(par);
+		return par->ParamDirType();
+	}
+
+	int sqlapi_param_native_type(const SAParam* par)
+	{
+		assert(par);
+		return par->ParamNativeType();
+	}
+
+	size_t sqlapi_param_size(const SAParam* par)
+	{
+		assert(par);
+		return par->ParamSize();
+	}
+
+	int sqlapi_param_precision(const SAParam* par)
+	{
+		assert(par);
+		return par->ParamPrecision();
+	}
+
+	int sqlapi_param_scale(const SAParam* par)
+	{
+		assert(par);
+		return par->ParamScale();
+	}
+
+	const SAValueRead* sqlapi_param_value(SACommand* cmd, int nParamByID, SAException* err)
+	{
+		return sqlapi_param(cmd, nParamByID, err);
+	}
+
+	const SAValueRead* sqlapi_param_value_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err)
+	{
+		return sqlapi_param_by_name(cmd, szParamByName, err);
+	}
+
+	SAParam* sqlapi_param(SACommand* cmd, int nParamByID, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return &cmd->Param(nParamByID);
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+		}
+
+		return 0;
 	}
 
 	int sqlapi_field_count(SACommand* cmd, SAException* err)

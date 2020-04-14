@@ -1804,6 +1804,7 @@ typedef struct SAException SAException;
 typedef struct SAConnection SAConnection;
 typedef struct SACommand SACommand;
 typedef struct SAString SAString;
+typedef struct SAParam SAParam;
 typedef struct SAValueRead SAValueRead;
 typedef struct SAField SAField;
 typedef struct SANumeric SANumeric;
@@ -1851,6 +1852,19 @@ SQLAPI_API SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, 
 SQLAPI_API void sqlapi_reset_command(SACommand* cmd);
 SQLAPI_API SAReturn_t sqlapi_is_result_set(SACommand* cmd, SAException* err);
 SQLAPI_API SAReturn_t sqlapi_fetch_next(SACommand* cmd, SAException* err);
+
+SQLAPI_API int sqlapi_param_count(SACommand* cmd, SAException* err);
+SQLAPI_API SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err);
+SQLAPI_API SAParam* sqlapi_param(SACommand* cmd, int nParamByID, SAException* err);
+SQLAPI_API SAParam* sqlapi_param_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err);
+SQLAPI_API SADataType_t sqlapi_param_type(const SAParam* par);
+SQLAPI_API int sqlapi_param_native_type(const SAParam* par);
+SQLAPI_API SAParamDirType_t sqlapi_param_direction(const SAParam* par);
+SQLAPI_API size_t sqlapi_param_size(const SAParam* par);
+SQLAPI_API int sqlapi_param_precision(const SAParam* par);
+SQLAPI_API int sqlapi_param_scale(const SAParam* par);
+SQLAPI_API const SAValueRead* sqlapi_param_value(SACommand* cmd, int nParamByID, SAException* err);
+SQLAPI_API const SAValueRead* sqlapi_param_value_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err);
 
 SQLAPI_API int sqlapi_field_count(SACommand* cmd, SAException* err);
 SQLAPI_API const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err);
