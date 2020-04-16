@@ -252,52 +252,43 @@ int main(int argc, char** argv)
 
 		//con.Rollback();
 
+		/*
+create or replace PROCEDURE EJF_IN_AND_OUT_CHAR (
+  pInOutStr   IN OUT NCHAR,
+  pnOutMYPK  OUT NUMBER) IS
+  begin
+	insert into EJF_INOUT_TBL (STR3) values (pInOutStr)
+	return MYPK into pnOutMYPK;
 
+	select '1-' || STR3 INTO pInOutStr from EJF_INOUT_TBL where MYPK = pnOutMYPK;
+  end;
+ /
+		*/
 		con.Connect("kdx", "yas", "java", SA_Oracle_Client);
 		cmd.setConnection(&con);		
 
-///* Manual
-cmd.setCommandText("BEGIN EJF_INOUT_INT(:PINOUTMYINT, :PNOUTMYPK); END;");
-// ::setCommandText parses the query and creates the parameters!
-cmd.DestroyParams();
+		cmd.setCommandText("EJF_IN_AND_OUT_CHAR");
 
-SAParam& pMYINT = cmd.CreateParam("PINOUTMYINT", SA_dtLong, SA_ParamInputOutput);
-pMYINT.setAsLong() = 4l;
+		/*
+		cmd.setCommandText(_TSA("declare \
+			charPSTR CHAR(256); \
+			PNOUTMYPK NUMBER; \
+		begin \
+			EJF_IN_AND_OUT_CHAR(:pStr, charPSTR, PNOUTMYPK); \
+			:pStr := charPSTR; \
+		end;"), SA_CmdSQLStmt);
 
-SAParam& pMYPK = cmd.CreateParam("PNOUTMYPK", SA_dtLong, SA_ParamOutput);
-pMYPK.setAsLong();
-
-cmd.Execute();
-
-int pnOutMYPK = pMYPK.asLong();
-//*/
-
-/* Manual but use parameters created by SQLAPI
-cmd.setCommandText("BEGIN EJF_INOUT_INT(:PINOUTMYINT, :PNOUTMYPK); END;");
-
-SAParam& pMYINT = cmd.Param(_TSA("PINOUTMYINT"));
-pMYINT.setParamDirType(SA_ParamInputOutput);
-pMYINT.setAsLong() = 4l;
-pMYINT.setParamType(SA_dtLong);
 		
-SAParam& pMYPK = cmd.Param(_TSA("PNOUTMYPK"));
-pMYPK.setParamDirType(SA_ParamOutput);
-pMYPK.setAsLong();
-pMYPK.setParamType(SA_dtLong);	
-				
-cmd.Execute();
+		cmd.Param(_TSA("pStr")).setParamType(SA_dtString);
+		cmd.Param(_TSA("pStr")).setParamDirType(SA_ParamInputOutput);		
+		*/
+		// !!! param size is required for IN CHAR !!!
+		cmd.Param(_TSA("pInOutStr")).setParamSize(50);
+		cmd.Param(_TSA("pInOutStr")).setAsString() = _TSA("sample string 1");
+		cmd.Execute();
 
-int pnOutMYPK = pMYPK.asLong();
-*/
-
-/* All done by SQLAPI
-cmd.setCommandText("EJF_INOUT_INT");
-cmd.Param(_TSA("pInOutVAL")).setAsLong() = 4;
-
-cmd.Execute();
-		
-int pnOutMYPK = cmd.Param(_TSA("pnOutMYPK")).asLong();
-*/
+		SAString s = cmd.Param(_TSA("pInOutStr")).asString();
+		int pnOutMYPK = cmd.Param(_TSA("pnOutMYPK")).asLong();
 
 		con.Commit();
 	}

@@ -1527,6 +1527,9 @@ public:
 		void* pAddlData); //!< Starts reading of Long or BLob(CLob) value using user defined callback.
 
 	virtual SAString Option(const SAString& sOptionName) const;
+
+	bool isInput() const; //!< Returns true if SAPrarm::ParamDirType() is SA_ParamInput or SA_ParamInputOutput.
+	bool isOutput() const; //!< Returns true if SAPrarm::ParamDirType() is SA_ParamOutput or SA_ParamInputOutput.
 };
 
 //! A subsidiary class to bind a SA_dtBytes parameter with SACommand << operator.

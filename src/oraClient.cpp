@@ -1029,7 +1029,7 @@ protected:
 
 	virtual SADataType_t CnvtNativeToStd(int nNativeType, int nNativeSubType,
 		int nSize, int nPrec, int nScale) const;
-	virtual int CnvtStdToNative(SADataType_t eDataType) const;
+	virtual int CnvtStdToNative(SADataType_t eDataType, int nativeType) const;
 
 public:
 	IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand);
@@ -1414,6 +1414,11 @@ SAString IoraCursor::CallSubProgramSQL() const
 		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType())
 			sSQL += _TSA("bool") + Param.Name() + _TSA(" boolean;\n");
+		if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
+		{
+			SAString s; s.Format(_TSA("afc") + Param.Name() + _TSA(" CHAR(%d);\n"), Param.ParamSize() > 0 ? Param.ParamSize() : 2000);
+			sSQL += s;
+		}
 	}
 	if (!sSQL.IsEmpty())
 		sSQL = _TSA("declare\n") + sSQL;
@@ -1424,19 +1429,26 @@ SAString IoraCursor::CallSubProgramSQL() const
 	for (i = 0; i < nParams; ++i)
 	{
 		SAParam& Param = m_pCommand->ParamByIndex(i);
-		if (SA_dtBool == Param.ParamType()
-			&& (SA_ParamInput == Param.ParamDirType()
-				|| SA_ParamInputOutput == Param.ParamDirType()))
+		if (SA_dtBool == Param.ParamType() && Param.isInput())
 		{
 			sSQL += _TSA("if :") + Param.Name() + _TSA(" > 0 then bool")
 				+ Param.Name() + _TSA(":=true; else bool")
 				+ Param.Name() + _TSA(":=false; end if;\n");
 		}
+		else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType() && Param.isInput())
+		{
+			sSQL += _TSA("afc") + Param.Name() + _TSA(" := :") + Param.Name() + _TSA(";\n");
+		}
 		else if (SA_ParamReturn == Param.ParamDirType())
 		{
-			sExec = SA_dtBool == Param.ParamType() ? _TSA("bool") : _TSA(":");
+			if(SA_dtBool == Param.ParamType())
+				sExec = _TSA("bool");
+			else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
+				sExec = _TSA("afc");
+			else
+				sExec = _TSA(":");
 			sExec += Param.Name();
-			sExec += _TSA(":=");
+			sExec += _TSA(" :=");
 		}
 	}
 	sSQL += sExec + m_pCommand->CommandText();
@@ -1454,9 +1466,13 @@ SAString IoraCursor::CallSubProgramSQL() const
 
 		if (!sParams.IsEmpty())
 			sParams += _TSA(", ");
-		sParams += Param.Name();
-		sParams += _TSA("=>");
-		sParams += SA_dtBool == Param.ParamType() ? _TSA("bool") : _TSA(":");
+		sParams += Param.Name() + _TSA("=>");
+		if (SA_dtBool == Param.ParamType())
+			sParams += _TSA("bool");
+		else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
+			sParams += _TSA("afc");
+		else
+			sParams += _TSA(":");
 		sParams += Param.Name();
 	}
 	sSQL += sParams;
@@ -1466,14 +1482,18 @@ SAString IoraCursor::CallSubProgramSQL() const
 	for (i = 0; i < nParams; ++i)
 	{
 		SAParam& Param = m_pCommand->ParamByIndex(i);
-		if (SA_dtBool == Param.ParamType()
-			&& (SA_ParamReturn == Param.ParamDirType()
-				|| SA_ParamOutput == Param.ParamDirType()
-				|| SA_ParamInputOutput == Param.ParamDirType()))
+		if (SA_ParamReturn == Param.ParamDirType() || Param.isOutput())
 		{
-			sSQL += _TSA("if bool") + Param.Name() + _TSA(" then :")
-				+ Param.Name() + _TSA(":=1; else :")
-				+ Param.Name() + _TSA(":=0; end if;\n");
+			if (SA_dtBool == Param.ParamType())
+			{
+				sSQL += _TSA("if bool") + Param.Name() + _TSA(" then :")
+					+ Param.Name() + _TSA(":=1; else :")
+					+ Param.Name() + _TSA(":=0; end if;\n");
+			}
+			else if (SA_dtString == Param.ParamType() && SQLT_AFC)
+			{
+				sSQL += _TSA(":") + Param.Name() + _TSA(" := afc") + Param.Name() + _TSA(";\n");
+			}
 		}
 	}
 
@@ -1618,7 +1638,7 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 
 			SADataType_t eDataType = Param.DataType();
 			int dty = CnvtStdToNative(
-				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+				eDataType == SA_dtUnknown ? SA_dtString : eDataType, Param.ParamNativeType());
 
 			if (m_pDTY[i] != dty)
 			{
@@ -1797,7 +1817,7 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 
 		SADataType_t eDataType = Param.DataType();
 		ub2 dty = (ub2)CnvtStdToNative(
-			eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+			eDataType == SA_dtUnknown ? SA_dtString : eDataType, Param.ParamNativeType());
 		/*
 		if (dty == SQLT_AFC && nDataBufSize > 2000 * sizeof(SAChar))
 			dty = SQLT_CHR; // Use VARCHAR2 type for too long strings
@@ -2588,7 +2608,7 @@ bool IoraCursor::ResultSetExists()
 }
 
 /*virtual */
-int IoraCursor::CnvtStdToNative(SADataType_t eDataType) const
+int IoraCursor::CnvtStdToNative(SADataType_t eDataType, int nativeType) const
 {
 	ub2 dty;
 

@@ -4604,6 +4604,16 @@ SAParamDirType_t SAParam::ParamDirType() const
 	return m_eDirType;
 }
 
+bool SAParam::isInput() const
+{
+	return (SA_ParamInput == m_eDirType || SA_ParamInputOutput == m_eDirType);
+}
+
+bool SAParam::isOutput() const
+{
+	return (SA_ParamOutput == m_eDirType || SA_ParamInputOutput == m_eDirType);
+}
+
 /*!
 \remarks
 Usually you should not define parameter's direction type by yourself. The Library automatically
