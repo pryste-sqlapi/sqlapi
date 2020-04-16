@@ -52,7 +52,7 @@ extern "C" {
 		return err->NestedException();
 	}
 
-	SAReturn_t sqlapi_has_error(const SAException* err)
+	SABool_t sqlapi_has_error(const SAException* err)
 	{
 		assert(err);
 		return err->ErrClass() == SA_No_Error ? SA_False : SA_True;
@@ -144,7 +144,7 @@ extern "C" {
 		return SA_No_Error;
 	}
 
-	SAReturn_t sqlapi_is_connected(SAConnection* conn, SAException* err)
+	SABool_t sqlapi_is_connected(SAConnection* conn, SAException* err)
 	{
 		assert(conn);
 
@@ -163,7 +163,7 @@ extern "C" {
 		}
 	}
 
-	SAReturn_t sqlapi_is_alive(SAConnection* conn, SAException* err)
+	SABool_t sqlapi_is_alive(SAConnection* conn, SAException* err)
 	{
 		assert(conn);
 
@@ -311,7 +311,7 @@ extern "C" {
 		cmd->Reset();
 	}
 
-	SAReturn_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
+	SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
 	{
 		assert(cmd);
 
@@ -329,13 +329,85 @@ extern "C" {
 		}
 	}
 
-	SAReturn_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
+	SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
 	{
 		assert(cmd);
 
 		try
 		{
 			return cmd->FetchNext() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return SA_ReturnError;
+		}
+	}
+
+	SABool_t sqlapi_fetch_prior(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->FetchPrior() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return SA_ReturnError;
+		}
+	}
+
+	SABool_t sqlapi_fetch_first(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->FetchFirst() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return SA_ReturnError;
+		}
+	}
+
+	SABool_t sqlapi_fetch_last(SACommand* cmd, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->FetchLast() ? SA_True : SA_False;
+		}
+		catch (SAException& x)
+		{
+			if (NULL != err)
+			{
+				*err = x;
+			}
+			return SA_ReturnError;
+		}
+	}
+
+	SABool_t sqlapi_fetch_pos(SACommand* cmd, int offset, SABool_t relative, SAException* err)
+	{
+		assert(cmd);
+
+		try
+		{
+			return cmd->FetchPos(offset, SA_True == relative ? true : false) ? SA_True : SA_False;
 		}
 		catch (SAException& x)
 		{
@@ -448,6 +520,72 @@ extern "C" {
 	const SAValueRead* sqlapi_param_value_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err)
 	{
 		return sqlapi_param_by_name(cmd, szParamByName, err);
+	}
+
+	void sqlapi_param_set_short(SAParam* par, short val)
+	{
+		assert(par);
+		par->setAsShort() = val;
+	}
+
+	void sqlapi_param_set_ushort(SAParam* par, unsigned short val)
+	{
+		assert(par);
+		par->setAsUShort() = val;
+	}
+
+	void sqlapi_param_set_int32(SAParam* par, long val)
+	{
+		assert(par);
+		par->setAsLong() = val;
+	}
+
+	void sqlapi_param_set_uint32(SAParam* par, unsigned long val)
+	{
+		assert(par);
+		par->setAsULong() = val;
+	}
+
+	void sqlapi_param_set_int64(SAParam* par, sa_int64_t val)
+	{
+		assert(par);
+		par->setAsInt64() = val;
+	}
+
+	void sqlapi_param_set_uint64(SAParam* par, sa_uint64_t val)
+	{
+		assert(par);
+		par->setAsUInt64() = val;
+	}
+
+	void sqlapi_param_set_string(SAParam* par, const SAString* val)
+	{
+		assert(par);
+		par->setAsString() = *val;
+	}
+
+	void sqlapi_param_set_numeric(SAParam* par, const SANumeric* val)
+	{
+		assert(par);
+		par->setAsNumeric() = *val;
+	}
+
+	void sqlapi_param_set_datetime(SAParam* par, const SADateTime* val)
+	{
+		assert(par);
+		par->setAsDateTime() = *val;
+	}
+
+	void sqlapi_param_set_double(SAParam* par, double val)
+	{
+		assert(par);
+		par->setAsDouble() = val;
+	}
+
+	void sqlapi_param_set_bytes(SAParam* par, const SAString* val)
+	{
+		assert(par);
+		par->setAsBytes() = *val;
 	}
 
 	SAParam* sqlapi_param(SACommand* cmd, int nParamByID, SAException* err)

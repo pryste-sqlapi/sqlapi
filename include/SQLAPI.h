@@ -1812,12 +1812,12 @@ typedef struct SADateTime SADateTime;
 #endif
 
 typedef
-enum eSAReturn
+enum eSABool
 {
 	SA_ReturnError = -1, //!< Error occured
 	SA_False, //!< TRUE value
 	SA_True //!< FALSE value
-} SAReturn_t;
+} SABool_t;
 
 SQLAPI_API void sqlapi_free(void** pp);
 
@@ -1828,7 +1828,7 @@ SQLAPI_API int sqlapi_error_native_code(const SAException* err);
 SQLAPI_API int sqlapi_error_pos(const SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_error_class(const SAException* err);
 SQLAPI_API const SAException* sqlapi_error_nested(const SAException* err);
-SQLAPI_API SAReturn_t sqlapi_has_error(const SAException* error);
+SQLAPI_API SABool_t sqlapi_has_error(const SAException* error);
 
 SQLAPI_API SAPI* sqlapi_alloc_api();
 SQLAPI_API void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar *szValue);
@@ -1838,8 +1838,8 @@ SQLAPI_API SAConnection* sqlapi_alloc_connection(SAPI* api);
 SQLAPI_API void sqlapi_set_connection_option(SAConnection* conn, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_connect(SAConnection* conn, const SAChar* szConnectionStr, const SAChar* szUser, const SAChar* szPassword, SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_disconnect(SAConnection* conn, SAException* err);
-SQLAPI_API SAReturn_t sqlapi_is_connected(SAConnection* conn, SAException* err);
-SQLAPI_API SAReturn_t sqlapi_is_alive(SAConnection* conn, SAException* err);
+SQLAPI_API SABool_t sqlapi_is_connected(SAConnection* conn, SAException* err);
+SQLAPI_API SABool_t sqlapi_is_alive(SAConnection* conn, SAException* err);
 SQLAPI_API void sqlapi_reset_connection(SAConnection* conn);
 SQLAPI_API SAErrorClass_t sqlapi_commit(SAConnection* conn, SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_rollback(SAConnection* conn, SAException* err);
@@ -1850,8 +1850,12 @@ SQLAPI_API SACommand* sqlapi_alloc_command(SAConnection* con);
 SQLAPI_API void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException* err);
 SQLAPI_API void sqlapi_reset_command(SACommand* cmd);
-SQLAPI_API SAReturn_t sqlapi_is_result_set(SACommand* cmd, SAException* err);
-SQLAPI_API SAReturn_t sqlapi_fetch_next(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_fetch_prior(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_fetch_first(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_fetch_last(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_fetch_pos(SACommand* cmd, int offset, SABool_t relative, SAException* err);
 
 SQLAPI_API int sqlapi_param_count(SACommand* cmd, SAException* err);
 SQLAPI_API SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err);
@@ -1865,6 +1869,17 @@ SQLAPI_API int sqlapi_param_precision(const SAParam* par);
 SQLAPI_API int sqlapi_param_scale(const SAParam* par);
 SQLAPI_API const SAValueRead* sqlapi_param_value(SACommand* cmd, int nParamByID, SAException* err);
 SQLAPI_API const SAValueRead* sqlapi_param_value_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err);
+SQLAPI_API void sqlapi_param_set_short(SAParam* par, short val);
+SQLAPI_API void sqlapi_param_set_ushort(SAParam* par, unsigned short val);
+SQLAPI_API void sqlapi_param_set_int32(SAParam* par, long val);
+SQLAPI_API void sqlapi_param_set_uint32(SAParam* par, unsigned long val);
+SQLAPI_API void sqlapi_param_set_int64(SAParam* par, sa_int64_t val);
+SQLAPI_API void sqlapi_param_set_uint64(SAParam* par, sa_uint64_t val);
+SQLAPI_API void sqlapi_param_set_string(SAParam* par, const SAString* val);
+SQLAPI_API void sqlapi_param_set_numeric(SAParam* par, const SANumeric* val);
+SQLAPI_API void sqlapi_param_set_datetime(SAParam* par, const SADateTime* val);
+SQLAPI_API void sqlapi_param_set_double(SAParam* par, double val);
+SQLAPI_API void sqlapi_param_set_bytes(SAParam* par, const SAString* val);
 
 SQLAPI_API int sqlapi_field_count(SACommand* cmd, SAException* err);
 SQLAPI_API const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err);
