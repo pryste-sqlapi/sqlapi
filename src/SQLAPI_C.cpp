@@ -787,9 +787,14 @@ extern "C" {
 		return val->asUInt64();
 	}
 
-	SAString* sqlapi_alloc_string()
+	SAString* sqlapi_alloc_string(const SAString* src)
 	{
-		return new SAString();
+		SAString* str = new SAString();
+		if (src)
+		{
+			*str = *src;
+		}
+		return str;
 	}
 
 	const char* sqlapi_string_mb(const SAString* str)
@@ -871,4 +876,202 @@ extern "C" {
 		*str = s;
 	}
 
+	SANumeric* sqlapi_alloc_numeric(const SANumeric* src)
+	{
+		SANumeric* num = new SANumeric();
+		if (src)
+		{
+			*num = *src;
+		}
+		return num;
+	}
+
+	SAString* sqlapi_numeric_string(const SANumeric* num)
+	{
+		assert(num);
+		SAString* str = new SAString();
+		*str = *num;
+		return str;
+	}
+
+	double sqlapi_numeric_double(const SANumeric* num)
+	{
+		assert(num);
+		double val = *num;
+		return val;
+	}
+
+	sa_int64_t sqlapi_numeric_int64(const SANumeric* num)
+	{
+		assert(num);
+		sa_int64_t val = *num;
+		return val;
+	}
+
+	sa_uint64_t sqlapi_numeric_uint64(const SANumeric* num)
+	{
+		assert(num);
+		sa_uint64_t val = *num;
+		return val;
+	}
+
+	void sqlapi_numeric_set_string(SANumeric* num, const SAChar* val)
+	{
+		assert(num);
+		*num = val;
+	}
+
+	void sqlapi_numeric_set_double(SANumeric* num, double val)
+	{
+		assert(num);
+		*num = val;
+	}
+
+	void sqlapi_numeric_set_int64(SANumeric* num, sa_int64_t val)
+	{
+		assert(num);
+		*num = val;
+	}
+
+	void sqlapi_numeric_set_uint64(SANumeric* num, sa_uint64_t val)
+	{
+		assert(num);
+		*num = val;
+	}
+
+	SADateTime* sqlapi_alloc_datetime(const SADateTime* src)
+	{
+		SADateTime* dt = new SADateTime();
+		if (src)
+		{
+			*dt = *src;
+		}
+		return dt;
+	}
+
+	SAString* sqlapi_datetime_string(const SADateTime* dt)
+	{
+		assert(dt);
+		SAString* str = new SAString();
+		*str = *dt;
+		return str;
+	}
+
+	struct tm sqlapi_datetime_tm(const SADateTime* dt)
+	{
+		assert(dt);
+		struct tm val = *dt;
+		return val;
+	}
+
+	double sqlapi_datetime_double(const SADateTime* dt)
+	{
+		assert(dt);
+		double val = *dt;
+		return val;
+	}
+
+	int sqlapi_datetime_year(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->GetYear();
+	}
+
+	int sqlapi_datetime_month(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->GetMonth();
+	}
+
+	int sqlapi_datetime_day(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->GetDay();
+	}
+
+	int sqlapi_datetime_week_day(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->GetDayOfWeek();
+	}
+
+	int sqlapi_datetime_year_day(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->GetDayOfYear();
+	}
+
+	int sqlapi_datetime_hour(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->GetHour();
+	}
+
+	int sqlapi_datetime_min(const SADateTime* dt)
+
+	{
+		assert(dt);
+		return dt->GetMinute();
+	}
+
+	int sqlapi_datetime_sec(const SADateTime* dt)
+
+	{
+		assert(dt);
+		return dt->GetSecond();
+	}
+
+	const SAChar* sqlapi_datetime_timezone(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->Timezone();
+	}
+
+	unsigned int sqlapi_datetime_fraction(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->Fraction();
+	}
+
+	void sqlapi_datetime_set_tm(SADateTime* dt, struct tm val)
+	{
+		assert(dt);
+		*dt = val;
+	}
+
+	void sqlapi_datetime_set_double(SADateTime* dt, double val)
+	{
+		assert(dt);
+		*dt = val;
+	}
+
+	void sqlapi_datetime_set_datetime(SADateTime* dt, int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction, const SAChar* timezone)
+	{
+		assert(dt);
+		*dt = SADateTime(nYear, nMonth, nDay, nHour, nMin, nSec, nFraction, timezone);
+	}
+
+	void sqlapi_datetime_set_date(SADateTime* dt, int nYear, int nMonth, int nDay)
+	{
+		assert(dt);
+		*dt = SADateTime(nYear, nMonth, nDay);
+	}
+
+	void sqlapi_datetime_set_time(SADateTime* dt, int nHour, int nMin, int nSec, unsigned int nFraction)
+	{
+		assert(dt);
+		*dt = SADateTime(nHour, nMin, nSec, nFraction);
+	}
+
+	SABool_t sqlapi_datetime_has_date(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->hasDate() ? SA_True : SA_False;
+	}
+
+	SABool_t sqlapi_datetime_has_time(const SADateTime* dt)
+	{
+		assert(dt);
+		return dt->hasTime() ? SA_True : SA_False;
+	}
 }

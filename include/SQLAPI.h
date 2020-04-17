@@ -1907,7 +1907,7 @@ SQLAPI_API double sqlapi_value_as_double(const SAValueRead* val);
 SQLAPI_API const SACommand* sqlapi_value_as_cursor(const SAValueRead* val);
 SQLAPI_API SAString* sqlapi_value_as_bytes(const SAValueRead* val);
 
-SQLAPI_API SAString* sqlapi_alloc_string();
+SQLAPI_API SAString* sqlapi_alloc_string(const SAString* src);
 SQLAPI_API const char* sqlapi_string_mb(const SAString* str);
 SQLAPI_API size_t sqlapi_string_mb_length(const SAString* str);
 SQLAPI_API void sqlapi_string_set_mb_string(SAString* str, const char* src, size_t len);
@@ -1922,6 +1922,38 @@ SQLAPI_API void sqlapi_string_set_utf8_string(SAString* str, const char* src, si
 SQLAPI_API const void* sqlapi_string_binary(const SAString* str);
 SQLAPI_API size_t sqlapi_string_binary_length(const SAString* str);
 SQLAPI_API void sqlapi_string_set_binary_string(SAString* str, const void* src, size_t len);
+
+SQLAPI_API SANumeric* sqlapi_alloc_numeric(const SANumeric* src);
+SQLAPI_API SAString* sqlapi_numeric_string(const SANumeric* num);
+SQLAPI_API double sqlapi_numeric_double(const SANumeric* num);
+SQLAPI_API sa_int64_t sqlapi_numeric_int64(const SANumeric* num);
+SQLAPI_API sa_uint64_t sqlapi_numeric_uint64(const SANumeric* num);
+SQLAPI_API void sqlapi_numeric_set_string(SANumeric* num, const SAChar* val);
+SQLAPI_API void sqlapi_numeric_set_double(SANumeric* num, double val);
+SQLAPI_API void sqlapi_numeric_set_int64(SANumeric* num, sa_int64_t val);
+SQLAPI_API void sqlapi_numeric_set_uint64(SANumeric* num, sa_uint64_t val);
+
+SQLAPI_API SADateTime* sqlapi_alloc_datetime(const SADateTime* src);
+SQLAPI_API SAString* sqlapi_datetime_string(const SADateTime* dt);
+SQLAPI_API struct tm sqlapi_datetime_tm(const SADateTime* dt);
+SQLAPI_API double sqlapi_datetime_double(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_year(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_month(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_day(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_week_day(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_year_day(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_hour(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_min(const SADateTime* dt);
+SQLAPI_API int sqlapi_datetime_sec(const SADateTime* dt);
+SQLAPI_API const SAChar* sqlapi_datetime_timezone(const SADateTime* dt);
+SQLAPI_API unsigned int sqlapi_datetime_fraction(const SADateTime* dt);
+SQLAPI_API void sqlapi_datetime_set_tm(SADateTime* dt, struct tm val);
+SQLAPI_API void sqlapi_datetime_set_double(SADateTime* dt, double val);
+SQLAPI_API void sqlapi_datetime_set_datetime(SADateTime* dt, int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction, const SAChar* timezone);
+SQLAPI_API void sqlapi_datetime_set_date(SADateTime* dt, int nYear, int nMonth, int nDay);
+SQLAPI_API void sqlapi_datetime_set_time(SADateTime* dt, int nHour, int nMin, int nSec, unsigned int nFraction);
+SQLAPI_API SABool_t sqlapi_datetime_has_date(const SADateTime* dt);
+SQLAPI_API SABool_t sqlapi_datetime_has_time(const SADateTime* dt);
 
 #ifdef __cplusplus  
 } // extern "C"  
