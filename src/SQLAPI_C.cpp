@@ -894,6 +894,24 @@ extern "C" {
 		return str;
 	}
 
+	unsigned char sqlapi_numeric_precision(const SANumeric* num)
+	{
+		assert(num);
+		return num->precision;
+	}
+
+	unsigned char sqlapi_numeric_scale(const SANumeric* num)
+	{
+		assert(num);
+		return num->scale;
+	}
+
+	unsigned char sqlapi_numeric_sign(const SANumeric* num)
+	{
+		assert(num);
+		return num->sign;
+	}
+
 	double sqlapi_numeric_double(const SANumeric* num)
 	{
 		assert(num);

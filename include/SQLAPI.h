@@ -1925,6 +1925,9 @@ SQLAPI_API void sqlapi_string_set_binary_string(SAString* str, const void* src, 
 
 SQLAPI_API SANumeric* sqlapi_alloc_numeric(const SANumeric* src);
 SQLAPI_API SAString* sqlapi_numeric_string(const SANumeric* num);
+SQLAPI_API unsigned char sqlapi_numeric_precision(const SANumeric* num);
+SQLAPI_API unsigned char sqlapi_numeric_scale(const SANumeric* num);
+SQLAPI_API unsigned char sqlapi_numeric_sign(const SANumeric* num);
 SQLAPI_API double sqlapi_numeric_double(const SANumeric* num);
 SQLAPI_API sa_int64_t sqlapi_numeric_int64(const SANumeric* num);
 SQLAPI_API sa_uint64_t sqlapi_numeric_uint64(const SANumeric* num);
