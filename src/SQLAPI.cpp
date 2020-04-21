@@ -518,7 +518,7 @@ SAOptions::~SAOptions()
 A string key of the option.
 \remarks
 Call this method to set value(s) of server specific API, connection, command, parameter o field options.
-See [Server Specific Guide](@ref servers) for available options description.\n
+See [Server Specific Guides](./servers) for available options description.\n
 If an option is not specified in SQLAPI object, the Library takes the default option value.\n
 setOption method is safe to use in cross-server applications.
 An option related to a particular server does not affect others.
@@ -843,7 +843,7 @@ SAPI::SAPI(SAClient_t eSAClient, bool unloadAPI/* = false*/)
 }
 
 /*!
-Implicitly closes and deassosiates all linked SAConnection. Uninitializes DBMC API library.
+Implicitly closes and deassosiates all linked SAConnection. Uninitializes DBMS API library.
 */
 SAPI::~SAPI()
 {
@@ -1056,7 +1056,7 @@ a pointer to the set of native API functions available for an DBMS client
 you currently use. To use the database API directly you have to downcast this
 ISAPI pointer to the appropriate type and use its implementation-specific members.
 
-See [Server Specific Guide](@ref servers) section to know what
+See [Server Specific Guides](./servers) section to know what
 type cast you have to make and what additional header file you have to include
 to work with specific DBMS client API. Note that for some DBMS using appropriate
 type casting depends on an API version (that generally mean that you have to
@@ -1145,7 +1145,7 @@ SAConnection::SAConnection(SAPI* pAPI)
 }
 
 /*!
-Implicitly closes and deassosiates all linked SACommand. Releases DBMC specific
+Implicitly closes and deassosiates all linked SACommand. Releases DBMS specific
 connection resources and unlinks used SAPI.
 */
 SAConnection::~SAConnection()
@@ -1458,7 +1458,7 @@ source. After this method successfully completes, the connection is live and you
 issue commands against it and process the results.
 To check whether a connection established use SAConnection::isConnected method. To check
 whether a connection is brocken or not use SAConnection::isAlive method.
-See [Server Specific Guide](@ref servers) to find the description
+See [Server Specific Guides](./servers) to find the description
 of the connection string parameter for target DBMS.
 \remarks
 Default SAPI object for the specified DBMS API client type is used when
@@ -1629,7 +1629,7 @@ SQL-92 defines four isolation levels, all of which are supported by SQLAPI++:
 \li Read committed
 \li Repeatable read
 \li Serializable (the highest level, where transactions are completely isolated from one another)
-See [Server Specific Guide](@ref servers) for information about how SQLAPI++
+See [Server Specific Guides](./servers) for information about how SQLAPI++
 maps different isolation levels on a specified DBMS.\n
 Note that if you change isolation level it causes implicit commit for this connection.
 \throws SAException
@@ -1655,7 +1655,7 @@ void SAConnection::setIsolationLevel(
 \remarks
 Function returns isolation level that was previously set by SAConnection::setIsolationLevel.
 Returns SA_LevelUnknown if no isolation level was set. In that case see DBMS specific documentation for default isolation level used.
-See [Server Specific Guide](@ref servers) for information about how SQLAPI++
+See [Server Specific Guides](./servers) for information about how SQLAPI++
 maps different isolation levels on a specified DBMS.
 */
 SAIsolationLevel_t SAConnection::IsolationLevel() const
@@ -1701,7 +1701,7 @@ Checks whether autocommit is enabled or disabled for the current connection.
 \remarks
 Function returns autocommit option state that was previously set by SAConnection::setAutoCommit.
 Returns SA_AutoCommitUnknown if no autocommit mode was set. In that case see
-[Server Specific Guide](@ref servers) for default autocommit option used.\n
+[Server Specific Guides](./servers) for default autocommit option used.\n
 To change current autocommit option state use SAConnection::setAutoCommit method.
 */
 SAAutoCommit_t SAConnection::AutoCommit() const
@@ -1744,7 +1744,7 @@ To use API handles directly you have to downcast saConnectionHandles pointer
 to the appropriate type and use its implementation-specific members.
 If you need to use command related handles see SACommand::NativeHandles method.
 
-See [Server Specific Guide](@ref servers) to know what
+See [Server Specific Guides](./servers) to know what
 type cast you have to make and what additional header file you have to include
 to work with specific DBMS client API. Note that for some DBMS using appropriate
 type casting depends on an API version (that generally mean that you have to explicitly
@@ -1964,7 +1964,7 @@ SACommand::SACommand(
 }
 
 /*!
-Implicitly releases DBMC specific command resources and unlinks used SAConnection.
+Implicitly releases DBMS specific command resources and unlinks used SAConnection.
 */
 SACommand::~SACommand()
 {
@@ -4520,9 +4520,9 @@ should do the following:
 
 \ref ReadLongOrLob method will repeatedly call user defined function of type \ref saLongOrLobReader_t.
 
-To get more information about reading Long and BLob(CLob) data see <a href="../Examples/step6.cpp">Query examples - Step 6</a>.
+To get more information about reading Long and BLob(CLob) data see [Query examples - Step 6](../Examples/step6.cpp)</a>.
 
-Note, that if the command has result set(s) (it is possible in some servers, see [server specific notes](@ref servers)
+Note, that if the command has result set(s) (it is possible in some servers, see [Server Specific Guides](./servers)
 then output parameters are available only after all result sets are completely processed using SACommand::FetchNext method.
 */
 void SAParam::ReadLongOrLob(

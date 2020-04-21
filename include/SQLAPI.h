@@ -344,8 +344,9 @@ struct SAStringData;
 class SQLAPI_API SAString
 {
 public:
-	//! @{
+	//! \name Constructors
 	//! Each of SAString constructors initializes a new SAString object with the specified data.
+	//! @{
 	SAString();
 	SAString(const SAString& stringSrc);
 	SAString(SAChar ch, size_t nRepeat);
@@ -360,20 +361,28 @@ public:
 	SAString(const std::string& stringSrc);
 	SAString(const std::wstring& stringSrc);
 #endif
-	//!@}
+	//! @}
 
-	// Attributes & Operations
+	//! \name Attributes & Operations
+	//! @{
+
 	//! Returns the data length (in characters).
 	size_t GetLength() const;
 	//! Tests whether a SAString object contains no characters.
 	bool IsEmpty() const;
 	//! Clears contents to empty.
 	void Empty();
-
 	//! Directly accesses characters stored in a SAString object as a C-style string.
 	operator const SAChar* () const;
+	//! Converts the object to an uppercase.
+	void MakeUpper();
+	//! Converts the object to an lowercases.
+	void MakeLower();
+	//! @}
 
-	// overloaded assignment
+	//! \name Overloaded assignment
+	//! @{
+
 	//! Ref-counted copy from another SAString
 	const SAString& operator =(const SAString& sSrc);
 	//! Sets string content to single character
@@ -388,8 +397,11 @@ public:
 	const SAString& operator=(const wchar_t* lpsz);
 	//! Copies string content from unsigned chars
 	const SAString& operator=(const unsigned char* psz);
+	//! @}
 
-	// string concatenation
+	//! \name String concatenation
+	//! @{
+	
 	//! Concatenates from another SAString.
 	const SAString& operator+=(const SAString& string);
 	//! Concatenates a single character.
@@ -410,8 +422,11 @@ public:
 #endif
 	friend SAString SQLAPI_API operator+(const SAString& string, const SAChar* lpsz);
 	friend SAString SQLAPI_API operator+(const SAChar* lpsz, const SAString& string);
+	//! @}
 
-	// string comparison
+	//! \name String comparison
+	//! @{
+
 	//! Compares two strings (case sensitive).
 	int Compare(const SAChar* lpsz) const;
 	//! Compares two strings (case insensitive).
@@ -420,31 +435,32 @@ public:
 	//! Compares two strings (case sensitive, uses locale-specific information).
 	int Collate(const SAChar* lpsz) const;
 #endif
+	//! @}
 
-	//! Converts the object to an uppercase.
-	void MakeUpper();
-	//! Converts the object to an lowercases.
-	void MakeLower();
-
-	// simple sub-string extraction
-	//!@{
+	//! \name Simple sub-string extraction
+	//! @{
 	SAString Mid(size_t nFirst) const;
 	SAString Mid(size_t nFirst, size_t nCount) const;
-	//!@}
 	//! Extracts the left part of a string.
 	SAString Left(size_t nCount) const;
 	//! Extracts the right part of a string.
 	SAString Right(size_t nCount) const;
 	//! Returns the character at the specified string position.
 	SAChar GetAt(size_t nPos) const;
+	//! @}
 
-	// trimming whitespace (either side)
+	//! \name Trimming whitespace (either side)
+	//! @{
+
 	//! Removes whitespace starting from right edge.
 	void TrimRight();
 	//! Removes whitespace starting from left side.
 	void TrimLeft();
+	//! @}
 
-	// trimming anything (either side)
+	//! \name Trimming anything (either side)
+	//! @{
+
 	//! Removes continuous occurrences of chTarget starting from right.
 	void TrimRight(SAChar chTarget);
 	//! Removes continuous occurrences of characters in passed string, starting from right.
@@ -453,21 +469,23 @@ public:
 	void TrimLeft(SAChar chTarget);
 	//! Removes continuous occurrences of characters in passed string, starting from left.
 	void TrimLeft(const SAChar* lpszTargets);
+	//! @}
 
-	// advanced manipulation
+	//! \name Advanced manipulation
+	//! @{
 
 	//! Replaces indicated characters with other characters.
 	size_t Replace(const SAChar* lpszOld, const SAChar* lpszNew);
-	//!@{
 	//! Inserts a single character or a substring at the given index within the string.
 	size_t Insert(size_t nIndex, SAChar ch);
 	size_t Insert(size_t nIndex, const SAChar* pstr);
-	//!@}
 	//! Deletes a character or characters from a string.
 	size_t Delete(size_t nIndex, size_t nCount = 1);
+	//! @}
 
-	// searching
-	//!@{
+	//! \name Searching
+	//! @{
+
 	//! Finds a character or substring inside a larger string.
 	size_t Find(SAChar ch) const;
 	size_t Find(SAChar ch, size_t nStart) const;
@@ -477,28 +495,38 @@ public:
 	size_t ReverseFind(SAChar ch) const;
 	//! Finds the first matching character from a set.
 	size_t FindOneOf(const SAChar* lpszCharSet) const;
-	//!@}
+	//! @}
 
+	//! \name Simple formatting
+	//! @{
 
-	// simple formatting
 	//! Printf-like formatting using passed string.
 	void Format(const SAChar* lpszFormat, ...);
 	//! Printf-like formatting using variable arguments parameter.
 	void FormatV(const SAChar*, va_list argList);
+	//! @}
 
-	// Access to string implementation buffer as "C" character array
+	//! \name Access to string implementation buffer as "C" character array
+	//! @{
+
 	//! Returns a pointer to the characters in the SAString.
 	SAChar* GetBuffer(size_t nMinBufLength);
 	//! Releases control of the buffer returned by GetBuffer.
 	void ReleaseBuffer(size_t nNewLength = SIZE_MAX);
+	//! @}
 
-	// Use LockBuffer/UnlockBuffer to turn refcounting off
+	//! \name Use LockBuffer/UnlockBuffer to turn refcounting off
+	//! @{
+
 	//! Disables reference counting and protects the string in the buffer.
 	SAChar* LockBuffer();
 	//! Enables reference counting and releases the string in the buffer.
 	void UnlockBuffer();
+	//! @}
 
-	// Special buffer access routines to manipulate binary data
+	//! \name Special buffer access routines to manipulate binary data
+	//! @{
+
 	//! Returns a count of the bytes in the binary data buffer.
 	size_t GetBinaryLength() const;
 	//! Returns pointer to const binary data buffer.
@@ -507,6 +535,10 @@ public:
 	void* GetBinaryBuffer(size_t nMinBufLengthInBytes);
 	//! Releases control of the buffer returned by GetBinaryBuffer.
 	void ReleaseBinaryBuffer(size_t nNewLengthInBytes);
+	//! @}
+
+	//! \name Special conversion functions (multibyte <-> Unicode)
+	//! @{
 
 	//! Returns pointer to const Unicode string, converts the data if needed.
 	const wchar_t* GetWideChars() const;
@@ -517,7 +549,6 @@ public:
 	//! Returns the string length (in multibyte characters).
 	size_t GetMultiByteCharsLength() const;
 
-	// Special conversion functions (multibyte <-> Unicode)
 #ifdef SA_UNICODE
 	//! Returns pointer to const UTF8 string.
 	const char* GetUTF8Chars() const;
@@ -532,6 +563,7 @@ public:
 	size_t GetUTF16CharsLength() const;
 	//! Assigns the UTF16 data into SAString object.
 	void SetUTF16Chars(const void* szSrc, size_t nSrcLen = SIZE_MAX);
+	//! @}
 
 	// Implementation
 public:
@@ -1799,6 +1831,7 @@ public:
 #ifdef __cplusplus
 extern "C" {
 #else
+// C declaration of C++ 'handles'
 typedef struct SAPI SAPI;
 typedef struct SAException SAException;
 typedef struct SAConnection SAConnection;
@@ -1811,6 +1844,7 @@ typedef struct SANumeric SANumeric;
 typedef struct SADateTime SADateTime;
 #endif
 
+//! Enum describes possible result returned by the Library C function.
 typedef
 enum eSABool
 {
@@ -1818,6 +1852,7 @@ enum eSABool
 	SA_False, //!< TRUE value
 	SA_True //!< FALSE value
 } SABool_t;
+
 
 SQLAPI_API void sqlapi_free(void** pp);
 

@@ -526,16 +526,13 @@ SAStringData *SAString::GetData() const
 	assert(m_pchData != NULL);
 	return ((SAStringData *)m_pchData) - 1;
 }
+
+//! Constructs an empty SAString
 /*!
-\remarks
 Because the constructors copy the input data into new allocated storage, you should
-be aware that memory exceptions may result.Note that some of these constructors act as conversion functions.
+be aware that memory exceptions may result. Note that some of these constructors act as conversion functions.
 This allows you to substitute, for example, an const char* where a SAString object is expected.
 */
-
-//! \name Constructors
-//! @{
-//! Constructs an empty SAString
 SAString::SAString()
 {
 	Init();
@@ -714,8 +711,6 @@ SAString::SAString(const std::wstring &stringSrc)
 	*this = stringSrc.c_str();
 }
 #endif
-
-//! @}
 
 SAString::~SAString()
 {
@@ -1441,8 +1436,6 @@ size_t SAString::SafeStrlen(const SAChar *lpsz)
 	return (lpsz == NULL) ? 0l : sa_tcslen(lpsz);
 }
 
-//!@{
-
 /*! Return all characters starting at zero-based nFirst
 
 \returns
@@ -1498,8 +1491,6 @@ SAString SAString::Mid(size_t nFirst, size_t nCount) const
 	SAString dest(m_pchData + nFirst, nCount);
 	return dest;
 }
-
-//!@}
 
 void SAString::MakeUpper()
 {
@@ -1609,8 +1600,6 @@ size_t SAString::Delete(size_t nIndex, size_t nCount /* = 1 */)
 	return nNewLength;
 }
 
-//! \{
-
 /*! Insert character at zero-based index; concatenates if index is past end of string
 
 \returns
@@ -1693,8 +1682,6 @@ size_t SAString::Insert(
 
 	return nNewLength;
 }
-
-//! \}
 
 /*!
 \returns
@@ -2117,7 +2104,6 @@ bool operator>=(const SAChar *s1, const SAString &s2)
 
 //////////////////////////////////////////////////////////////////////////////
 // Finding
-//!@{
 /*! Find character starting at left, SIZE_MAX if not found.
 
 \returns
@@ -2227,7 +2213,6 @@ size_t SAString::Find(const SAChar *lpszSub, size_t nStart) const
 	// return -1 for not found, distance from beginning otherwise
 	return (lpsz == NULL) ? SIZE_MAX : (lpsz - m_pchData);
 }
-//!@}
 
 /*!
 \returns
