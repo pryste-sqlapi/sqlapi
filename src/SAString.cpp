@@ -325,7 +325,7 @@ const SAString& SAString::operator+=(const SAString &string)
 The minimum size of the character buffer in characters. This value does not include space for a null terminator.
 
 \returns
-A pointer to the object’s (null-terminated) character buffer.
+A pointer to the object's (null-terminated) character buffer.
 
 \remarks
 Returns a pointer to the internal character buffer for the SAString object.
@@ -396,7 +396,7 @@ to be in a "locked" state.  While in a locked state, the string is protected in 
 \li No other string can get a reference to the data in the locked string, even if that string is assigned to the locked string.
 \li The locked string will never reference another string, even if that other string is copied to the locked string.
 
-By locking the string in the buffer, you ensure that the string’s exclusive hold on the buffer will remain intact.\n
+By locking the string in the buffer, you ensure that the string's exclusive hold on the buffer will remain intact.\n
 After you have finished with LockBuffer, call UnlockBuffer to reset the reference count to 1.
 */
 SAChar *SAString::LockBuffer()

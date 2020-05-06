@@ -316,7 +316,7 @@ IpgClient::~IpgClient()
 }
 
 /*virtual */
-IsaAPI *IpgClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *IpgClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new pgAPI();
 }
@@ -324,7 +324,7 @@ IsaAPI *IpgClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_pgAPI;
 
 /*virtual */
-SAPI *IpgClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *IpgClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_pgAPI;
 }

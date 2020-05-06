@@ -618,7 +618,7 @@ IinfClient::~IinfClient()
 }
 
 /*virtual */
-IsaAPI *IinfClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *IinfClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new infAPI();
 }
@@ -626,7 +626,7 @@ IsaAPI *IinfClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_infAPI;
 
 /*virtual */
-SAPI *IinfClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *IinfClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_infAPI;
 }

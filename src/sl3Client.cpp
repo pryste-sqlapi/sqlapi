@@ -182,7 +182,7 @@ Isl3Client::~Isl3Client()
 }
 
 /*virtual */
-IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new sl3API();
 }
@@ -190,7 +190,7 @@ IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_sl3API;
 
 /*virtual */
-SAPI *Isl3Client::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *Isl3Client::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_sl3API;
 }

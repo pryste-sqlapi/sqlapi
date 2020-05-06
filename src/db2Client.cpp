@@ -481,7 +481,7 @@ Idb2Client::~Idb2Client()
 
 
 /*virtual */
-IsaAPI *Idb2Client::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *Idb2Client::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new db2API();
 }
@@ -489,7 +489,7 @@ IsaAPI *Idb2Client::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_db2API;
 
 /*virtual */
-SAPI *Idb2Client::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *Idb2Client::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_db2API;
 }

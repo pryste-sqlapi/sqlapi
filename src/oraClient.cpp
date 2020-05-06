@@ -175,8 +175,8 @@ SAString IoraConnection::GetServerVersionString() const
 
 
 /*static */
-void IoraConnection::CnvtInternalToDateTime(SADateTime& date_time,
-	const OraDATE_t* pInternal)
+void IoraConnection::CnvtInternalToDateTime(SADateTime& /*date_time*/,
+	const OraDATE_t* /*pInternal*/)
 {
 
 }
@@ -873,7 +873,7 @@ IoraClient::~IoraClient()
 }
 
 /*virtual */
-IsaAPI* IoraClient::QueryAPIInterface(SAOptions* pOptions)
+IsaAPI* IoraClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new oraAPI();
 }
@@ -881,7 +881,7 @@ IsaAPI* IoraClient::QueryAPIInterface(SAOptions* pOptions)
 static SAPI g_oraAPI;
 
 /*virtual */
-SAPI* IoraClient::QueryGlobalAPI(SAOptions* pOptions)
+SAPI* IoraClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
 	return &g_oraAPI;
 }
@@ -2688,7 +2688,7 @@ int IoraCursor::CnvtStdToNative(SADataType_t eDataType, int nativeType) const
 }
 
 /*virtual */
-SADataType_t IoraCursor::CnvtNativeToStd(int dbtype, int dbsubtype, int dbsize,
+SADataType_t IoraCursor::CnvtNativeToStd(int dbtype, int /*dbsubtype*/, int /*dbsize*/,
 	int prec, int scale) const
 {
 	SADataType_t eDataType;
@@ -3494,7 +3494,7 @@ void IoraCursor::DiscardPiecewiseFetch()
 	m_bPiecewiseFetchPending = false;
 }
 
-void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead& vr,
+void IoraCursor::ReadLong(ValueType_t /*eValueType*/, SAValueRead& vr,
 	LongContext_t* pLongContext, saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize, void* pAddlData)
 {

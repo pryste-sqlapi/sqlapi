@@ -641,7 +641,7 @@ IodbcClient::~IodbcClient()
 }
 
 /*virtual */
-IsaAPI *IodbcClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *IodbcClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new odbcAPI();
 }
@@ -649,7 +649,7 @@ IsaAPI *IodbcClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_odbcAPI;
 
 /*virtual */
-SAPI *IodbcClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *IodbcClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_odbcAPI;
 }

@@ -678,7 +678,7 @@ IibClient::~IibClient()
 }
 
 /*virtual */
-IsaAPI *IibClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *IibClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new ibAPI();
 }
@@ -686,7 +686,7 @@ IsaAPI *IibClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_ibAPI;
 
 /*virtual */
-SAPI *IibClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *IibClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_ibAPI;
 }

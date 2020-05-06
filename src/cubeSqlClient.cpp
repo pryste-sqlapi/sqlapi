@@ -1279,7 +1279,7 @@ IcubeSqlClient::~IcubeSqlClient()
 }
 
 /*virtual */
-IsaAPI *IcubeSqlClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *IcubeSqlClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new cubeSqlAPI();
 }
@@ -1287,7 +1287,7 @@ IsaAPI *IcubeSqlClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_cubeSQLAPI;
 
 /*virtual */
-SAPI *IcubeSqlClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *IcubeSqlClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_cubeSQLAPI;
 }

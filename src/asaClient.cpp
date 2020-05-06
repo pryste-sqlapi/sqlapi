@@ -197,7 +197,7 @@ IasaClient::~IasaClient()
 }
 
 /*virtual */
-IsaAPI* IasaClient::QueryAPIInterface(SAOptions* pOptions)
+IsaAPI* IasaClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new asaAPI();
 }
@@ -205,7 +205,7 @@ IsaAPI* IasaClient::QueryAPIInterface(SAOptions* pOptions)
 static SAPI g_asaAPI;
 
 /*virtual */
-SAPI* IasaClient::QueryGlobalAPI(SAOptions* pOptions)
+SAPI* IasaClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
 	return &g_asaAPI;
 }

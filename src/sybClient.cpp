@@ -788,7 +788,7 @@ IsybClient::~IsybClient()
 }
 
 /*virtual */
-IsaAPI* IsybClient::QueryAPIInterface(SAOptions* pOptions)
+IsaAPI* IsybClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new sybAPI();
 }
@@ -796,7 +796,7 @@ IsaAPI* IsybClient::QueryAPIInterface(SAOptions* pOptions)
 static SAPI g_sybAPI;
 
 /*virtual */
-SAPI* IsybClient::QueryGlobalAPI(SAOptions* pOptions)
+SAPI* IsybClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
 	return &g_sybAPI;
 }

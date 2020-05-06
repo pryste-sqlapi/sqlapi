@@ -506,7 +506,7 @@ ImyClient::~ImyClient()
 }
 
 /*virtual */
-IsaAPI* ImyClient::QueryAPIInterface(SAOptions* pOptions)
+IsaAPI* ImyClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new myAPI();
 }
@@ -514,7 +514,7 @@ IsaAPI* ImyClient::QueryAPIInterface(SAOptions* pOptions)
 static SAPI g_myAPI;
 
 /*virtual */
-SAPI* ImyClient::QueryGlobalAPI(SAOptions* pOptions)
+SAPI* ImyClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
 	return &g_myAPI;
 }

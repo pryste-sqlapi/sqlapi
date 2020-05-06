@@ -150,7 +150,7 @@ IsbClient::~IsbClient()
 }
 
 /*virtual */
-IsaAPI *IsbClient::QueryAPIInterface(SAOptions * pOptions)
+IsaAPI *IsbClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 {
 	return new sbAPI();
 }
@@ -158,7 +158,7 @@ IsaAPI *IsbClient::QueryAPIInterface(SAOptions * pOptions)
 static SAPI g_sbAPI;
 
 /*virtual */
-SAPI *IsbClient::QueryGlobalAPI(SAOptions * pOptions)
+SAPI *IsbClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
 {
 	return &g_sbAPI;
 }
