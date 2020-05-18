@@ -1,4 +1,8 @@
-﻿#include <stdio.h>
+﻿#define _CRTDBG_MAP_ALLOC
+#include <stdlib.h>
+#include <crtdbg.h>
+
+#include <stdio.h>
 #include <stdlib.h>
 #ifdef WIN32
 #include <conio.h>
@@ -155,12 +159,14 @@ void IntoFileReader(
 }
 */
 
-//#include "Scrollable_Cursor.cpp"
+#include "Scrollable_Cursor.cpp"
 
-int main(int argc, char** argv)
+int x(int argc, char** argv)
 {
+	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+
 	SACommand cmd;
-	
+
 	SAConnection con;
 
 	cmd.setConnection(&con);
@@ -201,7 +207,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("CS_SEC_ENCRYPTION")) = _TSA("CS_TRUE");
 		//api.setClient(SA_Sybase_Client);
 		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
-		
+
 		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
 		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
 
@@ -235,13 +241,13 @@ int main(int argc, char** argv)
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-	
+
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
-		
+
 		//cmd.setCommandText(_TSA("select f2 from t1 where f1=:1"));
 		//cmd.Param(1).setAsInt64() = (sa_int64_t)1234567890123456ll;
 		//cmd.Execute();
@@ -265,7 +271,7 @@ create or replace PROCEDURE EJF_IN_AND_OUT_CHAR (
  /
 		*/
 		con.Connect("kdx", "yas", "java", SA_Oracle_Client);
-		cmd.setConnection(&con);		
+		cmd.setConnection(&con);
 
 		cmd.setCommandText("EJF_IN_AND_OUT_CHAR");
 
@@ -278,12 +284,12 @@ create or replace PROCEDURE EJF_IN_AND_OUT_CHAR (
 			:pStr := charPSTR; \
 		end;"), SA_CmdSQLStmt);
 
-		
+
 		cmd.Param(_TSA("pStr")).setParamType(SA_dtString);
-		cmd.Param(_TSA("pStr")).setParamDirType(SA_ParamInputOutput);		
+		cmd.Param(_TSA("pStr")).setParamDirType(SA_ParamInputOutput);
 		*/
 		// !!! param size is required for IN CHAR !!!
-		cmd.Param(_TSA("pInOutStr")).setParamSize(50);
+		cmd.Param(_TSA("pInOutStrr")).setParamSize(50);
 		cmd.Param(_TSA("pInOutStr")).setAsString() = _TSA("sample string 1");
 		cmd.Execute();
 
@@ -303,7 +309,7 @@ create or replace PROCEDURE EJF_IN_AND_OUT_CHAR (
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData)
 {
-	SAString* data = (SAString*)pAddlData;	
+	SAString* data = (SAString*)pAddlData;
 	memcpy(pBuf, (const void*)(*data), nLen);
 	ePieceType = SA_LastPiece;
 	return nLen;

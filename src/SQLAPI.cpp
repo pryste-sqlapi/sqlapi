@@ -551,6 +551,7 @@ SAString SAOptions::OptionName(int nIndex) const
 class saParams
 {
 #ifdef SA_USE_STL
+	SA_STL_MAP<int, SAParam*>* m_pParamIndex;
 #ifdef SA_UNICODE
 	SA_STL_MAP<std::wstring, SAParam*>
 #else // !SA_UNICODE
@@ -594,6 +595,7 @@ public:
 saParams::saParams()
 {
 #ifdef SA_USE_STL
+	m_pParamIndex = new SA_STL_MAP<int, SAParam*>();
 #ifdef SA_UNICODE
 	m_pParams = new SA_STL_MAP<std::wstring, SAParam*>();
 #else
@@ -615,12 +617,14 @@ saParams::~saParams()
 
 #ifdef SA_USE_STL
 	delete m_pParams;
+	delete m_pParamIndex;
 #endif
 }
 
 void saParams::clear()
 {
 #ifdef SA_USE_STL
+	m_pParamIndex->clear();
 #ifdef SA_UNICODE
 	SA_STL_MAP<std::wstring, SAParam*>::iterator i;
 #else
@@ -709,6 +713,7 @@ void saParams::add(const SAString& sName, SAParam* pParam)
 #endif
 		key = (const SAChar*)sName;
 	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
+	(*m_pParamIndex)[m_pParamIndex->size()] = pParam;
 	(*m_pParams)[key] = pParam;
 #else
 	sa_realloc((void**)&m_ppParams, (m_nParamCount + 1) * sizeof(SAParam*));
@@ -738,15 +743,8 @@ void saParams::add(const SAString& sName, SAParam* pParam)
 SAParam* saParams::ParamByIndex(int nIndex) const
 {
 #ifdef SA_USE_STL
-	assert(nIndex >= 0 && nIndex < m_pParams->size());
-#ifdef SA_UNICODE
-	SA_STL_MAP<std::wstring, SAParam*>::iterator
-#else
-	SA_STL_MAP<std::string, SAParam*>::iterator
-#endif
-		i = m_pParams->begin();
-	for (int n = 0; n < nIndex; ++n) ++i;
-	return i->second;
+	assert(m_pParamIndex->find(nIndex) != m_pParamIndex->end());
+	return m_pParamIndex->at(nIndex);
 #else
 	assert(nIndex >= 0 && nIndex < m_nParamCount);
 	return m_ppParams[nIndex];
@@ -1114,6 +1112,8 @@ Initializes SAConenction object without associated SAPI one. You have to specify
 */
 SAConnection::SAConnection()
 {
+	//char* x = new char[10];
+
 	m_pSAPI = NULL;
 	m_pCommandsMutex = new SAMutex;
 	m_pCommands = NULL;

@@ -559,6 +559,7 @@ protected:
 	virtual bool FetchPrior();
 	virtual bool FetchFirst();
 	virtual bool FetchLast();
+	virtual bool FetchPos(int offset, bool Relative = false);
 
 	virtual long GetRowsAffected();
 
@@ -3487,6 +3488,73 @@ bool IssOleDbCursor::FetchLast()
 				DB_NULL_HCHAPTER,	// hChapter
 				0,					// lRowsOffset
 				-1,					// cRows (fetch exactly one)
+				&m_cRowsObtained,	// pcRowsObtained
+				&m_prghRows),		// prghRows
+				m_handles.pIRowset, IID_IRowset);
+		}
+		else
+			m_cRowsObtained = 0;
+
+		m_cRowCurrent = 0;
+
+		if (m_cRowsObtained)
+		{
+			if (NULL != m_hAccessorRowData)
+			{
+				// ensure that m_cRowCurrent is incremented before the conversion
+				// to be compatible with manual LOB retrieving
+				Check(m_handles.pIRowset->GetData(
+					m_prghRows[m_cRowCurrent++],
+					m_hAccessorRowData,
+					m_pSelectBuffer),
+					m_handles.pIRowset, IID_IRowset);
+			}
+			// use default helpers
+			ConvertSelectBufferToFields(0);
+		}
+		else
+		{
+			UnRowset(m_bUseScrollableCursor);
+		}
+
+		bRet = m_cRowsObtained != 0;
+	}
+
+	return bRet;
+}
+
+/*virtual */
+bool IssOleDbCursor::FetchPos(int offset, bool Relative/* = false*/)
+{
+	bool bRet = false;
+
+	if (m_bUseScrollableCursor)
+	{
+		m_eLastFetchType = EFTYP_NEXT;
+
+		// release rows from previous call to FetchNext() if any
+		ReleaseRows();
+
+		// get row(s) from server
+		if (NULL != m_handles.pIRowset)
+		{
+			if (!Relative)
+			{
+				Check(m_handles.pIRowset->RestartPosition(
+					DB_NULL_HCHAPTER),	// hChapter
+					m_handles.pIRowset, IID_IRowset);
+			}
+
+			assert(m_handles.pIRowset);
+			assert(m_prghRows == NULL);
+
+			DBROWOFFSET lRowsOffset = offset - (Relative ? 1 : 0);
+
+			// get row(s) from server
+			Check(m_handles.pIRowset->GetNextRows(
+				DB_NULL_HCHAPTER,	// hChapter
+				lRowsOffset,		// lRowsOffset
+				m_cRowsToPrefetch,	// cRows (fetch exactly one)
 				&m_cRowsObtained,	// pcRowsObtained
 				&m_prghRows),		// prghRows
 				m_handles.pIRowset, IID_IRowset);
