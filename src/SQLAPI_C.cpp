@@ -50,48 +50,90 @@ SAException * sqlapi_alloc_error()
 	return new SAException(SA_No_Error, 0, 0, _TSA(""));
 }
 
+/*! Gets the SAException error text.
+
+This function returns the error text for related SAException* handle.
+
+\see SAException::ErrText
+*/
 SAString* sqlapi_error_text(const SAException* err)
 {
 	assert(err);
 	return new SAString(err->ErrText());
 }
 
+/*! Gets the SAException error message.
+
+This function returns the error message assosiated with SAException* handle.
+
+\see SAException::ErrText
+*/
 const SAChar* sqlapi_error_message(const SAException* err)
 {
 	assert(err);
 	return err->ErrMessage();
 }
 
+/*! Gets the SAException error native code.
+
+This function returns DBMS error native code assosiated with SAException* handle.
+
+\see SAException::ErrNativeCode
+*/
 int sqlapi_error_native_code(const SAException* err)
 {
 	assert(err);
 	return err->ErrNativeCode();
 }
 
+/*! Gets the SAException error position.
+
+This function returns DBMS error position assosiated with SAException* handle.
+
+\see SAException::ErrPos
+*/
 int sqlapi_error_pos(const SAException* err)
 {
 	assert(err);
 	return err->ErrPos();
 }
 
+/*! Gets the SAException error class.
+
+This function returns the error class assosiated with SAException* handle.
+
+\see SAException::ErrClass
+*/
 SAErrorClass_t sqlapi_error_class(const SAException* err)
 {
 	assert(err);
 	return err->ErrClass();
 }
 
+/*! Gets the SAException nested error.
+
+This function returns the nexted error assosiated with SAException* handle.
+
+\see SAException::NestedException
+*/
 const SAException* sqlapi_error_nested(const SAException* err)
 {
 	assert(err);
 	return err->NestedException();
 }
 
+/*! Checks the SAException handle stores DBMS error information.
+
+*/
 SABool_t sqlapi_has_error(const SAException* err)
 {
 	assert(err);
 	return err->ErrClass() == SA_No_Error ? SA_False : SA_True;
 }
 
+/*! Allocates new SAPI handle.
+
+*/
 SAPI* sqlapi_alloc_api()
 {
 	return new SAPI();
