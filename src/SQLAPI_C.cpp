@@ -924,7 +924,7 @@ SAString* sqlapi_numeric_string(const SANumeric* num)
 {
 	assert(num);
 	SAString* str = new SAString();
-	*str = *num;
+	*str = num->operator SAString();
 	return str;
 }
 
@@ -1005,7 +1005,7 @@ SAString* sqlapi_datetime_string(const SADateTime* dt)
 {
 	assert(dt);
 	SAString* str = new SAString();
-	*str = *dt;
+	*str = dt->operator SAString();
 	return str;
 }
 
