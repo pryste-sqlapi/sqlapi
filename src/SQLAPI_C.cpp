@@ -133,12 +133,17 @@ SABool_t sqlapi_has_error(const SAException* err)
 
 /*! Allocates new SAPI handle.
 
+After the work is done the received SAPI handle should be released with sqlapi_free function.
 */
 SAPI* sqlapi_alloc_api()
 {
 	return new SAPI();
 }
 
+/*! Sets SAPI handle option.
+
+\see SAPI::setOption
+*/
 void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar* szValue)
 {
 	assert(api);
@@ -146,6 +151,14 @@ void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar* szVa
 	api->setOption(szOption) = szValue;
 }
 
+/*! Initializes SAPI handle with specified DBMS client type.
+
+\param api SAPI handle for initialization
+\param type DBMS client type
+\param err The error handle for the detailed diagnostic or 0
+
+\return SA_No_Error if success, actual error class if fail.
+*/
 SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err/* = 0*/)
 {
 	assert(api);
@@ -166,6 +179,10 @@ SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err/* = 0*/)
 	return SA_No_Error;
 }
 
+/*! Allocates new SAConnection handle.
+
+After the work is done the received SAConnection handle should be released with sqlapi_free function.
+*/
 SAConnection* sqlapi_alloc_connection(SAPI* api)
 {
 	assert(api);
@@ -173,6 +190,10 @@ SAConnection* sqlapi_alloc_connection(SAPI* api)
 	return new SAConnection(api);
 }
 
+/*! Sets SAConnection handle option.
+
+\see SAPI::setOption
+*/
 void sqlapi_set_connection_option(SAConnection* conn, const SAChar* szOption, const SAChar* szValue)
 {
 	assert(conn);
@@ -180,6 +201,16 @@ void sqlapi_set_connection_option(SAConnection* conn, const SAChar* szOption, co
 	conn->setOption(szOption) = szValue;
 }
 
+/*! Connects SAConnection handle.
+
+\param conn The connection handle
+\param szConnectionStr The connection string (DBMS specific)
+\param szUser The username (or an empty string for OS authentication if supported)
+\param szPassword The password
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::Connect
+*/
 SAErrorClass_t sqlapi_connect(SAConnection* conn, const SAChar* szConnectionStr, const SAChar* szUser, const SAChar* szPassword, SAException* err)
 {
 	assert(conn);
