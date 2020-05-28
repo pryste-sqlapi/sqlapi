@@ -192,7 +192,7 @@ SAConnection* sqlapi_alloc_connection(SAPI* api)
 
 /*! Sets SAConnection handle option.
 
-\see SAPI::setOption
+\see SAConnection::setOption
 */
 void sqlapi_set_connection_option(SAConnection* conn, const SAChar* szOption, const SAChar* szValue)
 {
@@ -231,6 +231,13 @@ SAErrorClass_t sqlapi_connect(SAConnection* conn, const SAChar* szConnectionStr,
 	return SA_No_Error;
 }
 
+/*! Disconnects SAConnection handle.
+
+\param conn The connection handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::Disconnect
+*/
 SAErrorClass_t sqlapi_disconnect(SAConnection* conn, SAException* err)
 {
 	assert(conn);
@@ -251,6 +258,13 @@ SAErrorClass_t sqlapi_disconnect(SAConnection* conn, SAException* err)
 	return SA_No_Error;
 }
 
+/*! Checks SAConnection is connected.
+
+\param conn The connection handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::isConnected
+*/
 SABool_t sqlapi_is_connected(SAConnection* conn, SAException* err)
 {
 	assert(conn);
@@ -270,6 +284,13 @@ SABool_t sqlapi_is_connected(SAConnection* conn, SAException* err)
 	}
 }
 
+/*! Checks SAConnection is alive.
+
+\param conn The connection handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::isAlive
+*/
 SABool_t sqlapi_is_alive(SAConnection* conn, SAException* err)
 {
 	assert(conn);
@@ -289,12 +310,25 @@ SABool_t sqlapi_is_alive(SAConnection* conn, SAException* err)
 	}
 }
 
+/*! Resets SAConnection handle.
+
+\param conn The connection handle
+
+\see SAConnection::Reset
+*/
 void sqlapi_reset_connection(SAConnection* conn)
 {
 	assert(conn);
 	conn->Reset();
 }
 
+/*! Commits the database session changes.
+
+\param conn The connection handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::Commit
+*/
 SAErrorClass_t sqlapi_commit(SAConnection* conn, SAException* err)
 {
 	assert(conn);
@@ -315,6 +349,13 @@ SAErrorClass_t sqlapi_commit(SAConnection* conn, SAException* err)
 	return SA_No_Error;
 }
 
+/*! Rollbacks the database session changes.
+
+\param conn The connection handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::Rollback
+*/
 SAErrorClass_t sqlapi_rollback(SAConnection* conn, SAException* err)
 {
 	assert(conn);
@@ -335,6 +376,14 @@ SAErrorClass_t sqlapi_rollback(SAConnection* conn, SAException* err)
 	return SA_No_Error;
 }
 
+/*! Changes the database session auto-commit mode.
+
+\param conn The connection handle
+\param mode The auto-commit mode
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::setAutoCommit
+*/
 SAErrorClass_t sqlapi_set_auto_commit(SAConnection* conn, SAAutoCommit_t mode, SAException* err)
 {
 	assert(conn);
@@ -355,6 +404,14 @@ SAErrorClass_t sqlapi_set_auto_commit(SAConnection* conn, SAAutoCommit_t mode, S
 	return SA_No_Error;
 }
 
+/*! Changes the database session isolation level.
+
+\param conn The connection handle
+\param mode The isolation level
+\param err The error handle for the detailed diagnostic or 0
+
+\see SAConnection::setIsolationLevel
+*/
 SAErrorClass_t sqlapi_set_isolation_level(SAConnection* conn, SAIsolationLevel_t level, SAException* err)
 {
 	assert(conn);
@@ -375,6 +432,12 @@ SAErrorClass_t sqlapi_set_isolation_level(SAConnection* conn, SAIsolationLevel_t
 	return SA_No_Error;
 }
 
+/*! Allocates new SACommand handle.
+
+\param conn The SAConnection handle
+
+After the work is done the received SACommand handle should be released with sqlapi_free function.
+*/
 SACommand* sqlapi_alloc_command(SAConnection* conn)
 {
 	assert(conn);
@@ -382,6 +445,10 @@ SACommand* sqlapi_alloc_command(SAConnection* conn)
 	return new SACommand(conn);
 }
 
+/*! Sets SACommand handle option.
+
+\see SACommand::setOption
+*/
 void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAChar* szValue)
 {
 	assert(cmd);
@@ -389,6 +456,13 @@ void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAC
 	cmd->setOption(szOption) = szValue;
 }
 
+/*! Executes SQL command.
+
+\param conn The connection handle
+\param szQuery SQL command (or 0 - then he previously prepared command executed again)
+\param err The error handle for the detailed diagnostic or 0
+
+*/
 SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException* err)
 {
 	assert(cmd);
@@ -412,12 +486,25 @@ SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException
 	return SA_No_Error;
 }
 
+/*! Resets SACommand handle.
+
+\param cmd The command handle
+
+\see SACommand::Reset
+*/
 void sqlapi_reset_command(SACommand* cmd)
 {
 	assert(cmd);
 	cmd->Reset();
 }
 
+/*! Checks any result set exists.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::isResultSet
+*/
 SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -436,6 +523,13 @@ SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
 	}
 }
 
+/*! Fetches the next row ofthe result set.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FetchNext
+*/
 SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -454,6 +548,13 @@ SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
 	}
 }
 
+/*! Fetches the previous row of the result set.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FetchPrior
+*/
 SABool_t sqlapi_fetch_prior(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -472,6 +573,13 @@ SABool_t sqlapi_fetch_prior(SACommand* cmd, SAException* err)
 	}
 }
 
+/*! Fetches the first row of the result set.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FetchFirst
+*/
 SABool_t sqlapi_fetch_first(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -490,6 +598,13 @@ SABool_t sqlapi_fetch_first(SACommand* cmd, SAException* err)
 	}
 }
 
+/*! Fetches the last row of the result set.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FetchLast
+*/
 SABool_t sqlapi_fetch_last(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -508,6 +623,15 @@ SABool_t sqlapi_fetch_last(SACommand* cmd, SAException* err)
 	}
 }
 
+/*! Fetches the specified row of the result set.
+
+\param cmd The command handle
+\param offset The row offset
+\param relative The offset specified is relative or absolute
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FetchPos
+*/
 SABool_t sqlapi_fetch_pos(SACommand* cmd, int offset, SABool_t relative, SAException* err)
 {
 	assert(cmd);
@@ -526,6 +650,13 @@ SABool_t sqlapi_fetch_pos(SACommand* cmd, int offset, SABool_t relative, SAExcep
 	}
 }
 
+/*! Returns the command parameters count.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::ParamCount
+*/
 int sqlapi_param_count(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -545,6 +676,14 @@ int sqlapi_param_count(SACommand* cmd, SAException* err)
 	return 0;
 }
 
+/*! Returns SAParam handle.
+
+\param cmd The command handle
+\param nIndex The index of the parameter
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::ParamByIndex
+*/
 SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err)
 {
 	assert(cmd);
@@ -564,6 +703,14 @@ SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err)
 	return 0;
 }
 
+/*! Returns SAParam handle.
+
+\param cmd The command handle
+\param nIndex The name of the parameter
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::Param
+*/
 SAParam* sqlapi_param_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err)
 {
 	assert(cmd);
@@ -583,118 +730,227 @@ SAParam* sqlapi_param_by_name(SACommand* cmd, const SAChar* szParamByName, SAExc
 	return 0;
 }
 
+/*! Returns SAParam type.
+
+\param par The parameter handle
+
+\see SAParam::ParamType
+*/
 SADataType_t sqlapi_param_type(const SAParam* par)
 {
 	assert(par);
 	return par->ParamType();
 }
 
+/*! Returns SAParam direction.
+
+\param par The parameter handle
+
+\see SAParam::ParamDirType
+*/
 SAParamDirType_t sqlapi_param_direction(const SAParam* par)
 {
 	assert(par);
 	return par->ParamDirType();
 }
 
+/*! Returns SAParam native type.
+
+\param par The parameter handle
+
+\see SAParam::ParamNativeType
+*/
 int sqlapi_param_native_type(const SAParam* par)
 {
 	assert(par);
 	return par->ParamNativeType();
 }
 
+/*! Returns SAParam size.
+
+\param par The parameter handle
+
+\see SAParam::ParamSize
+*/
 size_t sqlapi_param_size(const SAParam* par)
 {
 	assert(par);
 	return par->ParamSize();
 }
 
+/*! Returns SAParam precision.
+
+\param par The parameter handle
+
+\see SAParam::ParamPrecision
+*/
 int sqlapi_param_precision(const SAParam* par)
 {
 	assert(par);
 	return par->ParamPrecision();
 }
 
+/*! Returns SAParam scale.
+
+\param par The parameter handle
+
+\see SACommand::ParamScale
+*/
 int sqlapi_param_scale(const SAParam* par)
 {
 	assert(par);
 	return par->ParamScale();
 }
 
+/*! Returns parameter value handle.
+
+\param cmd The command handle
+\param nParamByID The parameter index
+\param err The error handle for the detailed diagnostic or 0
+*/
 const SAValueRead* sqlapi_param_value(SACommand* cmd, int nParamByID, SAException* err)
 {
 	return sqlapi_param(cmd, nParamByID, err);
 }
 
+/*! Returns parameter value handle.
+
+\param cmd The command handle
+\param szParamByName The parameter name
+\param err The error handle for the detailed diagnostic or 0
+*/
 const SAValueRead* sqlapi_param_value_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err)
 {
 	return sqlapi_param_by_name(cmd, szParamByName, err);
 }
 
+/*! Sets the parameter value as short integer.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_short(SAParam* par, short val)
 {
 	assert(par);
 	par->setAsShort() = val;
 }
 
+/*! Sets the parameter value as unsigned short integer.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_ushort(SAParam* par, unsigned short val)
 {
 	assert(par);
 	par->setAsUShort() = val;
 }
 
+/*! Sets the parameter value as long integer.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_int32(SAParam* par, long val)
 {
 	assert(par);
 	par->setAsLong() = val;
 }
 
+/*! Sets the parameter value as unsigned long integer.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_uint32(SAParam* par, unsigned long val)
 {
 	assert(par);
 	par->setAsULong() = val;
 }
 
+/*! Sets the parameter value as 64-bit integer.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_int64(SAParam* par, sa_int64_t val)
 {
 	assert(par);
 	par->setAsInt64() = val;
 }
 
+/*! Sets the parameter value as unsigned 64-bit integer.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_uint64(SAParam* par, sa_uint64_t val)
 {
 	assert(par);
 	par->setAsUInt64() = val;
 }
 
+/*! Sets the parameter value as string.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_string(SAParam* par, const SAString* val)
 {
 	assert(par);
 	par->setAsString() = *val;
 }
 
+/*! Sets the parameter value as numeric.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_numeric(SAParam* par, const SANumeric* val)
 {
 	assert(par);
 	par->setAsNumeric() = *val;
 }
 
+/*! Sets the parameter value as date/time.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_datetime(SAParam* par, const SADateTime* val)
 {
 	assert(par);
 	par->setAsDateTime() = *val;
 }
 
+/*! Sets the parameter value as double.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_double(SAParam* par, double val)
 {
 	assert(par);
 	par->setAsDouble() = val;
 }
 
+/*! Sets the parameter value as binary data.
+
+\param par The parameter handle
+\param val The parameter value
+*/
 void sqlapi_param_set_bytes(SAParam* par, const SAString* val)
 {
 	assert(par);
 	par->setAsBytes() = *val;
 }
 
+/*! Returns parameter handle.
+
+\param cmd The command handle
+\param nParamByID The parameter index
+\param err The error handle for the detailed diagnostic or 0
+*/
 SAParam* sqlapi_param(SACommand* cmd, int nParamByID, SAException* err)
 {
 	assert(cmd);
@@ -714,6 +970,13 @@ SAParam* sqlapi_param(SACommand* cmd, int nParamByID, SAException* err)
 	return 0;
 }
 
+/*! Returns the result set field count.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FieldCount
+*/
 int sqlapi_field_count(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
@@ -733,6 +996,14 @@ int sqlapi_field_count(SACommand* cmd, SAException* err)
 	return 0;
 }
 
+/*! Returns the result set field handle.
+
+\param cmd The command handle
+\param nField The field index (startr with 1)
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::Field
+*/
 const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err)
 {
 	assert(cmd);
@@ -752,11 +1023,25 @@ const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err)
 	return NULL;
 }
 
+/*! Returns the result set field value handle.
+
+\param cmd The command handle
+\param nField The field index
+\param err The error handle for the detailed diagnostic or 0
+*/
 const SAValueRead* sqlapi_field_value(SACommand* cmd, int nField, SAException* err)
 {
 	return sqlapi_field(cmd, nField, err);
 }
 
+/*! Returns the result set field handle.
+
+\param cmd The command handle
+\param szField The field name
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::Field
+*/
 const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err)
 {
 	assert(cmd);
@@ -776,65 +1061,123 @@ const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAExc
 	return NULL;
 }
 
+/*! Returns the result set field value handle.
+
+\param cmd The command handle
+\param szField The field name
+\param err The error handle for the detailed diagnostic or 0
+*/
 const SAValueRead* sqlapi_field_value_by_name(SACommand* cmd, const SAChar* szField, SAException* err)
 {
 	return sqlapi_field_by_name(cmd, szField, err);
 }
 
+/*! Returns SAField name.
+
+\param field The field handle
+
+\see SAField::Name
+*/
 const SAChar* sqlapi_field_name(const SAField* field)
 {
 	assert(field);
 	return field->Name();
 }
 
+/*! Returns SAField type.
+
+\param field The field handle
+
+\see SAField::FieldType
+*/
 SADataType_t sqlapi_field_type(const SAField* field)
 {
 	assert(field);
 	return field->FieldType();
 }
 
+/*! Returns SAField native type.
+
+\param field The field handle
+
+\see SAField::FieldNativeType
+*/
 int sqlapi_field_native_type(const SAField* field)
 {
 	assert(field);
 	return field->FieldNativeType();
 }
 
+/*! Returns SAField size.
+
+\param field The field handle
+
+\see SAField::FieldSize
+*/
 size_t sqlapi_field_data_size(const SAField* field)
 {
 	assert(field);
 	return field->FieldSize();
 }
 
+/*! Returns SAField precisison.
+
+\param field The field handle
+
+\see SAField::FieldPrecision
+*/
 int sqlapi_field_precision(const SAField* field)
 {
 	assert(field);
 	return field->FieldPrecision();
 }
 
+/*! Returns SAField scale.
+
+\param field The field handle
+
+\see SAField::FieldScale
+*/
 int sqlapi_field_scale(const SAField* field)
 {
 	assert(field);
 	return field->FieldScale();
 }
 
+/*! Returns the binary data of the value.
+
+\param val The value handle
+*/
 SAString* sqlapi_value_as_bytes(const SAValueRead* val)
 {
 	assert(val);
 	return new SAString(val->asBytes());
 }
 
+/*! Returns the resultset assosiated with the value.
+
+\param val The value handle
+*/
 const SACommand* sqlapi_value_as_cursor(const SAValueRead* val)
 {
 	assert(val);
 	return val->asCursor();
 }
 
+/*! Returns the double value.
+
+\param val The value handle
+*/
 double sqlapi_value_as_double(const SAValueRead* val)
 {
 	assert(val);
 	return val->asDouble();
 }
 
+/*! Returns the date/time value.
+
+\param val The value handle
+*/
 SADateTime* sqlapi_value_as_datetime(const SAValueRead* val)
 {
 	assert(val);
@@ -843,6 +1186,10 @@ SADateTime* sqlapi_value_as_datetime(const SAValueRead* val)
 	return dt;
 }
 
+/*! Returns the numeric value.
+
+\param val The value handle
+*/
 SANumeric* sqlapi_value_as_numeric(const SAValueRead* val)
 {
 	assert(val);
@@ -851,49 +1198,80 @@ SANumeric* sqlapi_value_as_numeric(const SAValueRead* val)
 	return numeric;
 }
 
+/*! Returns the string value.
+
+\param val The value handle
+*/
 SAString* sqlapi_value_as_string(const SAValueRead* val)
 {
 	assert(val);
 	return new SAString(val->asString());
 }
 
+/*! Returns the short value.
+
+\param val The value handle
+*/
 short sqlapi_value_as_short(const SAValueRead* val)
 {
 	assert(val);
 	return val->asShort();
 }
 
+/*! Returns the unsigned short value.
+
+\param val The value handle
+*/
 unsigned short sqlapi_value_as_ushort(const SAValueRead* val)
 {
 	assert(val);
 	return val->asUShort();
 }
 
+/*! Returns the 32-bit integer value.
 
+\param val The value handle
+*/
 long sqlapi_value_as_int32(const SAValueRead* val)
 {
 	assert(val);
 	return val->asLong();
 }
 
+/*! Returns the unsigned 32-bit integer value.
+
+\param val The value handle
+*/
 unsigned long sqlapi_value_as_uint32(const SAValueRead* val)
 {
 	assert(val);
 	return val->asULong();
 }
 
+/*! Returns the 64-bit integer value.
+
+\param val The value handle
+*/
 sa_int64_t sqlapi_value_as_int64(const SAValueRead* val)
 {
 	assert(val);
 	return val->asInt64();
 }
 
+/*! Returns the unsigned 64-bit integer value.
+
+\param val The value handle
+*/
 sa_uint64_t sqlapi_value_as_uint64(const SAValueRead* val)
 {
 	assert(val);
 	return val->asUInt64();
 }
 
+/*! Allocates new SAString handle.
+
+After the work is done the received SAString handle should be released with sqlapi_free function.
+*/
 SAString* sqlapi_alloc_string(const SAString* src)
 {
 	SAString* str = new SAString();
@@ -904,18 +1282,32 @@ SAString* sqlapi_alloc_string(const SAString* src)
 	return str;
 }
 
+/*! Returns the multi-byte string stored with SAString handle.
+
+\param str The string handle
+*/
 const char* sqlapi_string_mb(const SAString* str)
 {
 	assert(str);
 	return str->GetMultiByteChars();
 }
 
+/*! Returns the multi-byte string lenght stored with SAString handle.
+
+\param str The string handle
+*/
 size_t sqlapi_string_mb_length(const SAString* str)
 {
 	assert(str);
 	return str->GetMultiByteCharsLength();
 }
 
+/*! Sets the multi-byte string into SAString handle.
+
+\param str The string handle
+\param src The source multi-byte string
+\param len The source string data length
+*/
 void sqlapi_string_set_mb_string(SAString* str, const char* src, size_t len)
 {
 	assert(str);
@@ -923,18 +1315,32 @@ void sqlapi_string_set_mb_string(SAString* str, const char* src, size_t len)
 	*str = s;
 }
 
+/*! Returns the wide string stored with SAString handle.
+
+\param str The string handle
+*/
 const wchar_t* sqlapi_string_wide(const SAString* str)
 {
 	assert(str);
 	return str->GetWideChars();
 }
 
+/*! Returns the wide string lenght stored with SAString handle.
+
+\param str The string handle
+*/
 size_t sqlapi_string_wide_length(const SAString* str)
 {
 	assert(str);
 	return str->GetWideCharsLength();
 }
 
+/*! Sets the wide string into SAString handle.
+
+\param str The string handle
+\param src The source wide string
+\param len The source string data length
+*/
 void sqlapi_string_set_wide_string(SAString* str, const wchar_t* src, size_t len)
 {
 	assert(str);
