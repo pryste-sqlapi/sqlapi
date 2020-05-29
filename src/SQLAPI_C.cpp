@@ -1349,18 +1349,32 @@ void sqlapi_string_set_wide_string(SAString* str, const wchar_t* src, size_t len
 }
 
 #ifdef SA_UNICODE
+/*! Returns the UTF-8 string stored with SAString handle.
+
+\param str The string handle
+*/
 const char* sqlapi_string_utf8(const SAString* str)
 {
 	assert(str);
 	return str->GetUTF8Chars();
 }
 
+/*! Returns the UTF-8 string lenght stored with SAString handle.
+
+\param str The string handle
+*/
 size_t sqlapi_string_utf8_length(const SAString* str)
 {
 	assert(str);
 	return str->GetUTF8CharsLength();
 }
 
+/*! Sets the UTF-8 string into SAString handle.
+
+\param str The string handle
+\param src The source UTF-8 string
+\param len The source string data length
+*/
 void sqlapi_string_set_utf8_string(SAString* str, const char* src, size_t len)
 {
 	assert(str);
@@ -1370,18 +1384,32 @@ void sqlapi_string_set_utf8_string(SAString* str, const char* src, size_t len)
 }
 #endif
 
+/*! Returns the binary data stored with SAString handle.
+
+\param str SAString handle
+*/
 const void* sqlapi_string_binary(const SAString* str)
 {
 	assert(str);
 	return (const void*)(*str);
 }
 
+/*! Returns the binary data lenght stored with SAString handle.
+
+\param str SAString handle
+*/
 size_t sqlapi_string_binary_length(const SAString* str)
 {
 	assert(str);
 	return str->GetBinaryLength();
 }
 
+/*! Sets the binary data into SAString handle.
+
+\param str SAString handle
+\param src The source binary buffer
+\param len The source binary buffer length
+*/
 void sqlapi_string_set_binary_string(SAString* str, const void* src, size_t len)
 {
 	assert(str);
@@ -1389,6 +1417,10 @@ void sqlapi_string_set_binary_string(SAString* str, const void* src, size_t len)
 	*str = s;
 }
 
+/*! Allocates new SANumeric handle.
+
+After the work is done the received SANumeric handle should be released with sqlapi_free function.
+*/
 SANumeric* sqlapi_alloc_numeric(const SANumeric* src)
 {
 	SANumeric* num = new SANumeric();
@@ -1399,6 +1431,10 @@ SANumeric* sqlapi_alloc_numeric(const SANumeric* src)
 	return num;
 }
 
+/*! Converts SANumeric handle value into SAString.
+
+After the work is done the received SAString handle should be released with sqlapi_free function.
+*/
 SAString* sqlapi_numeric_string(const SANumeric* num)
 {
 	assert(num);
@@ -1407,24 +1443,40 @@ SAString* sqlapi_numeric_string(const SANumeric* num)
 	return str;
 }
 
+/*! Returns SANumeric precision.
+
+\param num SANumeric handle
+*/
 unsigned char sqlapi_numeric_precision(const SANumeric* num)
 {
 	assert(num);
 	return num->precision;
 }
 
+/*! Returns SANumeric scale.
+
+\param num SANumeric handle
+*/
 unsigned char sqlapi_numeric_scale(const SANumeric* num)
 {
 	assert(num);
 	return num->scale;
 }
 
+/*! Returns SANumeric sign.
+
+\param num SANumeric handle
+*/
 unsigned char sqlapi_numeric_sign(const SANumeric* num)
 {
 	assert(num);
 	return num->sign;
 }
 
+/*! Converts SANumeric handle value into double
+
+\param num SANumeric handle
+*/
 double sqlapi_numeric_double(const SANumeric* num)
 {
 	assert(num);
@@ -1432,6 +1484,10 @@ double sqlapi_numeric_double(const SANumeric* num)
 	return val;
 }
 
+/*! Converts SANumeric handle value into 64-bit integer
+
+\param num SANumeric handle
+*/
 sa_int64_t sqlapi_numeric_int64(const SANumeric* num)
 {
 	assert(num);
@@ -1439,6 +1495,10 @@ sa_int64_t sqlapi_numeric_int64(const SANumeric* num)
 	return val;
 }
 
+/*! Converts SANumeric handle value into unsigned 64-bit integer
+
+\param num SANumeric handle
+*/
 sa_uint64_t sqlapi_numeric_uint64(const SANumeric* num)
 {
 	assert(num);
@@ -1446,30 +1506,54 @@ sa_uint64_t sqlapi_numeric_uint64(const SANumeric* num)
 	return val;
 }
 
+/*! Converts character string into SANumeric handle value
+
+\param num SANumeric handle
+\param val character string
+*/
 void sqlapi_numeric_set_string(SANumeric* num, const SAChar* val)
 {
 	assert(num);
 	*num = val;
 }
 
+/*! Converts double into SANumeric handle value
+
+\param num SANumeric handle
+\param val character string
+*/
 void sqlapi_numeric_set_double(SANumeric* num, double val)
 {
 	assert(num);
 	*num = val;
 }
 
+/*! Converts 64-bit integer into SANumeric handle value
+
+\param num SANumeric handle
+\param val character string
+*/
 void sqlapi_numeric_set_int64(SANumeric* num, sa_int64_t val)
 {
 	assert(num);
 	*num = val;
 }
 
+/*! Converts unsigned 64-bit integer into SANumeric handle value
+
+\param num SANumeric handle
+\param val character string
+*/
 void sqlapi_numeric_set_uint64(SANumeric* num, sa_uint64_t val)
 {
 	assert(num);
 	*num = val;
 }
 
+/*! Allocates new SADateTime handle.
+
+After the work is done the received SADateTime handle should be released with sqlapi_free function.
+*/
 SADateTime* sqlapi_alloc_datetime(const SADateTime* src)
 {
 	SADateTime* dt = new SADateTime();
@@ -1480,6 +1564,10 @@ SADateTime* sqlapi_alloc_datetime(const SADateTime* src)
 	return dt;
 }
 
+/*! Converts SADateTime handle value into SAString.
+
+After the work is done the received SAString handle should be released with sqlapi_free function.
+*/
 SAString* sqlapi_datetime_string(const SADateTime* dt)
 {
 	assert(dt);
@@ -1488,6 +1576,10 @@ SAString* sqlapi_datetime_string(const SADateTime* dt)
 	return str;
 }
 
+/*! Converts SADateTime handle value into struct tm
+
+\param dt SADateTime handle
+*/
 struct tm sqlapi_datetime_tm(const SADateTime* dt)
 {
 	assert(dt);
@@ -1495,6 +1587,10 @@ struct tm sqlapi_datetime_tm(const SADateTime* dt)
 	return val;
 }
 
+/*! Converts SADateTime handle value into double
+
+\param dt SADateTime handle
+*/
 double sqlapi_datetime_double(const SADateTime* dt)
 {
 	assert(dt);
@@ -1502,42 +1598,84 @@ double sqlapi_datetime_double(const SADateTime* dt)
 	return val;
 }
 
+/*! Returns the year of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetYear
+*/
 int sqlapi_datetime_year(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->GetYear();
 }
 
+/*! Returns the month of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetMonth
+*/
 int sqlapi_datetime_month(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->GetMonth();
 }
 
+/*! Returns the day of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetDay
+*/
 int sqlapi_datetime_day(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->GetDay();
 }
 
+/*! Returns the week day of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetDayOfWeek
+*/
 int sqlapi_datetime_week_day(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->GetDayOfWeek();
 }
 
+/*! Returns the year day of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetDayOfYear
+*/
 int sqlapi_datetime_year_day(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->GetDayOfYear();
 }
 
+/*! Returns the hour of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetHour
+*/
 int sqlapi_datetime_hour(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->GetHour();
 }
 
+/*! Returns the minute of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetHour
+*/
 int sqlapi_datetime_min(const SADateTime* dt)
 
 {
@@ -1545,6 +1683,12 @@ int sqlapi_datetime_min(const SADateTime* dt)
 	return dt->GetMinute();
 }
 
+/*! Returns the second of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::GetSecond
+*/
 int sqlapi_datetime_sec(const SADateTime* dt)
 
 {
@@ -1552,54 +1696,86 @@ int sqlapi_datetime_sec(const SADateTime* dt)
 	return dt->GetSecond();
 }
 
+/*! Returns the timezone of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::Timezone
+*/
 const SAChar* sqlapi_datetime_timezone(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->Timezone();
 }
 
+/*! Returns the fraction of SADateTime handle value
+
+\param dt SADateTime handle
+
+\see SADateTime::Fraction
+*/
 unsigned int sqlapi_datetime_fraction(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->Fraction();
 }
 
+/*! Converts struct tm into SADateTime handle value
+
+\param dt SADateTime handle
+\param val struct tm
+*/
 void sqlapi_datetime_set_tm(SADateTime* dt, struct tm val)
 {
 	assert(dt);
 	*dt = val;
 }
 
+/*! Converts double into SADateTime handle value
+
+\param dt SADateTime handle
+\param val struct tm
+*/
 void sqlapi_datetime_set_double(SADateTime* dt, double val)
 {
 	assert(dt);
 	*dt = val;
 }
 
+/*! Sets SADateTime handle datetime value
+*/
 void sqlapi_datetime_set_datetime(SADateTime* dt, int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, unsigned int nFraction, const SAChar* timezone)
 {
 	assert(dt);
 	*dt = SADateTime(nYear, nMonth, nDay, nHour, nMin, nSec, nFraction, timezone);
 }
 
+/*! Sets SADateTime handle date value
+*/
 void sqlapi_datetime_set_date(SADateTime* dt, int nYear, int nMonth, int nDay)
 {
 	assert(dt);
 	*dt = SADateTime(nYear, nMonth, nDay);
 }
 
+/*! Sets SADateTime handle time value
+*/
 void sqlapi_datetime_set_time(SADateTime* dt, int nHour, int nMin, int nSec, unsigned int nFraction)
 {
 	assert(dt);
 	*dt = SADateTime(nHour, nMin, nSec, nFraction);
 }
 
+/*! Checs if SADateTime handle value has date part
+*/
 SABool_t sqlapi_datetime_has_date(const SADateTime* dt)
 {
 	assert(dt);
 	return dt->hasDate() ? SA_True : SA_False;
 }
 
+/*! Checs if SADateTime handle value has time part
+*/
 SABool_t sqlapi_datetime_has_time(const SADateTime* dt)
 {
 	assert(dt);
