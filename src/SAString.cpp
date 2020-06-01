@@ -1093,7 +1093,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 	assert(lpszFormat);
 
 	va_list argListSave;
-#ifdef va_copy
+#if defined(va_copy) && (!defined(__BORLANDC__) || (__BORLANDC__ < 0x740))
 	va_copy(argListSave, argList);
 #else
 #	ifdef __va_copy

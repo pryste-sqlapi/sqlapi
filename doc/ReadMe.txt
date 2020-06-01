@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.7
+-- General: Fixed SAString::FormatV for broken va_copy in RAD Studio 10.3.
 -- SQL Server (OLEDB): Implemented SACommand::FetchPos.
 -- General: Fixed procedure parameter position using when SA_USE_STL=1 build option defined.
 -- General: Fixed some compilation warnings (thanks Gilles Vollant).
