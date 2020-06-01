@@ -462,7 +462,7 @@ SAString saOptionsStorage::getAt(int nIndex) const
 	SAString s;
 
 #ifdef SA_USE_STL
-	if (nIndex >= 0 && nIndex < m_pOptions->size())
+	if (nIndex >= 0 && nIndex < (int)m_pOptions->size())
 	{
 		SA_STL_MAP<std::string, SAParam*>::iterator i = m_pOptions->begin();
 		for (int n = 0; n < nIndex; ++n)
@@ -482,7 +482,7 @@ SAString saOptionsStorage::getNameAt(int nIndex) const
 	SAString s;
 
 #ifdef SA_USE_STL
-	if (nIndex >= 0 && nIndex < m_pOptions->size())
+	if (nIndex >= 0 && nIndex < (int)m_pOptions->size())
 	{
 		SA_STL_MAP<std::string, SAParam*>::iterator i = m_pOptions->begin();
 		for (int n = 0; n < nIndex; ++n)

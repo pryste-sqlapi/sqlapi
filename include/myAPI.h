@@ -17,7 +17,7 @@
 
 typedef my_ulonglong (STDCALL *mysql_num_rows_t)(MYSQL_RES *res);
 typedef unsigned int (STDCALL *mysql_num_fields_t)(MYSQL_RES *res);
-typedef my_bool (STDCALL *mysql_eof_t)(MYSQL_RES *res);
+typedef bool (STDCALL *mysql_eof_t)(MYSQL_RES *res);
 typedef MYSQL_FIELD * (STDCALL *mysql_fetch_field_direct_t)(MYSQL_RES *res,
 					      unsigned int fieldnr);
 typedef MYSQL_FIELD * (STDCALL *mysql_fetch_fields_t)(MYSQL_RES *res);
@@ -35,13 +35,13 @@ typedef const char * (STDCALL *mysql_character_set_name_t)(MYSQL *mysql);
 
 typedef MYSQL *		(STDCALL *mysql_init_t)(MYSQL *mysql);
 
-typedef my_bool (STDCALL *mysql_ssl_set_t)(MYSQL *mysql, const char *key,
+typedef bool (STDCALL *mysql_ssl_set_t)(MYSQL *mysql, const char *key,
 				      const char *cert, const char *ca,
 				      const char *capath, const char *cipher);
 
 typedef MYSQL *		(STDCALL *mysql_connect_t)(MYSQL *mysql, const char *host,
 				      const char *user, const char *passwd);
-typedef my_bool		(STDCALL *mysql_change_user_t)(MYSQL *mysql, const char *user, 
+typedef bool		(STDCALL *mysql_change_user_t)(MYSQL *mysql, const char *user, 
 					  const char *passwd, const char *db);
 //#if MYSQL_VERSION_ID >= 32200
 typedef MYSQL *		(STDCALL *mysql_real_connect2_t)(MYSQL *mysql, const char *host,
@@ -65,7 +65,7 @@ typedef int		(STDCALL *mysql_select_db_t)(MYSQL *mysql, const char *db);
 typedef int		(STDCALL *mysql_query_t)(MYSQL *mysql, const char *q);
 typedef int		(STDCALL *mysql_send_query_t)(MYSQL *mysql, const char *q,
 					 long unsigned int length);
-typedef my_bool	(STDCALL *mysql_read_query_result_t)(MYSQL *mysql);
+typedef bool	(STDCALL *mysql_read_query_result_t)(MYSQL *mysql);
 typedef int		(STDCALL *mysql_real_query_t)(MYSQL *mysql, const char *q,
 					long unsigned int length);
 typedef int		(STDCALL *mysql_create_db_t)(MYSQL *mysql, const char *DB);
@@ -117,7 +117,7 @@ typedef char *		(STDCALL *mysql_odbc_escape_string_t)(MYSQL *mysql,
 						  unsigned long *length));
 typedef void 		(STDCALL *myodbc_remove_escape_t)(MYSQL *mysql,char *name);
 
-typedef my_bool (STDCALL *mysql_thread_init_t)(void);
+typedef bool (STDCALL *mysql_thread_init_t)(void);
 typedef void (STDCALL *mysql_thread_end_t)(void);
 typedef unsigned int	(STDCALL *mysql_thread_safe_t)(void);
   
@@ -140,18 +140,18 @@ typedef int (STDCALL *mysql_stmt_fetch_column_t)(MYSQL_STMT *stmt, MYSQL_BIND *b
                                     unsigned long offset);
 typedef int (STDCALL *mysql_stmt_store_result_t)(MYSQL_STMT *stmt);
 typedef unsigned long (STDCALL *mysql_stmt_param_count_t)(MYSQL_STMT * stmt);
-typedef my_bool (STDCALL *mysql_stmt_attr_set_t)(MYSQL_STMT *stmt,
+typedef bool (STDCALL *mysql_stmt_attr_set_t)(MYSQL_STMT *stmt,
                                     enum enum_stmt_attr_type attr_type,
                                     const void *attr);
-typedef my_bool (STDCALL *mysql_stmt_attr_get_t)(MYSQL_STMT *stmt,
+typedef bool (STDCALL *mysql_stmt_attr_get_t)(MYSQL_STMT *stmt,
                                     enum enum_stmt_attr_type attr_type,
                                     void *attr);
-typedef my_bool (STDCALL *mysql_stmt_bind_param_t)(MYSQL_STMT * stmt, MYSQL_BIND * bnd);
-typedef my_bool (STDCALL *mysql_stmt_bind_result_t)(MYSQL_STMT * stmt, MYSQL_BIND * bnd);
-typedef my_bool (STDCALL *mysql_stmt_close_t)(MYSQL_STMT * stmt);
-typedef my_bool (STDCALL *mysql_stmt_reset_t)(MYSQL_STMT * stmt);
-typedef my_bool (STDCALL *mysql_stmt_free_result_t)(MYSQL_STMT *stmt);
-typedef my_bool (STDCALL *mysql_stmt_send_long_data_t)(MYSQL_STMT *stmt, 
+typedef bool (STDCALL *mysql_stmt_bind_param_t)(MYSQL_STMT * stmt, MYSQL_BIND * bnd);
+typedef bool (STDCALL *mysql_stmt_bind_result_t)(MYSQL_STMT * stmt, MYSQL_BIND * bnd);
+typedef bool (STDCALL *mysql_stmt_close_t)(MYSQL_STMT * stmt);
+typedef bool (STDCALL *mysql_stmt_reset_t)(MYSQL_STMT * stmt);
+typedef bool (STDCALL *mysql_stmt_free_result_t)(MYSQL_STMT *stmt);
+typedef bool (STDCALL *mysql_stmt_send_long_data_t)(MYSQL_STMT *stmt, 
                                           unsigned int param_number,
                                           const char *data, 
                                           unsigned long length);

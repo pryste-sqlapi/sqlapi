@@ -33,3 +33,4 @@ sqltestusd
 *.swp
 /samples/out/build/x64-Debug
 /samples/Debug
+/samples/out/build/x64-Debug (default)
