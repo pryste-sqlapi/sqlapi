@@ -2608,7 +2608,7 @@ bool IoraCursor::ResultSetExists()
 }
 
 /*virtual */
-int IoraCursor::CnvtStdToNative(SADataType_t eDataType, int nativeType) const
+int IoraCursor::CnvtStdToNative(SADataType_t eDataType, int/* nativeType*/) const
 {
 	ub2 dty;
 

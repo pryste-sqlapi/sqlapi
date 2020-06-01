@@ -23,6 +23,9 @@ copy %SRCDIR%\informix\*.h %DSTDIR%\informix\
 mkdir %DSTDIR%\mysql
 copy %SRCDIR%\mysql\*.h %DSTDIR%\mysql\
 
+mkdir %DSTDIR%\mysql\mysql
+copy %SRCDIR%\mysql\mysql\*.h %DSTDIR%\mysql\mysql
+
 mkdir %DSTDIR%\odbc_win
 copy %SRCDIR%\odbc_win\*.h %DSTDIR%\odbc_win\
 

@@ -1206,7 +1206,7 @@ void ImyConnection::InternalConnect(
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_SHARED_MEMORY_BASE_NAME"));
 	if (!sOption.IsEmpty())
 	{
-		DBAPI().mysql_options(mysql,
+		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_SHARED_MEMORY_BASE_NAME, (const char*)sOption.GetMultiByteChars());
 	}
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_SSL_MODE"));
@@ -1224,7 +1224,7 @@ void ImyConnection::InternalConnect(
 		else if (sOption.CompareNoCase(_TSA("SSL_MODE_VERIFY_IDENTITY")))
 			sslMode = SSL_MODE_VERIFY_IDENTITY;
 		if (0 != sslMode)
-			DBAPI().mysql_options(mysql, MYSQL_OPT_SSL_MODE, &sslMode);
+			DBAPI().mysql_options(mysqlConnect, MYSQL_OPT_SSL_MODE, &sslMode);
 	}
 
 	if (NULL != DBAPI().mysql_ssl_set)
