@@ -1215,16 +1215,22 @@ void ImyConnection::InternalConnect(
 	{
 		if (0 == sOption.CompareNoCase(_TSA("SSL_MODE_DISABLED")))
 			sslMode = SSL_MODE_DISABLED;
-		else if(0 == sOption.CompareNoCase(_TSA("SSL_MODE_PREFERRED")))
+		else if (0 == sOption.CompareNoCase(_TSA("SSL_MODE_PREFERRED")))
 			sslMode = SSL_MODE_PREFERRED;
 		else if (0 == sOption.CompareNoCase(_TSA("SSL_MODE_REQUIRED")))
-				sslMode = SSL_MODE_REQUIRED;
+			sslMode = SSL_MODE_REQUIRED;
 		else if (0 == sOption.CompareNoCase(_TSA("SSL_MODE_VERIFY_CA")))
 			sslMode = SSL_MODE_VERIFY_CA;
 		else if (0 == sOption.CompareNoCase(_TSA("SSL_MODE_VERIFY_IDENTITY")))
 			sslMode = SSL_MODE_VERIFY_IDENTITY;
 		if (0 != sslMode)
 			DBAPI().mysql_options(mysqlConnect, MYSQL_OPT_SSL_MODE, &sslMode);
+	}
+	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_TLS_VERSION"));
+	if (!sOption.IsEmpty())
+	{
+		DBAPI().mysql_options(mysqlConnect,
+			MYSQL_OPT_TLS_VERSION, (const char*)sOption.GetMultiByteChars());
 	}
 
 	if (NULL != DBAPI().mysql_ssl_set)

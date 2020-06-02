@@ -61,7 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.0.7
--- MySQL: Added "MYSQL_OPT_SSL_MODE", removed "MYSQL_SECURE_AUTH" options.
+-- MySQL: Added "MYSQL_OPT_SSL_MODE", "MYSQL_OPT_TLS_VERSION", removed "MYSQL_SECURE_AUTH" options.
 -- MySQL: MySQL headers updated.
 -- General: Introduced C binding fuctions.
 -- General: Fixed SAString::FormatV for broken va_copy in RAD Studio 10.3.
