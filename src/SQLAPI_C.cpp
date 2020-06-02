@@ -5,25 +5,25 @@ static SAException noErrorException(SA_No_Error, 0, 0, _TSA(""));
 /*! \file
 \brief SQLAPI++ C interface functions
 
-SQLAPI++ C interface functions built on C++ classes and methods.
-Theys are compiled by C++ compiler but can be used in the C code - just include
+SQLAPI++ C interface functions are built on C++ classes and methods.
+They are compiled by C++ compiler but can be used in pure C code - just include
 the same SQLAPI.h header file in your sources, compile and link them with
 SQLAPI++ library.
 
-SQLAPI++ C functions interact with C++ interfaces by using the 'handles' -
-pointers to SQLAPI++ objects those declared as structs for C code.
+SQLAPI++ C functions interact with C++ interfaces by using 'handles' -
+pointers to SQLAPI++ objects that are declared as structs for C code.
 
 */
 
-/*! Releases all related resource handle of the Library.
+/*! Releases all related resource handles of the Library.
 
 The function should be used with all SQLAPI++ handles (pointers - SAPI*,
-SAConnection*, SACommand*, SAString*, ...) received with \b sqlapi_alloc_*
+SAConnection*, SACommand*, SAString*, ...) received from \b sqlapi_alloc_*
 functions.
 
-Function checks the parameter passed points to the not zero handle.
+Function checks that the parameter passed to it points to non-zero handle.
 
-After the handle related structures successfully released the handle poiter set to 0.
+After all handle related structures are successfully released the handle pointer is set to 0.
 
 \code
 
@@ -43,7 +43,7 @@ void sqlapi_free(void** pp /*!< Pointer to SQLAPI handle (SAPI*, SAConnection*, 
 
 /*! Allocates the Library error handle.
 
-This function allocates SAException* handle that can be used for getting the error details.
+This function allocates SAException* handle that can be used for getting error details.
 */
 SAException * sqlapi_alloc_error()
 {
@@ -64,7 +64,7 @@ SAString* sqlapi_error_text(const SAException* err)
 
 /*! Gets the SAException error message.
 
-This function returns the error message assosiated with SAException* handle.
+This function returns the error message associated with SAException* handle.
 
 \see SAException::ErrText
 */
@@ -76,7 +76,7 @@ const SAChar* sqlapi_error_message(const SAException* err)
 
 /*! Gets the SAException error native code.
 
-This function returns DBMS error native code assosiated with SAException* handle.
+This function returns DBMS error native code associated with SAException* handle.
 
 \see SAException::ErrNativeCode
 */
@@ -88,7 +88,7 @@ int sqlapi_error_native_code(const SAException* err)
 
 /*! Gets the SAException error position.
 
-This function returns DBMS error position assosiated with SAException* handle.
+This function returns DBMS error position associated with SAException* handle.
 
 \see SAException::ErrPos
 */
@@ -100,7 +100,7 @@ int sqlapi_error_pos(const SAException* err)
 
 /*! Gets the SAException error class.
 
-This function returns the error class assosiated with SAException* handle.
+This function returns the error class associated with SAException* handle.
 
 \see SAException::ErrClass
 */
@@ -112,7 +112,7 @@ SAErrorClass_t sqlapi_error_class(const SAException* err)
 
 /*! Gets the SAException nested error.
 
-This function returns the nexted error assosiated with SAException* handle.
+This function returns the nested error associated with SAException* handle.
 
 \see SAException::NestedException
 */
@@ -122,7 +122,7 @@ const SAException* sqlapi_error_nested(const SAException* err)
 	return err->NestedException();
 }
 
-/*! Checks the SAException handle stores DBMS error information.
+/*! Checks if SAException handle contains DBMS error information.
 
 */
 SABool_t sqlapi_has_error(const SAException* err)
@@ -157,7 +157,7 @@ void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar* szVa
 \param type DBMS client type
 \param err The error handle for the detailed diagnostic or 0
 
-\return SA_No_Error if success, actual error class if fail.
+\return SA_No_Error if success, actual error class if failure.
 */
 SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err/* = 0*/)
 {
@@ -258,7 +258,7 @@ SAErrorClass_t sqlapi_disconnect(SAConnection* conn, SAException* err)
 	return SA_No_Error;
 }
 
-/*! Checks SAConnection is connected.
+/*! Checks if SAConnection is connected.
 
 \param conn The connection handle
 \param err The error handle for the detailed diagnostic or 0
@@ -284,7 +284,7 @@ SABool_t sqlapi_is_connected(SAConnection* conn, SAException* err)
 	}
 }
 
-/*! Checks SAConnection is alive.
+/*! Checks if SAConnection is alive.
 
 \param conn The connection handle
 \param err The error handle for the detailed diagnostic or 0
@@ -498,7 +498,7 @@ void sqlapi_reset_command(SACommand* cmd)
 	cmd->Reset();
 }
 
-/*! Checks any result set exists.
+/*! Checks if any result set exists.
 
 \param cmd The command handle
 \param err The error handle for the detailed diagnostic or 0
@@ -523,7 +523,7 @@ SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
 	}
 }
 
-/*! Fetches the next row ofthe result set.
+/*! Fetches next row of the result set.
 
 \param cmd The command handle
 \param err The error handle for the detailed diagnostic or 0
@@ -548,7 +548,7 @@ SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
 	}
 }
 
-/*! Fetches the previous row of the result set.
+/*! Fetches previous row of the result set.
 
 \param cmd The command handle
 \param err The error handle for the detailed diagnostic or 0
@@ -999,7 +999,7 @@ int sqlapi_field_count(SACommand* cmd, SAException* err)
 /*! Returns the result set field handle.
 
 \param cmd The command handle
-\param nField The field index (startr with 1)
+\param nField The field index (starts with 1)
 \param err The error handle for the detailed diagnostic or 0
 
 \see SACommand::Field
@@ -1120,7 +1120,7 @@ size_t sqlapi_field_data_size(const SAField* field)
 	return field->FieldSize();
 }
 
-/*! Returns SAField precisison.
+/*! Returns SAField precision.
 
 \param field The field handle
 
@@ -1154,7 +1154,7 @@ SAString* sqlapi_value_as_bytes(const SAValueRead* val)
 	return new SAString(val->asBytes());
 }
 
-/*! Returns the resultset assosiated with the value.
+/*! Returns the resultset associated with the value.
 
 \param val The value handle
 */
@@ -1292,7 +1292,7 @@ const char* sqlapi_string_mb(const SAString* str)
 	return str->GetMultiByteChars();
 }
 
-/*! Returns the multi-byte string lenght stored with SAString handle.
+/*! Returns the multi-byte string length stored with SAString handle.
 
 \param str The string handle
 */
@@ -1325,7 +1325,7 @@ const wchar_t* sqlapi_string_wide(const SAString* str)
 	return str->GetWideChars();
 }
 
-/*! Returns the wide string lenght stored with SAString handle.
+/*! Returns the wide string length stored with SAString handle.
 
 \param str The string handle
 */
@@ -1359,7 +1359,7 @@ const char* sqlapi_string_utf8(const SAString* str)
 	return str->GetUTF8Chars();
 }
 
-/*! Returns the UTF-8 string lenght stored with SAString handle.
+/*! Returns the UTF-8 string length stored with SAString handle.
 
 \param str The string handle
 */
@@ -1394,7 +1394,7 @@ const void* sqlapi_string_binary(const SAString* str)
 	return (const void*)(*str);
 }
 
-/*! Returns the binary data lenght stored with SAString handle.
+/*! Returns the binary data length stored with SAString handle.
 
 \param str SAString handle
 */
@@ -1766,7 +1766,7 @@ void sqlapi_datetime_set_time(SADateTime* dt, int nHour, int nMin, int nSec, uns
 	*dt = SADateTime(nHour, nMin, nSec, nFraction);
 }
 
-/*! Checs if SADateTime handle value has date part
+/*! Checks if SADateTime handle value has date part
 */
 SABool_t sqlapi_datetime_has_date(const SADateTime* dt)
 {
@@ -1774,7 +1774,7 @@ SABool_t sqlapi_datetime_has_date(const SADateTime* dt)
 	return dt->hasDate() ? SA_True : SA_False;
 }
 
-/*! Checs if SADateTime handle value has time part
+/*! Checks if SADateTime handle value has time part
 */
 SABool_t sqlapi_datetime_has_time(const SADateTime* dt)
 {

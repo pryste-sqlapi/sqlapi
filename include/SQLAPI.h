@@ -78,7 +78,7 @@ enum eSAClient
 	SA_MySQL_Client, //!< MySQL client
 	SA_PostgreSQL_Client, //!< PostgreSQL client
 	SA_SQLite_Client, //!< SQLite client
-	SA_SQLAnywhere_Client, //!< SQL Anywere client
+	SA_SQLAnywhere_Client, //!< SQL Anywhere client
 	SA_CubeSQL_Client, //!< CubeSQL client
 	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
@@ -103,7 +103,7 @@ enum eSALibraryErrorType
 	SA_Library_Error_ClientNotSupported, //!< Requested DBMS client is not supported
 	SA_Library_Error_LoadLibraryFails, //!< Loading of the DBMS client API library failed
 	SA_Library_Error_GetLibraryVersionFails, //!< Reading of the DBMS client API library version failed
-	SA_Library_Error_ClienVersionOld, //!< DBMS client API version is too old
+	SA_Library_Error_ClientVersionOld, //!< DBMS client API version is too old
 	SA_Library_Error_ClientInitFails, //!< DBMS client API initialization failed
 	SA_Library_Error_BindVarNotFound, //!< Requested parameter not found (unknown number or name)
 	SA_Library_Error_FieldNotFound, //!< Requested field not found (unknown number or name)
@@ -143,7 +143,7 @@ enum eSAAutoCommit
 	_SA_AutoCommit_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAAutoCommit_t;
 
-//! SQLAPI++ program data types. Describes a list of supported datatypes.
+//! SQLAPI++ program data types. Describes a list of supported data types.
 typedef
 enum eSADataType
 {
@@ -170,7 +170,7 @@ enum eSADataType
 	_SA_DataType_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SADataType_t;
 
-/*! SACommand type. Describes a set of possible types of SACmmand.
+/*! SACommand type. Describes a set of possible types of SACommand.
 By default the Library tries to determine the SQL command type itself.It analyzes
 the query command, sets the command types and build the parameter list.
 \remarks
@@ -233,13 +233,13 @@ typedef char SAChar;
 #endif
 
 // SAConnection options (common for at least several DBMS-es)
-// Worksattion ID
+// Workstation ID
 #define SACON_OPTION_WSID		_TSA("WSID")
 // Application Name
 #define SACON_OPTION_APPNAME	_TSA("APPNAME")
 
 // SACommand options (common for at least several DBMS-es)
-//! Prefetching rows SACommand option.
+//! Pre-fetching rows SACommand option.
 #define SACMD_PREFETCH_ROWS		_TSA("PreFetchRows")
 //! Using scrollable cursor SACommand option.
 #define SACMD_SCROLLABLE		_TSA("Scrollable")
@@ -374,9 +374,9 @@ public:
 	void Empty();
 	//! Directly accesses characters stored in a SAString object as a C-style string.
 	operator const SAChar* () const;
-	//! Converts the object to an uppercase.
+	//! Converts the object to uppercase.
 	void MakeUpper();
-	//! Converts the object to an lowercases.
+	//! Converts the object to lowercase.
 	void MakeLower();
 	//! @}
 
@@ -391,7 +391,7 @@ public:
 	//! Sets string content to single character
 	const SAString& operator=(char ch);
 #endif
-	//! Copies string content from ANSI (multibyte) string (converts to SAChar)
+	//! Copies string content from ANSI (multi-byte) string (converts to SAChar)
 	const SAString& operator=(const char* lpsz);
 	//! Copies string content from UNICODE string (converts to SAChar)
 	const SAString& operator=(const wchar_t* lpsz);
@@ -515,7 +515,7 @@ public:
 	void ReleaseBuffer(size_t nNewLength = SIZE_MAX);
 	//! @}
 
-	//! \name Use LockBuffer/UnlockBuffer to turn refcounting off
+	//! \name Use LockBuffer/UnlockBuffer to turn ref counting off
 	//! @{
 
 	//! Disables reference counting and protects the string in the buffer.
@@ -537,16 +537,16 @@ public:
 	void ReleaseBinaryBuffer(size_t nNewLengthInBytes);
 	//! @}
 
-	//! \name Special conversion functions (multibyte <-> Unicode)
+	//! \name Special conversion functions (multi-byte <-> Unicode)
 	//! @{
 
 	//! Returns pointer to const Unicode string, converts the data if needed.
 	const wchar_t* GetWideChars() const;
 	//! Returns the string length (in Unicode characters).
 	size_t GetWideCharsLength() const;
-	//! Return pointer to const multibyte string, converts the data if needed.
+	//! Return pointer to const multi-byte string, converts the data if needed.
 	const char* GetMultiByteChars() const;
-	//! Returns the string length (in multibyte characters).
+	//! Returns the string length (in multi-byte characters).
 	size_t GetMultiByteCharsLength() const;
 
 #ifdef SA_UNICODE
@@ -629,17 +629,17 @@ class SQLAPI_API SANumeric
 public:
 	SANumeric(); //!< Default constructor, initializes to zero.
 	SANumeric(double dVal);	//!< Initializes from double.
-	SANumeric& operator=(double); //!< Reinitializes from double.
+	SANumeric& operator=(double); //!< Re-initializes from double.
 	operator double() const; //!< Converts to double.
 
 	SANumeric(sa_int64_t iVal); //!< Initializes from 64-bit integer.
 	SANumeric(sa_uint64_t iVal); //!< Initializes from unsigned 64-bit integer.
-	SANumeric& operator=(sa_int64_t); //!< Reinitializes from 64-bit integer.
-	SANumeric& operator=(sa_uint64_t); //!< Reinitializes from unsigned 64-bit integer.
+	SANumeric& operator=(sa_int64_t); //!< Re-initializes from 64-bit integer.
+	SANumeric& operator=(sa_uint64_t); //!< Re-initializes from unsigned 64-bit integer.
 	operator sa_int64_t() const; //!< Converts to 64-bit integer.
 	operator sa_uint64_t() const; //!< Converts to unsigned 64-bit integer.
 
-	SANumeric& operator=(const SAChar* sVal); //!< Reinitializes from string.
+	SANumeric& operator=(const SAChar* sVal); //!< Re-initializes from string.
 	operator SAString() const; //!< Converts to string.
 
 public:
@@ -683,9 +683,9 @@ public:
 	operator double() const; //!< Converts interval into double.	
 	operator SAString() const; //!< Converts interval into string (format is [-]HH:MM:SS[.ZZZZZZZZZ])
 
-	//! Reinitializes with defined days, hours, minutes, seconds and nanoseconds.
+	//! Re-initializes with defined days, hours, minutes, seconds and nanoseconds.
 	void SetInterval(long nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds);
-	SAInterval& operator=(double dVal); //!< Reinitializes from double.
+	SAInterval& operator=(double dVal); //!< Re-initializes from double.
 
 private:
 	double m_interval;
@@ -803,7 +803,7 @@ public:
 	//! Creates a SADateTime object that represents the current time with fraction (static member function).
 	static SADateTime SQLAPI_CALLBACK currentDateTimeWithFraction();
 
-	//! Arithmetic operators - aceept ot return SAInterval object.
+	//! Arithmetic operators - accept ot return SAInterval object.
 	//!@{
 	SADateTime operator+(SAInterval interval) const;
 	SADateTime operator-(SAInterval interval) const;
@@ -829,7 +829,7 @@ public:
 class SQLAPI_API SAOptions
 {
 public:
-	//! Defaut constructor.
+	//! Default constructor.
 	SAOptions();
 	virtual ~SAOptions();
 
@@ -863,7 +863,7 @@ private:
 	SAMutex* m_pConnectionsMutex;
 	sa_Connections* m_pConnections;
 	bool m_unloadAPI;
-	bool m_autoUninit;
+	bool m_autoUnset;
 
 protected:
 	void RegisterConnection(SAConnection* pConnection);
@@ -872,7 +872,7 @@ protected:
 	void setClientWithOptions(SAClient_t eSAClient, SAOptions* pOptions);
 
 public:
-	//! Defaut constructor.
+	//! Default constructor.
 	SAPI(bool unloadAPI = false);
 	//! Initializes the object with specific DBMS API type.
 	SAPI(SAClient_t eSAClient, bool unloadAPI = false) SQLAPI_THROW(SAException);
@@ -902,7 +902,7 @@ enum eSAConnectionHandlerType
 {
 	//! The handles is called after DBMS connection structures is allocated
 	SA_PreConnectHandler,
-	//! The handles is called after DBMS connection is esteblished
+	//! The handles is called after DBMS connection is established
 	SA_PostConnectHandler
 } SAConnectionHandlerType_t;
 
@@ -950,11 +950,11 @@ public:
 	//! A destructor.
 	virtual ~SAConnection();
 
-	//! Returns SAPI object assosiated with current SAConnection one.
+	//! Returns SAPI object associated with current SAConnection one.
 	SAPI* API() const;
 	//! Associates SAPI object with SAConnection one.
 	void setAPI(SAPI* pAPI) SQLAPI_THROW(SAException);
-	//! Assigns an DBMS client for SAPI assosiated with this SAConnection. 
+	//! Assigns an DBMS client for SAPI associated with this SAConnection.
 	void setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException);
 	//! Returns the current DBMS SAPI object type associated with the connection.
 	SAClient_t Client() const;
@@ -1004,7 +1004,7 @@ public:
 	//! Returns native DBMS client connection related handle(s).
 	saConnectionHandles* NativeHandles() SQLAPI_THROW(SAException);
 
-	//! Returns next SACommand instance assosiated with the current connection.
+	//! Returns next SACommand instance associated with the current connection.
 	SACommand* GetNextCommand(sa_Commands*& pCmds);
 };
 
@@ -1069,7 +1069,7 @@ private:
 		SAParamDirType_t eDirType,
 		const SAString& sFullName,
 		size_t nStart,	// param position in SQL statement
-		size_t nEnd);	// param end position in SQL statemen
+		size_t nEnd);	// param end position in SQL statement
 	void GetParamsSP();
 	void UnDescribeParams();
 	void ParseInputMarkers(
@@ -1089,7 +1089,7 @@ private:
 	void DestroyFields();
 
 	// parses sql statement and create bind parameters array if any (In)
-	// also cancels previous stsement if any
+	// also cancels previous statement if any
 	void ParseCmd(
 		const SAString& sSQL,
 		SACommandType_t eCmdType);
@@ -1258,8 +1258,8 @@ protected:
 	size_t m_nPieceSize;
 
 	size_t PrepareReader(
-		size_t nExpectedSizeMax,	// to optimaze buf allocation for internal buffer, 0 = unknown
-		size_t nCallerMaxSize,	// max Piece that can be proceeced by API
+		size_t nExpectedSizeMax,	// to optimize buf allocation for internal buffer, 0 = unknown
+		size_t nCallerMaxSize,	// max Piece that can be processed by API
 		unsigned char*& pBuf,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
@@ -1367,7 +1367,7 @@ public:
 	SALongOrLobReaderModes_t LongOrLobReaderMode() const;
 
 	// operators for quick accessing values
-	// do not inline to prevent varnings
+	// do not inline to prevent warnings
 	//! Returns the value of current object. Converts if needed.
 	//! \{
 	operator bool() const;
@@ -1560,8 +1560,8 @@ public:
 
 	virtual SAString Option(const SAString& sOptionName) const;
 
-	bool isInput() const; //!< Returns true if SAPrarm::ParamDirType() is SA_ParamInput or SA_ParamInputOutput.
-	bool isOutput() const; //!< Returns true if SAPrarm::ParamDirType() is SA_ParamOutput or SA_ParamInputOutput.
+	bool isInput() const; //!< Returns true if SAParam::ParamDirType() is SA_ParamInput or SA_ParamInputOutput.
+	bool isOutput() const; //!< Returns true if SAParam::ParamDirType() is SA_ParamOutput or SA_ParamInputOutput.
 };
 
 //! A subsidiary class to bind a SA_dtBytes parameter with SACommand << operator.
@@ -1848,7 +1848,7 @@ typedef struct SADateTime SADateTime;
 typedef
 enum eSABool
 {
-	SA_ReturnError = -1, //!< Error occured
+	SA_ReturnError = -1, //!< Error occurred
 	SA_False, //!< TRUE value
 	SA_True //!< FALSE value
 } SABool_t;

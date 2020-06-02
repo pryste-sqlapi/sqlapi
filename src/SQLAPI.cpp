@@ -818,7 +818,7 @@ those require a DBMS aceccing (e.g. SAConnection object).
 */
 SAPI::SAPI(bool unloadAPI/*! */)
 {
-	m_autoUninit = false;
+	m_autoUnset = false;
 	m_unloadAPI = unloadAPI;
 	m_pConnectionsMutex = new SAMutex;
 	m_pISAPI = NULL;
@@ -830,7 +830,7 @@ SAPI::SAPI(bool unloadAPI/*! */)
 */
 SAPI::SAPI(SAClient_t eSAClient, bool unloadAPI/* = false*/)
 {
-	m_autoUninit = false;
+	m_autoUnset = false;
 	m_unloadAPI = unloadAPI;
 	m_pConnectionsMutex = new SAMutex;
 	m_pISAPI = NULL;
@@ -1024,7 +1024,7 @@ void SAPI::UnRegisterConnection(SAConnection* pConnection)
 		pp = &(*pp)->Next;
 	}
 
-	if (NULL == m_pConnections && m_autoUninit)
+	if (NULL == m_pConnections && m_autoUnset)
 	{
 		setClient(SA_Client_NotSpecified);
 	}
@@ -1349,7 +1349,7 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
 
 		// Any global API should be uninitialized just the latest linked SAConnection unregistered
-		pSAPI->m_autoUninit = true;
+		pSAPI->m_autoUnset = true;
 
 		pSAPI->setClientWithOptions(eSAClient, this);
 

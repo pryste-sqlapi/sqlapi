@@ -158,7 +158,7 @@ void infAPI::InitializeClient(const SAOptions *pOptions)
 				if (HIWORD(nVersion) >= 2)
 					m_nDLLVersionLoaded = nVersion;
 				else
-					throw SAException(SA_Library_Error, SA_Library_Error_ClienVersionOld, -1, IDS_CLIENT_VERSION_OLD, HIWORD(nVersion), LOWORD(nVersion));
+					throw SAException(SA_Library_Error, SA_Library_Error_ClientVersionOld, -1, IDS_CLIENT_VERSION_OLD, HIWORD(nVersion), LOWORD(nVersion));
 			}
 			catch (SAException &)
 			{
