@@ -11,7 +11,7 @@ void showError(SAException* err)
     {
         SAString* str = sqlapi_error_text(err);
         printf("ERROR: %s\n", sqlapi_string_mb(str));
-        sqlapi_free(&str);
+        sqlapi_free_string(&str);
         next = sqlapi_error_nested(next);
     }
 }
@@ -62,7 +62,7 @@ int main()
                 str = sqlapi_value_as_string(val);
                 printf("VAL2 = %s\n", sqlapi_string_mb(str));
             }
-            sqlapi_free(&str);
+            sqlapi_free_string(&str);
         }
     }
     
@@ -75,11 +75,11 @@ int main()
 
 end:
 
-    sqlapi_free(&str);
-    sqlapi_free(&cmd);
-    sqlapi_free(&conn);
-    sqlapi_free(&api);
-    sqlapi_free(&err);
+    sqlapi_free_string(&str);
+    sqlapi_free_command(&cmd);
+    sqlapi_free_connection(&conn);
+    sqlapi_free_api(&api);
+    sqlapi_free_error(&err);
 
     return retCode;
 }

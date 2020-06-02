@@ -15,11 +15,18 @@ pointers to SQLAPI++ objects that are declared as structs for C code.
 
 */
 
-/*! Releases all related resource handles of the Library.
+/*! Allocates the Library error handle.
 
-The function should be used with all SQLAPI++ handles (pointers - SAPI*,
-SAConnection*, SACommand*, SAString*, ...) received from \b sqlapi_alloc_*
-functions.
+This function allocates SAException* handle that can be used for getting error details.
+
+After the work is done the received error handle should be released with sqlapi_free_error function.
+*/
+SAException * sqlapi_alloc_error()
+{
+	return new SAException(SA_No_Error, 0, 0, _TSA(""));
+}
+
+/*! Releases all error handle related resources.
 
 Function checks that the parameter passed to it points to non-zero handle.
 
@@ -27,27 +34,18 @@ After all handle related structures are successfully released the handle pointer
 
 \code
 
-SAString* str = sqlapi_alloc_string();
+SAString* err = sqlapi_alloc_error();
 ...
-sqlapi_free(&str);
+sqlapi_free_error(&err);
 
 \endcode
 */
-void sqlapi_free(void** pp /*!< Pointer to SQLAPI handle (SAPI*, SAConnection*, SACommand*, SAString*, ...) */)
+void sqlapi_free_error(SAException** perr /*!< Pointer to error handle */)
 {
-	assert(pp);
-	if (NULL != *pp)
-		delete* pp;
-	*pp = NULL;
-}
-
-/*! Allocates the Library error handle.
-
-This function allocates SAException* handle that can be used for getting error details.
-*/
-SAException * sqlapi_alloc_error()
-{
-	return new SAException(SA_No_Error, 0, 0, _TSA(""));
+	assert(perr);
+	if (NULL != *perr)
+		delete* perr;
+	*perr = NULL;
 }
 
 /*! Gets the SAException error text.
@@ -131,13 +129,27 @@ SABool_t sqlapi_has_error(const SAException* err)
 	return err->ErrClass() == SA_No_Error ? SA_False : SA_True;
 }
 
-/*! Allocates new SAPI handle.
+/*! Allocates new API handle.
 
-After the work is done the received SAPI handle should be released with sqlapi_free function.
+After the work is done the received API handle should be released with sqlapi_free function.
 */
 SAPI* sqlapi_alloc_api()
 {
 	return new SAPI();
+}
+
+/*! Releases all API handle related resources.
+
+Function checks that the parameter passed to it points to non-zero handle.
+
+After all handle related structures are successfully released the handle pointer is set to 0.
+*/
+void sqlapi_free_api(SAPI** papi /*!< Pointer to SAPI handle */)
+{
+	assert(papi);
+	if (NULL != *papi)
+		delete* papi;
+	*papi = NULL;
 }
 
 /*! Sets SAPI handle option.
@@ -179,15 +191,30 @@ SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err/* = 0*/)
 	return SA_No_Error;
 }
 
-/*! Allocates new SAConnection handle.
+/*! Allocates new connection handle.
 
-After the work is done the received SAConnection handle should be released with sqlapi_free function.
+After the work is done the received connection handle should be released with sqlapi_free_connection function.
 */
 SAConnection* sqlapi_alloc_connection(SAPI* api)
 {
 	assert(api);
 
 	return new SAConnection(api);
+}
+
+
+/*! Releases all connection handle related resources.
+
+Function checks that the parameter passed to it points to non-zero handle.
+
+After all handle related structures are successfully released the handle pointer is set to 0.
+*/
+void sqlapi_free_connection(SAConnection** pcon /*!< Pointer to SAConnection handle */)
+{
+	assert(pcon);
+	if (NULL != *pcon)
+		delete* pcon;
+	*pcon = NULL;
 }
 
 /*! Sets SAConnection handle option.
@@ -432,17 +459,31 @@ SAErrorClass_t sqlapi_set_isolation_level(SAConnection* conn, SAIsolationLevel_t
 	return SA_No_Error;
 }
 
-/*! Allocates new SACommand handle.
+/*! Allocates new command handle.
 
 \param conn The SAConnection handle
 
-After the work is done the received SACommand handle should be released with sqlapi_free function.
+After the work is done the received command handle should be released with sqlapi_free_command function.
 */
 SACommand* sqlapi_alloc_command(SAConnection* conn)
 {
 	assert(conn);
 
 	return new SACommand(conn);
+}
+
+/*! Releases all command handle related resources.
+
+Function checks that the parameter passed to it points to non-zero handle.
+
+After all handle related structures are successfully released the handle pointer is set to 0.
+*/
+void sqlapi_free_command(SACommand** pcmd /*!< Pointer to SACommand handle */)
+{
+	assert(pcmd);
+	if (NULL != *pcmd)
+		delete* pcmd;
+	*pcmd = NULL;
 }
 
 /*! Sets SACommand handle option.
@@ -1268,9 +1309,9 @@ sa_uint64_t sqlapi_value_as_uint64(const SAValueRead* val)
 	return val->asUInt64();
 }
 
-/*! Allocates new SAString handle.
+/*! Allocates new string handle.
 
-After the work is done the received SAString handle should be released with sqlapi_free function.
+After the work is done the received string handle should be released with sqlapi_free_string function.
 */
 SAString* sqlapi_alloc_string(const SAString* src)
 {
@@ -1280,6 +1321,20 @@ SAString* sqlapi_alloc_string(const SAString* src)
 		*str = *src;
 	}
 	return str;
+}
+
+/*! Releases the string handle.
+
+Function checks that the parameter passed to it points to non-zero handle.
+
+After all handle related structures are successfully released the handle pointer is set to 0.
+*/
+void sqlapi_free_string(SAString** pstr /*!< Pointer to SAString handle */)
+{
+	assert(pstr);
+	if (NULL != *pstr)
+		delete* pstr;
+	*pstr = NULL;
 }
 
 /*! Returns the multi-byte string stored with SAString handle.
@@ -1417,9 +1472,9 @@ void sqlapi_string_set_binary_string(SAString* str, const void* src, size_t len)
 	*str = s;
 }
 
-/*! Allocates new SANumeric handle.
+/*! Allocates new numeric handle.
 
-After the work is done the received SANumeric handle should be released with sqlapi_free function.
+After the work is done the received numeric handle should be released with sqlapi_free_numeric function.
 */
 SANumeric* sqlapi_alloc_numeric(const SANumeric* src)
 {
@@ -1429,6 +1484,20 @@ SANumeric* sqlapi_alloc_numeric(const SANumeric* src)
 		*num = *src;
 	}
 	return num;
+}
+
+/*! Releases the numeric handle.
+
+Function checks that the parameter passed to it points to non-zero handle.
+
+After all handle related structures are successfully released the handle pointer is set to 0.
+*/
+void sqlapi_free_numeric(SANumeric** pnum /*!< Pointer to SANumeric handle */)
+{
+	assert(pnum);
+	if (NULL != *pnum)
+		delete* pnum;
+	*pnum = NULL;
 }
 
 /*! Converts SANumeric handle value into SAString.
@@ -1550,9 +1619,9 @@ void sqlapi_numeric_set_uint64(SANumeric* num, sa_uint64_t val)
 	*num = val;
 }
 
-/*! Allocates new SADateTime handle.
+/*! Allocates new datetime handle.
 
-After the work is done the received SADateTime handle should be released with sqlapi_free function.
+After the work is done the received datetime handle should be released with sqlapi_free_datetime function.
 */
 SADateTime* sqlapi_alloc_datetime(const SADateTime* src)
 {
@@ -1562,6 +1631,20 @@ SADateTime* sqlapi_alloc_datetime(const SADateTime* src)
 		*dt = *src;
 	}
 	return dt;
+}
+
+/*! Releases the datetime handle.
+
+Function checks that the parameter passed to it points to non-zero handle.
+
+After all handle related structures are successfully released the handle pointer is set to 0.
+*/
+void sqlapi_free_datetime(SADateTime** pdt /*!< Pointer to SADateTime handle */)
+{
+	assert(pdt);
+	if (NULL != *pdt)
+		delete* pdt;
+	*pdt = NULL;
 }
 
 /*! Converts SADateTime handle value into SAString.
