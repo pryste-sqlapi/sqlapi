@@ -35,6 +35,11 @@ install -m 0644 \
     $srcdir/include/mysql/mysql/*.h \
     $dstdir/include/mysql/mysql
 
+install -d $dstdir/include/mysql.old
+install -m 0644 \
+    $srcdir/include/mysql.old/*.h \
+    $dstdir/include/mysql.old
+
 install -d $dstdir/include/odbc_linux
 install -m 0644 \
     $srcdir/include/odbc_linux/*.h \

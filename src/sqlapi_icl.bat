@@ -59,6 +59,8 @@ rem ***********************************
 rem SA_INFORMIX_ODBC64
 rem SA_DB2_ODBC64
 rem ***********************************
+rem SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
+rem ***********************************
 
 set SA_OPTIONS=SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_32BIT=1 SA_UNICODE=1
 

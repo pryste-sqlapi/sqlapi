@@ -66,6 +66,8 @@
 # SA_INFORMIX_ODBC64
 # SA_DB2_ODBC64
 # ***********************************
+# SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
+# ***********************************
 
 # Android sample
 #NDK_ROOT=/opt/android-ndk-r10c

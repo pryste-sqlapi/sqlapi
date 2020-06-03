@@ -55,6 +55,8 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1 SA_64BIT=1
+
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2005 x86_64 version ---
 echo -----------------------------------------------------------
@@ -80,6 +82,8 @@ set VSINSTALLDIR=
 set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86_amd64
 call ..\..\install_build_msvc.cmd
+
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86_64 version ---
@@ -201,6 +205,8 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1
+
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2005 x86 version ---
 echo -----------------------------------------------------------
@@ -226,6 +232,8 @@ set VSINSTALLDIR=
 set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
+
+set SA_OPTIONS=%SA_OPTIONS_BASE%
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86 version ---
@@ -291,6 +299,8 @@ set VSINSTALLDIR=
 set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
+
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 6 version ---

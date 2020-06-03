@@ -82,7 +82,12 @@ endif
 
 ifdef SA_CLIENT_MYSQL
 SA_CLI_DEFS += -DSQLAPI_myClient
+ifdef SA_USE_OLD_MYSQL_H
+SA_INCLUDES_MYSQL = -I../include/mysql.old
+SA_CLI_DEFS += -DSA_USE_OLD_MYSQL_H
+else
 SA_INCLUDES_MYSQL = -I../include/mysql
+endif
 SA_OBJS += myAPI.obj myClient.obj
 ifdef SA_STATIC_MYSQL
 SA_CLI_DEFS += -DSA_STATIC_MYSQL

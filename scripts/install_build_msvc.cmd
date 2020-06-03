@@ -2,8 +2,6 @@
 if defined DSTDIR (
 mkdir %DSTDIR%\bin
 mkdir %DSTDIR%\lib
-copy ..\..\..\lib\index_msvc.txt %DSTDIR%\lib\index.txt
-copy ..\..\..\bin\index_msvc.txt %DSTDIR%\bin\index.txt
 )
 
 nmake /nologo /f Makefile.mvc CFG=release CFG_LINK=dynamic %SA_OPTIONS% safe_clean all

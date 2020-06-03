@@ -53,6 +53,8 @@
 # ***********************************
 # SA_ODBC_SQL_WCHART_CONVERT (0|1) user UTF-16 or wchar_t for SQLWCHAR data type
 # ***********************************
+# SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
+# ***********************************
 
 # GNU make required
 GMAKE=make

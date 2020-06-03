@@ -25,6 +25,8 @@ typedef ULONGLONG	DB_UPARAMS;
 typedef ULONGLONG	DBLENGTH;
 typedef ULONGLONG	DBBYTEOFFSET;
 typedef LONGLONG	DB_LPARAMS;
+// Offset within a rowset
+typedef LONGLONG DBROWOFFSET;
 #else
 typedef LONG		DBROWCOUNT;
 typedef ULONG		DBCOUNTITEM;
@@ -33,6 +35,7 @@ typedef ULONG		DB_UPARAMS;
 typedef ULONG		DBLENGTH;
 typedef ULONG		DBBYTEOFFSET;
 typedef LONG		DB_LPARAMS;
+typedef LONG			DBROWOFFSET;
 #endif
 typedef DWORD DBSTATUS;
 #endif

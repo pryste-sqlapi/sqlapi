@@ -58,6 +58,8 @@
 # SA_INFORMIX_ODBC64
 # SA_DB2_ODBC64
 # ***********************************
+# SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
+# ***********************************
 
 # Use Xcode toolchain compiler
 PATH=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:$PATH

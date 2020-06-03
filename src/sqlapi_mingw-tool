@@ -46,6 +46,8 @@
 # ***********************************
 # SA_SYBASE_LARGE_IDENTIFIERS  turn off OCS compatibility mode
 # ***********************************
+# SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
+# ***********************************
 
 SA_OPTIONS="SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_TOOLCHAIN_PREFIX=i686-w64-mingw32-"
 

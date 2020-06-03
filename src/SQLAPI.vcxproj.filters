@@ -332,9 +332,6 @@
     <ClInclude Include="..\include\mysql\mysql_version.h">
       <Filter>include\mysql</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\mysql\typelib.h">
-      <Filter>include\mysql</Filter>
-    </ClInclude>
     <ClInclude Include="..\include\odbc_linux\iodbcext.h">
       <Filter>include\odbc_linux</Filter>
     </ClInclude>

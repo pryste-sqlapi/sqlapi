@@ -96,7 +96,12 @@ LIBS=$(LIBS) libsybcs.lib libsybct.lib
 
 !IFDEF SA_CLIENT_MYSQL
 SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_myClient
+!IFDEF SA_USE_OLD_MYSQL_H
+SA_INCLUDES_MYSQL = -I../include/mysql.old
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_USE_OLD_MYSQL_H
+!ELSE
 SA_INCLUDES_MYSQL = -I../include/mysql
+!ENDIF
 SA_OBJS = $(SA_OBJS) myAPI.obj myClient.obj
 SA_OBJS_TLIB = $(SA_OBJS_TLIB) +myAPI.obj +myClient.obj
 !IFDEF SA_STATIC_MYSQL

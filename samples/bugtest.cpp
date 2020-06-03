@@ -159,9 +159,9 @@ void IntoFileReader(
 }
 */
 
-#include "Scrollable_Cursor.cpp"
+//#include "Scrollable_Cursor.cpp"
 
-int x(int argc, char** argv)
+int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
@@ -243,60 +243,22 @@ int x(int argc, char** argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		//cmd.setCommandText(_TSA("select f2 from t1 where f1=:1"));
-		//cmd.Param(1).setAsInt64() = (sa_int64_t)1234567890123456ll;
-		//cmd.Execute();
-		//while (cmd.FetchNext())
-		//{
-		//	printf("f2 = %s\n", cmd.Field(1).asString().GetMultiByteChars());
-		//}		
-
-		//con.Rollback();
-
-		/*
-create or replace PROCEDURE EJF_IN_AND_OUT_CHAR (
-  pInOutStr   IN OUT NCHAR,
-  pnOutMYPK  OUT NUMBER) IS
-  begin
-	insert into EJF_INOUT_TBL (STR3) values (pInOutStr)
-	return MYPK into pnOutMYPK;
-
-	select '1-' || STR3 INTO pInOutStr from EJF_INOUT_TBL where MYPK = pnOutMYPK;
-  end;
- /
-		*/
-		con.Connect("kdx", "yas", "java", SA_Oracle_Client);
-		cmd.setConnection(&con);
-
-		cmd.setCommandText("EJF_IN_AND_OUT_CHAR");
-
-		/*
-		cmd.setCommandText(_TSA("declare \
-			charPSTR CHAR(256); \
-			PNOUTMYPK NUMBER; \
-		begin \
-			EJF_IN_AND_OUT_CHAR(:pStr, charPSTR, PNOUTMYPK); \
-			:pStr := charPSTR; \
-		end;"), SA_CmdSQLStmt);
-
-
-		cmd.Param(_TSA("pStr")).setParamType(SA_dtString);
-		cmd.Param(_TSA("pStr")).setParamDirType(SA_ParamInputOutput);
-		*/
-		// !!! param size is required for IN CHAR !!!
-		cmd.Param(_TSA("pInOutStrr")).setParamSize(50);
-		cmd.Param(_TSA("pInOutStr")).setAsString() = _TSA("sample string 1");
+		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		cmd.setOption(_TSA("ExecDirect")) = _TSA("TRUE");
+		cmd.setCommandText(_TSA("use master"));
 		cmd.Execute();
-
-		SAString s = cmd.Param(_TSA("pInOutStr")).asString();
-		int pnOutMYPK = cmd.Param(_TSA("pnOutMYPK")).asLong();
-
-		con.Commit();
+		if (cmd.isResultSet())
+		{
+			while (cmd.FetchNext())
+			{
+				printf("f2 = %s\n", cmd.Field(1).asString().GetMultiByteChars());
+			}
+		}
+		//con.Rollback();
 	}
 	catch (SAException& x)
 	{

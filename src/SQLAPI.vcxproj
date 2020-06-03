@@ -377,7 +377,6 @@
     <ClInclude Include="..\include\mysql\mysql_version.h" />
     <ClInclude Include="..\include\mysql\my_alloc.h" />
     <ClInclude Include="..\include\mysql\my_list.h" />
-    <ClInclude Include="..\include\mysql\typelib.h" />
     <ClInclude Include="..\include\odbc_linux\iodbcext.h" />
     <ClInclude Include="..\include\odbc_linux\iodbcinst.h" />
     <ClInclude Include="..\include\odbc_linux\iodbcunix.h" />

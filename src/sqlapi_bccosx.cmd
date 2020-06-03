@@ -58,6 +58,8 @@ rem SA_USE_PCH		Use precompiled headers
 rem ***********************************
 rem SA_SYBASE_LARGE_IDENTIFIERS  turn off OCS compatibility mode
 rem ***********************************
+rem SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
+rem ***********************************
 
 set SYSROOT="D:\yas\Documents\Embarcadero\Studio\SDKs\MacOSX10.10.3.sdk"
 set SA_OPTIONS=SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UNICODE=1 SA_SYSROOT=%SYSROOT%

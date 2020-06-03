@@ -26,6 +26,9 @@ copy %SRCDIR%\mysql\*.h %DSTDIR%\mysql\
 mkdir %DSTDIR%\mysql\mysql
 copy %SRCDIR%\mysql\mysql\*.h %DSTDIR%\mysql\mysql
 
+mkdir %DSTDIR%\mysql.old
+copy %SRCDIR%\mysql.old\*.h %DSTDIR%\mysql.old\
+
 mkdir %DSTDIR%\odbc_win
 copy %SRCDIR%\odbc_win\*.h %DSTDIR%\odbc_win\
 
