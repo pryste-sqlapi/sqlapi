@@ -33,17 +33,10 @@ install -m 0644 $srcdir/lib/index.txt $dstdir
 gmake=make
 satrial="SA_TRIAL"
 saoptions="SA_64BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
+cppver=""
 
 #-------------------------------------------
 cd $dstdir
-cppver="-4.2"
-. $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
-#-------------------------------------------
-
-#-------------------------------------------
-cd $dstdir
-cppver="-4.0"
 . $srcdir/scripts/install_build.sh
 mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
@@ -52,13 +45,6 @@ saoptions="SA_32BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
 
 #-------------------------------------------
 cd $dstdir
-cppver="-4.0"
-. $srcdir/scripts/install_build.sh
-#-------------------------------------------
-
-#-------------------------------------------
-cd $dstdir
-cppver="-4.2"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
 
