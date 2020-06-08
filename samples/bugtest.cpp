@@ -161,6 +161,8 @@ void IntoFileReader(
 
 //#include "Scrollable_Cursor.cpp"
 
+#include <myAPI.h>
+
 int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -246,6 +248,16 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
+		
+		con.setClient(SA_MySQL_Client);
+		
+		myAPI* pMyAPI = (myAPI*)con.NativeAPI();
+		if (NULL == pMyAPI->mysql_ssl_set)
+		{
+			printf("SSL not supprted by libmysqlclient!\n");
+			return -1;
+		}
+
 
 		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 		cmd.setOption(_TSA("ExecDirect")) = _TSA("TRUE");
