@@ -35,12 +35,16 @@ gmake=gmake
 
 #-------------------------------------------
 cd $dstdir
-#cppver="-4.3"
-saoptions="SQLAPI_OS=SQLAPI_FREEBSD SA_ODBC_SQL_WCHART_CONVERT=0"
-echo make and install sqlapi $satrial libs g++$cppver
-. $srcdir/scripts/install_build.sh
-#mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
-#unset saoptions
+barch=i386
+saoptions="SQLAPI_OS=SQLAPI_FREEBSD SA_32BIT=1 SA_ODBC_SQL_WCHART_CONVERT=0 SA_USE_PCH=1"
+. $srcdir/scripts/install_build_clang.sh
+#-------------------------------------------
+
+#-------------------------------------------
+cd $dstdir
+barch=amd64
+saoptions="SQLAPI_OS=SQLAPI_FREEBSD SA_64BIT=1 SA_ODBC_SQL_WCHART_CONVERT=0 SA_USE_PCH=1"
+. $srcdir/scripts/install_build_clang.sh
 #-------------------------------------------
 
 # remove sources from trial version
