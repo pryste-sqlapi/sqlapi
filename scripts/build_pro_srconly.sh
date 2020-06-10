@@ -15,8 +15,8 @@ cd tmp/SQLAPI
 dstdir=`pwd`
 
 install -d $dstdir $dstdir/bin $dstdir/lib
-install -m 0644 $srcdir/bin/index.txt $dstdir
-install -m 0644 $srcdir/lib/index.txt $dstdir
+install -m 0644 $srcdir/bin/index.txt $dstdir/bin
+install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 
 satrial="SA_NO_TRIAL"
 #-------------------------------------------
