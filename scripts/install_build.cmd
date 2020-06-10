@@ -50,10 +50,20 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
-
 set DSTDIR=..\bcc-cbxe8\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
+
+set DSTDIR=..\bcc-cb102\x86_64
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
+
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
+
+set DSTDIR=..\bcc-cb103\x86_64
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 

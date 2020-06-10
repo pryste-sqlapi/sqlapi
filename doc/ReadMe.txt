@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.0
+10 June 2020
 -- General: Introduced C binding functions.
 -- MySQL: Added "MYSQL_OPT_SSL_MODE", "MYSQL_OPT_TLS_VERSION".
 -- MySQL: MySQL headers updated, for older compilers those require old headers the build option SA_USE_OLD_MYSQL_H added.
