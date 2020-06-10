@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.0.7
+               Welcome to SQLAPI++ Library 5.1.0
 ****************************************************************
 
 1. INTRODUCTION
@@ -19,7 +19,7 @@ doc\*.*			- SQLAPI++ documentation in HTML format
 examples\*.cpp		- SQLAPI++ steps
 vs????\*		- SQLAPI++ precompiled binaries for Microsoft Visual Studio 2005 (x86 and x86-64)
 MinGW-?.?\*		- SQLAPI++ precompiled binaries for MinGW g++ (x86 and x86-64)
-bcc-cbxe?\*		- SQLAPI++ precompiled binaries for Embarcadero RAD Studio (x86 and x86-64)
+bcc-cb?\*		- SQLAPI++ precompiled binaries for Embarcadero RAD Studio (x86 and x86-64)
 
 These files are only for registered SQLAPI++ version:
 
@@ -46,7 +46,7 @@ doc\*.*			- SQLAPI++ documentation in HTML format
 examples\*.cpp		- SQLAPI++ steps
 include\*.h		- public include files
 lib\*.*			- shared and static SQLAPI++ libraries
-g++-?.?.tar.gz		- archives of SQLAPI++ binaries compiled with different g++ versions (x86 and amd64)
+binaries[-g++-?.?][-i386/-amd64].tar.gz	    - archives of SQLAPI++ binaries compiled with different g++ versions (x86 and amd64)
 
 These files are only for registered SQLAPI++ version:
 src\*.cpp		- SQLAPI++ sources
@@ -60,10 +60,10 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
-Version 5.0.7
+Version 5.1.0
+-- General: Introduced C binding functions.
 -- MySQL: Added "MYSQL_OPT_SSL_MODE", "MYSQL_OPT_TLS_VERSION".
 -- MySQL: MySQL headers updated, for older compilers those require old headers the build option SA_USE_OLD_MYSQL_H added.
--- General: Introduced C binding fuctions.
 -- General: Fixed SAString::FormatV for broken va_copy in RAD Studio 10.3.
 -- SQL Server (OLEDB): Implemented SACommand::FetchPos.
 -- General: Fixed procedure parameter position using when SA_USE_STL=1 build option defined.

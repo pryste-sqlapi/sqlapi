@@ -24,7 +24,15 @@ $gmake $saoptions SA_CPP_VER=$cppver CFG=release CFG_LINK=static SA_UNICODE=1 sa
 $gmake $saoptions SA_CPP_VER=$cppver CFG=release CFG_LINK=static SA_UNICODE=1 safe_clean
 
 cd $dstdir
+
+archname=binaries
 if [ -n "${cppver}" ]; then
-tar -cf g++${cppver}.tar ./bin ./lib
-gzip g++${cppver}.tar
+archname=${archname}-g++${cppver}
 fi
+
+if [ -n "${barch}" ]; then
+archname=${archname}-${barch}
+fi
+
+tar -cf ${archname}.tar ./bin ./lib
+gzip ${archname}.tar

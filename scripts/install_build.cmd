@@ -3,7 +3,7 @@ set SAVE_PATH=%PATH%
 
 cd .\SQLAPI\src
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
 set SA_SAMPLE_OPTIONS=SA_64BIT=1
 
 echo -----------------------------------------------------------
@@ -50,12 +50,14 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
+
 set DSTDIR=..\bcc-cbxe8\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1 SA_64BIT=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1 SA_64BIT=1 SA_USE_PCH=1
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2005 x86_64 version ---
@@ -83,7 +85,7 @@ set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86_amd64
 call ..\..\install_build_msvc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86_64 version ---
@@ -202,6 +204,16 @@ call ..\..\install_build_bcc.cmd
 
 set DSTDIR=..\bcc-cbxe8
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
+
+set DSTDIR=..\bcc-cb102
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
+
+set DSTDIR=..\bcc-cb103
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 

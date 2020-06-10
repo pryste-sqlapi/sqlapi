@@ -36,16 +36,15 @@ saoptions="SA_64BIT=1 SA_ODBC_SQL_WCHART_CONVERT=0"
 
 #-------------------------------------------
 cd $dstdir
+barch="amd64"
 cppver="-3.3"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-3.4"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
@@ -54,77 +53,66 @@ saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
 cd $dstdir
 cppver="-4.1"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.2"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.3"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.4"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.6"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.7"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.8"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-4.9"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-6"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-5.3"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 #-------------------------------------------
 cd $dstdir
 cppver="-7.2"
 . $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
 #-------------------------------------------
 
 unset saoptions
@@ -132,6 +120,7 @@ saoptions="SA_32BIT=1 SA_ODBC_SQL_WCHART_CONVERT=0"
 
 #-------------------------------------------
 cd $dstdir
+barch="i386"
 cppver="-2.95"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
