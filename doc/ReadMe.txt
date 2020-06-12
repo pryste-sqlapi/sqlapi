@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.1.0
+               Welcome to SQLAPI++ Library 5.1.1
 ****************************************************************
 
 1. INTRODUCTION
@@ -59,6 +59,9 @@ src\sqlapi_ss		- batch file to compile SQLAPI++ Solaris Studio C++ compiler (rel
 We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
+
+Version 5.1.1
+-- SQLServer (ODBC): Don't use LONG field size becasue of possible bug whe UTF-8 locale used at the client side (thanks Santiago Núñez).
 
 Version 5.1.0
 10 June 2020

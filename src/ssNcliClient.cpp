@@ -2664,6 +2664,14 @@ void IssNCliCursor::ReadLongOrLOB(
         pIConverter = &Utf16UnicodeConverter;
 #endif
 
+    if (bAddSpaceForNull)
+    {
+        // Some driver version can report invalid long data length, at least for varchar(max)
+        // when UTF-8 local codepage is used. So ignore the calculated size - the driver should
+        // return the data correctly
+        nLongSize = 0l;
+    }
+
     unsigned char* pBuf;
     size_t nPortionSize = vr.PrepareReader(
         nLongSize,
