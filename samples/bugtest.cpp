@@ -252,7 +252,7 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
 		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);		
-		cmd.setCommandText(_TSA("select fn2, fn3 from vmaxtest where f1=1"));
+		cmd.setCommandText(_TSA("select f2, f3 from vmaxtest where f1=1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{
