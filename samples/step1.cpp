@@ -40,7 +40,7 @@ int main(int argc, char* argv[])
         {
         }
         // print error message
-        printf("%s\n", (const char*)x.ErrText());
+        printf("%s\n", x.ErrText().GetMultiByteChars());
     }
     
     return 0;

@@ -20,7 +20,7 @@ int main(int argc, char* argv[])
         {
             printf("Row fetched: fid = %ld, fvarchar20 = '%s'\n", 
                 cmd.Field("fid").asLong(),
-                (const char*)cmd.Field("fvarchar20").asString());
+                cmd.Field("fvarchar20").asString().GetMultiByteChars());
         }
 
         // commit changes on success
@@ -43,7 +43,7 @@ int main(int argc, char* argv[])
         {
         }
         // print error message
-        printf("%s\n", (const char*)x.ErrText());
+        printf("%s\n", x.ErrText().GetMultiByteChars());
     }
     
     return 0;

@@ -61,7 +61,7 @@ void main()                            /* Thread One */
 	}
 	catch(SAException &x)
 	{
-		std::cout << (const char*)x.ErrText() << std::endl;
+		std::cout << x.ErrText().GetMultiByteChars() << std::endl;
 
 		try
 		{
@@ -121,7 +121,7 @@ void LongQuery(void *addl)
 		g_Cmd.setCommandText(LONG_RUNNING_QUERY);
 
 		WaitForSingleObject(hScreenMutex, INFINITE);
-		std::cout << "executing " << (const char*)g_Cmd.CommandText() << std::endl;
+		std::cout << "executing " << g_Cmd.CommandText().GetMultiByteChars() << std::endl;
 		ReleaseMutex(hScreenMutex);
 
 		g_Cmd.Execute();
@@ -133,7 +133,7 @@ void LongQuery(void *addl)
 	catch(SAException &x)
 	{
 		WaitForSingleObject(hScreenMutex, INFINITE);
-		std::cout << (const char*)x.ErrText() << std::endl;
+		std::cout << x.ErrText().GetMultiByteChars() << std::endl;
 		ReleaseMutex(hScreenMutex);
 	}
 
@@ -157,7 +157,7 @@ void LongQueryCancel()
 	catch(SAException &x)
 	{
 		WaitForSingleObject(hScreenMutex, INFINITE);
-		std::cout << (const char*)x.ErrText() << std::endl;
+		std::cout << x.ErrText().GetMultiByteChars() << std::endl;
 		ReleaseMutex(hScreenMutex);
 	}
 }

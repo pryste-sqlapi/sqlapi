@@ -251,17 +251,40 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);		
-		cmd.setCommandText(_TSA("select f2, f3 from vmaxtest where f1=1"));
-		cmd.Execute();
-		while (cmd.FetchNext())
+		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 		{
-			wprintf(_TSA("[%s] [%s]\n"), cmd.Field(1).asString().GetUTF16Chars(), cmd.Field(2).asString().GetUTF16Chars());
+			SAConnection con;
+
+			SACommand cmd;
+			cmd.setConnection(&con);
+
+			con.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+			cmd.setCommandText(_TSA("SHOW STATUS LIKE 'Ssl_cipher'"), SA_CmdSQLStmt);
+			cmd.Execute();
+			while (cmd.FetchNext())
+			{
+				printf("%s = %s\n", cmd.Field(1).asString().GetMultiByteChars(), cmd.Field(2).asString().GetMultiByteChars());
+			}
+		}
+
+		{
+			SAConnection con;
+
+			SACommand cmd;
+			cmd.setConnection(&con);
+
+			con.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+			cmd.setCommandText(_TSA("SHOW STATUS LIKE 'Ssl_cipher'"), SA_CmdSQLStmt);
+			cmd.Execute();
+			while (cmd.FetchNext())
+			{
+				printf("%s = %s\n", cmd.Field(1).asString().GetMultiByteChars(), cmd.Field(2).asString().GetMultiByteChars());
+			}
 		}
 	}
 	catch (SAException& x)
 	{
-		wprintf(_TSA("ERROR:\n%s\n"), x.ErrText().GetUTF16Chars());
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
 	return 0;
