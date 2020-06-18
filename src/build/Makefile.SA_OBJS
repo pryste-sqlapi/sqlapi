@@ -114,9 +114,6 @@ odbcClient.obj:
 ssClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLBASE) $(SA_INCLUDES) ssClient.cpp
 
-ssDbLibClient.obj:
-	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MSSQL) $(SA_INCLUDES) ssDbLibClient.cpp
-
 ssOleDbClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MSSQL) $(SA_INCLUDES) ssOleDbClient.cpp
 
