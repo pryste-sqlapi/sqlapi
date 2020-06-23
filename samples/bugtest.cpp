@@ -252,34 +252,17 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
 		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+
+		con.Connect(_TSA("MSACCESS"), _TSA(""), _TSA(""), SA_ODBC_Client);
+		cmd.setCommandText(_TSA("insert into t1(f1) values(:1)"));
+		cmd.Param(1).setAsString() = SAString('A', 255);
+		cmd.Execute();
+
+		cmd.setCommandText(_TSA("select f1 from t1"), SA_CmdSQLStmt);
+		cmd.Execute();
+		while (cmd.FetchNext())
 		{
-			SAConnection con;
-
-			SACommand cmd;
-			cmd.setConnection(&con);
-
-			con.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			cmd.setCommandText(_TSA("SHOW STATUS LIKE 'Ssl_cipher'"), SA_CmdSQLStmt);
-			cmd.Execute();
-			while (cmd.FetchNext())
-			{
-				printf("%s = %s\n", cmd.Field(1).asString().GetMultiByteChars(), cmd.Field(2).asString().GetMultiByteChars());
-			}
-		}
-
-		{
-			SAConnection con;
-
-			SACommand cmd;
-			cmd.setConnection(&con);
-
-			con.Connect(_TSA("localhost@mysql"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			cmd.setCommandText(_TSA("SHOW STATUS LIKE 'Ssl_cipher'"), SA_CmdSQLStmt);
-			cmd.Execute();
-			while (cmd.FetchNext())
-			{
-				printf("%s = %s\n", cmd.Field(1).asString().GetMultiByteChars(), cmd.Field(2).asString().GetMultiByteChars());
-			}
+			printf("%s\n", cmd.Field(1).asString().GetMultiByteChars());
 		}
 	}
 	catch (SAException& x)

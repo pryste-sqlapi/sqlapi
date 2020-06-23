@@ -1501,7 +1501,10 @@ void IodbcCursor::Bind(
 		if (!ColumnSize)	{ // not set explicitly
 			ColumnSize = BufferLength;
 			if (eDataType == SA_dtString)
+			{
 				ColumnSize /= sizeof(TSAChar);
+				ColumnSize -= 1;
+			}
 		}
 
 		SQLSMALLINT InputOutputType;
