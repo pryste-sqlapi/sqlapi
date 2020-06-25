@@ -279,6 +279,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MySQL_InsertID.cpp" />
     <ClCompile Include="MySQL_ShowTables.cpp" />
+    <ClCompile Include="native_api.cpp" />
     <ClCompile Include="ODBC_Excel.cpp" />
     <ClCompile Include="Oracle_PLSQL_Return.cpp" />
     <ClCompile Include="Oracle_RefCursor.cpp" />
@@ -289,6 +290,13 @@
     <ClCompile Include="SQLServer_Identity.cpp" />
     <ClCompile Include="sqltest.cpp" />
     <ClCompile Include="Check_table_exists.cpp" />
+    <ClCompile Include="step1.cpp" />
+    <ClCompile Include="step2.cpp" />
+    <ClCompile Include="step3.cpp" />
+    <ClCompile Include="step4.cpp" />
+    <ClCompile Include="step5.cpp" />
+    <ClCompile Include="step6.cpp" />
+    <ClCompile Include="step7.cpp" />
     <ClCompile Include="Sybase_callback.cpp" />
   </ItemGroup>
   <ItemGroup>

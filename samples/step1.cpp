@@ -12,9 +12,9 @@ int main(int argc, char* argv[])
         // but can also be Sybase, Informix, DB2
         // SQLServer, InterBase, SQLBase and ODBC
         con.Connect(
-            "test",     // database name
-            "tester",   // user name
-            "tester",   // password
+            _TSA("test"),     // database name
+            _TSA("tester"),   // user name
+            _TSA("tester"),   // password
             SA_Oracle_Client);
 
         printf("We are connected!\n");

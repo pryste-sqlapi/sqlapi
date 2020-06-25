@@ -52,19 +52,19 @@ void OracleRefCursor()
 		SACommand cmd(&con);
 
 		con.Connect(
-			"demo", "scott", "tiger", SA_Oracle_Client);
+			_TSA("demo"), _TSA("scott"), _TSA("tiger"), SA_Oracle_Client);
 		cout << "Connected OK!" << "\n";
 
-		cmd.setCommandText("TestRefCursorPkg.TestRefCursorProc");
+		cmd.setCommandText(_TSA("TestRefCursorPkg.TestRefCursorProc"));
 		cmd.Execute();
 		cout << "Stored procedure executed OK!" << "\n";
 
-		SACommand *pRefCursor = cmd.Param("REFCURSOR");
+		SACommand *pRefCursor = cmd.Param(_TSA("REFCURSOR"));
 		while(pRefCursor->FetchNext())
 		{
 			cout 
-				<< (const char*)pRefCursor->Field(1).Name() << "="
-				<< (const char*)pRefCursor->Field(1).asString() << "\n";
+				<< pRefCursor->Field(1).Name().GetMultiByteChars() << "="
+				<< pRefCursor->Field(1).asString().GetMultiByteChars() << "\n";
 		}
 		cout << "Ref cursor fetched OK!" << "\n";
 	}
@@ -83,7 +83,7 @@ void OracleRefCursor()
         {
         }
         // print error message
-        cout << (const char*)x.ErrText() << "\n";
+        cout << x.ErrText().GetMultiByteChars() << "\n";
     }
 }
 

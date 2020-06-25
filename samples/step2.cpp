@@ -9,19 +9,19 @@ int main(int argc, char* argv[])
     try
     {
         // connect to database (Oracle in our example)
-        con.Connect("test", "tester", "tester", SA_Oracle_Client);
+        con.Connect(_TSA("test"), _TSA("tester"), _TSA("tester"), SA_Oracle_Client);
         // associate a command with connection
         // connection can also be specified in SACommand constructor
         cmd.setConnection(&con);
 
         // create table
         cmd.setCommandText(
-            "Create table test_tbl(fid integer, fvarchar20 varchar(20), fblob blob)");
+            _TSA("Create table test_tbl(fid integer, fvarchar20 varchar(20), fblob blob)"));
         cmd.Execute();
 
         // insert value
         cmd.setCommandText(
-            "Insert into test_tbl(fid, fvarchar20) values (1, 'Some string (1)')");
+            _TSA("Insert into test_tbl(fid, fvarchar20) values (1, 'Some string (1)')"));
         cmd.Execute();
 
         // commit changes on success

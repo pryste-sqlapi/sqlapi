@@ -14,12 +14,12 @@ int main(int argc, char* argv[])
     SAConnection con; // connection object
     SACommand cmd(
         &con,
-        "Select fblob from test_tbl");    // command object
+		_TSA("Select fblob from test_tbl"));    // command object
     
     try
     {
         // connect to database (Oracle in our example)
-        con.Connect("test", "tester", "tester", SA_Oracle_Client);
+        con.Connect(_TSA("test"), _TSA("tester"), _TSA("tester"), SA_Oracle_Client);
 
         // Usage 1. Read whole BLob(s) into internal buffers
 		// Select BLob from our test table
@@ -29,7 +29,7 @@ int main(int argc, char* argv[])
         {
 			// after fetching a row all Long/Lob fields are automatically read into internal buffers
 			// just like other data types
-			SAString s = cmd.Field("fblob").asBLob();
+			SAString s = cmd.Field(_TSA("fblob")).asBLob();
             printf("Size of BLob is %d bytes\n", s.GetLength());
         }
 
@@ -38,22 +38,22 @@ int main(int argc, char* argv[])
         cmd.Execute();
 		// do not automatically read this field into internal buffer (into corresponding SAField object)
 		// we will provide a callback for BLob fetching after FetchNext
-		cmd.Field("fblob").setLongOrLobReaderMode(SA_LongOrLobReaderManual);
+		cmd.Field(_TSA("fblob")).setLongOrLobReaderMode(SA_LongOrLobReaderManual);
         
 		// fetch results row by row and print results
 		SAString sFilename;
 		int i = 0;
         while(cmd.FetchNext())
         {
-			sFilename.Format("fblob%d.bin", ++i);
+			sFilename.Format(_TSA("fblob%d.bin"), ++i);
 			// at that moment all fields are fetched except
 			// those that set for manual retrieving
 			// read them (fblob in our example) now
-			if(!cmd.Field("fblob").isNull())
-				cmd.Field("fblob").ReadLongOrLob(
+			if(!cmd.Field(_TSA("fblob")).isNull())
+				cmd.Field(_TSA("fblob")).ReadLongOrLob(
 					IntoFileReader,	// our callback to read BLob content into file
 					10*1024,		// our desired piece size
-					(void*)(const char*)sFilename	// additional data, filename in our example
+					(void*)sFilename.GetMultiByteChars()	// additional data, filename in our example
 					);
 		}
 
@@ -97,8 +97,11 @@ void IntoFileReader(
 		nTotalRead = 0;
 		const char *sFilename = (const char *)pAddlData;
 		pFile = fopen(sFilename, "wb");
-		if(!pFile)
-			SAException::throwUserException(-1, "Can not open file '%s' for writing", sFilename);
+		if (!pFile)
+		{
+			SAString sName(sFilename);
+			SAException::throwUserException(-1, _TSA("Can not open file '%s' for writing"), sName);
+		}
 	}
 
 	fwrite(pBuf, 1, nLen, pFile);

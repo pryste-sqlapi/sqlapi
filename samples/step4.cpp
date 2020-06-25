@@ -6,12 +6,12 @@ int main(int argc, char* argv[])
     SAConnection con; // connection object
     SACommand cmd(
         &con,
-        "Select fid, fvarchar20 from test_tbl");    // command object
+        _TSA("Select fid, fvarchar20 from test_tbl"));    // command object
     
     try
     {
         // connect to database (Oracle in our example)
-        con.Connect("test", "tester", "tester", SA_Oracle_Client);
+        con.Connect(_TSA("test"), _TSA("tester"), _TSA("tester"), SA_Oracle_Client);
 
         // Select from our test table
         cmd.Execute();
@@ -19,8 +19,8 @@ int main(int argc, char* argv[])
         while(cmd.FetchNext())
         {
             printf("Row fetched: fid = %ld, fvarchar20 = '%s'\n", 
-                cmd.Field("fid").asLong(),
-                cmd.Field("fvarchar20").asString().GetMultiByteChars());
+                cmd.Field(_TSA("fid")).asLong(),
+                cmd.Field(_TSA("fvarchar20")).asString().GetMultiByteChars());
         }
 
         // commit changes on success

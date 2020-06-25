@@ -13,22 +13,22 @@ int main(int argc, char* argv[])
 	// command object
 	// update fblob field of our test table
     SACommand cmd(&con, 
-		"Update test_tbl set fblob = :fblob where fid =:1");
+		_TSA("Update test_tbl set fblob = :fblob where fid =:1"));
     
     try
     {
         // connect to database (Oracle in our example)
-        con.Connect("test", "tester", "tester", SA_Oracle_Client);
+        con.Connect(_TSA("test"), _TSA("tester"), _TSA("tester"), SA_Oracle_Client);
 		
         // use first method of Long(Lob) binding - as a whole
         cmd.Param(1).setAsLong() = 1;	// fid
-        cmd.Param("fblob").setAsBLob() = ReadWholeFile("test.doc");
+        cmd.Param(_TSA("fblob")).setAsBLob() = ReadWholeFile("test.doc");
         // update first row
         cmd.Execute();
 		
         // use second method of binding - user defined callbacks
         cmd.Param(1).setAsLong() = 2;
-		cmd.Param("fblob").setAsBLob(
+		cmd.Param(_TSA("fblob")).setAsBLob(
 			FromFileWriter,	// our callback to provide blob data from file
 			10*1024,		// desired size of each piece
 			(void*)"test.doc");	// additional param, file name in our case
@@ -67,9 +67,13 @@ SAString ReadWholeFile(const char *sFilename)
 	char sBuf[32*1024];
 	FILE *pFile = fopen(sFilename, "rb");
 
-	if(!pFile)
-		SAException::throwUserException(-1, 
-		"Error opening file '%s'\n", sFilename);
+	if (!pFile)
+	{
+		SAString sName(sFilename);
+		SAException::throwUserException(-1,
+			_TSA("Error opening file '%s'\n"), (const SAChar*)sName);
+	}
+
 	do
 	{
 		size_t nRead = fread(sBuf, 1, sizeof(sBuf), pFile);
@@ -92,8 +96,11 @@ size_t FromFileWriter(
 	{
 		const char *sFilename = (const char *)pAddlData;
 		pFile = fopen(sFilename, "rb");
-		if(!pFile)
-			SAException::throwUserException(-1, "Can not open file '%s'", sFilename);
+		if (!pFile)
+		{
+			SAString sName(sFilename);
+			SAException::throwUserException(-1, _TSA("Can not open file '%s'"), (const SAChar*)sName);
+		}
 		
 		nTotalBound = 0;
 	}

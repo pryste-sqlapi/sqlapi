@@ -28,25 +28,22 @@ void OracleNestedCursors()
 		cmd.setConnection(&con);
 
 		con.Connect(
-			"prok", "dwadm", "dwadm", SA_Oracle_Client);
+			_TSA("prok"), _TSA("dwadm"), _TSA("dwadm"), SA_Oracle_Client);
 
 		// this select includes nested cursor
 		cmd.setCommandText(
-			"select "
-			" 'nested cursor key', "
-			" CURSOR(select * from dual) as nested_cursor "
-			"from dual");
+			_TSA("select 'nested cursor key', CURSOR(select * from dual) as nested_cursor from dual"));
 
 		cmd.Execute();
 
 		while(cmd.FetchNext())
 		{
-			cout << "Resul set for '" << (const char*)cmd[1].asString() << "':\n";
+			cout << "Resul set for '" << cmd[1].asString().GetMultiByteChars() << "':\n";
 			// get nested select and fetch from it
-			SACommand *pNestedCursor = cmd["nested_cursor"];
+			SACommand *pNestedCursor = cmd[_TSA("nested_cursor")];
 			while(pNestedCursor->FetchNext())
 			{
-				cout << "\t" << (const char*)pNestedCursor->Field(1).asString() << "\n";
+				cout << "\t" << pNestedCursor->Field(1).asString().GetMultiByteChars() << "\n";
 			}
 		}
 	}
@@ -65,6 +62,6 @@ void OracleNestedCursors()
         {
         }
         // print error message
-        cout << (const char*)x.ErrText() << "\n";
+        cout << x.ErrText().GetMultiByteChars() << "\n";
     }
 }
