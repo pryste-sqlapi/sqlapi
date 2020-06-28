@@ -260,13 +260,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean</NMakeCleanCommandLine>
     <NMakeOutput>..\bin\sqltestud.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;SA_UNICODE;UNICODE;_UNICODE;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
     <IncludePath>$(SolutionDir)\include;$(IncludePath)</IncludePath>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=mssqlarray.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
   </PropertyGroup>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
@@ -277,6 +277,7 @@
     <ClCompile Include="InterBase_Events.cpp" />
     <ClCompile Include="InterBase_last_insert.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="mssqlarray.cpp" />
     <ClCompile Include="MySQL_InsertID.cpp" />
     <ClCompile Include="MySQL_ShowTables.cpp" />
     <ClCompile Include="native_api.cpp" />

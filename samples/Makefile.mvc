@@ -7,7 +7,7 @@ OBJS = sqltest.obj
 
 CPPDEFS = /DWIN32 /D_WINDOWS
 CPPFLAGS = /nologo /W3 /EHsc
-INCLUDES = $(INCLUDES) -I../include -I../include/sybase
+INCLUDES = $(INCLUDES) -I../include -I../include/ss_win
 LDFLAGS = /nologo /LIBPATH:../lib
 SA_LIBC =
 
