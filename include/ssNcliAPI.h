@@ -66,14 +66,32 @@ typedef UINT64          SQLSETPOSIROW;
 //#define _SQLUSERINSTANCE_H_
 #ifndef __in_bcount
 #define __in_bcount(x)
+#endif
+#ifndef __in_z
 #define __in_z
+#endif
+#ifndef __in
 #define __in
+#endif
+#ifndef __out
 #define __out
+#endif
+#ifndef __inout
 #define __inout
+#endif
+#ifndef __in_opt
 #define __in_opt
+#endif
+#ifndef __inout_opt
 #define __inout_opt
+#endif
+#ifndef __out_ecount
 #define __out_ecount(x)
+#endif
+#ifndef __out_ecount_z
 #define __out_ecount_z(x)
+#endif
+#ifndef __out_ecount_z_opt
 #define __out_ecount_z_opt(x)
 #endif
 
