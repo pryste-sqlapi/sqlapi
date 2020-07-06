@@ -18,7 +18,7 @@
 #include <samisc.h>
 
 
-#include "refcursors.cpp"
+//#include "refcursors.cpp"
 
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData);
@@ -164,7 +164,7 @@ void IntoFileReader(
 
 #include <locale.h>
 
-int mainX(int argc, char** argv)
+int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
@@ -256,7 +256,10 @@ int mainX(int argc, char** argv)
 
 		con.Connect(_TSA("MSACCESS"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		cmd.setCommandText(_TSA("insert into t1(f1) values(:1)"));
-		cmd.Param(1).setAsString() = SAString('A', 255);
+		cmd.Param(1).setAsString() = SAString("xxxx");
+		cmd.Param(1).setAsString() = SAString(L"xxxx");
+		cmd << SAString("xxxx") << SAString(L"xxx");
+
 		cmd.Execute();
 
 		cmd.setCommandText(_TSA("select f1 from t1"), SA_CmdSQLStmt);

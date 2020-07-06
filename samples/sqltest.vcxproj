@@ -266,7 +266,7 @@
     <NMakePreprocessorDefinitions>WIN32;SA_UNICODE;UNICODE;_UNICODE;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
     <IncludePath>$(SolutionDir)\include;$(IncludePath)</IncludePath>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=mssqlarray.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
   </PropertyGroup>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
