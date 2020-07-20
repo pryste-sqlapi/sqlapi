@@ -252,22 +252,25 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		//con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+con.setOption(_TSA("UseAPI")) = ("OLEDB");
+con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+con.Connect(_TSA("d:\\datamodel.sdf"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 
-		con.Connect(_TSA("MSACCESS"), _TSA(""), _TSA(""), SA_ODBC_Client);
-		cmd.setCommandText(_TSA("insert into t1(f1) values(:1)"));
-		cmd.Param(1).setAsString() = SAString("xxxx");
-		cmd.Param(1).setAsString() = SAString(L"xxxx");
-		cmd << SAString("xxxx") << SAString(L"xxx");
+//con.Connect(_TSA("MSACCESS"), _TSA(""), _TSA(""), SA_ODBC_Client);
+/*
+cmd.setCommandText(_TSA("insert into t1(f1) values(:1)"));
+cmd.Param(1).setAsString() = SAString("xxxx");
+cmd.Param(1).setAsString() = SAString(L"xxxx");
+cmd << SAString("xxxx") << SAString(L"xxx");
 
-		cmd.Execute();
-
-		cmd.setCommandText(_TSA("select f1 from t1"), SA_CmdSQLStmt);
-		cmd.Execute();
-		while (cmd.FetchNext())
-		{
-			printf("%s\n", cmd.Field(1).asString().GetMultiByteChars());
-		}
+cmd.Execute();
+*/
+cmd.setCommandText(_TSA("select AUTOINC_SEED, AUTOINC_INCREMENT from INFORMATION_SCHEMA.COLUMNS"), SA_CmdSQLStmt);
+cmd.Execute();
+while (cmd.FetchNext())
+{
+	printf("%s\t%s\n", cmd.Field(1).asString().GetMultiByteChars(), cmd.Field(2).asString().GetMultiByteChars());
+}
 	}
 	catch (SAException& x)
 	{

@@ -3494,7 +3494,11 @@ void IoraCursor::DiscardPiecewiseFetch()
 	m_bPiecewiseFetchPending = false;
 }
 
-void IoraCursor::ReadLong(ValueType_t eValueType, SAValueRead& vr,
+void IoraCursor::ReadLong(ValueType_t
+#if defined(SA_UNICODE) && ! defined(SQLAPI_WINDOWS)
+	eValueType
+#endif
+	, SAValueRead& vr,
 	LongContext_t* pLongContext, saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize, void* pAddlData)
 {
