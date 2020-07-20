@@ -1490,7 +1490,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 					+ Param.Name() + _TSA(":=1; else :")
 					+ Param.Name() + _TSA(":=0; end if;\n");
 			}
-			else if (SA_dtString == Param.ParamType() && SQLT_AFC)
+			else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
 			{
 				sSQL += _TSA(":") + Param.Name() + _TSA(" := afc") + Param.Name() + _TSA(";\n");
 			}
