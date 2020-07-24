@@ -61,10 +61,10 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.1
--- Oracle: Fixed but with VARCHAR2 output parameter (thanks Gavin Glynn).
+-- Oracle: Fixed the bug with VARCHAR2 output parameter (thanks Gavin Glynn).
 -- General: Fixed MinGW build for modern WINAPI headers (thanks Ruud Hoogers).
 -- ODBC: Fixed the input parameter column size for the text data (thanks Floor Goddijn).
--- SQLServer (ODBC): Don't use LONG field size becasue of possible bug whe UTF-8 locale used at the client side (thanks Santiago Núñez).
+-- SQLServer (ODBC): Omit using LONG field size becasue of possible bug whe UTF-8 locale used at the client side (thanks Santiago Núñez).
 
 Version 5.1.0
 10 June 2020
