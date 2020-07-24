@@ -16,6 +16,7 @@
 *.a
 *.so
 *.o
+*.dylib
 obj
 x64
 .DS_Store
@@ -24,13 +25,15 @@ node_modules/
 /src/*.APS
 *.manifest
 *.gch
-sqltest
-sqltestu
-sqltestus
-sqltestusd
+**/sqltest
+**/sqltestu
+**/sqltestus
+**/sqltestusd
+**/sqltestud
 *.pch
 *.tds
 *.swp
+*.dmg
 /samples/out/build/x64-Debug
 /samples/Debug
 /samples/out/build/x64-Debug (default)

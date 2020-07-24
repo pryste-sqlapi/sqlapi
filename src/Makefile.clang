@@ -81,14 +81,16 @@ endif
 ifeq "$(SQLAPI_OS)" "SQLAPI_OSX"
 LDFLAGS += -dynamiclib -single_module ${wl}-flat_namespace ${wl}-undefined ${wl}suppress
 LDFLAGS_SONAME = -Wl,-dylib_install_name -Wl,
-ifndef SA_MACOSX_SYSROOT
-SA_MACOSX_SYSROOT=/Developer/SDKs/MacOSX10.5.sdk
+ifdef SA_MACOSX_SYSROOT
+#SA_MACOSX_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+CPPFLAGS += -isysroot $(SA_MACOSX_SYSROOT)
+LDFLAGS += -isysroot $(SA_MACOSX_SYSROOT)
 endif
-ifndef SA_MACOSX_MINVER
-SA_MACOSX_MINVER=10.5
+ifdef SA_MACOSX_MINVER
+#SA_MACOSX_MINVER=10.9
+CPPFLAGS += -mmacosx-version-min=$(SA_MACOSX_MINVER)
+LDFLAGS += -mmacosx-version-min=$(SA_MACOSX_MINVER)
 endif
-CPPFLAGS += -isysroot $(SA_MACOSX_SYSROOT) -mmacosx-version-min=$(SA_MACOSX_MINVER)
-LDFLAGS += -isysroot $(SA_MACOSX_SYSROOT) -mmacosx-version-min=$(SA_MACOSX_MINVER)
 SA_INCLUDES += -I/usr/include/malloc
 SHARED_EXT = dylib
 else

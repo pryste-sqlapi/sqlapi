@@ -82,7 +82,7 @@ ifeq "$(SQLAPI_OS)" "SQLAPI_OSX"
 LDFLAGS += -dynamiclib -single_module ${wl}-flat_namespace ${wl}-undefined ${wl}suppress
 LDFLAGS_SONAME = -Wl,-dylib_install_name -Wl,
 ifndef SA_MACOSX_SYSROOT
-SA_MACOSX_SYSROOT=/Developer/SDKs/MacOSX10.5.sdk
+SA_MACOSX_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
 endif
 ifndef SA_MACOSX_MINVER
 SA_MACOSX_MINVER=10.5

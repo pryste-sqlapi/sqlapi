@@ -8,7 +8,7 @@ endif
 
 CPPDEFS = 
 CPPFLAGS = -Wall $(SA_CPPFLAGS)
-INCLUDES = -I../include -I../include/sybase
+INCLUDES = -I../include
 LDFLAGS = -L../lib $(SA_LDFLAGS)
 
 .SUFFIXES:

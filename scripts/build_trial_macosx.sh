@@ -15,8 +15,8 @@ cd tmp/SQLAPI
 dstdir=`pwd`
 
 install -d $dstdir $dstdir/bin $dstdir/lib
-install -m 0644 $srcdir/bin/index.txt $dstdir/bin
-install -m 0644 $srcdir/lib/index.txt $dstdir/lib
+install -m 0644 $srcdir/bin/index.txt $dstdir
+install -m 0644 $srcdir/lib/index.txt $dstdir
 
 # install headers
 . $srcdir/scripts/install_headers.sh
@@ -32,20 +32,12 @@ install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 
 gmake=make
 satrial="SA_TRIAL"
+
 saoptions="SA_64BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
-cppver=""
 
 #-------------------------------------------
 cd $dstdir
-. $srcdir/scripts/install_build.sh
-mv $dstdir/g++${cppver}.tar.gz $dstdir/g++${cppver}_amd64.tar.gz
-#-------------------------------------------
-
-saoptions="SA_32BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
-
-#-------------------------------------------
-cd $dstdir
-. $srcdir/scripts/install_build.sh
+. $srcdir/scripts/install_build_clang.sh
 #-------------------------------------------
 
 # remove sources from trila version
