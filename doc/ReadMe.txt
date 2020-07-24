@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.1
+24 July 2020
 -- Oracle: Fixed the bug with VARCHAR2 output parameter (thanks Gavin Glynn).
 -- General: Fixed MinGW build for modern WINAPI headers (thanks Ruud Hoogers).
 -- ODBC: Fixed the input parameter column size for the text data (thanks Floor Goddijn).
