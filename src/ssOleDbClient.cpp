@@ -1111,18 +1111,24 @@ void IssOleDbConnection::Connect(
 		(void**)&pIDBProperties),
 		m_handles.pIDBInitialize, IID_IDBInitialize);
 
-	SAString sServerName, sDatabase;
+	SAString sServerName, sDatabase, sConnectionOptions;
 	if (CompactEdition())
 		sServerName = sDBString;
 	else
 	{
 		size_t iPos = sDBString.FindOneOf(_TSA("@"));
+		size_t iPosRest = sDBString.Find(_TSA(';'));
 		sServerName = sDBString.Left(iPos);
-		sDatabase = sDBString.Mid(SIZE_MAX == iPos ? 0 : (iPos + 1));
+		sDatabase = SIZE_MAX == iPosRest ? sDBString.Mid(iPos + 1) : sDBString.Mid(iPos + 1, iPosRest - iPos - 1);
+		if (iPosRest != SIZE_MAX)
+		{
+			sConnectionOptions += sDBString.Mid(iPosRest + 1);
+		}
 	}
 
 	BSTR bsServerName = SA_SysAllocString(sServerName);
 	BSTR bsDatabase = NULL;
+	BSTR bsConnectionOptions = NULL;
 	BSTR bsUserID = SA_SysAllocString(sUserID);
 	BSTR bsPassword = SA_SysAllocString(sPassword);
 	BSTR bsAppName = NULL;
@@ -1143,7 +1149,8 @@ void IssOleDbConnection::Connect(
 	// 7) DBPROP_INIT_TIMEOUT
 	// 8) DBPROP_INIT_LCID
 	// 9) DBPROP_INIT_MODE
-	DBPROP InitProperties[9];
+	// 10) DBPROP_INIT_PROVIDERSTRING
+	DBPROP InitProperties[10];
 	// can be (SQLServer - SA_DBPROPSET_SQLSERVERDBINIT):
 	// 1) SSPROP_INIT_AUTOTRANSLATE
 	// 2) SSPROP_INIT_APPNAME
@@ -1201,6 +1208,15 @@ void IssOleDbConnection::Connect(
 	InitProperties[nProps].vValue.vt = VT_BSTR;
 	InitProperties[nProps].vValue.bstrVal = bsServerName;
 	++nProps;
+
+	if (!sConnectionOptions.IsEmpty())
+	{
+		bsConnectionOptions = SA_SysAllocString(sConnectionOptions);
+		InitProperties[nProps].dwPropertyID = DBPROP_INIT_PROVIDERSTRING;
+		InitProperties[nProps].vValue.vt = VT_BSTR;
+		InitProperties[nProps].vValue.bstrVal = bsConnectionOptions;
+		++nProps;
+	}
 
 	SAString sOption = m_pSAConnection->Option(_TSA("DBPROP_INIT_LCID"));
 	if (!sOption.IsEmpty())
@@ -1617,6 +1633,7 @@ void IssOleDbConnection::Connect(
 		pIDBProperties->Release();
 		SysFreeString(bsServerName);
 		SysFreeString(bsDatabase);
+		SysFreeString(bsConnectionOptions);
 		SysFreeString(bsUserID);
 		SysFreeString(bsPassword);
 		SysFreeString(bsAppName);
@@ -1631,6 +1648,7 @@ void IssOleDbConnection::Connect(
 		pIDBProperties->Release();
 		SysFreeString(bsServerName);
 		SysFreeString(bsDatabase);
+		SysFreeString(bsConnectionOptions);
 		SysFreeString(bsUserID);
 		SysFreeString(bsPassword);
 		SysFreeString(bsAppName);

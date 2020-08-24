@@ -1364,7 +1364,7 @@ SAString IodbcCursor::CallSubProgramSQL()
 {
 	int nParams = m_pCommand->ParamCount();
 
-	SAString sSQL = _TSA("{");
+	SAString sSQL = _TSA("{ ");
 
 	// check for Return parameter
 	int i;
@@ -1399,7 +1399,7 @@ SAString IodbcCursor::CallSubProgramSQL()
 		sSQL += _TSA(")");
 	}
 
-	sSQL += _TSA("}");
+	sSQL += _TSA(" }");
 	return sSQL;
 }
 

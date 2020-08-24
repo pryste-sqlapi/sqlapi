@@ -1517,6 +1517,9 @@ void SAConnection::Disconnect() SQLAPI_THROW(SAException)
 
 	// now actually disconnect
 	pISAConnection->Disconnect();
+	
+	m_eAutoCommit = SA_AutoCommitUnknown;
+	m_eIsolationLevel = SA_LevelUnknown;	
 }
 
 /*!
@@ -1551,6 +1554,9 @@ void SAConnection::Destroy()
 
 	// now actually disconnect
 	pISAConnection->Destroy();
+
+	m_eAutoCommit = SA_AutoCommitUnknown;
+	m_eIsolationLevel = SA_LevelUnknown;
 }
 
 /*!

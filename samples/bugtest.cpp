@@ -164,6 +164,26 @@ void IntoFileReader(
 
 #include <locale.h>
 
+void mssqlsnapshot(SAConnection& con)
+{
+	con.setOption(_TSA("UseAPI")) = ("OLEDB");
+	con.setOption(_TSA("SSPROP_INIT_APPNAME")) = _TSA("testApp");
+	con.Connect(_TSA("bedlam-m\\sql2017@test;APP=conStrTest"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+	con.setAutoCommit(SA_AutoCommitOff);
+	con.setIsolationLevel(SAIsolationLevel_t::SA_Snapshot);
+	
+	SACommand cmd(&con);
+	cmd.setCommandText(_TSA("select client_interface_name, program_name, transaction_isolation_level from sys.dm_exec_sessions where session_id = @@SPID"));
+	cmd.Execute();
+	while (cmd.FetchNext())
+	{
+		SAString s1 = cmd.Field(1).asString();
+		SAString s2 = cmd.Field(2).asString();
+		SAString s3 = cmd.Field(3).asString();
+		printf("%s, %s, %s\n", s1.GetMultiByteChars(), s2.GetMultiByteChars(), s3.GetMultiByteChars());
+	}
+}
+
 int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -252,25 +272,42 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-con.setOption(_TSA("UseAPI")) = ("OLEDB");
-con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-con.Connect(_TSA("d:\\datamodel.sdf"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+		//mssqlsnapshot(con);
+		//con.Disconnect();
+		//mssqlsnapshot(con);
 
-//con.Connect(_TSA("MSACCESS"), _TSA(""), _TSA(""), SA_ODBC_Client);
-/*
-cmd.setCommandText(_TSA("insert into t1(f1) values(:1)"));
-cmd.Param(1).setAsString() = SAString("xxxx");
-cmd.Param(1).setAsString() = SAString(L"xxxx");
-cmd << SAString("xxxx") << SAString(L"xxx");
+		con.setOption(_TSA("CharacterSet")) = _TSA("ascii");
+		con.setOption(_TSA("ExecDirect")) = SAOPT_TRUE;
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 
-cmd.Execute();
-*/
-cmd.setCommandText(_TSA("select AUTOINC_SEED, AUTOINC_INCREMENT from INFORMATION_SCHEMA.COLUMNS"), SA_CmdSQLStmt);
-cmd.Execute();
-while (cmd.FetchNext())
-{
-	printf("%s\t%s\n", cmd.Field(1).asString().GetMultiByteChars(), cmd.Field(2).asString().GetMultiByteChars());
-}
+		printf("Connected to: %s\n", con.ServerVersionString().GetMultiByteChars());
+		long nVersionClient = con.ClientVersion();
+		if (nVersionClient)
+		{
+			short minor = (short)(nVersionClient & 0xFFFF);
+			short major = (short)(nVersionClient >> 16);
+
+			printf("Client version: %hd.%hd\n", major, minor);
+		}
+		else
+		{
+			printf("Client version: unknown after connection\n");
+		}
+
+		cmd.setCommandText(_TSA("show tables"));
+		cmd.Execute();
+
+		while (cmd.FetchNext())
+		{
+			SAString s1 = cmd.Field(1).asString();
+			printf("%s\n", s1.GetMultiByteChars());
+		}
+
+		//cmd.FetchNext();
+		//auto test = cmd[1].asLong();
+
+		con.Disconnect();
 	}
 	catch (SAException& x)
 	{
@@ -279,6 +316,7 @@ while (cmd.FetchNext())
 
 	return 0;
 }
+
 
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData)
