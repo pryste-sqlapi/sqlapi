@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.2
+-- General: Fixed some SADateTime initialization variants (thanks Jesús Malo Poyatos, Georgiy Pakhutin).
 -- SQL Server (OLEDB): Connection string can be extended with provider specific options list.
 -- ODBC: Added extra spaces used in a query to execute a stored procedure to fix troubles with Oracle driver (thanks Thomas Oswald).
 
