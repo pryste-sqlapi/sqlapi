@@ -277,35 +277,41 @@ int main(int argc, char** argv)
 		//con.Disconnect();
 		//mssqlsnapshot(con);
 
-		con.setOption(_TSA("CharacterSet")) = _TSA("ascii");
-		con.setOption(_TSA("ExecDirect")) = SAOPT_TRUE;
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
+		con.Connect(_TSA("ora12c"), _TSA("yas"), _TSA("java"), SA_ODBC_Client);
 
-		printf("Connected to: %s\n", con.ServerVersionString().GetMultiByteChars());
-		long nVersionClient = con.ClientVersion();
-		if (nVersionClient)
-		{
-			short minor = (short)(nVersionClient & 0xFFFF);
-			short major = (short)(nVersionClient >> 16);
+		SACommand cmdCreateStoredProcedure(&con);
+		cmdCreateStoredProcedure.setCommandText(_T("CREATE OR REPLACE PROCEDURE LOADDATA")
+			_T("(")
+			_T(" p_iID IN PLS_INTEGER,")
+			_T(" p_szTableName IN VARCHAR2")
+			_T(", p_iType IN INTEGER")
+			_T(", p_iErrorCode OUT NOCOPY INTEGER")
+			_T(", p_szErrorDesc OUT NOCOPY VARCHAR2")
+			_T(") AS")
+			_T(" BEGIN")
+			_T("   p_iErrorCode := 99;")
+			_T("   p_szErrorDesc := 'Unknown Error';")
+			_T(" END LOADDATA;")
+		);
+		cmdCreateStoredProcedure.Execute();
 
-			printf("Client version: %hd.%hd\n", major, minor);
-		}
-		else
-		{
-			printf("Client version: unknown after connection\n");
-		}
+		SACommand cmd(&con);
+		cmd.setCommandText("LOADDATA");
 
-		cmd.setCommandText(_TSA("show tables"));
+		cmd.Prepare();
+
+		SAParam& p = cmd.Param("p_iID");
+		p.setParamPrecision(10);
+		p.setParamSize(10);
+		p.setAsString() = _TSA("5");
+		cmd.Param("p_szTableName").setAsString() = _TSA("TEST_TABLE");
+		cmd.Param("p_iType").setAsString() = _TSA("10");
+
 		cmd.Execute();
-
-		while (cmd.FetchNext())
-		{
-			SAString s1 = cmd.Field(1).asString();
-			printf("%s\n", s1.GetMultiByteChars());
-		}
-
-		//cmd.FetchNext();
-		//auto test = cmd[1].asLong();
+		printf("%s: %s\n",
+			cmd.Param("p_iErrorCode").asString().GetMultiByteChars(),
+			cmd.Param("p_szErrorDesc").asString().GetMultiByteChars());
 
 		con.Disconnect();
 	}
