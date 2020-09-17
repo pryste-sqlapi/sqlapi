@@ -1260,12 +1260,12 @@ void ImyConnection::InternalConnect(
 	}
 
 #ifdef SA_UNICODE_WITH_UTF8
-	DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, "utf8");
+	DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, SA_MYSQL_UTF8_CHARSET_NAME);
 	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetUTF8Chars();
 	const char* szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetUTF8Chars();
 	const char* szDatabase = sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetUTF8Chars();
 #else
-	sOption = m_pSAConnection->Option(_TSA("CharacterSet"));
+	sOption = m_pSAConnection->Option(SACON_OPTION_MYSQL_CHARSET);
 	if (!sOption.IsEmpty())
 		DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, sOption.GetMultiByteChars());
 	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetMultiByteChars();
@@ -1308,10 +1308,10 @@ void ImyConnection::InternalConnect(
 
 #ifdef SA_UNICODE_WITH_UTF8
 		if (NULL != DBAPI().mysql_set_character_set &&
-			DBAPI().mysql_set_character_set(mysql, "utf8"))
+			DBAPI().mysql_set_character_set(mysql, SA_MYSQL_UTF8_CHARSET_NAME))
 			DBAPI().Check(mysql);
 #else
-		sOption = m_pSAConnection->Option(_TSA("CharacterSet"));
+		sOption = m_pSAConnection->Option(SACON_OPTION_MYSQL_CHARSET);
 		if (!sOption.IsEmpty() && NULL != DBAPI().mysql_set_character_set &&
 			DBAPI().mysql_set_character_set(mysql, sOption.GetMultiByteChars()))
 			DBAPI().Check(mysql);
@@ -1923,7 +1923,7 @@ void ImyCursor::Execute(
 	// save affected rows
 	GetRowsAffected();
 
-	SAString sOption = m_pCommand->Option(_TSA("HandleResult"));
+	SAString sOption = m_pCommand->Option(SACMD_OPTION_MYSQL_RESULT);
 	if (isSetScrollable() || sOption.CompareNoCase(_TSA("store")) == 0)
 		m_handles.result = DBAPI().mysql_store_result(pConH->mysql);
 	else
@@ -2538,7 +2538,7 @@ void ImyCursor::NextResult()
 	myConnectionHandles* pConH = (myConnectionHandles*)
 		m_pCommand->Connection()->NativeHandles();
 
-	SAString sOption = m_pCommand->Option(_TSA("HandleResult"));
+	SAString sOption = m_pCommand->Option(SACMD_OPTION_MYSQL_RESULT);
 
 	if (NULL != m_handles.result)
 	{

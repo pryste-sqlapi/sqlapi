@@ -328,4 +328,9 @@ public:
 	MYSQL_STMT *stmt; // MySQL statement struct
 };
 
+#define SACON_OPTION_MYSQL_CHARSET _TSA("CharacterSet")
+#define SACMD_OPTION_MYSQL_RESULT _TSA("HandleResult")
+
+#define SA_MYSQL_UTF8_CHARSET_NAME "utf8mb4"
+
 #endif // !defined(__MYAPI_H__)

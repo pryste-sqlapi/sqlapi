@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.2
+-- MySQL: Use 'utf8mb4' Unicode charcter set instead of 'utf8' (thanks Karoly Harmath).
 -- General: Fixed some SADateTime initialization variants (thanks Jesús Malo Poyatos, Georgiy Pakhutin).
 -- SQL Server (OLEDB): Connection string can be extended with provider specific options list.
 -- ODBC: Added extra spaces used in a query to execute a stored procedure to fix troubles with Oracle driver (thanks Thomas Oswald).
@@ -70,7 +71,7 @@ Version 5.1.1
 -- Oracle: Fixed the bug with VARCHAR2 output parameter (thanks Gavin Glynn).
 -- General: Fixed MinGW build for modern WINAPI headers (thanks Ruud Hoogers).
 -- ODBC: Fixed the input parameter column size for the text data (thanks Floor Goddijn).
--- SQLServer (ODBC): Omit using LONG field size becasue of possible bug whe UTF-8 locale used at the client side (thanks Santiago Núñez).
+-- SQLServer (ODBC): Omit using LONG field size becasue of possible bug when UTF-8 locale used at the client side (thanks Santiago Núñez).
 
 Version 5.1.0
 10 June 2020

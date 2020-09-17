@@ -278,40 +278,14 @@ int main(int argc, char** argv)
 		//mssqlsnapshot(con);
 
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
-		con.Connect(_TSA("ora12c"), _TSA("yas"), _TSA("java"), SA_ODBC_Client);
-
-		SACommand cmdCreateStoredProcedure(&con);
-		cmdCreateStoredProcedure.setCommandText(_T("CREATE OR REPLACE PROCEDURE LOADDATA")
-			_T("(")
-			_T(" p_iID IN PLS_INTEGER,")
-			_T(" p_szTableName IN VARCHAR2")
-			_T(", p_iType IN INTEGER")
-			_T(", p_iErrorCode OUT NOCOPY INTEGER")
-			_T(", p_szErrorDesc OUT NOCOPY VARCHAR2")
-			_T(") AS")
-			_T(" BEGIN")
-			_T("   p_iErrorCode := 99;")
-			_T("   p_szErrorDesc := 'Unknown Error';")
-			_T(" END LOADDATA;")
-		);
-		cmdCreateStoredProcedure.Execute();
-
-		SACommand cmd(&con);
-		cmd.setCommandText("LOADDATA");
-
-		cmd.Prepare();
-
-		SAParam& p = cmd.Param("p_iID");
-		p.setParamPrecision(10);
-		p.setParamSize(10);
-		p.setAsString() = _TSA("5");
-		cmd.Param("p_szTableName").setAsString() = _TSA("TEST_TABLE");
-		cmd.Param("p_iType").setAsString() = _TSA("10");
-
+		//con.Connect(_TSA("bedlam-m\\sql2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		
+		cmd.setCommandText("update t1 set f3=:1 where f1=1");
+		//cmd.Param(1).setAsString();
+		cmd.Param(1).setAsNull();
 		cmd.Execute();
-		printf("%s: %s\n",
-			cmd.Param("p_iErrorCode").asString().GetMultiByteChars(),
-			cmd.Param("p_szErrorDesc").asString().GetMultiByteChars());
 
 		con.Disconnect();
 	}
