@@ -1,7 +1,7 @@
 @echo off
 
 rem Register Environment variables for Borland C++
-rem set BCCDIR=D:\Borland\BCC55
+set BCCDIR=D:\Borland\BCC55
 rem set BCCDIR="C:\Program Files\Borland\BDS\4.0"
 rem set BCCDIR="C:\Program Files\CodeGear\RAD Studio\5.0"
 rem set BCCDIR="C:\Program Files\CodeGear\RAD Studio\6.0"
@@ -14,7 +14,7 @@ rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\12.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\14.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
+rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 rem set BCCDIR="C:\Program Files (x86)\Borland\CBuilder6"
 rem PATH=%BCCDIR%\Bin;%PATH%
 rem Borland C++ 5.0 tools can fail because of too long %PATH% variable

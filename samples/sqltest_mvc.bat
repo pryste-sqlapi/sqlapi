@@ -1,7 +1,7 @@
 @echo off
 
 rem Register Environment variables for MSVC
-rem call "C:\Program Files (x86)\Microsoft Visual Studio\VC98\Bin\VCVARS32.BAT"
+call "C:\Program Files (x86)\Microsoft Visual Studio\VC98\Bin\VCVARS32.BAT"
 rem call "C:\Program Files\Microsoft Visual Studio .NET\VC7\Bin\VCVARS32.BAT"
 rem call "c:\Program Files\Microsoft Visual Studio .NET 2003\VC7\Bin\VCVARS32.BAT"
 rem call "c:\Program Files\Microsoft Visual Studio 8\VC\vcvarsall.bat" x86
@@ -12,7 +12,7 @@ rem call "c:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\vcvarsall.bat" 
 rem call "c:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" x86
 rem call "c:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat" x86_x64
 rem call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvarsall.bat" x86_amd64
-call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
+rem call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
 
 rem ***********************************
 rem Special build configuration defines
@@ -23,7 +23,7 @@ rem SA_RUNTIME=(dynamic|static)	build with static/dynamic RTL/LIBC
 rem SA_UNICODE		build UNICODE version
 rem OBJS		specify test program object file (sqltest.obj by default)
 
-set SA_OPTIONS=SA_64BIT=1 SA_UNICODE=1
+set SA_OPTIONS=SA_UNICODE=1
 
 echo ------------------------
 echo --- Building release ---

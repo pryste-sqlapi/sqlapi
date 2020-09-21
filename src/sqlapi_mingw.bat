@@ -1,7 +1,7 @@
 @echo off
-rem set path=D:\MinGW\latest\bin;%PATH%
+set path=D:\MinGW\latest\bin;%PATH%
 rem set path=D:\MinGW\5.1.0-tdm64\bin;%PATH%
-set path=D:\MinGW\5.1.0-tdm\bin;%PATH%
+rem set path=D:\MinGW\5.1.0-tdm\bin;%PATH%
 rem set path=D:\MinGW\4.9.2-tdm64\bin;%PATH%
 rem set path=d:\mingw\4.7.2\bin;%PATH%
 rem set path=d:\mingw\4.6.2\bin;%PATH%
