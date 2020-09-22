@@ -278,12 +278,17 @@ int main(int argc, char** argv)
 		//mssqlsnapshot(con);
 
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
-		//con.Connect(_TSA("bedlam-m\\sql2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java"), SA_ODBC_Client);
+		//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		
-		cmd.setCommandText("update t1 set f3=:1 where f1=1");
+		//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
+		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		
+		cmd.setCommandText("update t1 set f2=:1 where f1=1");
 		//cmd.Param(1).setAsString();
+		cmd.Param(1).setAsString() = _TSA("test string");
+		cmd.Execute();
+
 		cmd.Param(1).setAsNull();
 		cmd.Execute();
 

@@ -1498,7 +1498,7 @@ void IodbcCursor::Bind(
 		SQLPOINTER ParameterValuePtr = (SQLPOINTER)pValue;
 		SQLLEN BufferLength = (SQLLEN)nDataBufSize;
 		SQLULEN ColumnSize = (SQLULEN)Param.ParamSize();
-		if (!ColumnSize)	{ // not set explicitly
+		if (!ColumnSize && BufferLength > 0)	{ // not set explicitly
 			ColumnSize = BufferLength;
 			if (eDataType == SA_dtString)
 			{
