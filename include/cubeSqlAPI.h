@@ -23,7 +23,7 @@ typedef void (*cubesql_cancel_t)(csqldb *db);
 typedef int (*cubesql_errcode_t)(csqldb *db);
 typedef char* (*cubesql_errmsg_t)(csqldb *db);
 typedef int64 (*cubesql_changes_t)(csqldb *db);
-typedef void (*cubesql_trace_t)(csqldb *db, trace_function trace, void *arg);
+typedef void (*cubesql_trace_t)(csqldb *db, cubesql_trace_callback trace, void *arg);
 
 typedef csqlvm* (*cubesql_vmprepare_t)(csqldb *db, const char *sql);
 typedef int (*cubesql_vmbind_int_t)(csqlvm *vm, int index, int value);
@@ -55,6 +55,9 @@ typedef void (*cubesql_cursor_free_t)(csqlc *c);
 typedef int (*cubesql_send_data_t)(csqldb* db, const char* buffer, int len);
 typedef int (*cubesql_send_enddata_t)(csqldb* db);
 typedef char* (*cubesql_receive_data_t)(csqldb* db, int* len, int* is_end_chunk);
+
+typedef int64 (*cubesql_affected_rows_t)(csqldb* db);
+typedef int64 (*cubesql_last_inserted_rowID_t)(csqldb* db);
 
 // API declarations
 class SQLAPI_API cubeSqlAPI : public IsaAPI
@@ -109,7 +112,10 @@ public:
 	cubesql_send_enddata_t cubesql_send_enddata;
 	cubesql_receive_data_t cubesql_receive_data;
 
-	void SetTraceFunction(SAConnection& con, trace_function trace, void *arg);
+	cubesql_affected_rows_t cubesql_affected_rows;
+	cubesql_last_inserted_rowID_t cubesql_last_inserted_rowID;
+
+	void SetTraceFunction(SAConnection& con, cubesql_trace_callback trace, void *arg);
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);

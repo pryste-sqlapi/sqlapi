@@ -64,8 +64,9 @@ void cubeSqlAPI::LoadAPI()
 	this->cubesql_errcode = (cubesql_errcode_t)SALoadLibraryFunction(m_hLibrary, "cubesql_errcode"); SALibraryFuncionAssert(this->cubesql_errcode != NULL, _TSA("cubesql_errcode"));
 	this->cubesql_errmsg = (cubesql_errmsg_t)SALoadLibraryFunction(m_hLibrary, "cubesql_errmsg"); SALibraryFuncionAssert(this->cubesql_errmsg != NULL, _TSA("cubesql_errmsg"));
 	this->cubesql_changes = (cubesql_changes_t)SALoadLibraryFunction(m_hLibrary, "cubesql_changes"); SALibraryFuncionAssert(this->cubesql_changes != NULL, _TSA("cubesql_changes"));
-	this->cubesql_trace = (cubesql_trace_t)SALoadLibraryFunction(m_hLibrary, "cubesql_trace"); SALibraryFuncionAssert(this->cubesql_trace != NULL, _TSA("cubesql_trace"));
-
+	this->cubesql_trace = (cubesql_trace_t)SALoadLibraryFunction(m_hLibrary, "cubesql_set_trace_callback"); // SALibraryFuncionAssert(this->cubesql_trace != NULL, _TSA("cubesql_trace"));
+	if(NULL == this->cubesql_trace)
+		this->cubesql_trace = (cubesql_trace_t)SALoadLibraryFunction(m_hLibrary, "cubesql_trace");
 	this->cubesql_vmprepare = (cubesql_vmprepare_t)SALoadLibraryFunction(m_hLibrary, "cubesql_vmprepare"); SALibraryFuncionAssert(this->cubesql_vmprepare != NULL, _TSA("cubesql_vmprepare"));
 	this->cubesql_vmbind_int = (cubesql_vmbind_int_t)SALoadLibraryFunction(m_hLibrary, "cubesql_vmbind_int"); SALibraryFuncionAssert(this->cubesql_vmbind_int != NULL, _TSA("cubesql_vmbind_int"));
 	this->cubesql_vmbind_double = (cubesql_vmbind_double_t)SALoadLibraryFunction(m_hLibrary, "cubesql_vmbind_double"); SALibraryFuncionAssert(this->cubesql_vmbind_double != NULL, _TSA("cubesql_vmbind_double"));
@@ -96,6 +97,9 @@ void cubeSqlAPI::LoadAPI()
 	this->cubesql_send_data = (cubesql_send_data_t)SALoadLibraryFunction(m_hLibrary, "cubesql_send_data");
 	this->cubesql_send_enddata = (cubesql_send_enddata_t)SALoadLibraryFunction(m_hLibrary, "cubesql_send_enddata");
 	this->cubesql_receive_data = (cubesql_receive_data_t)SALoadLibraryFunction(m_hLibrary, "cubesql_receive_data");
+
+	this->cubesql_affected_rows = (cubesql_affected_rows_t)SALoadLibraryFunction(m_hLibrary, "cubesql_affected_rows");
+	this->cubesql_last_inserted_rowID = (cubesql_last_inserted_rowID_t)SALoadLibraryFunction(m_hLibrary, "cubesql_last_inserted_rowID");
 }
 
 /*virtual */
@@ -162,12 +166,13 @@ cubeSqlAPI::cubeSqlAPI()
 	ResetAPI();
 }
 
-void cubeSqlAPI::SetTraceFunction(SAConnection& con, trace_function trace, void* arg)
+void cubeSqlAPI::SetTraceFunction(SAConnection& con, cubesql_trace_callback trace, void* arg)
 {
 	if (con.isConnected())
 	{
 		cubeSqlConnectionHandles* pCH = (cubeSqlConnectionHandles*)con.NativeHandles();
-		this->cubesql_trace(pCH->pDb, trace, arg);
+		if(NULL != this->cubesql_trace)
+			this->cubesql_trace(pCH->pDb, trace, arg);
 	}
 }
 
@@ -218,6 +223,9 @@ void cubeSqlAPI::ResetAPI()
 	this->cubesql_send_data = NULL;
 	this->cubesql_send_enddata = NULL;
 	this->cubesql_receive_data = NULL;
+
+	this->cubesql_affected_rows = NULL;
+	this->cubesql_last_inserted_rowID = NULL;
 }
 
 /*virtual */
@@ -242,7 +250,7 @@ void cubeSqlAPI::LoadStaticAPI()
 	this->cubesql_errcode = ::cubesql_errcode;
 	this->cubesql_errmsg = ::cubesql_errmsg;
 	this->cubesql_changes = ::cubesql_changes;
-	this->cubesql_trace = ::cubesql_trace;
+	this->cubesql_trace = ::cubesql_set_trace_callback; // ::cubesql_trace;
 
 	this->cubesql_vmprepare = ::cubesql_vmprepare;
 	this->cubesql_vmbind_int = ::cubesql_vmbind_int;
@@ -274,6 +282,9 @@ void cubeSqlAPI::LoadStaticAPI()
 	this->cubesql_send_data = ::cubesql_send_data;
 	this->cubesql_send_enddata = ::cubesql_send_enddata;
 	this->cubesql_receive_data = ::cubesql_receive_data;
+
+	this->cubesql_affected_rows = ::cubesql_affected_rows;
+	this->cubesql_last_inserted_rowID = ::cubesql_last_inserted_rowID;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_CUBESQL
