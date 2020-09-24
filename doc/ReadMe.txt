@@ -61,9 +61,10 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.2
--- ODBC: Fixed the parameter presision bug for some SAParam::setAsNull() calling variants (thanks Thomas Oswald).
+24 September 2020
+-- ODBC: Fixed the parameter precision bug for some SAParam::setAsNull() calling variants (thanks Thomas Oswald).
 -- CubeSQL: Added cubesql_affected_rows and cubesql_last_inserted_rowID API functions (thanks Christian Schmitz).
--- MySQL: Use 'utf8mb4' Unicode charcter set instead of 'utf8' (thanks Karoly Harmath).
+-- MySQL: Use 'utf8mb4' Unicode character set instead of 'utf8' (thanks Karoly Harmath).
 -- General: Fixed some SADateTime initialization variants (thanks Jesús Malo Poyatos, Georgiy Pakhutin).
 -- SQL Server (OLEDB): Connection string can be extended with provider specific options list.
 -- ODBC: Added extra spaces used in a query to execute a stored procedure to fix troubles with Oracle driver (thanks Thomas Oswald).
