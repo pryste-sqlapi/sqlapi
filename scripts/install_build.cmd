@@ -75,7 +75,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2005\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=""
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -88,7 +88,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2008\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -103,7 +103,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2010\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -116,7 +116,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2012\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -129,7 +129,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2013\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -143,7 +143,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2017\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -156,7 +156,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\vs2019\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -172,7 +172,7 @@ echo -----------------------------------------------------------
 set DSTDIR=..\MinGW-4.8.1-tdm
 set PATH=D:\MinGW\4.8.1-tdm\bin;%SAVE_PATH%
 set INCLUDE=
-set LIB=""
+set LIB=
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
