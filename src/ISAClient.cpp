@@ -212,6 +212,12 @@ SAConnection *ISAConnection::getSAConnection()
 	return m_pSAConnection;
 }
 
+/*virtual */
+long ISAConnection::GetClientVersion() const
+{
+	return m_pSAConnection->NativeAPI()->GetClientVersion();
+}
+
 void ISAConnection::EnumCursors(EnumCursors_t fn, void *pAddlData)
 {
 	if (!m_pSAConnection)

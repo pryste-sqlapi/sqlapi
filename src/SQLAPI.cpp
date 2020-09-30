@@ -986,7 +986,7 @@ long SAPI::ClientVersion() const SQLAPI_THROW(SAException)
 {
 	if (!m_pISAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
-
+	
 	return m_pISAPI->GetClientVersion();
 }
 
@@ -1374,9 +1374,12 @@ The method executes assosiated SAPI::ClientVersion method.
 */
 long SAConnection::ClientVersion() const SQLAPI_THROW(SAException)
 {
+	ISAConnection* pISAConection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
+	if (NULL != pISAConection)
+		return pISAConection->GetClientVersion();
+
 	if (!m_pSAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
-
 	return m_pSAPI->ClientVersion();
 }
 

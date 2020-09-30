@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.1.2
+               Welcome to SQLAPI++ Library 5.1.3
 ****************************************************************
 
 1. INTRODUCTION
@@ -59,6 +59,9 @@ src\sqlapi_ss		- batch file to compile SQLAPI++ Solaris Studio C++ compiler (rel
 We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
+
+Version 5.1.3
+-- SQL Server (OLEDB): Fixed SAConnection::ClientVersion result (thanks Georgiy Pakhutin).
 
 Version 5.1.2
 24 September 2020

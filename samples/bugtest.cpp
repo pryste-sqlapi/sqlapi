@@ -17,9 +17,6 @@
 #include <SQLAPI.h>
 #include <samisc.h>
 
-
-//#include "refcursors.cpp"
-
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData);
 
@@ -184,7 +181,9 @@ void mssqlsnapshot(SAConnection& con)
 	}
 }
 
-int main(int argc, char** argv)
+#include "Scrollable_Cursor.cpp"
+
+int main2(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
@@ -301,7 +300,6 @@ int main(int argc, char** argv)
 
 	return 0;
 }
-
 
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData)
