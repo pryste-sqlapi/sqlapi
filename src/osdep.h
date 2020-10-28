@@ -6,11 +6,7 @@
 #if defined(_WIN32) || defined(_WIN64) || defined(WIN32) || defined(WIN64) || defined(_WINDOWS) || defined(_WINDOWS_)
 #define SQLAPI_WINDOWS
 #if (defined(_MSC_VER) && _MSC_VER >= 1400)
-/*
-#ifdef _DEBUG
-#define _CRTDBG_MAP_ALLOC
-#endif
-*/
+
 #define __STDC_LIB_EXT1__ 1
 #endif
 #if defined(__BORLANDC__) && (__BORLANDC__ > 0x520)
@@ -35,11 +31,12 @@
 #endif
 
 #include <stdlib.h>
-/*
+
 #if (defined(_MSC_VER) && defined(_DEBUG))
+#define _CRTDBG_MAP_ALLOC
 #include <crtdbg.h>
 #endif
-*/
+
 #include <stddef.h>
 #include <stdarg.h>
 #include <stdio.h>

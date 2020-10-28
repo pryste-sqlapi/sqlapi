@@ -30,35 +30,35 @@ class IpgConnection : public ISAConnection
 	enum MaxLong { MaxBlobPiece = (unsigned int)4096, MaxLongPiece = (unsigned int)0x7FFFFFFF };
 
 	static void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const char *sValue);
+		SANumeric& numeric,
+		const char* sValue);
 
 	static SADataType_t CnvtNativeToStd(
 		Oid NativeType,
 		int Mod,
 		int Format,
-		int &Length,
-		int &Prec,
-		int &Scale,
+		int& Length,
+		int& Prec,
+		int& Scale,
 		bool bOidAsBlob);
 	static void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const char *sInternal);
-	static int second(const char *sSecond);
-	static int minute(const char *sMinute);
-	static int hour(const char *sHour);
-	static int day(const char *sDay);
-	static int month(const char *sMonth);
-	static int year(const char *sYear);
+		SADateTime& date_time,
+		const char* sInternal);
+	static int second(const char* sSecond);
+	static int minute(const char* sMinute);
+	static int hour(const char* sHour);
+	static int day(const char* sDay);
+	static int month(const char* sMonth);
+	static int year(const char* sYear);
 	static void CnvtDateTimeToInternal(
-		const SADateTime &date_time,
-		SAString &sInternal);
+		const SADateTime& date_time,
+		SAString& sInternal);
 	static void ParseInternalTime(const char* sTime, int& nHour, int& nMinute, int& nSecond, int& nNanoSecond, SAString& tz);
 	static void ParseInternalDate(const char* sDate, int& nYear, int& nMonth, int& nDay);
 	char* byte2string(const void* pByte, size_t nBufLen);
 	SAString EscapeString(const char* szString);
 
-	void ExecuteImmediate(const char *sStmt, bool lock = true);
+	void ExecuteImmediate(const char* sStmt, bool lock = true);
 
 	void StartTransactionIndirectly();
 	bool m_bTransactionStarted;
@@ -72,7 +72,7 @@ protected:
 	virtual ~IpgConnection();
 
 public:
-	IpgConnection(SAConnection *pSAConnection);
+	IpgConnection(SAConnection* pSAConnection);
 
 	virtual long GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
@@ -80,9 +80,9 @@ public:
 	virtual bool IsConnected() const;
 	virtual bool IsAlive() const;
 	virtual void Connect(
-		const SAString &sDBString,
-		const SAString &sUserID,
-		const SAString &sPassword,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
 		saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
@@ -95,34 +95,34 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *m_pCommand);
+	virtual ISACursor* NewCursor(SACommand* m_pCommand);
 
 	virtual void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const void *pInternal,
+		SANumeric& numeric,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const void *pInternal,
+		SADateTime& date_time,
+		const void* pInternal,
 		int nInternalSize,
 		int nNativeDataType);
 
 	virtual void CnvtInternalToInterval(
-		SAInterval &interval,
-		const void *pInternal,
+		SAInterval& interval,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToCursor(
-		SACommand *pCursor,
-		const void *pInternal);
+		SACommand* pCursor,
+		const void* pInternal);
 };
 
-void IpgConnection::ExecuteImmediate(const char *sStmt, bool lock/* = true*/)
+void IpgConnection::ExecuteImmediate(const char* sStmt, bool lock/* = true*/)
 {
-	PGresult *pPGresult = NULL;
+	PGresult* pPGresult = NULL;
 
 	try
 	{
@@ -143,7 +143,7 @@ void IpgConnection::ExecuteImmediate(const char *sStmt, bool lock/* = true*/)
 		if (pPGresult)
 			DBAPI().PQclear(pPGresult);
 	}
-	catch (SAException &)	// clean-up
+	catch (SAException&)	// clean-up
 	{
 		if (pPGresult)
 			DBAPI().PQclear(pPGresult);
@@ -156,9 +156,9 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 	Oid NativeType,
 	int Mod,
 	int Format,
-	int &Length,
-	int &Prec,
-	int &Scale,
+	int& Length,
+	int& Prec,
+	int& Scale,
 	bool bOidAsBlob)
 {
 	SADataType_t eDataType;
@@ -191,7 +191,7 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 
 	case INT8OID: // INT8|BIGINT - ~18 digit integer, 8-byte storage
 		eDataType = SA_dtInt64;
- 		break;
+		break;
 
 	case FLOAT4OID: // FLOAT4 - single-precision floating point number, 4-byte storage
 	case FLOAT8OID: // FLOAT8 - double-precision floating point number, 8-byte storage 
@@ -282,7 +282,7 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 //////////////////////////////////////////////////////////////////////
 
 IpgConnection::IpgConnection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
 	Reset();
 	// set the default server version 7.3
@@ -316,7 +316,7 @@ IpgClient::~IpgClient()
 }
 
 /*virtual */
-IsaAPI *IpgClient::QueryAPIInterface(SAOptions * /*pOptions*/)
+IsaAPI* IpgClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new pgAPI();
 }
@@ -324,7 +324,7 @@ IsaAPI *IpgClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 static SAPI g_pgAPI;
 
 /*virtual */
-SAPI *IpgClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
+SAPI* IpgClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
 	return &g_pgAPI;
 }
@@ -350,44 +350,47 @@ class IpgCursor : public ISACursor
 	void ConvertPGTupleToFields(int nTuple);
 	void ConvertPGTupleToParams(int nTuple);
 	void ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType, Oid nNativeType, ValueType_t eValueType, SAValueRead& value);
-	void BindBLob(SAParam &Param, SAString &sBoundStmt);
-	void BindLongChar(SAParam &Param, SAString &sBoundStmt);
-	void BindLongBinary(SAParam &Param, SAString &sBoundStmt);
+	void BindBLob(SAParam& Param, SAString& sBoundStmt);
+	void BindLongChar(SAParam& Param, SAString& sBoundStmt);
+	void BindLongBinary(SAParam& Param, SAString& sBoundStmt);
 	void ReadBLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	void ReadLongBinary(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	void ReadLongChar(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
-	
+		void* pAddlData);
+
 	pgAPI& DBAPI() const;
-	IpgConnection &Connection() const;
-	void Check(PGresult *res) const;
+	IpgConnection& Connection() const;
+	void Check(PGresult* res) const;
+
+	bool UsePreparedStmt() const;
+	const char* GetPreparedStatementName(SAString& s) const;
 
 public:
 	IpgCursor(
-		IpgConnection *pImyConnection,
-		SACommand *pCommand);
+		IpgConnection* pImyConnection,
+		SACommand* pCommand);
 	virtual ~IpgCursor();
 
 protected:
@@ -399,14 +402,14 @@ protected:
 
 	// prepare statement (also convert to native format if needed)
 	virtual void Prepare(
-		const SAString &sStmt,
+		const SAString& sStmt,
 		SACommandType_t eCmdType,
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// executes statement (also binds parameters if needed)
 	virtual void Execute(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -417,11 +420,11 @@ protected:
 	virtual void SetSelectBuffers();
 	virtual void SetFieldBuffer(
 		int nCol,	// 1-based
-		void *pInd,
+		void* pInd,
 		size_t nIndSize,
-		void *pSize,
+		void* pSize,
 		size_t nSizeSize,
-		void *pValue,
+		void* pValue,
 		size_t nValueSize);
 	virtual bool FetchNext();
 	virtual bool FetchPrior();
@@ -433,22 +436,22 @@ protected:
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 
 public:
-	void OnTransactionClosed(void * /*pAddlData*/);
+	void OnTransactionClosed(void* /*pAddlData*/);
 };
 
-static void SQLAPI_CALLBACK TransactionClosed(ISACursor *pCursor, void *pAddlData)
+static void SQLAPI_CALLBACK TransactionClosed(ISACursor* pCursor, void* pAddlData)
 {
 	((IpgCursor*)pCursor)->OnTransactionClosed(pAddlData);
 }
@@ -458,8 +461,8 @@ static void SQLAPI_CALLBACK TransactionClosed(ISACursor *pCursor, void *pAddlDat
 //////////////////////////////////////////////////////////////////////
 
 IpgCursor::IpgCursor(
-	IpgConnection *pIpgConnection,
-	SACommand *pCommand) :
+	IpgConnection* pIpgConnection,
+	SACommand* pCommand) :
 	ISACursor(pIpgConnection, pCommand)
 {
 	Reset();
@@ -470,7 +473,7 @@ IpgCursor::~IpgCursor()
 {
 }
 
-IpgConnection &IpgCursor::Connection() const
+IpgConnection& IpgCursor::Connection() const
 {
 	return *((IpgConnection*)m_pISAConnection);
 }
@@ -480,9 +483,20 @@ pgAPI& IpgCursor::DBAPI() const
 	return Connection().DBAPI();
 }
 
-void IpgCursor::Check(PGresult *res) const
+void IpgCursor::Check(PGresult* res) const
 {
 	DBAPI().Check(m_pCommand->CommandText(), res);
+}
+
+bool IpgCursor::UsePreparedStmt() const
+{
+	return NULL != DBAPI().PQprepare && getOptionValue(SACMD_OPTION_PGSQL_USE_PREPARED, false);
+}
+
+const char* IpgCursor::GetPreparedStatementName(SAString& s) const
+{
+	s.Format(_TSA("s%08X"), this);
+	return s.GetMultiByteChars();
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -491,8 +505,8 @@ void IpgCursor::Check(PGresult *res) const
 
 /*virtual */
 void IpgConnection::CnvtInternalToDateTime(
-	SADateTime &/*date_time*/,
-	const void * /*pInternal*/,
+	SADateTime&/*date_time*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/,
 	int /*nNativeDataType*/)
 {
@@ -501,15 +515,15 @@ void IpgConnection::CnvtInternalToDateTime(
 
 /*virtual */
 void IpgConnection::CnvtInternalToInterval(
-	SAInterval & /*interval*/,
-	const void * /*pInternal*/,
+	SAInterval& /*interval*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/)
 {
 	assert(false);
 }
 
 /*static */
-int IpgConnection::second(const char *sSecond)
+int IpgConnection::second(const char* sSecond)
 {
 	char s[3] = "SS";
 	sa_strncpy(s, sSecond, 2);
@@ -521,7 +535,7 @@ int IpgConnection::second(const char *sSecond)
 }
 
 /*static */
-int IpgConnection::minute(const char *sMinute)
+int IpgConnection::minute(const char* sMinute)
 {
 	char s[3] = "MM";
 	sa_strncpy(s, sMinute, 2);
@@ -533,7 +547,7 @@ int IpgConnection::minute(const char *sMinute)
 }
 
 /*static */
-int IpgConnection::hour(const char *sHour)
+int IpgConnection::hour(const char* sHour)
 {
 	char s[3] = "HH";
 	sa_strncpy(s, sHour, 2);
@@ -545,7 +559,7 @@ int IpgConnection::hour(const char *sHour)
 }
 
 /*static */
-int IpgConnection::day(const char *sDay)
+int IpgConnection::day(const char* sDay)
 {
 	char s[3] = "DD";
 	sa_strncpy(s, sDay, 2);
@@ -557,7 +571,7 @@ int IpgConnection::day(const char *sDay)
 }
 
 /*static */
-int IpgConnection::month(const char *sMonth)
+int IpgConnection::month(const char* sMonth)
 {
 	char s[3] = "MM";
 	sa_strncpy(s, sMonth, 2);
@@ -569,7 +583,7 @@ int IpgConnection::month(const char *sMonth)
 }
 
 /*static */
-int IpgConnection::year(const char *sYear)
+int IpgConnection::year(const char* sYear)
 {
 	char s[5] = "YYYY";
 	sa_strncpy(s, sYear, 4);
@@ -590,7 +604,7 @@ void IpgConnection::ParseInternalTime(const char* sTime, int& nHour, int& nMinut
 	nMinute = minute(sTime + 3);
 	nSecond = second(sTime + 6);
 
-	char *sTZ = (char*)(sTime + 8);
+	char* sTZ = (char*)(sTime + 8);
 
 	if (sTZ[0] == '.') // 07:37:16.000
 	{
@@ -601,7 +615,7 @@ void IpgConnection::ParseInternalTime(const char* sTime, int& nHour, int& nMinut
 	}
 
 	if (sTZ[0] == ' ') // 07:37:16 PST
-		tz = sTZ+1;
+		tz = sTZ + 1;
 	else if (sTZ[0] == '-' || sTZ[0] == '+') // 07:37:16-08
 		tz = sTZ;
 }
@@ -651,8 +665,8 @@ void IpgConnection::ParseInternalDate(const char* sDate, int& nYear, int& nMonth
 
 /*static */
 void IpgConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const char *sInternal)
+	SADateTime& date_time,
+	const char* sInternal)
 {
 	int nYear = -1;
 	int nMonth = -1;
@@ -708,8 +722,8 @@ void IpgConnection::CnvtInternalToDateTime(
 
 /*static */
 void IpgConnection::CnvtDateTimeToInternal(
-	const SADateTime &date_time,
-	SAString &sInternal)
+	const SADateTime& date_time,
+	SAString& sInternal)
 {
 	SADateTime dt = SADateTime::currentDateTime();
 	SAString tz = date_time.Timezone();
@@ -746,8 +760,8 @@ void IpgConnection::CnvtDateTimeToInternal(
 
 /*virtual */
 void IpgConnection::CnvtInternalToCursor(
-	SACommand * /*pCursor*/,
-	const void * /*pInternal*/)
+	SACommand* /*pCursor*/,
+	const void* /*pInternal*/)
 {
 	assert(false);
 }
@@ -801,9 +815,9 @@ bool IpgConnection::IsAlive() const
 
 /*virtual */
 void IpgConnection::Connect(
-	const SAString &sDBString,
-	const SAString &sUserID,
-	const SAString &sPassword,
+	const SAString& sDBString,
+	const SAString& sUserID,
+	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
 	assert(m_handles.conn == NULL);
@@ -853,30 +867,30 @@ void IpgConnection::Connect(
 			SAString sDbSave(sDatabase);
 			if (SIZE_MAX == sDbSave.Find(_TSA("=")))
 				sDatabase.Format(_TSA("application_name='%") SA_FMT_STR _TSA("' dbname='%") SA_FMT_STR _TSA("'"),
-				(const SAChar*)sOption, (const SAChar*)sDbSave);
+					(const SAChar*)sOption, (const SAChar*)sDbSave);
 			else
 				sDatabase.Format(_TSA("application_name='%") SA_FMT_STR _TSA("' %") SA_FMT_STR,
-				(const SAChar*)sOption, (const SAChar*)sDbSave);
+					(const SAChar*)sOption, (const SAChar*)sDbSave);
 		}
 	}
 
 	m_handles.conn = DBAPI().PQsetdbLogin(
 #ifdef SA_UNICODE_WITH_UTF8
-		sHost.IsEmpty() ? (const char *)NULL : sHost.GetUTF8Chars(),
-		sPort.IsEmpty() ? (const char *)NULL : sPort.GetUTF8Chars(),
-		sOptions.IsEmpty() ? (const char *)NULL : sOptions.GetUTF8Chars(),
+		sHost.IsEmpty() ? (const char*)NULL : sHost.GetUTF8Chars(),
+		sPort.IsEmpty() ? (const char*)NULL : sPort.GetUTF8Chars(),
+		sOptions.IsEmpty() ? (const char*)NULL : sOptions.GetUTF8Chars(),
 		NULL,
-		sDatabase.IsEmpty() ? (const char *)NULL : sDatabase.GetUTF8Chars(),
-		sUserID.IsEmpty() ? (const char *)NULL : sUserID.GetUTF8Chars(),
-		sPassword.IsEmpty() ? (const char *)NULL : sPassword.GetUTF8Chars());
+		sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetUTF8Chars(),
+		sUserID.IsEmpty() ? (const char*)NULL : sUserID.GetUTF8Chars(),
+		sPassword.IsEmpty() ? (const char*)NULL : sPassword.GetUTF8Chars());
 #else
-		sHost.IsEmpty() ? (const char *)NULL : sHost.GetMultiByteChars(),
-		sPort.IsEmpty() ? (const char *)NULL : sPort.GetMultiByteChars(),
-		sOptions.IsEmpty() ? (const char *)NULL : sOptions.GetMultiByteChars(),
+		sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
+		sPort.IsEmpty() ? (const char*)NULL : sPort.GetMultiByteChars(),
+		sOptions.IsEmpty() ? (const char*)NULL : sOptions.GetMultiByteChars(),
 		NULL,
-		sDatabase.IsEmpty() ? (const char *)NULL : sDatabase.GetMultiByteChars(),
-		sUserID.IsEmpty() ? (const char *)NULL : sUserID.GetMultiByteChars(),
-		sPassword.IsEmpty() ? (const char *)NULL : sPassword.GetMultiByteChars());
+		sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetMultiByteChars(),
+		sUserID.IsEmpty() ? (const char*)NULL : sUserID.GetMultiByteChars(),
+		sPassword.IsEmpty() ? (const char*)NULL : sPassword.GetMultiByteChars());
 #endif
 
 	if (DBAPI().PQstatus(m_handles.conn) == CONNECTION_BAD)
@@ -914,7 +928,7 @@ void IpgConnection::Connect(
 #ifdef SA_UNICODE_WITH_UTF8
 		DBAPI().PQsetClientEncoding(m_handles.conn, "utf8");
 #else
-		sOption = m_pSAConnection->Option(_TSA("ClientEncoding"));
+		sOption = m_pSAConnection->Option(SACON_OPTION_PGSQL_CLIENT_ENCODING);
 		if (!sOption.IsEmpty())
 			DBAPI().PQsetClientEncoding(m_handles.conn, sOption.GetMultiByteChars());
 #endif
@@ -959,7 +973,7 @@ void IpgConnection::StartTransactionIndirectly()
 		ExecuteImmediate("BEGIN", false);
 		m_bTransactionStarted = true;
 
-		SAString snapshot_id = m_pSAConnection->Option(_TSA("SNAPSHOT_ID"));
+		SAString snapshot_id = m_pSAConnection->Option(SACON_OPTION_PGSQL_SNAPSHOT_ID);
 		if (m_pSAConnection->IsolationLevel() == SA_Snapshot && !snapshot_id.IsEmpty())
 		{
 			SAString sCmd; sCmd.Format(_TSA("SET TRANSACTION SNAPSHOT '") SA_FMT_STR _TSA("'"), (const SAChar*)snapshot_id);
@@ -1003,7 +1017,7 @@ void IpgConnection::Rollback()
 }
 
 /*virtual */
-saConnectionHandles *IpgConnection::NativeHandles()
+saConnectionHandles* IpgConnection::NativeHandles()
 {
 	return &m_handles;
 }
@@ -1059,7 +1073,7 @@ void IpgConnection::setAutoCommit(
 }
 
 /*virtual */
-ISACursor *IpgConnection::NewCursor(SACommand *m_pCommand)
+ISACursor* IpgConnection::NewCursor(SACommand* m_pCommand)
 {
 	return new IpgCursor(this, m_pCommand);
 }
@@ -1147,13 +1161,57 @@ void IpgCursor::Reset()
 // prepare statement (also convert to native format if needed)
 /*virtual */
 void IpgCursor::Prepare(
-	const SAString &/*sStmt*/,
-	SACommandType_t/* eCmdType*/,
-	int/* nPlaceHolderCount*/,
-	saPlaceHolder ** /*ppPlaceHolders*/)
+	const SAString& sStmt,
+	SACommandType_t eCmdType,
+	int nPlaceHolderCount,
+	saPlaceHolder** ppPlaceHolders)
 {
-	// no prepare in libpq
-	// all is beeing done in Execute()
+	if (UsePreparedStmt())
+	{
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();		
+				
+		SAString sPreparedStmt, sOrigin = eCmdType == SA_CmdStoredProc ? m_sProcCmd : sStmt;
+		size_t nPos = 0l;
+		int i;
+		switch (eCmdType)
+		{
+		case SA_CmdSQLStmt:
+		case SA_CmdStoredProc:
+			// replace bind variables with '?' place holder
+			for (i = 0; i < nPlaceHolderCount; i++)
+			{
+				sPreparedStmt += sOrigin.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
+				sPreparedStmt += _TSA("$") + ppPlaceHolders[i]->getParam()->Name();
+				nPos = ppPlaceHolders[i]->getEnd() + 1;
+			}
+			// copy tail
+			if (nPos < sOrigin.GetLength())
+				sPreparedStmt += sOrigin.Mid(nPos);
+			break;
+		case SA_CmdSQLStmtRaw:
+			sPreparedStmt = sStmt;
+			break;
+		default:
+			assert(false);
+		}
+
+		Oid* types = m_pCommand->ParamCount() > 0 ? (Oid*)sa_malloc(sizeof(Oid) * m_pCommand->ParamCount()) : NULL;
+		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
+		{
+			SAParam& p = m_pCommand->ParamByIndex(i);
+			SAString s; s.Format(_TSA("$%d"), i + 1);
+			sPreparedStmt.Replace(_TSA("$") + p.Name(), s);
+
+		}
+
+		SA_TRACE_CMD(sPreparedStmt);
+
+		SAString sStmtName;
+		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(sStmtName),
+			sStmt.GetMultiByteChars(), m_pCommand->ParamCount(), types);
+		if (NULL != types)
+			free(types);
+	}
 }
 
 /*virtual */
@@ -1184,23 +1242,23 @@ void IpgCursor::UnExecute()
 /*virtual */
 void IpgCursor::Execute(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	m_nCurrentTuple = 0;
 	m_nTuplesCount = 0;
 	m_eLastFetchType = EFTYP_NONE;
 
-	
+
 	Connection().StartTransactionIndirectly();
 
 	SAString sOriginalStmst = m_pCommand->CommandType() == SA_CmdStoredProc ?
-	m_sProcCmd : m_pCommand->CommandText();
+		m_sProcCmd : m_pCommand->CommandText();
 	SAString sBoundStmt;
 	// change ':' param markers to bound values
 	size_t nPos = 0l;
 	for (int i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 
 		sBoundStmt += sOriginalStmst.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
 
@@ -1240,7 +1298,7 @@ void IpgCursor::Execute(
 			case SA_dtDouble:
 			{
 				sBoundValue.Format(_TSA("%.*g"), 15, Param.asDouble());
-				struct lconv *plconv = ::localeconv();
+				struct lconv* plconv = ::localeconv();
 				if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
 					sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));
 			}
@@ -1276,7 +1334,7 @@ void IpgCursor::Execute(
 				sBoundValue +=
 					Connection().EscapeString(
 #ifdef SA_UNICODE_WITH_UTF8
-					sTemp.GetUTF8Chars());
+						sTemp.GetUTF8Chars());
 #else
 					sTemp.GetMultiByteChars());
 #endif
@@ -1314,12 +1372,12 @@ void IpgCursor::Execute(
 	if (nPos < sOriginalStmst.GetLength())
 		sBoundStmt += sOriginalStmst.Mid(nPos);
 
-	pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
-	m_sCursor = m_pCommand->Option(_TSA("SetCursorName"));
+	m_sCursor = m_pCommand->Option(SACMD_OPTION_PGSQL_SET_CURSOR_NAME);
 
 	if (0 == sBoundStmt.Left(6).CompareNoCase(_TSA("SELECT")) &&
-		(!m_sCursor.IsEmpty() || getOptionValue(_TSA("UseCursor"), false)) &&
+		(!m_sCursor.IsEmpty() || getOptionValue(SACMD_OPTION_PGSQL_USE_CURSOR, false)) &&
 		SA_AutoCommitOff == m_pISAConnection->getSAConnection()->AutoCommit())
 	{
 		if (m_sCursor.IsEmpty())
@@ -1366,7 +1424,7 @@ void IpgCursor::Execute(
 			Check(m_handles.res);
 		}
 	}
-	catch (SAException &)  // clean-up
+	catch (SAException&)  // clean-up
 	{
 		if (m_handles.res)
 		{
@@ -1399,19 +1457,19 @@ void IpgCursor::Execute(
 		m_bResultSetCanBe = false;
 }
 
-void IpgCursor::BindLongChar(SAParam &Param, SAString &sBoundStmt)
+void IpgCursor::BindLongChar(SAParam& Param, SAString& sBoundStmt)
 {
 	sBoundStmt += Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
 	SAString sTemp;
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType, IpgConnection::MaxLongPiece, pBuf)) != 0)
 	{
-		sTemp += SAString((const void *)pBuf, nActualWrite);
+		sTemp += SAString((const void*)pBuf, nActualWrite);
 		if (ePieceType == SA_LastPiece)
 			break;
 	}
@@ -1425,13 +1483,13 @@ void IpgCursor::BindLongChar(SAParam &Param, SAString &sBoundStmt)
 	sBoundStmt += _TSA("'");
 }
 
-void IpgCursor::BindLongBinary(SAParam &Param, SAString &sBoundStmt)
+void IpgCursor::BindLongBinary(SAParam& Param, SAString& sBoundStmt)
 {
 	sBoundStmt += Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 	bool bSkipStart = false;
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType, IpgConnection::MaxLongPiece, pBuf)) != 0)
@@ -1459,13 +1517,13 @@ void IpgCursor::BindLongBinary(SAParam &Param, SAString &sBoundStmt)
 	sBoundStmt += _TSA("'");
 }
 
-void IpgCursor::BindBLob(SAParam &Param, SAString &sBoundStmt)
+void IpgCursor::BindBLob(SAParam& Param, SAString& sBoundStmt)
 {
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
-	pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
-	SAConnection *pSAConnection = m_pCommand->Connection();
+	void* pBuf;
+	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
+	SAConnection* pSAConnection = m_pCommand->Connection();
 
 	// Start transaction if not started
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)
@@ -1477,7 +1535,7 @@ void IpgCursor::BindBLob(SAParam &Param, SAString &sBoundStmt)
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType, IpgConnection::MaxBlobPiece, pBuf)) != 0)
 	{
-		char *pWriteBuf = (char*)pBuf;
+		char* pWriteBuf = (char*)pBuf;
 		size_t nToWrite = nActualWrite;
 		int nWritten;
 
@@ -1582,7 +1640,7 @@ char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 	// and ''' as '\''.
 
 	size_t i, len = 1;
-	char *vp = (char*)pByte;
+	char* vp = (char*)pByte;
 
 	for (i = nBufLen; i != 0; i--, vp++)
 	{
@@ -1596,9 +1654,9 @@ char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 			len += 4;
 	}
 
-	char *result = (char*)sa_malloc(len);
+	char* result = (char*)sa_malloc(len);
 
-	char *rp = result;
+	char* rp = result;
 	vp = (char*)pByte;
 
 	int val;			/* holds unprintable chars */
@@ -1646,7 +1704,7 @@ char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 /*virtual */
 void IpgCursor::Cancel()
 {
-	pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 	SAString sMsg;
 
 	if (NULL != DBAPI().PQgetCancel)
@@ -1695,7 +1753,7 @@ bool IpgCursor::ResultSetExists()
 void IpgCursor::DescribeFields(
 	DescribeFields_cb_t fn)
 {
-	SAString s = m_pCommand->Option(_TSA("OidTypeInterpretation"));
+	SAString s = m_pCommand->Option(SACMD_OPTION_PGSQL_OID_TYPE_INTERPRETATION);
 	bool bOidAsBlob = s.CompareNoCase(_TSA("LargeObject")) == 0;
 
 	int cFields = DBAPI().PQnfields(m_handles.res);
@@ -1738,11 +1796,11 @@ void IpgCursor::SetSelectBuffers()
 /*virtual */
 void IpgCursor::SetFieldBuffer(
 	int/* nCol*/,	// 1-based
-	void * /*pInd*/,
+	void* /*pInd*/,
 	size_t/* nIndSize*/,
-	void * /*pSize*/,
+	void* /*pSize*/,
 	size_t/* nSizeSize*/,
-	void * /*pValue*/,
+	void* /*pValue*/,
 	size_t/* nValueSize*/)
 {
 	assert(false);	// we do not use standard allocators
@@ -1757,9 +1815,9 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 	}
 	*value.m_pbNull = false;
 
-	char *sValue = DBAPI().PQgetvalue(m_handles.res, nTuple, iField);
+	char* sValue = DBAPI().PQgetvalue(m_handles.res, nTuple, iField);
 	int nRealSize = DBAPI().PQgetlength(m_handles.res, nTuple, iField);
-	char *sValueCopy;
+	char* sValueCopy;
 
 	if (DBAPI().PQbinaryTuples(m_handles.res))
 	{
@@ -1826,13 +1884,13 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 		else
 			sa_strncpy(sValueCopy, sValue, nRealSize);
 
-		char *pEnd;
+		char* pEnd;
 		*(double*)value.m_pScalar = strtod(sValueCopy, &pEnd);
 		// strtod is locale dependent, so if it fails,
 		// replace the decimal point and retry
 		if (*pEnd != 0)
 		{
-			struct lconv *plconv = ::localeconv();
+			struct lconv* plconv = ::localeconv();
 			if (plconv && plconv->decimal_point)
 			{
 				*pEnd = *plconv->decimal_point;
@@ -1859,7 +1917,7 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 #ifdef SA_UNICODE_WITH_UTF8
 		value.m_pString->SetUTF8Chars(sValue, nRealSize);
 #else
-		*value.m_pString =
+		* value.m_pString =
 			SAString(sValue, nRealSize);
 #endif
 		break;
@@ -1892,32 +1950,32 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 		*(Oid*)value.m_pScalar = (Oid)strtoul(sValue, NULL, 10); // Pass Oid of the large object (should be LOB!!!) as long
 		break;
 	case SA_dtCursor:
+	{
+		value.m_eDataType = SA_dtCursor;
+		value.m_pCursor->setConnection(m_pCommand->Connection());
+		value.m_pCursor->Open();
+
+		IpgCursor* cursor = Connection().GetCursor(value.m_pCursor);
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pISAConnection->NativeHandles();
+
+		SAString f(sValue, nRealSize);
+		cursor->m_sCursor.Format(_TSA("\"%s\""), (const SAChar*)f);
+		cursor->m_sRowsToPrefetch = m_sRowsToPrefetch;
+		cursor->m_nCurrentTuple = 0;
+		cursor->m_nTuplesCount = 0;
+		cursor->m_eLastFetchType = EFTYP_NONE;
+
+		SAString sBoundStmt = _TSA("FETCH ") + m_sRowsToPrefetch + _TSA(" FROM ") + cursor->m_sCursor;
+		cursor->m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+		Check(cursor->m_handles.res);
+
+		if (NULL != cursor->m_handles.res && PGRES_TUPLES_OK == DBAPI().PQresultStatus(cursor->m_handles.res))
 		{
-			value.m_eDataType = SA_dtCursor;
-			value.m_pCursor->setConnection(m_pCommand->Connection());
-			value.m_pCursor->Open();
-
-			IpgCursor* cursor = Connection().GetCursor(value.m_pCursor);
-			pgConnectionHandles *pConH = (pgConnectionHandles*)m_pISAConnection->NativeHandles();
-			
-			SAString f(sValue, nRealSize);
-			cursor->m_sCursor.Format(_TSA("\"%s\""), (const SAChar*)f);
-			cursor->m_sRowsToPrefetch = m_sRowsToPrefetch;
-			cursor->m_nCurrentTuple = 0;
-			cursor->m_nTuplesCount = 0;
-			cursor->m_eLastFetchType = EFTYP_NONE;
-
-			SAString sBoundStmt = _TSA("FETCH ") + m_sRowsToPrefetch + _TSA(" FROM ") + cursor->m_sCursor;
-			cursor->m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-			Check(cursor->m_handles.res);
-
-			if (NULL != cursor->m_handles.res && PGRES_TUPLES_OK == DBAPI().PQresultStatus(cursor->m_handles.res))
-			{
-				cursor->m_nTuplesCount = DBAPI().PQntuples(m_handles.res);
-				cursor->m_bResultSetCanBe = true;
-			}
+			cursor->m_nTuplesCount = DBAPI().PQntuples(m_handles.res);
+			cursor->m_bResultSetCanBe = true;
 		}
-		break;
+	}
+	break;
 	default:
 		assert(false);	// unknown type
 	}
@@ -1953,7 +2011,7 @@ void IpgCursor::ConvertPGTupleToFields(int nTuple)
 	int cFields = m_pCommand->FieldCount();
 	for (int iField = 0; iField < cFields; ++iField)
 	{
-		SAField &Field = m_pCommand->Field(iField + 1);
+		SAField& Field = m_pCommand->Field(iField + 1);
 		SADataType_t eFieldType = Field.FieldType();
 
 		ConvertPGTupleToValue(nTuple, iField, eFieldType, Field.FieldNativeType(), ISA_FieldValue, Field);
@@ -1975,7 +2033,7 @@ bool IpgCursor::FetchNext()
 	else if (!m_sCursor.IsEmpty())
 	{
 		SAString sBoundStmt = _TSA("FETCH FORWARD ") + m_sRowsToPrefetch + _TSA(" FROM ") + m_sCursor;
-		pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		if (m_handles.res)
@@ -2024,7 +2082,7 @@ bool IpgCursor::FetchPrior()
 	else if (!m_sCursor.IsEmpty())
 	{
 		SAString sBoundStmt = _TSA("FETCH BACKWARD ") + m_sRowsToPrefetch + _TSA(" FROM ") + m_sCursor;
-		pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		if (m_handles.res)
@@ -2066,7 +2124,7 @@ bool IpgCursor::FetchFirst()
 	if (!m_sCursor.IsEmpty())
 	{
 		SAString sBoundStmt = _TSA("FETCH FIRST FROM ") + m_sCursor;
-		pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		if (m_handles.res)
@@ -2113,7 +2171,7 @@ bool IpgCursor::FetchLast()
 	if (!m_sCursor.IsEmpty())
 	{
 		SAString sBoundStmt = _TSA("FETCH LAST FROM ") + m_sCursor;
-		pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		SA_TRACE_CMD(SAString(sBoundStmt));
@@ -2162,7 +2220,7 @@ bool IpgCursor::FetchPos(int offset, bool Relative/* = false*/)
 		SAString sBoundStmt;
 		sBoundStmt.Format(SAString(Relative ? _TSA("MOVE RELATIVE %d FROM ") : _TSA("MOVE ABSOLUTE %d FROM ")) + m_sCursor,
 			offset >= 0 ? (offset - 1) : (offset + 1));
-		pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		SA_TRACE_CMD(SAString(sBoundStmt));
@@ -2226,12 +2284,12 @@ long IpgCursor::GetRowsAffected()
 /*virtual */
 void IpgCursor::ReadLongOrLOB(
 	ValueType_t eValueType,
-	SAValueRead &vr,
-	void *pValue,
+	SAValueRead& vr,
+	void* pValue,
 	size_t nBufSize,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
 	SADataType_t eDataType;
 
@@ -2264,19 +2322,19 @@ void IpgCursor::ReadLongOrLOB(
 
 void IpgCursor::ReadLongBinary(
 	ValueType_t/* eValueType*/,
-	SAValueRead &vr,
-	void * /*pValue*/,
+	SAValueRead& vr,
+	void* /*pValue*/,
 	size_t/* nFieldBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
-	int iField = ((SAField &)vr).Pos() - 1;
+	int iField = ((SAField&)vr).Pos() - 1;
 	int nTuple = *((int*)vr.m_pScalar);
 
 	// get long data and size
 	size_t nRealSize;
-	char *pData = (char*)DBAPI().string2byte(
+	char* pData = (char*)DBAPI().string2byte(
 		DBAPI().PQgetvalue(m_handles.res, nTuple, iField), nRealSize);
 	size_t nLongSize = nRealSize;
 
@@ -2327,14 +2385,14 @@ void IpgCursor::ReadLongBinary(
 
 void IpgCursor::ReadLongChar(
 	ValueType_t eValueType,
-	SAValueRead &vr,
-	void * /*pValue*/,
+	SAValueRead& vr,
+	void* /*pValue*/,
 	size_t/* nFieldBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
-	int iField = eValueType == ISA_ParamValue ? OutputParamPos(&((SAParam &)vr)) : ((SAField &)vr).Pos() - 1;
+	int iField = eValueType == ISA_ParamValue ? OutputParamPos(&((SAParam&)vr)) : ((SAField&)vr).Pos() - 1;
 	int nTuple = *((int*)vr.m_pScalar);
 
 	// get long data and size
@@ -2348,7 +2406,7 @@ void IpgCursor::ReadLongChar(
 		DBAPI().PQgetlength(m_handles.res, nTuple, iField));
 #endif
 	size_t nLongSize = dataBuffer.GetBinaryLength();
-	const char *pData = (const char*)dataBuffer.GetBinaryBuffer(nLongSize);
+	const char* pData = (const char*)dataBuffer.GetBinaryBuffer(nLongSize);
 
 	unsigned char* pBuf;
 	size_t nPieceSize = vr.PrepareReader(
@@ -2394,16 +2452,16 @@ void IpgCursor::ReadLongChar(
 
 void IpgCursor::ReadBLOB(
 	ValueType_t/* eValueType*/,
-	SAValueRead &vr,
-	void * /*pValue*/,
+	SAValueRead& vr,
+	void* /*pValue*/,
 	size_t/* nFieldBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
-	pgConnectionHandles *pConH = (pgConnectionHandles *)m_pCommand->Connection()->NativeHandles();
+	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 	Oid blobOid = *((Oid*)vr.m_pScalar);
-	SAConnection *pSAConnection = m_pCommand->Connection();
+	SAConnection* pSAConnection = m_pCommand->Connection();
 
 	// Start transaction if not started
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)
@@ -2414,7 +2472,7 @@ void IpgCursor::ReadBLOB(
 		throw SAException(SA_Library_Error, -1, -1, _TSA("lo_open -> negative number"));
 
 	size_t nLongSize = 0l;	// no way to determine size before fetch
-	unsigned char *pBuf;
+	unsigned char* pBuf;
 	size_t nPieceSize = vr.PrepareReader(
 		nLongSize,
 		IpgConnection::MaxBlobPiece,
@@ -2479,7 +2537,6 @@ void IpgCursor::DescribeParamSP()
 		sSchemaName = sCmdText.Mid(0, n);
 	}
 
-
 	SACommand cmd(m_pCommand->Connection());
 	if (sSchemaName.IsEmpty())
 		cmd.setCommandText(_TSA("select specific_name, specific_schema, routine_type, pg_catalog.pg_type.oid from information_schema.routines left join pg_catalog.pg_type on pg_type.typname = type_udt_name where upper(routine_name) = upper(:1) and (upper(routine_schema) = 'PUBLIC' or upper(routine_schema) = 'PG_CATALOG' or upper(routine_schema) = 'INFORMATION_SCHEMA' or upper(routine_schema) = upper(current_schema))"));
@@ -2509,11 +2566,10 @@ void IpgCursor::DescribeParamSP()
 
 	SAString sParamList;
 
-	cmd.setCommandText(_TSA(
-		"select parameter_mode, parameter_name, pg_catalog.pg_type.oid \
-						                                		from information_schema.parameters join pg_catalog.pg_type on pg_type.typname = udt_name \
-																																										                                                                                                                		where upper(specific_name) = upper(:1) and upper(specific_schema) = upper(:2) \
-																																																																																																																																																																										                                                                                                                                                                                                                                                                                		order by ordinal_position"));
+	cmd.setCommandText(_TSA("select parameter_mode, parameter_name, pg_catalog.pg_type.oid \
+from information_schema.parameters join pg_catalog.pg_type on pg_type.typname = udt_name \
+where upper(specific_name) = upper(:1) and upper(specific_schema) = upper(:2) \
+order by ordinal_position"));
 	cmd.Param(1).setAsString() = sProcName;
 	cmd.Param(2).setAsString() = sSchemaName;
 	cmd.Execute();
@@ -2544,12 +2600,12 @@ void IpgCursor::DescribeParamSP()
 }
 
 /*virtual */
-saCommandHandles *IpgCursor::NativeHandles()
+saCommandHandles* IpgCursor::NativeHandles()
 {
 	return &m_handles;
 }
 
-void IpgCursor::OnTransactionClosed(void * /*pAddlData*/)
+void IpgCursor::OnTransactionClosed(void* /*pAddlData*/)
 {
 	if (!m_sCursor.IsEmpty())
 	{

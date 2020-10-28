@@ -75,6 +75,9 @@ void pgAPI::LoadAPI()
 	this->PQuntrace = (PQuntrace_t)SALoadLibraryFunction(m_hLibrary, "PQuntrace"); SALibraryFuncionAssert(this->PQuntrace != NULL, _TSA("PQuntrace"));
 	this->PQsetNoticeProcessor = (PQsetNoticeProcessor_t)SALoadLibraryFunction(m_hLibrary, "PQsetNoticeProcessor"); SALibraryFuncionAssert(this->PQsetNoticeProcessor != NULL, _TSA("PQsetNoticeProcessor"));
 	this->PQexec = (PQexec_t)SALoadLibraryFunction(m_hLibrary, "PQexec"); SALibraryFuncionAssert(this->PQexec != NULL, _TSA("PQexec"));
+	this->PQexecParams = (PQexecParams_t)SALoadLibraryFunction(m_hLibrary, "PQexecParams");
+	this->PQprepare = (PQprepare_t)SALoadLibraryFunction(m_hLibrary, "PQprepare");
+	this->PQexecPrepared = (PQexecPrepared_t)SALoadLibraryFunction(m_hLibrary, "PQexecPrepared");
 	this->PQnotifies = (PQnotifies_t)SALoadLibraryFunction(m_hLibrary, "PQnotifies"); SALibraryFuncionAssert(this->PQnotifies != NULL, _TSA("PQnotifies"));
 	this->PQsendQuery = (PQsendQuery_t)SALoadLibraryFunction(m_hLibrary, "PQsendQuery"); SALibraryFuncionAssert(this->PQsendQuery != NULL, _TSA("PQsendQuery"));
 	this->PQgetResult = (PQgetResult_t)SALoadLibraryFunction(m_hLibrary, "PQgetResult"); SALibraryFuncionAssert(this->PQgetResult != NULL, _TSA("PQgetResult"));
@@ -292,6 +295,9 @@ void pgAPI::LoadStaticAPI()
 	this->PQuntrace = ::PQuntrace;
 	this->PQsetNoticeProcessor = ::PQsetNoticeProcessor;
 	this->PQexec = ::PQexec;
+	this->PQexecParams = ::PQexecParams;
+	this->PQprepare = ::PQprepare;
+	this->PQexecPrepared = ::PQexecPrepared;
 	this->PQnotifies = ::PQnotifies;
 	this->PQsendQuery = ::PQsendQuery;
 	this->PQgetResult = ::PQgetResult;
@@ -418,6 +424,9 @@ void pgAPI::ResetAPI()
 	this->PQuntrace = NULL;
 	this->PQsetNoticeProcessor = NULL;
 	this->PQexec = NULL;
+	this->PQexecParams = NULL;
+	this->PQprepare = NULL;
+	this->PQexecPrepared = NULL;
 	this->PQnotifies = NULL;
 	this->PQsendQuery = NULL;
 	this->PQgetResult = NULL;

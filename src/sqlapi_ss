@@ -32,6 +32,8 @@
 # Link SQLAPI++ with real DBMS include files (don't use includes provided by SQLAPI++)
 # SA_INCLUDES_SYBASE	specify Sybase include folder
 # SA_INCLUDES_ODBC	specify ODBC include folder
+# SA_INCLUDES_DB2     specify DB2 include folder  (-I<PATH>)
+# SA_INCLUDES_INFORMIX     specify Informix include folder  (-I<PATH>)
 # ***********************************
 # Link SQLAPI++ with DBMS client libraries (don't load them at runtime, experimental)
 # SA_STATIC_INFORMIX	with Informix ODBC/CLI

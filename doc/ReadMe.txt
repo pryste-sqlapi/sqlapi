@@ -61,6 +61,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.3
+-- Informix: Updated headers to the verison with 64-bit SQLLEN/SQLULEN for 64-bit platforms (thanks Christian Schmitz & Massimo Valle).
+-- MySQL: Added "IgnoreFieldBinaryFlag" option.
+-- ODBC: Ignore errors for SQLSetStmtAttr/SQL_ATTR_ROWS_FETCHED_PTR (thanks Christian Schmitz).
 -- SQL Server (OLEDB): Fixed SAConnection::ClientVersion result (thanks Georgiy Pakhutin).
 
 Version 5.1.2

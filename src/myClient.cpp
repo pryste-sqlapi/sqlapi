@@ -291,7 +291,7 @@ SADataType_t ImyConnection::CnvtNativeToStd(
 	unsigned int flags)
 {
 	SADataType_t eDataType;
-	Prec = (int)length;	// can be adjusted
+	Prec = (int)length;	// can be adjusted	
 
 	switch (type)
 	{
@@ -2266,6 +2266,10 @@ void ImyCursor::DescribeFields(
 #else
 		name = SAString(fieldIter->name());
 #endif
+		if (getOptionValue(SACMD_OPTION_MYSQL_IGNORE_BINARY_FLAG, false))
+		{
+			flags &= ~BINARY_FLAG;
+		}
 		int Prec;	// calculated by ImyConnection::CnvtNativeToStd
 		SADataType_t eDataType = ImyConnection::CnvtNativeToStd(
 			type,
@@ -3487,6 +3491,10 @@ void ImyCursor::DescribeFields_Stmt(
 #else
 		name = SAString(fieldIter->name());
 #endif
+		if (getOptionValue(SACMD_OPTION_MYSQL_IGNORE_BINARY_FLAG, false))
+		{
+			flags &= ~BINARY_FLAG;
+		}
 		int Prec;	// calculated by ImyConnection::CnvtNativeToStd
 		SADataType_t eDataType = ImyConnection::CnvtNativeToStd(
 			type,

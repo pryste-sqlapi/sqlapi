@@ -2252,9 +2252,10 @@ void IodbcCursor::SetSelectBuffers()
 		SQL_ATTR_ROW_ARRAY_SIZE, SQLPOINTER(m_cRowsToPrefetch), 0);
 	// Set the SQL_ATTR_ROWS_FETCHED_PTR statement attribute
 	// to point to m_cRowsObtained
-	Check(DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
-		SQL_ATTR_ROWS_FETCHED_PTR, &m_cRowsObtained, 0),
-		SQL_HANDLE_STMT, m_handles.m_hstmt);
+	// don't check for error - if driver does not support setting
+	// this option - it should be the default one
+	DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
+		SQL_ATTR_ROWS_FETCHED_PTR, &m_cRowsObtained, 0);
 
 	// use default helpers
 	AllocSelectBuffer(sizeof(SQLLEN), 0, m_cRowsToPrefetch);

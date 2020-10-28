@@ -1956,8 +1956,9 @@ SACommand::SACommand()
 {
 	Init();
 
-	setConnection(NULL);
-	setCommandText(_TSA(""));
+	// Try to omit unnecessary data initialization
+	//setConnection(NULL);
+	//setCommandText(_TSA(""));
 }
 
 // construct command based on the given connection

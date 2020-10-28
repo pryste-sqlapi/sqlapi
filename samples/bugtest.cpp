@@ -168,7 +168,7 @@ void mssqlsnapshot(SAConnection& con)
 	con.Connect(_TSA("bedlam-m\\sql2017@test;APP=conStrTest"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 	con.setAutoCommit(SA_AutoCommitOff);
 	con.setIsolationLevel(SAIsolationLevel_t::SA_Snapshot);
-	
+
 	SACommand cmd(&con);
 	cmd.setCommandText(_TSA("select client_interface_name, program_name, transaction_isolation_level from sys.dm_exec_sessions where session_id = @@SPID"));
 	cmd.Execute();
@@ -181,22 +181,33 @@ void mssqlsnapshot(SAConnection& con)
 	}
 }
 
-#include "Scrollable_Cursor.cpp"
+//#include "Scrollable_Cursor.cpp"
 
-int main2(int argc, char** argv)
+int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	setlocale(LC_ALL, "");
 
+	SAPI api;
+
+
 	SACommand cmd;
 
 	SAConnection con;
+
+	con.setAPI(&api);
 
 	cmd.setConnection(&con);
 
 	try
 	{
+		api.setClient(SA_ODBC_Client);
+		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java"));
+
+		api.setClient(SA_Client_NotSpecified);
+
+
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setClient(SA_SQLServer_Client);
@@ -277,20 +288,37 @@ int main2(int argc, char** argv)
 		//mssqlsnapshot(con);
 
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
-		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java"), SA_ODBC_Client);
-		//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		
+		//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+
 		//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-		
-		cmd.setCommandText("update t1 set f2=:1 where f1=1");
-		//cmd.Param(1).setAsString();
-		cmd.Param(1).setAsString() = _TSA("test string");
+		con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+
+		/*
+		cmd.setCommandText("select f2, f3, f4, f5 from t1");
+		cmd.Execute();
+		for (int i = 1; i <= cmd.FieldCount(); ++i)
+		{
+			SAField& f = cmd.Field(i);
+			printf("%s: %d\n", f.Name().GetMultiByteChars(), (int)f.FieldSize());
+		}
+		while (cmd.FetchNext())
+		{
+			printf("VAL: %s\n", cmd.Field(1).asString().GetMultiByteChars());
+		}
+		*/
+
+		con.setAutoCommit(SA_AutoCommitOn);
+		cmd.setCommandText("TestBed.GetRefCursor");
 		cmd.Execute();
 
-		cmd.Param(1).setAsNull();
-		cmd.Execute();
-
+		auto pRefCursor = cmd.Param("RETURN_VALUE").asCursor();
+		while (pRefCursor->FetchNext())
+			printf("RETURN VALUE: %d\n", pRefCursor->Field("SomeReturn").asLong());
+			
 		con.Disconnect();
 	}
 	catch (SAException& x)
@@ -298,6 +326,9 @@ int main2(int argc, char** argv)
 		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
+#ifdef _DEBUG
+	_CrtDumpMemoryLeaks();
+#endif
 	return 0;
 }
 

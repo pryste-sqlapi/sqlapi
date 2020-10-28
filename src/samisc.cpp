@@ -284,7 +284,11 @@ HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SASt
 		{
 			SAString sMsg;
 			if (SAGetLastErrorText(sMsg))
+			{
+				if (!sErrorMessage.IsEmpty())
+					sErrorMessage += _TSA("\n");
 				sErrorMessage += sLibName + _TSA(": ") + sMsg;
+			}
 		}
 		nStart = SIZE_MAX == nPos ? nPos : (nPos + 1);
 	}

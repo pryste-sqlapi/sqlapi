@@ -60,7 +60,7 @@ SA_OBJS_TLIB = $(SA_OBJS_TLIB) +ssNcliAPI.obj +ssNcliClient.obj
 
 !IFDEF SA_CLIENT_INFORMIX
 SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_infClient
-SA_INCLUDES_INFORMIX = -I../include/informix $(SA_INCLUDES_ODBC)
+SA_INCLUDES_INFORMIX = $(SA_INCLUDES_INFORMIX) -I../include/informix
 SA_OBJS = $(SA_OBJS)  infAPI.obj infClient.obj
 SA_OBJS_TLIB = $(SA_OBJS_TLIB) +infAPI.obj +infClient.obj
 !IFDEF SA_STATIC_INFORMIX
