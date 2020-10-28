@@ -28,6 +28,7 @@ node_modules/
 **/sqltest
 **/sqltestu
 **/sqltestus
+**/sqltestsd
 **/sqltestusd
 **/sqltestud
 *.pch

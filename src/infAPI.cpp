@@ -8,7 +8,7 @@
 #ifdef SQLAPI_WINDOWS
 static const SAChar *g_sInfDLLNames = _TSA("ICLIT09B.DLL;ICLIT09A.DLL");
 #else
-static const char* g_sInfDLLNames = "libifcli" SHARED_OBJ_EXT ":iclit09a" SHARED_OBJ_EXT ":iclit09b" SHARED_OBJ_EXT;
+static const char* g_sInfDLLNames = "iclit09b" SHARED_OBJ_EXT ":iclit09a" SHARED_OBJ_EXT ":libifcli" SHARED_OBJ_EXT;
 #endif
 
 #ifdef SA_UNICODE

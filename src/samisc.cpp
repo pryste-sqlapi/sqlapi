@@ -311,7 +311,12 @@ void* SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAStri
 		sLibName = SIZE_MAX == nPos ? sLibsList.Mid(nStart):sLibsList.Mid(nStart, nPos - nStart);
         hDLL = ::dlopen(sLibName.GetMultiByteChars(), flag | EXT_DLOPEN_FLAGS);
 		if( NULL == hDLL )
-			sErrorMessage += /*sLibName + _TSA(": ") */ _TSA("\n") + SAString(::dlerror()); // dlerror should show library name
+		{
+			// dlerror can show only the actual share lib name but not the one we are loading!
+			if(!sErrorMessage.IsEmpty())
+				sErrorMessage += _TSA("\n");
+			sErrorMessage += sLibName + _TSA(": ") + SAString(::dlerror());
+		}
 		nStart = SIZE_MAX == nPos ? nPos:(nPos+1);
 	}
 	return hDLL;
