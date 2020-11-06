@@ -1912,9 +1912,13 @@ void SACommand::CreateField(
 	SAField* pField = new SAField(this, m_nFieldCount + 1, sName,
 		eFieldType, nNativeType, nFieldSize, nFieldPrecision, nFieldScale, bFieldRequired);
 	if (nTotalFieldCount < 0 || m_nFieldCount + 1 > nTotalFieldCount)
+	{
 		sa_realloc((void**)&m_ppFields, (m_nFieldCount + 1) * sizeof(SAField*));
+	}
 	else if (NULL == m_ppFields)
+	{
 		sa_realloc((void**)&m_ppFields, nTotalFieldCount * sizeof(SAField*));
+	}
 	m_ppFields[m_nFieldCount] = pField;
 	++m_nFieldCount;
 }

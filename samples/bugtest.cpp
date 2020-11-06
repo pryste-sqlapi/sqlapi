@@ -189,141 +189,131 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
-	SAPI api;
-
-
-	SACommand cmd;
-
-	SAConnection con;
-
-	con.setAPI(&api);
-
-	cmd.setConnection(&con);
-
-	try
+	// main block
 	{
-		api.setClient(SA_ODBC_Client);
-		con.Connect(_TSA("SQL2017"), _TSA("sa"), _TSA("java"));
-
-		api.setClient(SA_Client_NotSpecified);
+		SAPI api; api.setClient(SA_Client_NotSpecified);
 
 
-		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		//con.setClient(SA_SQLServer_Client);
+		SACommand cmd;
 
-		/*
-		con.setOption(_TSA("DBPROP_INIT_TIMEOUT")) = _TSA("5"); // 5 second DB connect time out - not network connect time out!
-		con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
-		con.setOption(_TSA("DBPROP_SSCE_ENCRYPTDATABASE")) = _TSA("VARIANT_TRUE");
-		con.setOption(_TSA("DBPROP_SSCE_MAXBUFFERSIZE")) = _TSA("102400"); // what is the maximum size possible? "The largest amount of memory, in kilobytes, that SQL Server Compact Edition can use before it starts flushing changes to disk. The default value is 640 kilobytes."
-		con.setOption(_TSA("DBPROP_SSCE_MAX_DATABASE_SIZE")) = _TSA("4091");
-		con.setOption(_TSA("DBPROP_SSCE_TEMPFILE_MAX_SIZE")) = _TSA("4091");
-		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_ESCALATION")) = _TSA("250000");  // http://msdn.microsoft.com/en-us/library/ms172010(SQL.100).aspx
-		con.setOption(_TSA("DBPROP_SSCE_AUTO_SHRINK_THRESHOLD")) = _TSA("100"); // disable auto shrink
-		con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_TIMEOUT")) = _TSA("500"); // 0.5 seconds
-		*/
-		//con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
+		SAConnection con;
 
-		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+		con.setAPI(&api);
 
-		//con.Connect(_TSA("server=demo12"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-		//con.Connect(_TSA("ol_informix1210"), _TSA("yas"), _TSA("Cthdthjr"), SA_Informix_Client);
-		//con.Connect(_TSA("bedlam-wx\\sql2017,49805@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);		
-		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
-		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
-		//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		//con.Connect(_TSA("Driver=SQLite3 ODBC Driver;Database=d:\\sqlite.db;"), _TSA(""), _TSA(""), SA_ODBC_Client);
-		//con.Connect(_TSA("ora111"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
-		//con.Connect(_TSA("ora1221"), _TSA(""), _TSA(""), SA_Oracle_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		cmd.setConnection(&con);
 
-		//con.setOption(_TSA("CS_SEC_ENCRYPTION")) = _TSA("CS_TRUE");
-		//api.setClient(SA_Sybase_Client);
-		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
-
-		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
-		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
-
-		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-		//con.Connect(_TSA("localhost/ibxe3:d:/Test_xe3.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-
-		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-		//con.Connect(_TSA("localhost:d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-		//con.Connect(_TSA("xnet://d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-
-		//SAString sVer = con.ServerVersionString();
-
-		//con.setOption(SACON_OPTION_APPNAME) = _TSA("SQLAPI");
-		//con.Connect(_TSA("localhost@test2"), _TSA("admin"), _TSA("admin"), SA_CubeSQL_Client);
-
-		//con.Connect(_TSA("Server=(localdb)\\MSSQLLocalDB;AttachDbFileName=D:\\TEST.MDF"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-
-		//con.setAutoCommit(SAAutoCommit_t::SA_AutoCommitOff);
-		//con.setOption(_TSA("MYSQL.LIBS")) = _TSA("D:\\mysql\\5.7.18-winx64\\lib\\libMySQL.dll");
-		//long x = con.ClientVersion();
-
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-
-		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
-		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
-		//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
-		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-
-		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-
-		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
-
-		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		//mssqlsnapshot(con);
-		//con.Disconnect();
-		//mssqlsnapshot(con);
-
-		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
-		
-		//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
-
-		//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-		con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-
-		/*
-		cmd.setCommandText("select f2, f3, f4, f5 from t1");
-		cmd.Execute();
-		for (int i = 1; i <= cmd.FieldCount(); ++i)
+		try
 		{
-			SAField& f = cmd.Field(i);
-			printf("%s: %d\n", f.Name().GetMultiByteChars(), (int)f.FieldSize());
+			//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+			//con.setClient(SA_SQLServer_Client);
+
+			/*
+			con.setOption(_TSA("DBPROP_INIT_TIMEOUT")) = _TSA("5"); // 5 second DB connect time out - not network connect time out!
+			con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
+			con.setOption(_TSA("DBPROP_SSCE_ENCRYPTDATABASE")) = _TSA("VARIANT_TRUE");
+			con.setOption(_TSA("DBPROP_SSCE_MAXBUFFERSIZE")) = _TSA("102400"); // what is the maximum size possible? "The largest amount of memory, in kilobytes, that SQL Server Compact Edition can use before it starts flushing changes to disk. The default value is 640 kilobytes."
+			con.setOption(_TSA("DBPROP_SSCE_MAX_DATABASE_SIZE")) = _TSA("4091");
+			con.setOption(_TSA("DBPROP_SSCE_TEMPFILE_MAX_SIZE")) = _TSA("4091");
+			con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_ESCALATION")) = _TSA("250000");  // http://msdn.microsoft.com/en-us/library/ms172010(SQL.100).aspx
+			con.setOption(_TSA("DBPROP_SSCE_AUTO_SHRINK_THRESHOLD")) = _TSA("100"); // disable auto shrink
+			con.setOption(_TSA("DBPROP_SSCE_DEFAULT_LOCK_TIMEOUT")) = _TSA("500"); // 0.5 seconds
+			*/
+			//con.Connect(_TSA("D:\\1a0f1652-1e85-4048-8b8f-1574793ab8bd.sdf"), _TSA("sa"), _TSA("{F084AF71-AA6F-45c2-A0C3-5160070C0F52}"));
+
+			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+
+			//con.Connect(_TSA("server=demo12"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
+			//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
+			//con.Connect(_TSA("ol_informix1210"), _TSA("yas"), _TSA("Cthdthjr"), SA_Informix_Client);
+			//con.Connect(_TSA("bedlam-wx\\sql2017,49805@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);		
+			//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
+			//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.Connect(_TSA("Driver=SQLite3 ODBC Driver;Database=d:\\sqlite.db;"), _TSA(""), _TSA(""), SA_ODBC_Client);
+			//con.Connect(_TSA("ora111"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
+			//con.Connect(_TSA("ora1221"), _TSA(""), _TSA(""), SA_Oracle_Client);
+			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+
+			//con.setOption(_TSA("CS_SEC_ENCRYPTION")) = _TSA("CS_TRUE");
+			//api.setClient(SA_Sybase_Client);
+			//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
+
+			//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
+			//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
+
+			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
+			//con.Connect(_TSA("localhost/ibxe3:d:/Test_xe3.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+
+			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
+			//con.Connect(_TSA("localhost:d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+			//con.Connect(_TSA("xnet://d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+
+			//SAString sVer = con.ServerVersionString();
+
+			//con.setOption(SACON_OPTION_APPNAME) = _TSA("SQLAPI");
+			//con.Connect(_TSA("localhost@test2"), _TSA("admin"), _TSA("admin"), SA_CubeSQL_Client);
+
+			//con.Connect(_TSA("Server=(localdb)\\MSSQLLocalDB;AttachDbFileName=D:\\TEST.MDF"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+
+			//con.setAutoCommit(SAAutoCommit_t::SA_AutoCommitOff);
+			//con.setOption(_TSA("MYSQL.LIBS")) = _TSA("D:\\mysql\\5.7.18-winx64\\lib\\libMySQL.dll");
+			//long x = con.ClientVersion();
+
+			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+
+			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
+			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+			//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+
+			//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
+			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
+			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+			//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
+
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//mssqlsnapshot(con);
+			//con.Disconnect();
+			//mssqlsnapshot(con);
+
+			//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
+
+			//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+
+			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
+			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+
+			con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+
+			cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
+			cmd.setCommandText("select f2 from t1 where f1=:1");
+			cmd.Param(1).setAsLong() = 1l;
+			cmd.Execute();
+			for (int i = 1; i <= cmd.FieldCount(); ++i)
+			{
+				SAField& f = cmd.Field(i);
+				printf("%s: %d\n", f.Name().GetMultiByteChars(), (int)f.FieldSize());
+			}
+			while (cmd.FetchNext())
+			{
+				printf("VAL: %s\n", cmd.Field(1).asString().GetMultiByteChars());
+			}
+
+			con.Disconnect();
 		}
-		while (cmd.FetchNext())
+		catch (SAException& x)
 		{
-			printf("VAL: %s\n", cmd.Field(1).asString().GetMultiByteChars());
+			printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 		}
-		*/
 
-		con.setAutoCommit(SA_AutoCommitOn);
-		cmd.setCommandText("TestBed.GetRefCursor");
-		cmd.Execute();
-
-		auto pRefCursor = cmd.Param("RETURN_VALUE").asCursor();
-		while (pRefCursor->FetchNext())
-			printf("RETURN VALUE: %d\n", pRefCursor->Field("SomeReturn").asLong());
-			
-		con.Disconnect();
-	}
-	catch (SAException& x)
-	{
-		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
 #ifdef _DEBUG

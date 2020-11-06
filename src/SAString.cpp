@@ -329,7 +329,7 @@ A pointer to the object's (null-terminated) character buffer.
 
 \remarks
 Returns a pointer to the internal character buffer for the SAString object.
-If you use the pointer returned by GetBufferto change the string contents,
+If you use the pointer returned by GetBuffer to change the string contents,
 you must call ReleaseBuffer before using any other SAString member functions.
 The buffer memory will be freed automatically when the SAString object is destroyed.
 */

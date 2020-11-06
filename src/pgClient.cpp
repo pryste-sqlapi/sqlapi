@@ -41,6 +41,7 @@ class IpgConnection : public ISAConnection
 		int& Prec,
 		int& Scale,
 		bool bOidAsBlob);
+	static Oid CnvtStdToNative(SADataType_t CnvtStdToNative, bool bOidAsBlob);
 	static void CnvtInternalToDateTime(
 		SADateTime& date_time,
 		const char* sInternal);
@@ -277,6 +278,65 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 	return eDataType;
 }
 
+/*static */
+Oid IpgConnection::CnvtStdToNative(SADataType_t eDataType, bool bOidAsBlob)
+{
+	Oid dataType = VARCHAROID;
+
+	switch (eDataType)
+	{
+	case SA_dtBool: // BOOLEAN|BOOL
+		dataType = BOOLOID;
+		break;
+
+	case SA_dtLongBinary: // BYTEA - variable-length string, binary values escaped
+		dataType = BYTEAOID;
+		break;
+
+	case SA_dtLongChar: // TEXT - variable-length string, no limit specified
+		dataType = TEXTOID;
+		break;
+
+	case SA_dtString: // VARCHAR(?) - varchar(length), non-blank-padded string, variable storage length
+		dataType = VARCHAROID;
+		break;
+
+	case SA_dtUInt64:
+	case SA_dtInt64: // INT8|BIGINT - ~18 digit integer, 8-byte storage
+		dataType = INT8OID;
+		break;
+
+	case FLOAT8OID:
+	case SA_dtDouble: // FLOAT8 - double-precision floating point number, 8-byte storage 
+		dataType = FLOAT8OID;
+		break;
+
+	case SA_dtNumeric: // NUMERIC(x,y) - numeric(precision, decimal), arbitrary precision number
+		dataType = NUMERICOID;
+		break;
+
+	case SA_dtUShort:
+	case SA_dtShort: // INT2|SMALLINT - -32 thousand to 32 thousand, 2-byte storage
+		dataType = INT2OID;
+		break;
+
+	case SA_dtULong:
+	case SA_dtLong: // INT4|INTEGER - -2 billion to 2 billion integer, 4-byte storage
+		dataType = INT4OID;
+		break;
+
+	case SA_dtCLob: // OID - object identifier(oid), maximum 4 billion
+		dataType = bOidAsBlob ? OIDOID : TEXTOID;
+		break;
+
+	case SA_dtBLob: // OID - object identifier(oid), maximum 4 billion
+		dataType = bOidAsBlob ? OIDOID : BYTEAOID;
+		break;
+	}
+
+	return VARCHAROID;
+}
+
 //////////////////////////////////////////////////////////////////////
 // IpgConnection Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -384,6 +444,7 @@ class IpgCursor : public ISACursor
 	IpgConnection& Connection() const;
 	void Check(PGresult* res) const;
 
+	bool UseLargeObject() const;
 	bool UsePreparedStmt() const;
 	const char* GetPreparedStatementName(SAString& s) const;
 
@@ -486,6 +547,12 @@ pgAPI& IpgCursor::DBAPI() const
 void IpgCursor::Check(PGresult* res) const
 {
 	DBAPI().Check(m_pCommand->CommandText(), res);
+}
+
+bool IpgCursor::UseLargeObject() const
+{
+	SAString s = m_pCommand->Option(SACMD_OPTION_PGSQL_OID_TYPE_INTERPRETATION);
+	return s.CompareNoCase(_TSA("LargeObject")) == 0;
 }
 
 bool IpgCursor::UsePreparedStmt() const
@@ -1108,6 +1175,13 @@ void IpgCursor::Close()
 {
 	assert(m_bOpened == true);
 
+	if (UsePreparedStmt())
+	{
+		SAString sStmtName; GetPreparedStatementName(sStmtName);
+		sStmtName = _TSA("DEALLOCATE ") + sStmtName;
+		Connection().ExecuteImmediate(sStmtName.GetMultiByteChars());
+	}
+
 	if (m_handles.res)
 	{
 		DBAPI().PQclear(m_handles.res);
@@ -1168,8 +1242,8 @@ void IpgCursor::Prepare(
 {
 	if (UsePreparedStmt())
 	{
-		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();		
-				
+		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
+
 		SAString sPreparedStmt, sOrigin = eCmdType == SA_CmdStoredProc ? m_sProcCmd : sStmt;
 		size_t nPos = 0l;
 		int i;
@@ -1195,22 +1269,32 @@ void IpgCursor::Prepare(
 			assert(false);
 		}
 
-		Oid* types = m_pCommand->ParamCount() > 0 ? (Oid*)sa_malloc(sizeof(Oid) * m_pCommand->ParamCount()) : NULL;
+		// Don't use binary params - we don't know param types when the statement prepared!
+		Oid* types = NULL; // m_pCommand->ParamCount() > 0 ? (Oid*)sa_malloc(sizeof(Oid) * m_pCommand->ParamCount()) : NULL;
+		bool bOidAsBlob = UseLargeObject();
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
 			SAParam& p = m_pCommand->ParamByIndex(i);
 			SAString s; s.Format(_TSA("$%d"), i + 1);
 			sPreparedStmt.Replace(_TSA("$") + p.Name(), s);
-
+			// types[i] = IpgConnection::CnvtStdToNative(p.DataType(), bOidAsBlob);
 		}
 
 		SA_TRACE_CMD(sPreparedStmt);
 
 		SAString sStmtName;
 		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(sStmtName),
-			sStmt.GetMultiByteChars(), m_pCommand->ParamCount(), types);
+			sPreparedStmt.GetMultiByteChars(), m_pCommand->ParamCount(), types);
 		if (NULL != types)
 			free(types);
+		if (NULL == prRes)
+		{
+			throw SAException(SA_Library_Error, SA_Library_Error_Nomem, -1, IDS_NO_MEM);
+		}
+		else
+		{
+			Check(prRes);
+		}
 	}
 }
 
@@ -1753,8 +1837,7 @@ bool IpgCursor::ResultSetExists()
 void IpgCursor::DescribeFields(
 	DescribeFields_cb_t fn)
 {
-	SAString s = m_pCommand->Option(SACMD_OPTION_PGSQL_OID_TYPE_INTERPRETATION);
-	bool bOidAsBlob = s.CompareNoCase(_TSA("LargeObject")) == 0;
+	bool bOidAsBlob = UseLargeObject();
 
 	int cFields = DBAPI().PQnfields(m_handles.res);
 
