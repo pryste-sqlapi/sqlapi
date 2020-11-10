@@ -181,7 +181,12 @@ CS_RETCODE IsybConnection::Check(const SAString& sCommandText, CS_RETCODE rcd, C
 	pSybErrInfo->msgnumber = 0;
 
 	// http://infocenter.sybase.com/help/index.jsp?topic=/com.sybase.infocenter.dc00729.1500/html/errMessageAdvRes/CIHCDBFF.htm
-	if (msgnumber && msgnumber != CS_MSGNUM(5701) && msgnumber != CS_MSGNUM(5704))
+	if (msgnumber && msgnumber != CS_MSGNUM(5701) && msgnumber != CS_MSGNUM(5704)
+#ifdef SQLAPI_WINDOWS
+		// ignore msgnumber 16843099 on Windows
+		&& msgnumber != CS_MSGNUM(16843099)
+#endif
+		)
 	{
 		SAString sMsg;
 #ifdef SA_UNICODE_WITH_UTF8
@@ -995,7 +1000,7 @@ CS_RETCODE IsybCursor::Check(CS_RETCODE rcd) const
 	{
 		getConnection()->Check(m_pCommand->CommandText(), rcd);
 	}
-	catch (SAException & x)
+	catch (SAException& x)
 	{
 		if (!PreHandleException(x))
 			throw;
@@ -2534,7 +2539,7 @@ void IsybCursor::ReadLongOrLOB(
 
 		// in the worst case each byte can represent a Unicode character
 		nCnvtLongSizeMax = nLongLen * sizeof(wchar_t);
-}
+	}
 #else
 	if ((SA_dtLongChar == vr.DataType() ||
 		SA_dtCLob == vr.DataType()) && CS_UNITEXT_TYPE == iodesc.datatype)
@@ -2811,6 +2816,9 @@ sybExternalConnection::sybExternalConnection(
 	m_connection = connection;
 	m_pExternalUserData = sa_malloc(sizeof(void*));
 	m_nExternalUserDataAllocated = (CS_INT)sizeof(void*);
+
+	m_pExternalConUserData = 0;
+	m_nExternalConUserDataLen = 0;
 }
 
 void sybExternalConnection::Attach()
@@ -2871,6 +2879,29 @@ void sybExternalConnection::Attach()
 		assert(rc == CS_SUCCEED);
 	}
 
+	// save original user data for "external" connection handle
+	// we will later replace it with SQLAPI++ compatible
+	// first check required length
+	psybAPI->ct_con_props(
+		m_connection,
+		CS_GET,
+		CS_USERDATA,
+		m_pExternalConUserData,
+		0,
+		&m_nExternalConUserDataLen);
+	// second get data into buffer of valid length
+	if (m_nExternalConUserDataLen > 0)
+	{
+		sa_realloc((void**)&m_pExternalConUserData, m_nExternalConUserDataLen);
+		psybAPI->ct_con_props(
+			m_connection,
+			CS_GET,
+			CS_USERDATA,
+			m_pExternalConUserData,
+			m_nExternalConUserDataLen,
+			NULL);
+	}
+
 	// get original callback handlers for client and server messages
 	// (context level callbacks)
 	CS_VOID* SQLAPIClientMsg_cb = NULL;
@@ -2894,6 +2925,15 @@ void sybExternalConnection::Attach()
 		(CS_INT)sizeof(SASybErrInfo*),
 		NULL);
 	assert(rc == CS_SUCCEED);
+
+	// replace "external" connection user data with SQLAPI++ compatible
+	psybAPI->ct_con_props(
+		m_connection,
+		CS_SET,
+		CS_USERDATA,
+		&pSybErrInfo,
+		(CS_INT)sizeof(SASybErrInfo*),
+		NULL);
 
 	// replace "external" callbacks with SQLAPI++ default ones
 	rc = psybAPI->ct_callback(
@@ -2956,6 +2996,18 @@ void sybExternalConnection::Detach()
 			CS_UNUSED,
 			NULL);
 	assert(rc == CS_SUCCEED);
+
+	// restore "external" connnection user data
+	psybAPI->ct_con_props(
+		m_connection,
+		CS_SET,
+		CS_USERDATA,
+		m_pExternalConUserData,
+		m_nExternalConUserDataLen,
+		NULL);
+	m_pExternalConUserData = 0;
+	m_nExternalConUserDataLen = 0;
+
 	// restore "external" handles callbacks
 	rc = psybAPI->ct_callback(
 		m_context, NULL, CS_SET, CS_CLIENTMSG_CB,

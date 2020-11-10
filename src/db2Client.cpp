@@ -701,6 +701,9 @@ SADataType_t Idb2Connection::CnvtNativeToStd(
 		break;
 	case SQL_DECIMAL:
 	case SQL_NUMERIC:
+		/* Some DB2 driver versions can work incorrectly with casting DECIMAL to simple data type
+		* (for example can return negativevalues instead of positive ones stored in DB)
+		
 		if(scale <= 0)	// check for exact type
 		{
 			if(prec < 5)
@@ -711,6 +714,7 @@ SADataType_t Idb2Connection::CnvtNativeToStd(
 				eDataType = SA_dtNumeric;
 		}
 		else
+		*/
 			eDataType = SA_dtNumeric;
 		break;
 	case SQL_DECFLOAT:

@@ -98,7 +98,7 @@ int main(int/* argc*/, char** /* argv[]*/)
 		}
 		else
 		{
-			sa_tprintf(_TSA("Client version: unknown before connection\n"));
+			sa_tprintf(_TSA("Client version: unknown\n"));
 		}
 
 		sa_tprintf(_TSA("Database name (connection string):\t"));

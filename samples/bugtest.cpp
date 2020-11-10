@@ -183,22 +183,42 @@ void mssqlsnapshot(SAConnection& con)
 
 //#include "Scrollable_Cursor.cpp"
 
+void test_connect()
+{
+	SAConnection con;
+
+	try 
+	{
+		con.Connect(_TSA("localhost@license"), _TSA("LICENSE_USER"), _TSA("LICENSE_USER"), SA_MySQL_Client);
+		printf("Connected!\n");
+	}
+	catch (SAException& x)
+	{
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+}
+
 int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	setlocale(LC_ALL, "");
 
+	test_connect();
+
+	test_connect();
+
 	// main block
 	{
-		SAPI api; api.setClient(SA_Client_NotSpecified);
-
+		SAPI api;
 
 		SACommand cmd;
 
 		SAConnection con;
 
 		con.setAPI(&api);
+
+		api.setClient(SA_SQLServer_Client);
 
 		cmd.setConnection(&con);
 
@@ -263,7 +283,7 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 
 			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
-			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+			con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
 			//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -285,16 +305,31 @@ int main(int argc, char** argv)
 
 			//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
 
-			//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+			con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-			con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+
+			long nVersionClient = con.ClientVersion();
+			if (nVersionClient)
+			{
+				short minor = (short)(nVersionClient & 0xFFFF);
+				short major = (short)(nVersionClient >> 16);
+
+				sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
+			}
+			else
+			{
+				sa_tprintf(_TSA("Client version: unknown\n"));
+			}
+
+			//con.setAutoCommit(SA_AutoCommitOff);
 
 			cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
-			cmd.setCommandText("select f2 from t1 where f1=:1");
+			cmd.setCommandText("select f4 from t1 where f1=:1");
 			cmd.Param(1).setAsLong() = 1l;
 			cmd.Execute();
 			for (int i = 1; i <= cmd.FieldCount(); ++i)
@@ -307,13 +342,14 @@ int main(int argc, char** argv)
 				printf("VAL: %s\n", cmd.Field(1).asString().GetMultiByteChars());
 			}
 
-			con.Disconnect();
+			// con.Disconnect();
 		}
 		catch (SAException& x)
 		{
 			printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 		}
 
+		con.API()->setClient(SA_Client_NotSpecified);
 	}
 
 #ifdef _DEBUG
