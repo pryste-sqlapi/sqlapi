@@ -14,8 +14,6 @@ public:
 	virtual ~IodbcClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
-
 
 #endif // !defined(__ODBCCLIENT_H__)

@@ -14,8 +14,6 @@ public:
 	virtual ~Idb2Client();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
-
 
 #endif // !defined(__DB2CLIENT_H__)

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.3
+-- General: Added SAGlobals::Initialize() and SAGlobals::UnInitialize() methods.
 -- Sybase: Set also per-connection error structure (SA_USERDATA) when sybExternalConnection attached (thanks Frank Hilliger).
 -- DB2: Always use SA_dtNumeric for DECIMAL type because of bugs in some driver versions (thanks Frank Hilliger).
 -- Informix: Updated headers to the verison with 64-bit SQLLEN/SQLULEN for 64-bit platforms (thanks Christian Schmitz & Massimo Valle).

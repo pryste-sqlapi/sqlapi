@@ -184,10 +184,43 @@ saCommandHandles::~saCommandHandles()
 
 ISAClient::ISAClient()
 {
+	m_bInitialized = false;
+
+	// Any global API should be uninitialized just the latest linked SAConnection unregistered
+	m_globalAPI.setAutoUnInitialize(true);
 }
 
 ISAClient::~ISAClient()
 {
+	// implicitly un-initialize DBMS API 
+	if (!m_bInitialized)
+		UnInitialize();
+}
+
+/*virtual */
+SAPI* ISAClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
+{
+	return &m_globalAPI;
+}
+
+/*virtual */
+void ISAClient::Initialize()
+{
+	m_bInitialized = true;
+	m_globalAPI.setAutoUnInitialize(false);
+}
+
+/*virtual */
+void ISAClient::UnInitialize()
+{
+	try
+	{
+		m_globalAPI.setClient(SA_Client_NotSpecified);
+	}
+	catch (SAException&)
+	{
+		// DO NOTHING!
+	}
 }
 
 //////////////////////////////////////////////////////////////////////

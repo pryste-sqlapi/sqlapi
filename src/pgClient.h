@@ -14,7 +14,6 @@ public:
 	virtual ~IpgClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
 
 

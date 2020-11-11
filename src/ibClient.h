@@ -14,8 +14,6 @@ public:
 	virtual ~IibClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
-
 
 #endif // !defined(__IBCLIENT_H__)

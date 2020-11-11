@@ -798,14 +798,6 @@ IsaAPI* IsybClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 	return new sybAPI();
 }
 
-static SAPI g_sybAPI;
-
-/*virtual */
-SAPI* IsybClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
-{
-	return &g_sybAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // IsybCursor Class
 //////////////////////////////////////////////////////////////////////
@@ -2832,6 +2824,8 @@ void sybExternalConnection::Attach()
 	sybAPI* psybAPI = (sybAPI*)m_pCon->NativeAPI();
 	sybConnectionHandles* psybConnectionHandles = (sybConnectionHandles*)
 		m_pCon->NativeHandles();
+
+	SACriticalSectionScope cs(&psybAPI->errorInfo);
 
 	CS_RETCODE rc;
 	// save original callbacks for "external" handles

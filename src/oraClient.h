@@ -14,8 +14,6 @@ public:
 	virtual ~IoraClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
-
 
 #endif // !defined(__ORACLIENT_H__)

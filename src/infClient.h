@@ -14,8 +14,6 @@ public:
 	virtual ~IinfClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
-
 
 #endif // !defined(__INFCLIENT_H__)

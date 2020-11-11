@@ -892,6 +892,8 @@ public:
 
 	//! Returns native API unload flag value
 	bool isUnloadAPI() const;
+	//! Set native API auto-uninitialize flag value
+	void setAutoUnInitialize(bool bVal);
 };
 
 /*! Describes types of a handle called for DBMS connection.
@@ -1814,6 +1816,9 @@ class SQLAPI_API SAGlobals
 public:
 	//! The wrapper for LIBC setlocale function.
 	static char* SQLAPI_CALLBACK setlocale(int category, const char* locale);
+
+	static void Initialize(); //!< Initialize SQLAPI++ library.
+	static void UnInitialize(); //!< Uninitialize SQLAPI++ library.
 
 	static int GetVersionMajor(); //!< Returns the Library major version number.
 	static int GetVersionMinor(); //!< Returns the Library minor version number.

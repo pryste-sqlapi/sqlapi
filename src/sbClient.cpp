@@ -155,14 +155,6 @@ IsaAPI *IsbClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 	return new sbAPI();
 }
 
-static SAPI g_sbAPI;
-
-/*virtual */
-SAPI *IsbClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
-{
-	return &g_sbAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // IsbConnection Class
 //////////////////////////////////////////////////////////////////////

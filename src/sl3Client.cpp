@@ -187,14 +187,6 @@ IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * /*pOptions*/)
 	return new sl3API();
 }
 
-static SAPI g_sl3API;
-
-/*virtual */
-SAPI *Isl3Client::QueryGlobalAPI(SAOptions * /*pOptions*/)
-{
-	return &g_sl3API;
-}
-
 //////////////////////////////////////////////////////////////////////
 // Isl3Connection Class
 //////////////////////////////////////////////////////////////////////

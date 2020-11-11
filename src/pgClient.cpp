@@ -381,14 +381,6 @@ IsaAPI* IpgClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 	return new pgAPI();
 }
 
-static SAPI g_pgAPI;
-
-/*virtual */
-SAPI* IpgClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
-{
-	return &g_pgAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // IpgCursor Class
 //////////////////////////////////////////////////////////////////////

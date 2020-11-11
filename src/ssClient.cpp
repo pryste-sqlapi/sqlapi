@@ -7,11 +7,9 @@
 
 #if !defined(SA_NO_OLEDB)
 IsaAPI *newIssOleDbAPI();
-SAPI *globalIssOleDbAPI();
 #endif
 #if !defined(SA_NO_SQLNCLI)
 IsaAPI *newIssNCliAPI();
-SAPI *globalIssNCliAPI();
 #endif
 
 //////////////////////////////////////////////////////////////////////
@@ -24,10 +22,34 @@ SAPI *globalIssNCliAPI();
 
 IssClient::IssClient()
 {
+	m_globalOLEDB.setAutoUnInitialize(true);
 }
 
 IssClient::~IssClient()
 {
+}
+
+/*virtual */
+void IssClient::Initialize()
+{
+	ISAClient::Initialize();
+
+	m_globalOLEDB.setAutoUnInitialize(false);
+}
+
+/*virtual */
+void IssClient::UnInitialize()
+{
+	ISAClient::UnInitialize();
+
+	try
+	{
+		m_globalOLEDB.setClient(SA_Client_NotSpecified);
+	}
+	catch (SAException&)
+	{
+		// DO NOTHING!
+	}
 }
 
 /*virtual */
@@ -64,21 +86,21 @@ SAPI *IssClient::QueryGlobalAPI(SAOptions * pOptions)
 
 #if !defined(SA_NO_OLEDB)
 	if (NULL == pSAPI && 0 == s.CompareNoCase(_TSA("OLEDB")))
-		pSAPI = globalIssOleDbAPI();
+		pSAPI = &m_globalOLEDB;
 #endif
 
 #if !defined(SA_NO_SQLNCLI)
 	if (NULL == pSAPI && 0 == s.CompareNoCase(_TSA("ODBC")))
-		pSAPI = globalIssNCliAPI();
+		pSAPI = &m_globalAPI;
 #endif
 
 #if !defined(SA_NO_SQLNCLI)
 	if (NULL == pSAPI)
-		pSAPI = globalIssNCliAPI();
+		pSAPI = &m_globalAPI;
 #else
 #if !defined(SA_NO_OLEDB)
 	if (NULL == pSAPI)
-		pSAPI = globalIssOleDbAPI();
+		pSAPI = &m_globalOLEDB;
 #endif
 #endif
 	return pSAPI;

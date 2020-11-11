@@ -878,14 +878,6 @@ IsaAPI* IoraClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 	return new oraAPI();
 }
 
-static SAPI g_oraAPI;
-
-/*virtual */
-SAPI* IoraClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
-{
-	return &g_oraAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // IoraCursor Class
 //////////////////////////////////////////////////////////////////////

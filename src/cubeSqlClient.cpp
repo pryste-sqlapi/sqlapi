@@ -1284,14 +1284,6 @@ IsaAPI *IcubeSqlClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 	return new cubeSqlAPI();
 }
 
-static SAPI g_cubeSQLAPI;
-
-/*virtual */
-SAPI *IcubeSqlClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
-{
-	return &g_cubeSQLAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // cubeSqlAPI Class
 //////////////////////////////////////////////////////////////////////

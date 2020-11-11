@@ -247,6 +247,39 @@ We use class to avoid namespace using
 */
 
 /*!
+This function sets the way the Library resources freed.
+
+\remarks
+No any Library resources is unallocated automatically (related to global and 
+hidden SAPI objects) at once this function is called.
+
+SAGlobals::UnInitialize method should be called then.
+*/
+void SAGlobals::Initialize()
+{
+	for (int i = SA_Client_NotSpecified; i <= SA_CubeSQL_Client; ++i)
+	{
+		ISAClient* pClient = stat_SAClients[i];
+		if (NULL != pClient)
+		{
+			pClient->Initialize();
+		}
+	}
+}
+
+void SAGlobals::UnInitialize()
+{
+	for (int i = SA_Client_NotSpecified; i <= SA_CubeSQL_Client; ++i)
+	{
+		ISAClient* pClient = stat_SAClients[i];
+		if (NULL != pClient)
+		{
+			pClient->UnInitialize();
+		}
+	}
+}
+
+/*!
 Executes LIBC setlocale function with passed parameters.
 
 \remarks
@@ -1079,6 +1112,14 @@ bool SAPI::isUnloadAPI() const
 	return m_unloadAPI;
 }
 
+/*!
+When this flag is set DBMS API is uninitialized just the latest linked SAConnection unregistered.
+*/
+void SAPI::setAutoUnInitialize(bool bVal)
+{
+	m_autoUnset = bVal;
+}
+
 //////////////////////////////////////////////////////////////////////
 // SAConnection Class
 //////////////////////////////////////////////////////////////////////
@@ -1347,9 +1388,6 @@ void SAConnection::setClient(SAClient_t eSAClient) SQLAPI_THROW(SAException)
 		SAPI* pSAPI = pISAClient->QueryGlobalAPI(this);
 		if (!pSAPI)
 			throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSupported, -1, IDS_CLIENT_NOT_SUPPORTED);
-
-		// Any global API should be uninitialized just the latest linked SAConnection unregistered
-		pSAPI->m_autoUnset = true;
 
 		pSAPI->setClientWithOptions(eSAClient, this);
 

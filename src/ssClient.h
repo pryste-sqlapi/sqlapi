@@ -15,6 +15,12 @@ public:
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
 	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
+
+	virtual void Initialize();
+	virtual void UnInitialize();
+
+protected:
+	SAPI m_globalOLEDB;
 };
 
 

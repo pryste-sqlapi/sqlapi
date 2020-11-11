@@ -511,14 +511,6 @@ IsaAPI* ImyClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 	return new myAPI();
 }
 
-static SAPI g_myAPI;
-
-/*virtual */
-SAPI* ImyClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
-{
-	return &g_myAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // ImyCursor Class
 //////////////////////////////////////////////////////////////////////

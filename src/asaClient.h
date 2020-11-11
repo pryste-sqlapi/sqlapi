@@ -14,8 +14,6 @@ public:
 	virtual ~IasaClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions);
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
 };
-
 
 #endif // !defined(__ASACLIENT_H__)

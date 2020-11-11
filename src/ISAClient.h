@@ -331,7 +331,14 @@ public:
 	virtual ~ISAClient();
 
 	virtual IsaAPI *QueryAPIInterface(SAOptions * pOptions) = 0;
-	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions) = 0;
+	virtual SAPI *QueryGlobalAPI(SAOptions * pOptions);
+
+	virtual void Initialize();
+	virtual void UnInitialize();
+
+protected:
+	SAPI m_globalAPI;
+	bool m_bInitialized;
 };
 
 class ISADataConverter

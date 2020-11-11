@@ -204,6 +204,8 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
+	SAGlobals::Initialize();
+
 	test_connect();
 
 	test_connect();
@@ -351,6 +353,8 @@ int main(int argc, char** argv)
 
 		con.API()->setClient(SA_Client_NotSpecified);
 	}
+
+	SAGlobals::UnInitialize();
 
 #ifdef _DEBUG
 	_CrtDumpMemoryLeaks();

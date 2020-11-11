@@ -202,14 +202,6 @@ IsaAPI* IasaClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 	return new asaAPI();
 }
 
-static SAPI g_asaAPI;
-
-/*virtual */
-SAPI* IasaClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
-{
-	return &g_asaAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // Check function(s)
 //////////////////////////////////////////////////////////////////////

@@ -683,15 +683,6 @@ IsaAPI *IibClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 	return new ibAPI();
 }
 
-static SAPI g_ibAPI;
-
-/*virtual */
-SAPI *IibClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
-{
-	return &g_ibAPI;
-}
-
-
 //////////////////////////////////////////////////////////////////////
 // IibCursor Class
 //////////////////////////////////////////////////////////////////////

@@ -646,14 +646,6 @@ IsaAPI *IodbcClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 	return new odbcAPI();
 }
 
-static SAPI g_odbcAPI;
-
-/*virtual */
-SAPI *IodbcClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
-{
-	return &g_odbcAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // IodbcCursor Class
 //////////////////////////////////////////////////////////////////////

@@ -623,14 +623,6 @@ IsaAPI *IinfClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 	return new infAPI();
 }
 
-static SAPI g_infAPI;
-
-/*virtual */
-SAPI *IinfClient::QueryGlobalAPI(SAOptions * /*pOptions*/)
-{
-	return &g_infAPI;
-}
-
 //////////////////////////////////////////////////////////////////////
 // IinfCursor Class
 //////////////////////////////////////////////////////////////////////
