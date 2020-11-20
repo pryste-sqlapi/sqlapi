@@ -393,7 +393,6 @@ long IssNCliConnection::GetClientVersion() const
 /*virtual */
 long IssNCliConnection::GetServerVersion() const
 {
-
     assert(m_handles.m_hdbc);
 
     SQLWCHAR szInfoValue[1024];
@@ -946,7 +945,7 @@ size_t IssNCliCursor::InputBufferSize(
         case SA_dtNumeric:
             return sizeof(SQL_NUMERIC_STRUCT);	// SQL_C_NUMERIC
         case SA_dtDateTime:
-            return Connection().GetServerVersion() >= SA_MAKELONG(50, 10) && Connection().GetClientVersion() >= SA_MAKELONG(1, 10) ?
+            return Connection().m_nServerVersion >= SA_MAKELONG(50, 10) && Connection().m_nClientVersion >= SA_MAKELONG(1, 10) ?
 				sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) : sizeof(TIMESTAMP_STRUCT);
         case SA_dtString:
 #ifdef SA_UNICODE
@@ -1171,7 +1170,7 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNative(SADataType_t eDataType, int nativ
         dbtype = SQL_NUMERIC;
         break;
     case SA_dtDateTime:
-		dbtype = GetServerVersion() >= SA_MAKELONG(50, 10) && GetClientVersion() >= SA_MAKELONG(1, 10) ?
+		dbtype = m_nServerVersion >= SA_MAKELONG(50, 10) && m_nClientVersion >= SA_MAKELONG(1, 10) ?
 			SQL_SS_TIMESTAMPOFFSET : SQL_TYPE_TIMESTAMP;
         break;
     case SA_dtCLob: // [N]VARCHAR(MAX) ?
@@ -2127,7 +2126,7 @@ size_t IssNCliCursor::OutputBufferSize(
     case SA_dtString:
         return (sizeof(TSAChar) * (nDataSize + 1));	// always allocate space for NULL
     case SA_dtDateTime:
-		return Connection().GetServerVersion() >= SA_MAKELONG(50, 10) && Connection().GetClientVersion() >= SA_MAKELONG(1, 10) ?
+		return Connection().m_nServerVersion >= SA_MAKELONG(50, 10) && Connection().m_nClientVersion >= SA_MAKELONG(1, 10) ?
 			sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) : sizeof(TIMESTAMP_STRUCT);
     case SA_dtLongBinary:
     case SA_dtLongChar:

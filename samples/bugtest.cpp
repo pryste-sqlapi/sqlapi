@@ -197,9 +197,7 @@ void test_connect()
 	}
 }
 
-#include "oraclearray.cpp"
-
-int main2(int argc, char** argv)
+int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
@@ -307,8 +305,6 @@ int main2(int argc, char** argv)
 			//mssqlsnapshot(con);
 
 			//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
-			
-			cmd.setCommandText(_TSA("insert into T_NOTIFY(MESSAGE) values(‘甡:’)"));
 
 			con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 
