@@ -282,6 +282,7 @@
     <ClCompile Include="MySQL_ShowTables.cpp" />
     <ClCompile Include="native_api.cpp" />
     <ClCompile Include="ODBC_Excel.cpp" />
+    <ClCompile Include="oraclearray.cpp" />
     <ClCompile Include="Oracle_PLSQL_Return.cpp" />
     <ClCompile Include="Oracle_RefCursor.cpp" />
     <ClCompile Include="Oracle_returning.cpp" />

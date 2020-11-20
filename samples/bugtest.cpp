@@ -8,6 +8,7 @@
 #include <conio.h>
 #endif
 #include <ctype.h>
+#include <locale.h>
 
 #ifdef WIN32
 #include <windows.h>
@@ -159,8 +160,6 @@ void IntoFileReader(
 }
 */
 
-#include <locale.h>
-
 void mssqlsnapshot(SAConnection& con)
 {
 	con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -198,7 +197,9 @@ void test_connect()
 	}
 }
 
-int main(int argc, char** argv)
+#include "oraclearray.cpp"
+
+int main2(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
@@ -306,6 +307,8 @@ int main(int argc, char** argv)
 			//mssqlsnapshot(con);
 
 			//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
+			
+			cmd.setCommandText(_TSA("insert into T_NOTIFY(MESSAGE) values(‘甡:’)"));
 
 			con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 
