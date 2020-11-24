@@ -182,21 +182,6 @@ void mssqlsnapshot(SAConnection& con)
 
 //#include "Scrollable_Cursor.cpp"
 
-void test_connect()
-{
-	SAConnection con;
-
-	try 
-	{
-		con.Connect(_TSA("localhost@license"), _TSA("LICENSE_USER"), _TSA("LICENSE_USER"), SA_MySQL_Client);
-		printf("Connected!\n");
-	}
-	catch (SAException& x)
-	{
-		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-	}
-}
-
 int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -204,10 +189,6 @@ int main(int argc, char** argv)
 	setlocale(LC_ALL, "");
 
 	SAGlobals::Initialize();
-
-	test_connect();
-
-	test_connect();
 
 	// main block
 	{
@@ -284,7 +265,7 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 
 			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
-			con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
+			//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
 			//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -306,14 +287,15 @@ int main(int argc, char** argv)
 
 			//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
 
-			con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+			//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-
+			con.Connect(_TSA("localhost@license"), _TSA("LICENSE_USER"), _TSA("LICENSE_USER"), SA_MySQL_Client);
+			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
 			{
@@ -327,12 +309,22 @@ int main(int argc, char** argv)
 				sa_tprintf(_TSA("Client version: unknown\n"));
 			}
 
+			/*
+			create table dt1(f1 integer generated always as identity, f2 double precision);
+			insert into dt1(f2) values(1);
+			*/
 			//con.setAutoCommit(SA_AutoCommitOff);
-
-			cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
-			cmd.setCommandText("select f4 from t1 where f1=:1");
-			cmd.Param(1).setAsLong() = 1l;
+			cmd.setCommandText("update dt1 set f2=:1 where f1=1");
+			cmd.Param(1).setAsDouble() = 1.2345678901234567;
 			cmd.Execute();
+
+			//cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
+			//cmd.setCommandText("select f2 from t1 where f1=:1");
+			cmd.setCommandText("select f2 from dt1 where f1=:1");
+			cmd.Param(1).setAsLong() = 1l;
+			
+			cmd.Execute();
+			/*
 			for (int i = 1; i <= cmd.FieldCount(); ++i)
 			{
 				SAField& f = cmd.Field(i);
@@ -342,6 +334,13 @@ int main(int argc, char** argv)
 			{
 				printf("VAL: %s\n", cmd.Field(1).asString().GetMultiByteChars());
 			}
+			*/
+			while (cmd.FetchNext())
+			{
+				printf("VAL: %.17g\n", cmd.Field(1).asDouble());
+			}
+
+			cmd.Close();
 
 			// con.Disconnect();
 		}

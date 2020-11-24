@@ -360,6 +360,13 @@ void SAGlobals::SetTraceFunction(
 	saTraceData = pData;
 }
 
+static int DEFAULT_DOUBLE_CONVERT_PRECISION = 17;
+
+/*static */
+int& SAGlobals::doubleConvertPrecision()
+{
+	return DEFAULT_DOUBLE_CONVERT_PRECISION;
+}
 
 //////////////////////////////////////////////////////////////////////
 // saOptionsStorage Class
@@ -4039,8 +4046,8 @@ SAString SAValueRead::asString() const
 	case SA_dtUInt64:
 		s.Format(_TSA("%llu"), *(sa_uint64_t*)m_pScalar);
 		return s;
-	case SA_dtDouble:	// 15 is the maximum precision of double
-		s.Format(_TSA("%.*g"), 15, *(double*)m_pScalar);
+	case SA_dtDouble:	// 15-17 is the maximum precision of double
+		s.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), *(double*)m_pScalar);
 		return s;
 	case SA_dtNumeric:
 		s = m_pNumeric->operator SAString();

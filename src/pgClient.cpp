@@ -1373,7 +1373,7 @@ void IpgCursor::Execute(
 				break;
 			case SA_dtDouble:
 			{
-				sBoundValue.Format(_TSA("%.*g"), 15, Param.asDouble());
+				sBoundValue.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), Param.asDouble());
 				struct lconv* plconv = ::localeconv();
 				if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
 					sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));

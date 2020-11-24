@@ -1829,6 +1829,9 @@ public:
 
 	//! Setups the Library tracing callback function.
 	static void SetTraceFunction(SATraceInfo_t traceInfo, SATraceFunction_t traceFunc, void* pData);
+
+	//! Can be used for the tuning the default double conversion precision.
+	static int & doubleConvertPrecision();
 };
 
 #endif // __cplusplus
