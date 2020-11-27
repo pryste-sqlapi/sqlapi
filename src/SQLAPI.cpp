@@ -254,6 +254,8 @@ No any Library resources is unallocated automatically (related to global and
 hidden SAPI objects) at once this function is called.
 
 SAGlobals::UnInitialize method should be called then.
+
+\see SAGlobals::UnInitialize
 */
 void SAGlobals::Initialize()
 {
@@ -267,6 +269,19 @@ void SAGlobals::Initialize()
 	}
 }
 
+/*!
+This function releases all Library global resources.
+
+\remarks
+It unititializes all DBMS clients, connections, commands an related resources.
+
+The Library does this also when all global objects destroyed but you cannot control the time this happens.
+In the end some shared resources can be freed before DBMS client library (used by the Library) is released.
+This leads to crashes and errors at the application exit.
+The typical situation - when the application uses exit() syscall.
+
+\see SAGlobals::Initialize
+*/
 void SAGlobals::UnInitialize()
 {
 	for (int i = SA_Client_NotSpecified; i <= SA_CubeSQL_Client; ++i)
@@ -1892,6 +1907,21 @@ void SACommand::Init()
 	m_ppFields = NULL;
 }
 
+/*!
+\returns
+A reference to a SAParam object.
+
+\remarks
+Normally you should not create parameters by yourself. The Library automatically 
+detects whether the command has parameters in terms of the command text and 
+implicitly creates a set of SAParam objects.
+
+Nevertheless, if you call SACommand::CreateParam explicitly you have to delete
+all SAParam objects created automatically by the Library before. Use
+SACommand::DestroyParams method before the first call of SACommand::CreateParam method.
+
+\see SACommand::DestroyParams SACommand::CommandText SACommand::setCommandText SACommand::CommandType SAParam
+*/
 SAParam& SACommand::CreateParam(
 	const SAString& sName,
 	SADataType_t eParamType,
@@ -1900,6 +1930,21 @@ SAParam& SACommand::CreateParam(
 	return CreateParam(sName, eParamType, INT_MAX, 0, -1, -1, eDirType);
 }
 
+/*!
+\returns
+A reference to a SAParam object.
+
+\remarks
+Normally you should not create parameters by yourself. The Library automatically
+detects whether the command has parameters in terms of the command text and
+implicitly creates a set of SAParam objects.
+
+Nevertheless, if you call SACommand::CreateParam explicitly you have to delete
+all SAParam objects created automatically by the Library before. Use
+SACommand::DestroyParams method before the first call of SACommand::CreateParam method.
+
+\see SACommand::DestroyParams SACommand::CommandText SACommand::setCommandText SACommand::CommandType SAParam
+*/
 SAParam& SACommand::CreateParam(
 	const SAString& sName,
 	SADataType_t eParamType,
@@ -1974,6 +2019,16 @@ void SACommand::UnDescribeParams()
 	m_bParamsKnown = false;
 }
 
+/*!
+\remarks
+The method destroys all parameters either created automatically by the Library or by user.
+
+Normally you should not create and delete parameters by yourself. The Library 
+automatically detects whether the command has parameters, implicitly creates a set
+of SAParam objects and then deletes them in SACommand destructor.
+
+\see SACommand::CreateParam SAParam
+*/
 void SACommand::DestroyParams()
 {
 	while (m_nPlaceHolderCount)
@@ -2044,11 +2099,41 @@ SACommand::~SACommand()
 	delete m_pParams;
 }
 
+/*!
+Indicates to which SAConnection object the specified SACommand object currently belongs.
+
+\remarks
+Use the Connection method to determine the SAConnection object associated whith the specified SACommand object.
+
+To associate connection with the command call SACommand::setConnection method. Connection can also be associated in SACommand object constructor.
+
+If you attempt to call any method on a SACommand object that requires database access with no valid connection, an error occurs.
+
+\see SACommand::setConnection SAConnection
+*/
 SAConnection* SACommand::Connection() const
 {
 	return m_pConnection;
 }
 
+/*!
+\remarks
+Use the setConnection method to associate SACommand and SAConnection objects.
+Only one connection can be associated with a command.
+
+Connection for the command can also be set in a SACommand constructor.
+
+To get associated SAConnection object use Connection method.
+
+When you call setConnection method on SACommand object that already has associated
+connection, the previous association will be correctly discarded (with closing
+opened command if needed) and new connection will be set.
+
+If you attempt to call any method on a SACommand object that requires database
+access with no valid connection, an error occurs.
+
+\see SAConnection
+*/
 void SACommand::setConnection(SAConnection* pConnection)
 {
 	if (m_pConnection)
@@ -2063,6 +2148,21 @@ void SACommand::setConnection(SAConnection* pConnection)
 		m_pConnection->RegisterCommand(this);
 }
 
+/*!
+Opens the specified SACommand object.
+
+\remarks
+Use the method to open the command explicitly.
+
+A command will be implicitly opened by any method that needs an open command,
+therefore you don't have to call it explicitly.
+
+To test whether a command is opened use SACommand::isOpened method.
+
+\throws SAException
+
+\see SACommand::isOpened SACommand::Close
+*/
 void SACommand::Open() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2075,6 +2175,14 @@ void SACommand::Open() SQLAPI_THROW(SAException)
 	pISACursor->Open();
 }
 
+/*!
+Tests whether the specified SACommand object is opened.
+
+\returns		
+Returns true if the SACommand object is opened; otherwise false.
+
+\see SACommand::Open SACommand::Close
+*/
 bool SACommand::isOpened()
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2084,6 +2192,18 @@ bool SACommand::isOpened()
 	return pISACursor->IsOpened();
 }
 
+/*!
+Closes the specified SACommand object.
+
+\remarks
+Use the method to close the command explicitly.
+
+A command will be implicitly closed in destructor, so you don't have to call Close method explicitly.
+
+\throws SAException
+
+\see SACommand::isOpened SACommand::Open
+*/
 void SACommand::Close() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2098,6 +2218,14 @@ void SACommand::Close() SQLAPI_THROW(SAException)
 	pISACursor->Close();
 }
 
+/*!
+Closes the specified SACommand object without throwing SAException
+
+\remarks
+The method closes the command explicitly like SACommand::Close but doesn't throw SAException.
+
+\see SACommand::isOpened SACommand::Open SACommand::Close 
+*/
 void SACommand::Destroy()
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2118,6 +2246,13 @@ void SACommand::Destroy()
 	m_bExecuted = false;
 }
 
+/*!
+Clears all DBMS related handles and sturctures but doesn't destroy them.
+
+\remarks
+Useful for Unix fork/exec based applications. Just the object is reset the copy
+(and databases resources) can be used by the child process.
+*/
 void SACommand::Reset()
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2305,6 +2440,16 @@ void SACommand::UnSetCommandText()
 	m_sCmd.Empty();
 }
 
+/*!
+\returns
+The SAString object represents the command text.
+
+\remarks
+Use the method to return the command text declared in SACommand constructor or 
+setCommandText method.
+
+\see SACommand::setCommandText SACommand::CommandType SAString
+*/
 SAString SACommand::CommandText() const
 {
 	return m_sCmd;
@@ -2358,6 +2503,21 @@ void SACommand::UnPrepare()
 	m_bPrepared = false;
 }
 
+/*!
+\remarks
+Use the method to set the command text. Command text can also be set in
+SACommand constructor.
+
+It's not necessary to set a command type explicitly, because it is defined 
+automatically in terms of command text string. But if you still have any reason
+to do it, use one of the SACommandType_t constants. To get command type use
+CommandType method.
+
+If the command is an SQL statement and it has parameters, a set of
+SAParam objects creates implicitly.
+
+\see SACommand::CommandType SAString SAParam SACommandType_t
+*/
 void SACommand::setCommandText(
 	const SAString& sCmd,
 	SACommandType_t eCmdType)
@@ -2366,6 +2526,16 @@ void SACommand::setCommandText(
 	ParseCmd(sCmd, eCmdType);
 }
 
+/*!
+\remarks
+The method compiles the command, but does not execute it. The method detects
+syntax errors in command text and verifies the existence of database objects.
+
+Execute method calls SACommand::Prepare method implicitly if needed, 
+therefore you don't have to call it explicitly.
+
+\see SACommand::Execute
+*/
 void SACommand::Prepare() SQLAPI_THROW(SAException)
 {
 	if (m_bPrepared)
@@ -2387,6 +2557,29 @@ void SACommand::Prepare() SQLAPI_THROW(SAException)
 	m_bPrepared = true;
 }
 
+/*!
+\remarks
+Use the method to execute the query or stored procedure specified in the command
+text. Execute method calls SACommand::Prepare method implicitly if needed. 
+If the command has input parameters, they should be bound before calling 
+SACommand::Execute method. Input parameters represented by SAParam object.
+To bind input variables assign a value to SAParam object returning by
+SACommand::Param or SACommand::ParamByIndex methods or bind input variables
+using stream operator <<.
+
+A command (an SQL statement or procedure) can have a result set after executing.
+To check whether a result set exists use SACommand::isResultSet method. If result
+set exists, a set of SAField objects is created after command execution. Rows from
+the result set can be fetched one by one using SACommand::FetchNext method. To 
+get field description or value use Field method.
+
+Output parameters represented by SAParam objects. They are available after command
+execution. To get parameter description or value use SACommand::Param or
+SACommand::ParamByIndex methods.
+
+\see SACommand::setCommandText SACommand::Prepare SACommand::RowsAffected
+SACommand::isResultSet SACommand::FetchNext SAParam SAField
+*/
 void SACommand::Execute() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2414,6 +2607,24 @@ bool SACommand::isExecuted()
 	return m_bExecuted;
 }
 
+/*!
+Attempts to cancel the pending result set, or current statement execution.
+The exact definition is vendor-dependent.
+
+\remarks
+The method can cancel the following types of processing on a statement:
+
+A function running asynchronously on the statement.
+A function running on the statement on another thread.
+After an application calls a function asynchronously, it checks repeatedly to
+determine whether it has finished processing. While the function is processing,
+an application can call SACommand::Cancel to cancel the function.
+
+In a multithread application, the application can cancel a function that is
+running synchronously on a statement.
+
+\see [Server Specific Guides](./servers)
+*/
 void SACommand::Cancel() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2423,6 +2634,12 @@ void SACommand::Cancel() SQLAPI_THROW(SAException)
 	pISACursor->Cancel();
 }
 
+/*!
+\returns
+True if the result set exists; otherwise false.
+
+\see SACommand::Execute SACommand::FieldCount SACommand::Field SAField
+*/
 bool SACommand::isResultSet() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2435,6 +2652,22 @@ bool SACommand::isResultSet() SQLAPI_THROW(SAException)
 	return pISACursor->ResultSetExists();
 }
 
+/*!
+\returns
+True if the next row was fetched; otherwise false.
+
+\remarks
+Use the method to fetch row by row from the result set.
+
+Each column of fetched row is represented by SAField object. If a result set exists
+after the last command execution, a set of SAField objects is created implicitly.
+To check whether a result set exists use isResultSet method. The method updates
+value parts of SAField objects.
+
+To get field description or value use SACommand::Field method.
+
+\see SACommand::isResultSet SACommand::Field SACommand::FieldCount SAField
+*/
 bool SACommand::FetchNext() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2462,6 +2695,19 @@ bool SACommand::FetchNext() SQLAPI_THROW(SAException)
 	return bFetch;
 }
 
+/*!
+\returns
+True if the row was fetched; otherwise false.
+
+\remarks
+Use the method to fetch the previous row from the result set.
+
+Fething the previous result set row is possible only for the scrollable result set.
+The related SACommand option should be set before the command executed if it's
+mentioned in the [Server Specific Guides](./servers)
+
+\see SACommand::isResultSet SACommand::Field SACommand::FieldCount SAField
+*/
 bool SACommand::FetchPrior() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2480,6 +2726,19 @@ bool SACommand::FetchPrior() SQLAPI_THROW(SAException)
 	return pISACursor->FetchPrior();
 }
 
+/*!
+\returns
+True if the row was fetched; otherwise false.
+
+\remarks
+Use the method to fetch the first row from the result set.
+
+Fething the previous result set row is possible only for the scrollable result set.
+The related SACommand option should be set before the command executed if it's
+mentioned in the [Server Specific Guides](./servers)
+
+\see SACommand::isResultSet SACommand::Field SACommand::FieldCount SAField
+*/
 bool SACommand::FetchFirst() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2498,6 +2757,19 @@ bool SACommand::FetchFirst() SQLAPI_THROW(SAException)
 	return pISACursor->FetchFirst();
 }
 
+/*!
+\returns
+True if the row was fetched; otherwise false.
+
+\remarks
+Use the method to fetch the last row from the result set.
+
+Fething the previous result set row is possible only for the scrollable result set.
+The related SACommand option should be set before the command executed if it's
+mentioned in the [Server Specific Guides](./servers)
+
+\see SACommand::isResultSet SACommand::Field SACommand::FieldCount SAField
+*/
 bool SACommand::FetchLast() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2516,6 +2788,19 @@ bool SACommand::FetchLast() SQLAPI_THROW(SAException)
 	return pISACursor->FetchLast();
 }
 
+/*!
+\returns
+True if the row was fetched; otherwise false.
+
+\remarks
+Use the method to fetch the row from the specified result set position.
+
+Fething the previous result set row is possible only for the scrollable result set.
+The related SACommand option should be set before the command executed if it's
+mentioned in the [Server Specific Guides](./servers)
+
+\see SACommand::isResultSet SACommand::Field SACommand::FieldCount SAField
+*/
 bool SACommand::FetchPos(int offset, bool Relative/* = false*/) SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2534,6 +2819,12 @@ bool SACommand::FetchPos(int offset, bool Relative/* = false*/) SQLAPI_THROW(SAE
 	return pISACursor->FetchPos(offset, Relative);
 }
 
+/*!
+Returns the number of rows affected by the last insert/update/delete command execution.
+
+\remarks
+Can also return the result set rows count, usually when the result set is cached at the client side.
+*/
 long SACommand::RowsAffected() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
@@ -2559,7 +2850,19 @@ void SACommand::GetParamsSP()
 	pISACursor->DescribeParamSP();
 	m_bParamsKnown = true;
 }
+/*!
+\remarks
+The method returns the number of parameters created explicitly by using
+SACommand::CreateParam method or (if parameters were not created before) creates
+them implicitly (can query native API if needed and therefore can throw exception
+on error) and returns the number of created parameters.
 
+Command parameter is represented by SAParam object. You can look SAParam objects
+through and assign their values with SACommand::Param and SACommand::ParamByIndex methods.
+Values for the input parameters can also be supplied by operator << .
+
+\see SACommand::setCommandText SACommand::CreateParam SACommand::Param SACommand::ParamByIndex SAParam
+*/
 int SACommand::ParamCount()
 {
 	if (!m_bParamsKnown)
@@ -2570,6 +2873,31 @@ int SACommand::ParamCount()
 	return m_pParams->size();
 }
 
+/*!
+\param i
+A zero-based index of the requested parameter in the array of SAParam objects. It must be greater
+than or equal to 0 and 1 less than the value returned by SACommand::ParamCount method.
+
+\returns
+A reference to a SAParam object.
+
+\remarks
+Normally you should use SACommand::Param method to access a parameter by its name or position
+(in SQL statement). SACommand::ParamByIndex method can be used if, for example, you want to
+walk through all the parameters.
+
+If parameters were not created before calling SACommand::ParamParamByIndex method the Library
+creates them implicitly (can query native API if needed and therefore can throw exception
+on error) and then returns the specified parameter.
+
+Passing a negative value of index or a value greater or equal than the value returned by
+SACommand::ParamParamCount method will result in a failed assertion.
+
+SAParam object contains full information about a parameter: name, type, size, etc. Values 
+for the input parameters can be assigned to SAParam object or supplied by operator << .
+
+\see SACommand::CreateParam SACommand::Param SACommand::ParamCount SAParam
+*/
 SAParam& SACommand::ParamByIndex(int i)	// zero based index of C array
 {
 	if (!m_bParamsKnown)
@@ -2580,6 +2908,33 @@ SAParam& SACommand::ParamByIndex(int i)	// zero based index of C array
 	return *m_pParams->ParamByIndex(i);
 }
 
+/*!
+\returns
+The command parameter specified by its position.
+
+\param nParamByID
+A position of parameter specified in the command text. Normally position is 
+a number stated in the command text after a colon (for example, 1 for :1, 5 for :5).
+
+\returns
+A reference to a SAParam object.
+
+\remarks
+Use the method to access a parameter by its position (in SQL statement). If,
+for example, you want to walk through all the parameters use SACommand::ParamByIndex method.
+
+If parameters were not created before calling SACommand::Param method the Library creates
+them implicitly (can query native API if needed and therefore can throw exception on error)
+and then returns the specified parameter.
+
+Passing a value of name or position which does not specified in the command text will
+throw an exception.
+
+SAParam object contains full information about a parameter: name, type, size, etc. Values 
+for the input parameters can be assigned to SAParam object or supplied by operator << .
+
+\see SACommand::CreateParam SACommand::ParamByIndex SACommand::ParamCount SAParam
+*/
 SAParam& SACommand::Param(int nParamByID)	// id in SQL statement, not in C array
 {
 	SAParam* pParam = m_pParams->Param(nParamByID);
@@ -2593,7 +2948,34 @@ SAParam& SACommand::Param(int nParamByID)	// id in SQL statement, not in C array
 	return *pParam;
 }
 
+/*!
+\returns
+The command parameter specified by its name.
 
+\param sParamByName
+A string that represents a name of the requested parameter. Normally name
+is a string stated in the command text after a colon (for example, 'city' for
+:city, 'my city' for :"my city") or a parameter name in a stored procedure or function.
+
+\returns
+A reference to a SAParam object.
+
+\remarks
+Use the method to access a parameter by its name (in SQL statement). If,
+for example, you want to walk through all the parameters use SACommand::ParamByIndex method.
+
+If parameters were not created before calling SACommand::Param method the Library creates
+them implicitly (can query native API if needed and therefore can throw exception on error)
+and then returns the specified parameter.
+
+Passing a value of name or position which does not specified in the command text will
+throw an exception.
+
+SAParam object contains full information about a parameter: name, type, size, etc. Values
+for the input parameters can be assigned to SAParam object or supplied by operator << .
+
+\see SACommand::CreateParam SACommand::ParamByIndex SACommand::ParamCount SAParam
+*/
 SAParam& SACommand::Param(const SAString& sParamByName)
 {
 	if (!m_bParamsKnown)
@@ -2612,6 +2994,10 @@ SAParam& SACommand::Param(const SAString& sParamByName)
 	return *pParam;
 }
 
+/*!
+\param pos
+A reference to the SAPos object which represents the position (by number or name) of input parameter in the command.
+*/
 SACommand& SACommand::operator << (const SAPos& pos)
 {
 	m_sCurParamName = pos.m_sName;
@@ -2833,6 +3219,16 @@ void SACommand::DescribeFields() SQLAPI_THROW(SAException)
 	m_bFieldsDescribed = true;
 }
 
+/*!
+\remarks
+The method returns the number of fields created implicitly after the command
+execution if a result set exists. 
+
+A field is represented by SAField object. You can get field value and description
+using Field method or operator [ ] .
+
+\see SACommand::Field SAField
+*/
 int SACommand::FieldCount() SQLAPI_THROW(SAException)
 {
 	if (!m_bFieldsDescribed)
@@ -2841,6 +3237,25 @@ int SACommand::FieldCount() SQLAPI_THROW(SAException)
 	return m_nFieldCount;
 }
 
+/*!
+\param nField
+A one-based field number in a result set.
+
+\returns
+A reference to a SAField object.
+
+\remarks
+Use the method to access a field by its position in the result set.
+
+Using nField value smaller than 1 and greater then the value returned by
+SACommand::FieldCount method will result in a failed assertion.
+
+A set of SAField objects creates implicitly after the command execution if
+the result set exists. SAField object contains full information about a column:
+name, type, size, value. SAField object can also be gotten by operator [ ] .
+
+\see SACommand::FieldCount SAField
+*/
 SAField& SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field number in result set
 {
 	if (m_bExecuted && !m_bFieldsDescribed)
@@ -2852,6 +3267,24 @@ SAField& SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field
 	return *m_ppFields[nField - 1];
 }
 
+/*!
+\param sField
+A string that represents a name of the requested field.
+
+\returns
+A reference to a SAField object.
+
+\remarks
+Use the method to access a field by its name in the result set.
+
+Using a non-existent field name will throw an exception.
+
+A set of SAField objects creates implicitly after the command execution if
+the result set exists. SAField object contains full information about a column:
+name, type, size, value. SAField object can also be gotten by operator [ ] .
+
+\see SAField
+*/
 SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 {
 	SAField* noField = NULL;
@@ -2881,11 +3314,35 @@ SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 	return *noField;
 }
 
+/*!
+\param nField
+A one-based field number in a result set.
+
+\returns
+A reference to a SAField object.
+
+\remarks
+Use the method to access a field by its position in the result set.
+
+\see SACommand::Field
+*/
 SAField& SACommand::operator[](int nField) SQLAPI_THROW(SAException)	// 1-based field number in result set
 {
 	return Field(nField);
 }
 
+/*!
+\param sField
+A string that represents a name of the requested field.
+
+\returns
+A reference to a SAField object.
+
+\remarks
+Use the method to access a field by its name in the result set.
+
+\see SACommand::Field
+*/
 SAField& SACommand::operator[](const SAString& sField) SQLAPI_THROW(SAException)
 {
 	return Field(sField);
@@ -2912,6 +3369,32 @@ SAString SAField::Option(const SAString& sOptionName) const
 	return s.IsEmpty() && m_pCommand ? m_pCommand->Option(sOptionName) : s;
 }
 
+/*!
+\returns
+A pointer to a base class saCommandHandles from which a family of DBMS
+implementation-specific classes are derived.
+
+\remarks
+You have to use native API handles when you want to call DBMS specific API
+functions which are not directly supported by the Library. API functions usually
+need to receive one or more active handles as a parameter(s). The method returns
+a pointer to the set of native API command related handles. To use API handles
+directly you have to downcast saCommandHandles pointer to the appropriate type
+and use its implementation-specific members. If you need to use connection related
+handles see SAConnection::NativeHandles method.
+
+See [Server Specific Guides](./servers) section to know what type cast you have to
+make and what additional header file you have to include to work with specific DBMS
+client API. Note that for some DBMS using appropriate type casting depends on an API
+version (that generally mean that you have to explicitly check client version before
+casting, see SAConnection::ClientVersion method).
+
+To get more information about DBMS API functions and handles see this DBMS specific documentation.
+
+Please be aware of the complications associated with making direct API calls, as the
+internal logic of the SQLAPI++ Library is not used. Besides, making direct API calls
+reduces an application's portability.
+*/
 saCommandHandles* SACommand::NativeHandles() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;

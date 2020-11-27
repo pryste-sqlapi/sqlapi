@@ -1234,6 +1234,8 @@ void IpgCursor::Prepare(
 {
 	if (UsePreparedStmt())
 	{
+		Connection().StartTransactionIndirectly();
+
 		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
 		SAString sPreparedStmt, sOrigin = eCmdType == SA_CmdStoredProc ? m_sProcCmd : sStmt;
@@ -1262,23 +1264,19 @@ void IpgCursor::Prepare(
 		}
 
 		// Don't use binary params - we don't know param types when the statement prepared!
-		Oid* types = NULL; // m_pCommand->ParamCount() > 0 ? (Oid*)sa_malloc(sizeof(Oid) * m_pCommand->ParamCount()) : NULL;
 		bool bOidAsBlob = UseLargeObject();
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
 			SAParam& p = m_pCommand->ParamByIndex(i);
 			SAString s; s.Format(_TSA("$%d"), i + 1);
 			sPreparedStmt.Replace(_TSA("$") + p.Name(), s);
-			// types[i] = IpgConnection::CnvtStdToNative(p.DataType(), bOidAsBlob);
 		}
 
 		SA_TRACE_CMD(sPreparedStmt);
 
 		SAString sStmtName;
 		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(sStmtName),
-			sPreparedStmt.GetMultiByteChars(), m_pCommand->ParamCount(), types);
-		if (NULL != types)
-			free(types);
+			sPreparedStmt.GetMultiByteChars(), m_pCommand->ParamCount(), NULL);
 		if (NULL == prRes)
 		{
 			throw SAException(SA_Library_Error, SA_Library_Error_Nomem, -1, IDS_NO_MEM);
