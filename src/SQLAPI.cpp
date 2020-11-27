@@ -2996,7 +2996,31 @@ SAParam& SACommand::Param(const SAString& sParamByName)
 
 /*!
 \param pos
-A reference to the SAPos object which represents the position (by number or name) of input parameter in the command.
+A reference to the SAPos object which represents the position
+(by number or name) of input parameter in the command.
+
+\param null
+If you want to assign null value to an input variable you have to include
+SANull object in the chain of bind operators in place of null value.
+
+\param Value
+A value of an input variable.
+
+\param LongValue
+A reference to an aiding object representing a value of a long input variable
+or a callback function which will be used for getting the long value.
+
+\param LobValue
+A reference to an aiding object representing a value of a Lob input variable or
+a callback function which will be used for getting the Lob value.
+
+\remarks
+This operator is used for associating data objects to the command object. Every
+command object maintains an internal heterogeneous array of parameter objects - 
+this operator assigns values to parameter objects from this array.
+
+Because of the operator returns a reference to a SACommand object you can chain
+the operator e.g. cmd << 3 << 2.5 << "Istanbul";
 */
 SACommand& SACommand::operator << (const SAPos& pos)
 {
