@@ -308,10 +308,14 @@ int main(int argc, char** argv)
 				sa_tprintf(_TSA("Client version: unknown\n"));
 			}
 
-			con.setAutoCommit(SA_AutoCommitOff);
+			//con.setAutoCommit(SA_AutoCommitOff);
 
 			cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
-			cmd.setCommandText("select f2 from t1 where f1=:1");			
+			cmd.setCommandText("update t1 set f2=:1 where f1=1");
+			cmd.Param(1).setAsString() = _TSA("!!!test string!!!");
+			cmd.Execute();
+
+			cmd.setCommandText("select f2 from t1 where f1=:1");
 			cmd.Param(1).setAsLong() = 1l;			
 			cmd.Execute();
 			

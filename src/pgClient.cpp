@@ -394,6 +394,7 @@ class IpgCursor : public ISACursor
 	int m_nTuplesCount;
 	bool m_bResultSetCanBe;
 	SAString m_sCursor;
+	SAString m_sPrepared;
 	SAString m_sRowsToPrefetch;
 	SAString m_sProcCmd;
 
@@ -403,8 +404,8 @@ class IpgCursor : public ISACursor
 	void ConvertPGTupleToParams(int nTuple);
 	void ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType, Oid nNativeType, ValueType_t eValueType, SAValueRead& value);
 	void BindBLob(SAParam& Param, SAString& sBoundStmt);
-	void BindLongChar(SAParam& Param, SAString& sBoundStmt);
-	void BindLongBinary(SAParam& Param, SAString& sBoundStmt);
+	void BindLongChar(SAParam& Param, SAString& sBoundStmt, bool useQuotas = true);
+	void BindLongBinary(SAParam& Param, SAString& sBoundStmt, bool useQuotas = true);
 	void ReadBLOB(
 		ValueType_t eValueType,
 		SAValueRead& vr,
@@ -438,7 +439,10 @@ class IpgCursor : public ISACursor
 
 	bool UseLargeObject() const;
 	bool UsePreparedStmt() const;
-	const char* GetPreparedStatementName(SAString& s) const;
+	const char* GetPreparedStatementName();
+	void DeallocatePrepared();
+	void CloseCursor();
+	SAString& GetParamTextString(SAParam& Param, SAString& sBoundValue, bool useQuotas = true);
 
 public:
 	IpgCursor(
@@ -552,10 +556,11 @@ bool IpgCursor::UsePreparedStmt() const
 	return NULL != DBAPI().PQprepare && getOptionValue(SACMD_OPTION_PGSQL_USE_PREPARED, false);
 }
 
-const char* IpgCursor::GetPreparedStatementName(SAString& s) const
+const char* IpgCursor::GetPreparedStatementName()
 {
-	s.Format(_TSA("s%08X"), this);
-	return s.GetMultiByteChars();
+	if (m_sPrepared.IsEmpty())
+		m_sPrepared.Format(_TSA("s%08X"), this);
+	return m_sPrepared.GetMultiByteChars();
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -1167,25 +1172,15 @@ void IpgCursor::Close()
 {
 	assert(m_bOpened == true);
 
-	if (UsePreparedStmt())
-	{
-		SAString sStmtName; GetPreparedStatementName(sStmtName);
-		sStmtName = _TSA("DEALLOCATE ") + sStmtName;
-		Connection().ExecuteImmediate(sStmtName.GetMultiByteChars());
-	}
-
 	if (m_handles.res)
 	{
 		DBAPI().PQclear(m_handles.res);
 		m_handles.res = NULL;
 	}
 
-	if (!m_sCursor.IsEmpty())
-	{
-		m_sCursor = _TSA("CLOSE ") + m_sCursor;
-		Connection().ExecuteImmediate(
-			m_sCursor.GetMultiByteChars());
-	}
+	DeallocatePrepared();
+
+	CloseCursor();
 
 	m_sCursor.Empty();
 	m_sRowsToPrefetch.Empty();
@@ -1205,7 +1200,24 @@ void IpgCursor::Destroy()
 		m_handles.res = NULL;
 	}
 
+	try
+	{
+		DeallocatePrepared();
+	}
+	catch (SAException&)
+	{
+	}
+
+	try
+	{
+		CloseCursor();
+	}
+	catch (SAException&)
+	{
+	}
+
 	m_sCursor.Empty();
+	m_sPrepared.Empty();
 	m_sRowsToPrefetch.Empty();
 	m_nCurrentTuple = m_nTuplesCount = 0;
 	m_eLastFetchType = EFTYP_NONE;
@@ -1274,8 +1286,7 @@ void IpgCursor::Prepare(
 
 		SA_TRACE_CMD(sPreparedStmt);
 
-		SAString sStmtName;
-		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(sStmtName),
+		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(),
 			sPreparedStmt.GetMultiByteChars(), m_pCommand->ParamCount(), NULL);
 		if (NULL == prRes)
 		{
@@ -1285,6 +1296,25 @@ void IpgCursor::Prepare(
 		{
 			Check(prRes);
 		}
+	}
+}
+void IpgCursor::CloseCursor()
+{
+	if (!m_sCursor.IsEmpty())
+	{
+		SAString sStmt = _TSA("CLOSE ") + m_sCursor;
+		Connection().ExecuteImmediate(sStmt.GetMultiByteChars());
+		m_sCursor.Empty();
+	}
+}
+
+void IpgCursor::DeallocatePrepared()
+{
+	if (!m_sPrepared.IsEmpty())
+	{
+		SAString sStmt = _TSA("DEALLOCATE \"") + m_sPrepared + _TSA("\"");
+		Connection().ExecuteImmediate(sStmt.GetMultiByteChars());
+		m_sPrepared.Empty();
 	}
 }
 
@@ -1301,15 +1331,110 @@ void IpgCursor::UnExecute()
 		m_handles.res = NULL;
 	}
 
-	if (!m_sCursor.IsEmpty())
-	{
-		m_sCursor = _TSA("CLOSE ") + m_sCursor;
-		Connection().ExecuteImmediate(
-			m_sCursor.GetMultiByteChars());
-	}
+	DeallocatePrepared();
 
-	m_sCursor.Empty();
+	CloseCursor();
+
 	m_sRowsToPrefetch.Empty();
+}
+
+SAString& IpgCursor::GetParamTextString(SAParam& Param, SAString& sBoundValue, bool useQuotas/*= true*/)
+{
+	SAString sTemp;
+	switch (Param.DataType())
+	{
+	case SA_dtUnknown:
+		throw SAException(SA_Library_Error, SA_Library_Error_UnknownParameterType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_PARAMETER_TYPE, (const SAChar*)Param.Name());
+	case SA_dtBool:
+		sBoundValue = Param.asBool() ? _TSA("TRUE") : _TSA("FALSE");
+		break;
+	case SA_dtShort:
+		sBoundValue.Format(_TSA("%hd"), Param.asShort());
+		break;
+	case SA_dtUShort:
+		sBoundValue.Format(_TSA("%hu"), Param.asUShort());
+		break;
+	case SA_dtLong:
+		sBoundValue.Format(_TSA("%ld"), Param.asLong());
+		break;
+	case SA_dtULong:
+		sBoundValue.Format(_TSA("%lu"), Param.asULong());
+		break;
+	case SA_dtInt64:
+		sBoundValue.Format(_TSA("%lld"), Param.asInt64());
+		break;
+	case SA_dtUInt64:
+		sBoundValue.Format(_TSA("%llu"), Param.asUInt64());
+		break;
+	case SA_dtDouble:
+	{
+		sBoundValue.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), Param.asDouble());
+		struct lconv* plconv = ::localeconv();
+		if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
+			sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));
+	}
+	break;
+	case SA_dtNumeric:
+		// use SQLAPI++ locale-unaffected converter (through SANumeric type)
+		sBoundValue = Param.asNumeric().operator SAString();
+		break;
+	case SA_dtDateTime:
+	{
+		IpgConnection::CnvtDateTimeToInternal(
+			Param.setAsDateTime(), sTemp);
+		if (useQuotas)
+			sBoundValue = _TSA("'");
+		sBoundValue += sTemp;
+		if (useQuotas)
+			sBoundValue += _TSA("'");
+	}
+	break;
+	case SA_dtBytes:
+	{
+		if (useQuotas)
+			sBoundValue = Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
+
+		char* szByteStr = Connection().byte2string(
+			(const void*)Param.asBytes(), Param.asBytes().GetBinaryLength());
+		sBoundValue += szByteStr;
+		if (NULL != DBAPI().PQfreemem)
+			DBAPI().PQfreemem(szByteStr);
+		else
+			::free(szByteStr);
+		if (useQuotas)
+			sBoundValue += _TSA("'");
+	}
+	break;
+	case SA_dtString: // Quote ' with '
+	{
+		sTemp = Param.asString();
+		if (useQuotas)
+			sBoundValue = Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
+		sBoundValue +=
+			Connection().EscapeString(
+#ifdef SA_UNICODE_WITH_UTF8
+				sTemp.GetUTF8Chars());
+#else
+			sTemp.GetMultiByteChars());
+#endif
+		if (useQuotas)
+			sBoundValue += _TSA("'");
+	}
+	break;
+	case SA_dtLongChar:
+		BindLongChar(Param, sBoundValue, useQuotas);
+		break;
+	case SA_dtLongBinary:
+		BindLongBinary(Param, sBoundValue, useQuotas);
+		break;
+	case SA_dtBLob:
+	case SA_dtCLob:
+		BindBLob(Param, sBoundValue);
+		break;
+	default:
+		assert(false);
+	}
+	return sBoundValue;
 }
 
 // executes statement (also binds parameters if needed)
@@ -1322,195 +1447,119 @@ void IpgCursor::Execute(
 	m_nTuplesCount = 0;
 	m_eLastFetchType = EFTYP_NONE;
 
-
 	Connection().StartTransactionIndirectly();
 
-	SAString sOriginalStmst = m_pCommand->CommandType() == SA_CmdStoredProc ?
-		m_sProcCmd : m_pCommand->CommandText();
-	SAString sBoundStmt;
-	// change ':' param markers to bound values
-	size_t nPos = 0l;
-	for (int i = 0; i < nPlaceHolderCount; ++i)
+	pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
+
+	if (UsePreparedStmt())
 	{
-		SAParam& Param = *ppPlaceHolders[i]->getParam();
-
-		sBoundStmt += sOriginalStmst.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
-
-		if (Param.isNull())
+		char** values = new char* [m_pCommand->ParamCount()];
+		SAString* stringValues = new SAString[m_pCommand->ParamCount()];
+		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			sBoundStmt += _TSA("NULL");
-		}
-		else
-		{
-			SAString sBoundValue;
-			SAString sTemp;
-			switch (Param.DataType())
-			{
-			case SA_dtUnknown:
-				throw SAException(SA_Library_Error, SA_Library_Error_UnknownParameterType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_PARAMETER_TYPE, (const SAChar*)Param.Name());
-			case SA_dtBool:
-				sBoundValue = Param.asBool() ? _TSA("TRUE") : _TSA("FALSE");
-				break;
-			case SA_dtShort:
-				sBoundValue.Format(_TSA("%hd"), Param.asShort());
-				break;
-			case SA_dtUShort:
-				sBoundValue.Format(_TSA("%hu"), Param.asUShort());
-				break;
-			case SA_dtLong:
-				sBoundValue.Format(_TSA("%ld"), Param.asLong());
-				break;
-			case SA_dtULong:
-				sBoundValue.Format(_TSA("%lu"), Param.asULong());
-				break;
-			case SA_dtInt64:
-				sBoundValue.Format(_TSA("%lld"), Param.asInt64());
-				break;
-			case SA_dtUInt64:
-				sBoundValue.Format(_TSA("%llu"), Param.asUInt64());
-				break;
-			case SA_dtDouble:
-			{
-				sBoundValue.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), Param.asDouble());
-				struct lconv* plconv = ::localeconv();
-				if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
-					sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));
-			}
-			break;
-			case SA_dtNumeric:
-				// use SQLAPI++ locale-unaffected converter (through SANumeric type)
-				sBoundValue = Param.asNumeric().operator SAString();
-				break;
-			case SA_dtDateTime:
-				IpgConnection::CnvtDateTimeToInternal(
-					Param.setAsDateTime(), sTemp);
-				sBoundValue = _TSA("'");
-				sBoundValue += sTemp;
-				sBoundValue += _TSA("'");
-				break;
-			case SA_dtBytes:
-			{
-				sBoundValue = Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
-
-				char* szByteStr = Connection().byte2string(
-					(const void*)Param.asBytes(), Param.asBytes().GetBinaryLength());
-				sBoundValue += szByteStr;
-				if (NULL != DBAPI().PQfreemem)
-					DBAPI().PQfreemem(szByteStr);
-				else
-					::free(szByteStr);
-				sBoundValue += _TSA("'");
-			}
-			break;
-			case SA_dtString: // Quote ' with '
-				sTemp = Param.asString();
-				sBoundValue = Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
-				sBoundValue +=
-					Connection().EscapeString(
+			values[i] = (char*)GetParamTextString(m_pCommand->ParamByIndex(i), stringValues[i], false)
 #ifdef SA_UNICODE_WITH_UTF8
-						sTemp.GetUTF8Chars());
+				.GetUTF8Chars();
 #else
-					sTemp.GetMultiByteChars());
+				.GetMultiByteChars();
 #endif
-				sBoundValue += _TSA("'");
-				break;
-			case SA_dtLongChar:
-				BindLongChar(Param, sBoundStmt);
-				break;
-			case SA_dtLongBinary:
-				BindLongBinary(Param, sBoundStmt);
-				break;
-			case SA_dtBLob:
-			case SA_dtCLob:
-				BindBLob(Param, sBoundStmt);
-				break;
-			default:
-				assert(false);
-			}
-
-			switch (Param.DataType())
-			{
-			case SA_dtLongBinary:
-			case SA_dtLongChar:
-			case SA_dtBLob:
-			case SA_dtCLob:
-				break;	// was already written
-			default:
-				sBoundStmt += sBoundValue;
-			}
 		}
-		nPos = ppPlaceHolders[i]->getEnd() + 1;
-	}
 
-	// copy tail
-	if (nPos < sOriginalStmst.GetLength())
-		sBoundStmt += sOriginalStmst.Mid(nPos);
-
-	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
-
-	m_sCursor = m_pCommand->Option(SACMD_OPTION_PGSQL_SET_CURSOR_NAME);
-
-	if (0 == sBoundStmt.Left(6).CompareNoCase(_TSA("SELECT")) &&
-		(!m_sCursor.IsEmpty() || getOptionValue(SACMD_OPTION_PGSQL_USE_CURSOR, false)) &&
-		SA_AutoCommitOff == m_pISAConnection->getSAConnection()->AutoCommit())
-	{
-		if (m_sCursor.IsEmpty())
-			m_sCursor.Format(_TSA("c%08X"), this);
-
-		m_sRowsToPrefetch = m_pCommand->Option(SACMD_PREFETCH_ROWS);
-		if (m_sRowsToPrefetch.IsEmpty())
-			m_sRowsToPrefetch = _TSA("");
-
-		if (isSetScrollable())
-		{
-			sBoundStmt = _TSA("DECLARE ") + m_sCursor +
-				_TSA(" SCROLL CURSOR FOR ") + sBoundStmt;
-			m_sRowsToPrefetch = _TSA(""); // too complex
-		}
-		else
-			sBoundStmt = _TSA("DECLARE ") + m_sCursor +
-			_TSA(" NO SCROLL CURSOR FOR ") + sBoundStmt;
-
+		m_handles.res = DBAPI().PQexecPrepared(pConH->conn, GetPreparedStatementName(),
+			m_pCommand->ParamCount(), values, NULL, NULL, 0);
 	}
 	else
-		m_sCursor.Empty();
-
-	try
 	{
-		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
-		SA_TRACE_CMD(SAString(sBoundStmt));
-		m_handles.res = DBAPI().PQexec(pConH->conn,
-#ifdef SA_UNICODE_WITH_UTF8
-			sBoundStmt.GetUTF8Chars());
-#else
-			sBoundStmt.GetMultiByteChars());
-#endif
-		Check(m_handles.res);
+		SAString sOriginalStmst = m_pCommand->CommandType() == SA_CmdStoredProc ?
+			m_sProcCmd : m_pCommand->CommandText();
+		SAString sBoundStmt;
+		// change ':' param markers to bound values
+		size_t nPos = 0l;
+		for (int i = 0; i < nPlaceHolderCount; ++i)
+		{
+			SAParam& Param = *ppPlaceHolders[i]->getParam();
 
-		if (!m_sCursor.IsEmpty())
+			sBoundStmt += sOriginalStmst.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
+
+			if (Param.isNull())
+			{
+				sBoundStmt += _TSA("NULL");
+			}
+			else
+			{
+				SAString sBoundValue;
+				sBoundStmt += GetParamTextString(Param, sBoundValue, true);
+			}
+			nPos = ppPlaceHolders[i]->getEnd() + 1;
+		}
+
+		// copy tail
+		if (nPos < sOriginalStmst.GetLength())
+			sBoundStmt += sOriginalStmst.Mid(nPos);
+
+		m_sCursor = m_pCommand->Option(SACMD_OPTION_PGSQL_SET_CURSOR_NAME);
+
+		if (0 == sBoundStmt.Left(6).CompareNoCase(_TSA("SELECT")) &&
+			(!m_sCursor.IsEmpty() || getOptionValue(SACMD_OPTION_PGSQL_USE_CURSOR, false)) &&
+			SA_AutoCommitOff == m_pISAConnection->getSAConnection()->AutoCommit())
+		{
+			if (m_sCursor.IsEmpty())
+				m_sCursor.Format(_TSA("c%08X"), this);
+
+			m_sRowsToPrefetch = m_pCommand->Option(SACMD_PREFETCH_ROWS);
+			if (m_sRowsToPrefetch.IsEmpty())
+				m_sRowsToPrefetch = _TSA("");
+
+			if (isSetScrollable())
+			{
+				sBoundStmt = _TSA("DECLARE ") + m_sCursor +
+					_TSA(" SCROLL CURSOR FOR ") + sBoundStmt;
+				m_sRowsToPrefetch = _TSA(""); // too complex
+			}
+			else
+				sBoundStmt = _TSA("DECLARE ") + m_sCursor +
+				_TSA(" NO SCROLL CURSOR FOR ") + sBoundStmt;
+
+		}
+		else
+			m_sCursor.Empty();
+
+		try
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+			SA_TRACE_CMD(SAString(sBoundStmt));
+			m_handles.res = DBAPI().PQexec(pConH->conn,
+#ifdef SA_UNICODE_WITH_UTF8
+				sBoundStmt.GetUTF8Chars());
+#else
+				sBoundStmt.GetMultiByteChars());
+#endif
+			Check(m_handles.res);
+
+			if (!m_sCursor.IsEmpty())
+			{
+				if (m_handles.res)
+					DBAPI().PQclear(m_handles.res);
+
+				sBoundStmt = _TSA("FETCH ") + m_sRowsToPrefetch + _TSA(" FROM ") + m_sCursor;
+				SA_TRACE_CMD(SAString(sBoundStmt));
+				m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+				Check(m_handles.res);
+			}
+		}
+		catch (SAException&)  // clean-up
 		{
 			if (m_handles.res)
+			{
 				DBAPI().PQclear(m_handles.res);
+				m_handles.res = NULL;
+			}
 
-			sBoundStmt = _TSA("FETCH ") + m_sRowsToPrefetch + _TSA(" FROM ") + m_sCursor;
-			SA_TRACE_CMD(SAString(sBoundStmt));
-			m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-			Check(m_handles.res);
+			m_sCursor.Empty();
+
+			throw;
 		}
 	}
-	catch (SAException&)  // clean-up
-	{
-		if (m_handles.res)
-		{
-			DBAPI().PQclear(m_handles.res);
-			m_handles.res = NULL;
-		}
-
-		m_sCursor.Empty();
-
-		throw;
-	}
-
 
 	if (NULL != m_handles.res &&
 		PGRES_TUPLES_OK == DBAPI().PQresultStatus(m_handles.res))
@@ -1531,9 +1580,10 @@ void IpgCursor::Execute(
 		m_bResultSetCanBe = false;
 }
 
-void IpgCursor::BindLongChar(SAParam& Param, SAString& sBoundStmt)
+void IpgCursor::BindLongChar(SAParam& Param, SAString& sBoundStmt, bool useQuotas/* = true*/)
 {
-	sBoundStmt += Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
+	if (useQuotas)
+		sBoundStmt += Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
 	SAString sTemp;
 
 	size_t nActualWrite;
@@ -1554,12 +1604,14 @@ void IpgCursor::BindLongChar(SAParam& Param, SAString& sBoundStmt)
 #else
 		sTemp.GetMultiByteChars());
 #endif
-	sBoundStmt += _TSA("'");
+	if (useQuotas)
+		sBoundStmt += _TSA("'");
 }
 
-void IpgCursor::BindLongBinary(SAParam& Param, SAString& sBoundStmt)
+void IpgCursor::BindLongBinary(SAParam& Param, SAString& sBoundStmt, bool useQuotas/* = true*/)
 {
-	sBoundStmt += Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
+	if (useQuotas)
+		sBoundStmt += Connection().m_bUseEEscape ? _TSA("E'") : _TSA("'");
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
@@ -1588,7 +1640,8 @@ void IpgCursor::BindLongBinary(SAParam& Param, SAString& sBoundStmt)
 		bSkipStart = true;
 	}
 
-	sBoundStmt += _TSA("'");
+	if (useQuotas)
+		sBoundStmt += _TSA("'");
 }
 
 void IpgCursor::BindBLob(SAParam& Param, SAString& sBoundStmt)
