@@ -311,22 +311,25 @@ int main(int argc, char** argv)
 			//con.setAutoCommit(SA_AutoCommitOff);
 
 			cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
-			cmd.setCommandText("update t1 set f2=:1 where f1=1");
+			cmd.setCommandText("update t1 set f2=:1, f3=:2, f4=:3 where f1=1");
 			cmd.Param(1).setAsString() = _TSA("!!!test string!!!");
+			cmd.Param(2).setAsBytes() = SAString((const void*)"\000\001\000\002", 4);
+			cmd.Param(3).setAsDateTime() = SADateTime::currentDateTimeWithFraction();
 			cmd.Execute();
 
-			cmd.setCommandText("select f2 from t1 where f1=:1");
+			cmd.setCommandText("select f2,f3,f4 from t1 where f1=:1");
 			cmd.Param(1).setAsLong() = 1l;			
 			cmd.Execute();
-			
-			for (int i = 1; i <= cmd.FieldCount(); ++i)
-			{
-				SAField& f = cmd.Field(i);
-				printf("%s: %d\n", f.Name().GetMultiByteChars(), (int)f.FieldSize());
-			}
+						
 			while (cmd.FetchNext())
 			{
-				printf("VAL: %s\n", cmd.Field(1).asString().GetMultiByteChars());
+				for (int i = 1; i <= cmd.FieldCount(); ++i)
+				{
+					SAField& f = cmd.Field(i);
+					printf("%s (%d) = %s\n", f.Name().GetMultiByteChars(), (int)f.FieldSize(), cmd.Field(i).asString().GetMultiByteChars());
+				}
+
+				printf("\n");
 			}
 
 			cmd.Close();
