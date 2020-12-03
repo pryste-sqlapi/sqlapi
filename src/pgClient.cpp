@@ -438,7 +438,6 @@ class IpgCursor : public ISACursor
 	void Check(PGresult* res) const;
 
 	bool UseLargeObject() const;
-	bool UsePreparedStmt() const;
 	const char* GetPreparedStatementName();
 	void DeallocatePrepared();
 	void CloseCursor();
@@ -549,11 +548,6 @@ bool IpgCursor::UseLargeObject() const
 {
 	SAString s = m_pCommand->Option(SACMD_OPTION_PGSQL_OID_TYPE_INTERPRETATION);
 	return s.CompareNoCase(_TSA("LargeObject")) == 0;
-}
-
-bool IpgCursor::UsePreparedStmt() const
-{
-	return NULL != DBAPI().PQprepare && getOptionValue(SACMD_OPTION_PGSQL_USE_PREPARED, false);
 }
 
 const char* IpgCursor::GetPreparedStatementName()
@@ -1244,7 +1238,7 @@ void IpgCursor::Prepare(
 	int nPlaceHolderCount,
 	saPlaceHolder** ppPlaceHolders)
 {
-	if (UsePreparedStmt())
+	if (NULL != DBAPI().PQprepare && getOptionValue(SACMD_OPTION_PGSQL_USE_PREPARED, false))
 	{
 		Connection().StartTransactionIndirectly();
 
@@ -1290,6 +1284,7 @@ void IpgCursor::Prepare(
 			sPreparedStmt.GetMultiByteChars(), m_pCommand->ParamCount(), NULL);
 		if (NULL == prRes)
 		{
+			m_sPrepared.Empty();
 			throw SAException(SA_Library_Error, SA_Library_Error_Nomem, -1, IDS_NO_MEM);
 		}
 		else
@@ -1451,7 +1446,7 @@ void IpgCursor::Execute(
 
 	pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
 
-	if (UsePreparedStmt())
+	if (!m_sPrepared.IsEmpty())
 	{
 		char** values = new char* [m_pCommand->ParamCount()];
 		SAString* stringValues = new SAString[m_pCommand->ParamCount()];
