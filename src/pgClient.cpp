@@ -41,7 +41,6 @@ class IpgConnection : public ISAConnection
 		int& Prec,
 		int& Scale,
 		bool bOidAsBlob);
-	static Oid CnvtStdToNative(SADataType_t CnvtStdToNative, bool bOidAsBlob);
 	static void CnvtInternalToDateTime(
 		SADateTime& date_time,
 		const char* sInternal);
@@ -278,64 +277,6 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 	return eDataType;
 }
 
-/*static */
-Oid IpgConnection::CnvtStdToNative(SADataType_t eDataType, bool bOidAsBlob)
-{
-	Oid dataType = VARCHAROID;
-
-	switch (eDataType)
-	{
-	case SA_dtBool: // BOOLEAN|BOOL
-		dataType = BOOLOID;
-		break;
-
-	case SA_dtLongBinary: // BYTEA - variable-length string, binary values escaped
-		dataType = BYTEAOID;
-		break;
-
-	case SA_dtLongChar: // TEXT - variable-length string, no limit specified
-		dataType = TEXTOID;
-		break;
-
-	case SA_dtString: // VARCHAR(?) - varchar(length), non-blank-padded string, variable storage length
-		dataType = VARCHAROID;
-		break;
-
-	case SA_dtUInt64:
-	case SA_dtInt64: // INT8|BIGINT - ~18 digit integer, 8-byte storage
-		dataType = INT8OID;
-		break;
-
-	case FLOAT8OID:
-	case SA_dtDouble: // FLOAT8 - double-precision floating point number, 8-byte storage 
-		dataType = FLOAT8OID;
-		break;
-
-	case SA_dtNumeric: // NUMERIC(x,y) - numeric(precision, decimal), arbitrary precision number
-		dataType = NUMERICOID;
-		break;
-
-	case SA_dtUShort:
-	case SA_dtShort: // INT2|SMALLINT - -32 thousand to 32 thousand, 2-byte storage
-		dataType = INT2OID;
-		break;
-
-	case SA_dtULong:
-	case SA_dtLong: // INT4|INTEGER - -2 billion to 2 billion integer, 4-byte storage
-		dataType = INT4OID;
-		break;
-
-	case SA_dtCLob: // OID - object identifier(oid), maximum 4 billion
-		dataType = bOidAsBlob ? OIDOID : TEXTOID;
-		break;
-
-	case SA_dtBLob: // OID - object identifier(oid), maximum 4 billion
-		dataType = bOidAsBlob ? OIDOID : BYTEAOID;
-		break;
-	}
-
-	return VARCHAROID;
-}
 
 //////////////////////////////////////////////////////////////////////
 // IpgConnection Construction/Destruction
@@ -1270,7 +1211,6 @@ void IpgCursor::Prepare(
 		}
 
 		// Don't use binary params - we don't know param types when the statement prepared!
-		bool bOidAsBlob = UseLargeObject();
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
 			SAParam& p = m_pCommand->ParamByIndex(i);
