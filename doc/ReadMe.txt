@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.3
+15 December 2020
 -- PostgreSQL: Added "UsePrepared" command option - the initial implementation of the prepared statement.
 -- General: Added SAGlobals::doubleConvertPrecision() methods, default precision increased from 15 to 17 (thanks Tim B).
 -- General: Added SAGlobals::Initialize() and SAGlobals::UnInitialize() methods.
