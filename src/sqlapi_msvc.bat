@@ -1,7 +1,7 @@
 @echo off
 
 rem Register Environment variables for MSVC
-call "C:\Program Files (x86)\Microsoft Visual Studio\VC98\Bin\VCVARS32.BAT"
+rem call "C:\Program Files (x86)\Microsoft Visual Studio\VC98\Bin\VCVARS32.BAT"
 rem call "C:\Program Files\Microsoft Visual Studio .NET\VC7\Bin\VCVARS32.BAT"
 rem call "C:\Program Files\Microsoft Visual Studio .NET 2003\VC7\Bin\VCVARS32.BAT"
 rem call "C:\Program Files\Microsoft Visual Studio 8\VC\vcvarsall.bat" x86
@@ -16,7 +16,7 @@ rem call "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" 
 rem call "c:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat" x86
 rem call "c:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat" x86_amd64
 rem call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvarsall.bat" x86_X64
-rem call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
+call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
 
 rem ***********************************
 rem Special build configuration defines
@@ -79,7 +79,7 @@ rem ***********************************
 rem SA_USE_OLD_MYSQL_H	Use old MySQL headers (for old compilers)
 rem ***********************************
 
-set SA_OPTIONS=SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UNICODE=1
+set SA_OPTIONS=SA_CLIENT_ALL=1 SA_64BIT=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UNICODE=1
 
 echo ---------------------------------
 echo --- Building SQLAPI++ release ---
