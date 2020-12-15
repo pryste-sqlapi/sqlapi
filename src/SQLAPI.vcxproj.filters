@@ -519,10 +519,6 @@
       <UniqueIdentifier>{b0456aeb-b588-4ddb-aff9-92ec0849a26c}</UniqueIdentifier>
       <Extensions>..\include\cubesql\*.h</Extensions>
     </Filter>
-    <Filter Include="doc">
-      <UniqueIdentifier>{baaa95f9-a150-431a-ad1a-73ac6e6dafb6}</UniqueIdentifier>
-      <Extensions>..\doc\*.*</Extensions>
-    </Filter>
     <Filter Include="include\mysql">
       <UniqueIdentifier>{9213b316-2d75-4d13-98bb-4b833295dc94}</UniqueIdentifier>
       <Extensions>..\include\mysql\*.h</Extensions>
@@ -538,13 +534,17 @@
     <Filter Include="scripts">
       <UniqueIdentifier>{383bb121-c11c-4a7b-80ad-694a856291d3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="build\doc">
+      <UniqueIdentifier>{baaa95f9-a150-431a-ad1a-73ac6e6dafb6}</UniqueIdentifier>
+      <Extensions>..\doc\*.*</Extensions>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <Text Include="..\doc\license.txt">
-      <Filter>doc</Filter>
+      <Filter>build\doc</Filter>
     </Text>
     <Text Include="..\doc\ReadMe.txt">
-      <Filter>doc</Filter>
+      <Filter>build\doc</Filter>
     </Text>
   </ItemGroup>
 </Project>
