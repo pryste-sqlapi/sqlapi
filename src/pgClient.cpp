@@ -2600,10 +2600,17 @@ void IpgCursor::DescribeParamSP()
 
 	SACommand cmd(m_pCommand->Connection());
 	if (sSchemaName.IsEmpty())
-		cmd.setCommandText(_TSA("select specific_name, specific_schema, routine_type, pg_catalog.pg_type.oid from information_schema.routines left join pg_catalog.pg_type on pg_type.typname = type_udt_name where upper(routine_name) = upper(:1) and (upper(routine_schema) = 'PUBLIC' or upper(routine_schema) = 'PG_CATALOG' or upper(routine_schema) = 'INFORMATION_SCHEMA' or upper(routine_schema) = upper(current_schema))"));
+		cmd.setCommandText(_TSA("\
+select specific_name, specific_schema, routine_type, pg_catalog.pg_type.oid \
+from information_schema.routines left join pg_catalog.pg_type on pg_type.typname = type_udt_name where upper(routine_name) = upper(:1) and (\
+upper(routine_schema) = 'PUBLIC' or upper(routine_schema) = 'PG_CATALOG' or upper(routine_schema) = 'INFORMATION_SCHEMA' or upper(routine_schema) = upper(current_schema) or \
+upper(routine_schema) = any (select trim(upper(unnest(string_to_array(replace(setting, '\"$user\"', current_user), ',')))) from pg_settings where name = 'search_path'))"));
 	else
 	{
-		cmd.setCommandText(_TSA("select specific_name, specific_schema, routine_type, pg_catalog.pg_type.oid from information_schema.routines left join pg_catalog.pg_type on pg_type.typname = type_udt_name where upper(routine_name) = upper(:1) and upper(routine_schema) = upper(:2)"));
+		cmd.setCommandText(_TSA("\
+select specific_name, specific_schema, routine_type, pg_catalog.pg_type.oid \
+from information_schema.routines left join pg_catalog.pg_type on pg_type.typname = type_udt_name \
+where upper(routine_name) = upper(:1) and upper(routine_schema) = upper(:2)"));
 		cmd.Param(2).setAsString() = sSchemaName;
 	}
 	cmd.Param(1).setAsString() = sProcName;

@@ -300,11 +300,11 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-			con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-			con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
@@ -322,8 +322,8 @@ int main(int argc, char** argv)
 			//con.setAutoCommit(SA_AutoCommitOff);
 
 			cmd.setOption(_TSA("ICommandPrepare")) = _TSA("SetParameterInfo");
-			cmd.setCommandText("update t1 set f2=:1 where f1=1");
-			cmd.Param(1).setAsLongBinary(FromFileWriter, 2048, "d:\\IMG_20200706_115411.jpg");
+			cmd.setCommandText("public.proc1");
+			//cmd.Param(1).setAsLongBinary(FromFileWriter, 2048, "d:\\IMG_20200706_115411.jpg");
 			//cmd.Param(1).setAsLongBinary() = ReadWholeFile("d:\\IMG_20200706_115411.jpg", true);
 			cmd.Execute();
 						
