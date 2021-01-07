@@ -600,6 +600,31 @@ SAString SAOptions::OptionName(int nIndex) const
 	return m_pOptions->getNameAt(nIndex);
 }
 
+bool SAOptions::getOptionValue(const SAString& sOption, bool bDefault) const
+{
+	SAString sValue = Option(sOption);
+	if (sValue.IsEmpty())
+		return bDefault;
+	return (0 == sValue.CompareNoCase(_TSA("TRUE"))
+		|| 0 == sValue.CompareNoCase(_TSA("1")) ? true : false);
+}
+
+int SAOptions::getOptionValue(const SAString& sOption, int nDefault) const
+{
+	SAString sValue = Option(sOption);
+	if (sValue.IsEmpty())
+		return nDefault;
+	return sa_tstoi((const SAChar*)sValue);
+}
+
+SAString SAOptions::getOptionValue(const SAString& sOption, const SAChar* szDefault) const
+{
+	SAString sValue = Option(sOption);
+	if (sValue.IsEmpty())
+		sValue = szDefault;
+	return sValue;
+}
+
 //////////////////////////////////////////////////////////////////////
 // saParams Class
 //////////////////////////////////////////////////////////////////////

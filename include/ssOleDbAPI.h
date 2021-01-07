@@ -64,4 +64,11 @@ public:
 
 extern const GUID SA_DBPROPSET_DATASOURCEINFO;
 
+#define SACON_OPTION_OLEDB_PROVIDER _TSA("OLEDBProvider")
+#define SACON_OPTION_OLEDB_INIT _TSA("CoInitializeEx_COINIT")
+
+#define SACMD_OPTION_OLEDB_COMMAND_PREPARE _TSA("ICommandPrepare")
+#define SACMD_OPTION_OLEDB_COMMAND_EXECUTE_RIID _TSA("Execute_riid")
+#define SAPAR_OPTION_OLEDB_USE_STREAM _TSA("UseStreamForLongOrLobParameters")
+
 #endif // !defined(__SSOLEDBAPI_H__)

@@ -666,8 +666,8 @@ size_t Idb2Cursor::InputBufferSize(
 SADataType_t Idb2Connection::CnvtNativeToStd(
 	int dbtype,
 	SQLULEN/* ColumnSize*/,
-	SQLLEN prec,
-	int scale)
+	SQLLEN/* prec*/,
+	int/* scale*/)
 {
 	SADataType_t eDataType = SA_dtUnknown;
 

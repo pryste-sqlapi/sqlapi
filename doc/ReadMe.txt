@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- SQL Server (OLEDB): Added 'UseStreamForLongOrLobParameters' parameter option.
 
 Version 5.1.3
 15 December 2020

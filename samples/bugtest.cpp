@@ -1,4 +1,5 @@
-﻿#define _CRTDBG_MAP_ALLOC
+﻿#define _CRT_SECURE_NO_WARNINGS
+#define _CRTDBG_MAP_ALLOC
 #include <stdlib.h>
 #include <crtdbg.h>
 
@@ -28,7 +29,6 @@ void IntoStringReader(
 	size_t nBlobSize,
 	void* pAddlData);
 
-/*
 static FILE *pFile = NULL;
 size_t nTotalBound;
 size_t FromFileWriter(SAPieceType_t &ePieceType,
@@ -66,20 +66,28 @@ size_t FromFileWriter(SAPieceType_t &ePieceType,
 SAString ReadWholeFile(const char *sFilename, bool binaryData)
 {
 	SAString s;
-	char sBuf[1024];
 	FILE *pFile = fopen(sFilename, binaryData ? "rb" : "rt");
 
 	if (!pFile)
 		SAException::throwUserException(-1, _TSA("Error opening file '%s'\n"),
 		(const SAChar*)SAString(sFilename));
 
+	fseek(pFile, 0L, SEEK_END);
+	size_t fsz = ftell(pFile);	
+	char* sBuf = (char*)s.GetBinaryBuffer(fsz);
+	fseek(pFile, 0L, SEEK_SET);
+
+	size_t toRead = fsz;
+	size_t totalRead = 0l;
 	do
 	{
-		size_t nRead = fread(sBuf, 1, sizeof(sBuf), pFile);
-		s += SAString((const void*)sBuf, nRead);
+		size_t nRead = fread(sBuf + totalRead, 1, toRead, pFile);
+		if(nRead > 0)
+			totalRead += nRead;
 	} while (!feof(pFile));
 
 	fclose(pFile);
+	s.ReleaseBinaryBuffer(fsz);
 	return s;
 }
 
@@ -158,7 +166,6 @@ void IntoFileReader(
 			sFilename, nTotalRead, nBlobSize);
 	}
 }
-*/
 
 void mssqlsnapshot(SAConnection& con)
 {
@@ -293,7 +300,11 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-			con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+			con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
+			con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
@@ -310,26 +321,17 @@ int main(int argc, char** argv)
 
 			//con.setAutoCommit(SA_AutoCommitOff);
 
-			cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
-			cmd.setCommandText("update t1 set f2=:1, f3=:2, f4=:3 where f1=1");
-			cmd.Param(1).setAsString() = _TSA("!!!test string!!!");
-			cmd.Param(2).setAsBytes() = SAString((const void*)"\000\001\000\002", 4);
-			cmd.Param(3).setAsDateTime() = SADateTime::currentDateTimeWithFraction();
-			cmd.Execute();
-
-			cmd.setCommandText("select f2,f3,f4 from t1 where f1=:1");
-			cmd.Param(1).setAsLong() = 1l;			
+			cmd.setOption(_TSA("ICommandPrepare")) = _TSA("SetParameterInfo");
+			cmd.setCommandText("update t1 set f2=:1 where f1=1");
+			cmd.Param(1).setAsLongBinary(FromFileWriter, 2048, "d:\\IMG_20200706_115411.jpg");
+			//cmd.Param(1).setAsLongBinary() = ReadWholeFile("d:\\IMG_20200706_115411.jpg", true);
 			cmd.Execute();
 						
+			cmd.setCommandText("select f2 from t1 where f1=1");
+			cmd.Execute();
 			while (cmd.FetchNext())
 			{
-				for (int i = 1; i <= cmd.FieldCount(); ++i)
-				{
-					SAField& f = cmd.Field(i);
-					printf("%s (%d) = %s\n", f.Name().GetMultiByteChars(), (int)f.FieldSize(), cmd.Field(i).asString().GetMultiByteChars());
-				}
-
-				printf("\n");
+				WriteWholeFile("d:\\1.jpeg", cmd.Field(1).asBytes());
 			}
 
 			cmd.Close();

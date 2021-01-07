@@ -147,6 +147,100 @@ BSTR SA_SysAllocString(const SAString& s)
 // IssOleDbConnection Class
 //////////////////////////////////////////////////////////////////////
 
+class IssOleDbSequentialStream : public ISequentialStream {
+
+private:
+	SAParam& param;
+	ULONG m_ulRefCount;
+	ULONG m_ulBytesLeft;
+	SAPieceType_t ePieceType;
+
+public:
+
+	IssOleDbSequentialStream(SAParam& param) : param(param) {
+		m_ulRefCount = 1;
+		m_ulBytesLeft = (ULONG)param.m_pString->GetBinaryLength();
+		ePieceType = SA_FirstPiece;
+	}
+
+	~IssOleDbSequentialStream() {}
+
+	virtual ULONG STDMETHODCALLTYPE AddRef() {
+		return ++m_ulRefCount;
+	}
+
+	virtual ULONG STDMETHODCALLTYPE Release() {
+		--m_ulRefCount;
+		if (m_ulRefCount == 0) {
+			delete this;
+			return 0;
+		}
+		return m_ulRefCount;
+	}
+
+	virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
+		if (!ppvObj)
+			return E_INVALIDARG;
+		else
+			*ppvObj = NULL;
+
+		if (riid != IID_ISequentialStream && riid != IID_IUnknown)
+			return E_NOINTERFACE;
+
+		AddRef();
+		*ppvObj = this;
+		return S_OK;
+	}
+
+	// Can't write data to SQL Server providers (SQLOLEDB/SQLNCLI/MSOLEDBSQL).  Instead, they read from our object.  
+	virtual HRESULT STDMETHODCALLTYPE Write(const void*, ULONG, ULONG*) {
+		return E_NOTIMPL;
+	}
+
+	// This implementation simply copies data from the source buffer in whatever size requested.  
+	// But you can do anything here such as reading from a file, reading from a different rowset, stream, etc.  
+	virtual HRESULT STDMETHODCALLTYPE Read(void* pv, ULONG cb, ULONG* pcbRead) {
+		if (param.m_fnWriter != NULL)
+		{
+			void* pBuf;
+			size_t nActualWrite = param.InvokeWriter(ePieceType, cb, pBuf);
+			if (nActualWrite > 0)
+				memcpy(pv, pBuf, nActualWrite);
+			if (pcbRead)
+				*pcbRead = (ULONG)nActualWrite;
+		}
+		else
+		{
+			ULONG ulBytesWritten = 0;
+			ULONG ulCBToWrite = cb;
+			ULONG ulCBToCopy;
+			BYTE* pvb = (BYTE*)pv;
+			BYTE* m_pReadPtr = (BYTE*)(const void*)(*param.m_pString);
+			ULONG m_ulBufSize = (ULONG)param.m_pString->GetBinaryLength();
+
+			while (ulBytesWritten < ulCBToWrite && m_ulBytesLeft) {
+				// Make sure we don't write more than our max read size or the size they asked for  
+				ulCBToCopy = sa_min(m_ulBytesLeft, cb);
+
+				memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
+				pvb += ulCBToCopy;
+				ulBytesWritten += ulCBToCopy;
+				m_ulBytesLeft -= ulCBToCopy;
+				cb -= ulCBToCopy;
+			}
+
+			if (pcbRead)
+				*pcbRead = ulBytesWritten;
+		}
+
+		return S_OK;
+	}
+};
+
+//////////////////////////////////////////////////////////////////////
+// IssOleDbConnection Class
+//////////////////////////////////////////////////////////////////////
+
 class IssOleDbConnection : public ISAConnection
 {
 	friend class IssOleDbCursor;
@@ -1040,7 +1134,7 @@ void IssOleDbConnection::Connect(
 	{
 		CLSID clsid;
 		HRESULT hr;
-		SAString sOption = m_pSAConnection->Option(_TSA("OLEDBProvider"));
+		SAString sOption = m_pSAConnection->Option(SACON_OPTION_OLEDB_PROVIDER);
 		if (sOption.IsEmpty())
 		{
 			// try SQLNCLI first and SQLOLEDB if failed
@@ -2111,25 +2205,38 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			break;
 		case DBTYPE_WSTR:
 			if (isLongOrLob(eDataType))
+			{
 				pParamBindInfo[i].ulParamSize |= ~0;
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
+					L"NVARCHAR(MAX)" : L"DBTYPE_WVARCHAR";
+			}
 			else
+			{
 				pParamBindInfo[i].ulParamSize =
-				(DBLENGTH)param->asString().GetLength();
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_WVARCHAR";
+					(DBLENGTH)param->asString().GetLength();
+				pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_WVARCHAR";
+			}
 			break;
 		case DBTYPE_STR:
 			if (isLongOrLob(eDataType))
+			{
 				pParamBindInfo[i].ulParamSize |= ~0;
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
+					L"VARCHAR(MAX)" : L"DBTYPE_VARCHAR";
+			}
 			else
+			{
 				pParamBindInfo[i].ulParamSize =
-				(DBLENGTH)param->asString().GetLength();
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_VARCHAR";
+					(DBLENGTH)param->asString().GetLength();
+				pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_VARCHAR";
+			}
 			break;
 		case DBTYPE_BYTES:
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_LONGVARBINARY";
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
+					L"VARBINARY(MAX)" : L"DBTYPE_LONGVARBINARY";
 			}
 			else
 			{
@@ -2234,7 +2341,7 @@ void IssOleDbCursor::Prepare(
 		throw;
 	}
 
-	SAString sOption = m_pCommand->Option(_TSA("ICommandPrepare"));
+	SAString sOption = m_pCommand->Option(SACMD_OPTION_OLEDB_COMMAND_PREPARE);
 	// we changed the previous default from "optional" to "skip"
 	// but use "optional" for stored procedures
 	// 2009-04-14: we use "skip" by default for procedures too. See changes at Bind().
@@ -2369,6 +2476,10 @@ void IssOleDbCursor::Bind(
 			// some type should be set for input (even if Unknown, to bind NULL)
 			wTypeIn = IssOleDbConnection::CnvtStdToNative(
 				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+			{
+				wTypeIn = DBTYPE_IUNKNOWN; // use ISequentialStream
+			}
 			break;
 		case SA_ParamOutput:
 			pBindOut = pDBBINDING++;
@@ -2448,7 +2559,17 @@ void IssOleDbCursor::Bind(
 							(BYTE)(Param.ParamScale() > 0 ? Param.ParamScale() : 0));
 					}
 					else if (isLongOrLob(eDataType))
-						dbbinding.wType |= DBTYPE_BYREF;
+					{
+						if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+						{
+							dbbinding.pObject = &dbobject;
+							dbbinding.dwPart = DBPART_VALUE | DBPART_STATUS;
+						}
+						else
+						{
+							dbbinding.wType |= DBTYPE_BYREF;
+						}
+					}
 				}
 				else if (pBindAll[iBind] == pBindOut)
 				{
@@ -2544,22 +2665,40 @@ void IssOleDbCursor::Bind(
 					memcpy(pobValue, (const void*)Param.asBytes(), *pobLength);
 					break;
 				case SA_dtLongBinary:
-				case SA_dtBLob:
+				case SA_dtBLob:				
 					assert(*pobLength == sizeof(void*));
-					// use internal buffer as temp
-					WriteLongOrLobToInternalValue(Param);
-					*(void**)pobValue = (void*)(const void*)(*Param.m_pString);
-					*pobLength = Param.m_pString->GetBinaryLength();
+					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+					{
+						IssOleDbSequentialStream* pStream = new IssOleDbSequentialStream(Param);
+						*(void**)pobValue = (void*)(const void*)pStream;
+						*pobLength = ~0;
+					}
+					else
+					{
+						// use internal buffer as temp
+						WriteLongOrLobToInternalValue(Param);
+						*(void**)pobValue = (void*)(const void*)(*Param.m_pString);
+						*pobLength = Param.m_pString->GetBinaryLength();
+					}				
 					break;
 				case SA_dtLongChar:
 				case SA_dtCLob:
 					assert(*pobLength == sizeof(void*));
-					// use internal buffer as temp
-					WriteLongOrLobToInternalValue(Param);
-					*(void**)pobValue = (void*)(const SAChar*)(*Param.m_pString);
-					// here multi-byte or Unicode data can be bound
-					// but *pobLength should always be in bytes
-					*pobLength = Param.m_pString->GetLength() * sizeof(SAChar);
+					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+					{
+						IssOleDbSequentialStream* pStream = new IssOleDbSequentialStream(Param);
+						*(void**)pobValue = (void*)(const void*)pStream;
+						*pobLength = ~0;
+					}
+					else
+					{
+						// use internal buffer as temp
+						WriteLongOrLobToInternalValue(Param);
+						*(void**)pobValue = (void*)(const SAChar*)(*Param.m_pString);
+						// here multi-byte or Unicode data can be bound
+						// but *pobLength should always be in bytes
+						*pobLength = Param.m_pString->GetLength() * sizeof(SAChar);
+					}
 					break;
 				case SA_dtCursor:
 				default:
@@ -2770,7 +2909,7 @@ void IssOleDbCursor::Execute(
 
 	m_eLastFetchType = EFTYP_NONE;
 
-	SAString sOption = m_pCommand->Option(_TSA("ICommandPrepare"));
+	SAString sOption = m_pCommand->Option(SACMD_OPTION_OLEDB_COMMAND_PREPARE);
 	if (nPlaceHolderCount > 0 &&
 		SA_CmdSQLStmt == m_pCommand->CommandType() &&
 		0 == sOption.CompareNoCase(_TSA("SetParameterInfo")))
@@ -2906,7 +3045,7 @@ void IssOleDbCursor::Execute(
 		IID riid = IID_IMultipleResults;
 		IUnknown** ppRowset = (IUnknown**)&m_handles.pIMultipleResults;
 
-		SAString sExecute_riid = m_pCommand->Option(_TSA("Execute_riid"));
+		SAString sExecute_riid = m_pCommand->Option(SACMD_OPTION_OLEDB_COMMAND_EXECUTE_RIID);
 		if (!sExecute_riid.IsEmpty())
 		{
 			if (sExecute_riid.CompareNoCase(_TSA("IID_NULL")) == 0)
@@ -3692,6 +3831,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 				&haccessor,
 				NULL),
 				pIAccessor, SA_IID_IAccessor);
+
 
 			Check(m_handles.pIRowset->GetData(
 				m_prghRows[m_cRowCurrent - 1],
@@ -4501,7 +4641,7 @@ void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 	// "COINIT_APARTMENTTHREADED"
 	// "Skip"
 	// "Default"
-	SAString sOption = pOptions->Option(_TSA("CoInitializeEx_COINIT"));
+	SAString sOption = pOptions->Option(SACON_OPTION_OLEDB_INIT);
 	if (0 != sOption.CompareNoCase(_TSA("Skip")))
 	{
 #if defined(SA_NO_WIN32_DCOM)
@@ -4529,7 +4669,7 @@ void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 /*virtual */
 void ssOleDbAPI::UnInitializeClient(const SAPI* pSAPI)
 {
-	if (pSAPI->Option(_TSA("CoInitializeEx_COINIT")).CompareNoCase(_TSA("Skip")))
+	if (pSAPI->Option(SACON_OPTION_OLEDB_INIT).CompareNoCase(_TSA("Skip")))
 	{
 		::CoUninitialize();
 	}

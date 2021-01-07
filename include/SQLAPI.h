@@ -843,6 +843,10 @@ public:
 	//! Returns the string value of an option.
 	virtual SAString OptionName(int nIndex) const;
 
+	bool getOptionValue(const SAString& sOption, bool bDefault) const;
+	int getOptionValue(const SAString& sOption, int nDefault) const;
+	SAString getOptionValue(const SAString& sOption, const SAChar* szDefault) const;
+
 protected:
 	saOptionsStorage* m_pOptions;
 };
@@ -1411,6 +1415,7 @@ class SQLAPI_API SAValue : public SAValueRead
 	friend class IssNCliCursor;
 	friend class IasaCursor;
 	friend class IcubeSqlCursor;
+	friend class IssOleDbSequentialStream;
 
 private:
 	bool m_bInternalUseDefault;

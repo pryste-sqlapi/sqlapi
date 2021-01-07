@@ -261,19 +261,12 @@ void ISAConnection::EnumCursors(EnumCursors_t fn, void *pAddlData)
 
 bool ISAConnection::getOptionValue(const SAString& sOption, bool bDefault) const
 {
-    SAString sValue = m_pSAConnection->Option(sOption);
-    if (sValue.IsEmpty())
-        return bDefault;
-    return (0 == sValue.CompareNoCase(_TSA("TRUE"))
-        || 0 == sValue.CompareNoCase(_TSA("1")) ? true : false);
+    return m_pSAConnection->getOptionValue(sOption, bDefault);
 }
 
 int ISAConnection::getOptionValue(const SAString& sOption, int nDefault) const
 {
-    SAString sValue = m_pSAConnection->Option(sOption);
-    if (sValue.IsEmpty())
-        return nDefault;
-    return sa_tstoi((const SAChar*)sValue);
+    return m_pSAConnection->getOptionValue(sOption, nDefault);
 }
 
 /*virtual */
@@ -292,10 +285,7 @@ sa_uint64_t ISAConnection::CnvtInternalToUInt64(const void *pInternal, size_t nI
 
 SAString ISAConnection::getOptionValue(const SAString& sOption, const SAChar* szDefault) const
 {
-	SAString sValue = m_pSAConnection->Option(sOption);
-	if (sValue.IsEmpty())
-		sValue = szDefault;
-	return sValue;
+	return m_pSAConnection->getOptionValue(sOption, szDefault);
 }
 
 ISACursor *ISAConnection::GetISACursor(SACommand *pCommand)
@@ -2144,11 +2134,7 @@ bool ISACursor::PreHandleException(SAException &x) const
 
 bool ISACursor::getOptionValue(const SAString& sOption, bool bDefault) const
 {
-	SAString sValue = m_pCommand->Option(sOption);
-	if (sValue.IsEmpty())
-		return bDefault;
-	return (0 == sValue.CompareNoCase(_TSA("TRUE"))
-		|| 0 == sValue.CompareNoCase(_TSA("1")) ? true : false);
+	return m_pCommand->getOptionValue(sOption, bDefault);
 }
 
 bool ISACursor::isSetScrollable() const
