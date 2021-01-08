@@ -154,13 +154,27 @@ private:
 	ULONG m_ulRefCount;
 	ULONG m_ulBytesLeft;
 	SAPieceType_t ePieceType;
+	BYTE* m_pReadPtr;
+	ULONG m_ulBufSize;
 
 public:
 
 	IssOleDbSequentialStream(SAParam& param) : param(param) {
 		m_ulRefCount = 1;
-		m_ulBytesLeft = (ULONG)param.m_pString->GetBinaryLength();
 		ePieceType = SA_FirstPiece;
+
+		if (param.m_fnWriter != NULL)
+		{
+			m_ulBytesLeft = 0l;
+			m_ulBufSize = 0l;
+			m_pReadPtr = NULL;
+		}
+		else
+		{
+			m_ulBytesLeft = (ULONG)param.m_pString->GetBinaryLength();
+			m_pReadPtr = (BYTE*)(const void*)(*param.m_pString);
+			m_ulBufSize = (ULONG)param.m_pString->GetBinaryLength();
+		}
 	}
 
 	~IssOleDbSequentialStream() {}
@@ -197,41 +211,34 @@ public:
 		return E_NOTIMPL;
 	}
 
-	// This implementation simply copies data from the source buffer in whatever size requested.  
-	// But you can do anything here such as reading from a file, reading from a different rowset, stream, etc.  
 	virtual HRESULT STDMETHODCALLTYPE Read(void* pv, ULONG cb, ULONG* pcbRead) {
-		if (param.m_fnWriter != NULL)
-		{
-			void* pBuf;
-			size_t nActualWrite = param.InvokeWriter(ePieceType, cb, pBuf);
-			if (nActualWrite > 0)
-				memcpy(pv, pBuf, nActualWrite);
-			if (pcbRead)
-				*pcbRead = (ULONG)nActualWrite;
-		}
-		else
-		{
-			ULONG ulBytesWritten = 0;
-			ULONG ulCBToWrite = cb;
-			ULONG ulCBToCopy;
-			BYTE* pvb = (BYTE*)pv;
-			BYTE* m_pReadPtr = (BYTE*)(const void*)(*param.m_pString);
-			ULONG m_ulBufSize = (ULONG)param.m_pString->GetBinaryLength();
+		ULONG ulBytesWritten = 0;
+		ULONG ulCBToWrite = cb;
+		ULONG ulCBToCopy;
+		BYTE* pvb = (BYTE*)pv;
 
-			while (ulBytesWritten < ulCBToWrite && m_ulBytesLeft) {
-				// Make sure we don't write more than our max read size or the size they asked for  
-				ulCBToCopy = sa_min(m_ulBytesLeft, cb);
-
-				memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
-				pvb += ulCBToCopy;
-				ulBytesWritten += ulCBToCopy;
-				m_ulBytesLeft -= ulCBToCopy;
-				cb -= ulCBToCopy;
+		while (ulBytesWritten < ulCBToWrite)
+		{
+			if (NULL != param.m_fnWriter && m_ulBytesLeft <= 0 && ePieceType != SA_LastPiece && ePieceType != SA_OnePiece)
+			{
+				m_ulBytesLeft = (ULONG)param.InvokeWriter(ePieceType, param.m_nWriterSize, (void*&)m_pReadPtr);
+				m_ulBufSize = m_ulBytesLeft;
 			}
 
-			if (pcbRead)
-				*pcbRead = ulBytesWritten;
+			// Make sure we don't write more than our max read size or the size they asked for  
+			ulCBToCopy = sa_min(m_ulBytesLeft, cb);
+			if (ulCBToCopy <= 0)
+				break;
+
+			memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
+			pvb += ulCBToCopy;
+			ulBytesWritten += ulCBToCopy;
+			m_ulBytesLeft -= ulCBToCopy;
+			cb -= ulCBToCopy;
 		}
+
+		if (pcbRead)
+			*pcbRead = ulBytesWritten;
 
 		return S_OK;
 	}
@@ -754,7 +761,7 @@ void IssOleDbCursor::Check(HRESULT hrOLEDB, IUnknown* pUnk, REFIID refiid)
 	{
 		DBAPI().Check(m_pCommand->CommandText(), hrOLEDB, pUnk, refiid);
 	}
-	catch (SAException & x)
+	catch (SAException& x)
 	{
 		if (!PreHandleException(x))
 			throw;
@@ -2665,7 +2672,7 @@ void IssOleDbCursor::Bind(
 					memcpy(pobValue, (const void*)Param.asBytes(), *pobLength);
 					break;
 				case SA_dtLongBinary:
-				case SA_dtBLob:				
+				case SA_dtBLob:
 					assert(*pobLength == sizeof(void*));
 					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
 					{
@@ -2679,7 +2686,7 @@ void IssOleDbCursor::Bind(
 						WriteLongOrLobToInternalValue(Param);
 						*(void**)pobValue = (void*)(const void*)(*Param.m_pString);
 						*pobLength = Param.m_pString->GetBinaryLength();
-					}				
+					}
 					break;
 				case SA_dtLongChar:
 				case SA_dtCLob:
