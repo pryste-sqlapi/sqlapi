@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- MySQL: Try to use set 'utf8' character set if 'utf8mb4' fails (thanks Christian Schmitz).
 -- PostgreSQL: Improved the procedure/function parameters detection by using 'search_path' (thanks Dirk Hellmann).
 -- SQL Server (OLEDB): Added 'UseStreamForLongOrLobParameters' parameter option.
 
