@@ -18,11 +18,11 @@ static const SAChar *g_sMySQLDLLNames = _TSA("libmySQL.dll;libmariadb.dll");
 
 static const char* g_sMySQLDLLNames =
 #if defined(SQLAPI_OSX)
-"libmysqlclient" SHARED_OBJ_EXT ".21:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".15" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".16" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".18" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_EXT ":libmariadb" SHARED_OBJ_EXT ".3:libmariadb" SHARED_OBJ_EXT ".2:libmariadb" SHARED_OBJ_EXT;
+"libmysqlclient" SHARED_OBJ_EXT ".21:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".18" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".16" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".15" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_EXT ":libmariadb" SHARED_OBJ_EXT ".3:libmariadb" SHARED_OBJ_EXT ".2:libmariadb" SHARED_OBJ_EXT;
 #elif defined(SQLAPI_AIX)
-"libmysqlclient" SHARED_OBJ_EXT ".21:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".15:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".16:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".18:libmysqlclient" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".so:libmysqlclient.so";
+"libmysqlclient" SHARED_OBJ_EXT ".21:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".18:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".16:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".15:libmysqlclient" SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX ".so:libmysqlclient.so";
 #else
-"libmysqlclient" SHARED_OBJ_EXT ".21:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".15:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".16:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".18:libmysqlclient" SHARED_OBJ_EXT ":libmariadb" SHARED_OBJ_EXT ".3:libmariadb" SHARED_OBJ_EXT ".2:libmariadb" SHARED_OBJ_EXT;
+"libmysqlclient" SHARED_OBJ_EXT ".21:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ":libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".18:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".16:libmysqlclient" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT ".15:libmysqlclient" SHARED_OBJ_EXT ":libmariadb" SHARED_OBJ_EXT ".3:libmariadb" SHARED_OBJ_EXT ".2:libmariadb" SHARED_OBJ_EXT;
 #endif
 #endif
 

@@ -1252,7 +1252,8 @@ void ImyConnection::InternalConnect(
 	}
 
 #ifdef SA_UNICODE_WITH_UTF8
-	DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, SA_MYSQL_UTF8_CHARSET_NAME);
+	SAString utf8CharsetName = getOptionValue(SACON_OPTION_MYSQL_UTF8_CHARSET_NAME, _TSA("utf8"));
+	DBAPI().mysql_options(mysqlConnect, MYSQL_SET_CHARSET_NAME, utf8CharsetName.GetMultiByteChars());
 	const char* szUsername = sUserID.IsEmpty() ? NULL : sUserID.GetUTF8Chars();
 	const char* szPassword = sPassword.IsEmpty() ? NULL : sPassword.GetUTF8Chars();
 	const char* szDatabase = sDatabase.IsEmpty() ? (const char*)NULL : sDatabase.GetUTF8Chars();
@@ -1299,14 +1300,9 @@ void ImyConnection::InternalConnect(
 		mysqlConnect = NULL;
 
 #ifdef SA_UNICODE_WITH_UTF8
-		if (NULL != DBAPI().mysql_set_character_set)
-		{
-			if (0 != DBAPI().mysql_set_character_set(mysql, SA_MYSQL_UTF8_CHARSET_NAME))
-			{
-				if (0 != DBAPI().mysql_set_character_set(mysql, "utf8"))
-					DBAPI().Check(mysql);
-			}
-		}
+		if (NULL != DBAPI().mysql_set_character_set &&
+			0 != DBAPI().mysql_set_character_set(mysql, utf8CharsetName.GetMultiByteChars()))
+			DBAPI().Check(mysql);
 #else
 		sOption = m_pSAConnection->Option(SACON_OPTION_MYSQL_CHARSET);
 		if (!sOption.IsEmpty() && NULL != DBAPI().mysql_set_character_set &&
