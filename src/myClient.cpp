@@ -1054,7 +1054,8 @@ bool ImyConnection::IsAlive() const
 	if (DBAPI().mysql_ping(m_handles.mysql))
 	{
 		unsigned int err = DBAPI().mysql_errno(m_handles.mysql);
-		return !(CR_SERVER_GONE_ERROR == err || CR_UNKNOWN_ERROR == err);
+		// modern MariaDB can also return CR_SERVER_LOST
+		return !(CR_SERVER_LOST == err || CR_SERVER_GONE_ERROR == err || CR_UNKNOWN_ERROR == err);
 	}
 	else
 		return true;
