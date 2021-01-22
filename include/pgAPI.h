@@ -168,6 +168,8 @@ typedef PGPing (*PQpingParams_t)(const char *const * keywords,
 
 typedef const char* (*pg_encoding_to_char_t)(int encoding);
 
+typedef PGTransactionStatusType (*PQtransactionStatus_t)(const PGconn* conn);
+
 // API declarations
 class SQLAPI_API pgAPI : public IsaAPI
 {
@@ -288,6 +290,8 @@ public:
 	PQpingParams_t PQpingParams;
 
 	pg_encoding_to_char_t pg_encoding_to_char;
+
+	PQtransactionStatus_t PQtransactionStatus;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);

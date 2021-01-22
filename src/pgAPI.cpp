@@ -152,6 +152,8 @@ void pgAPI::LoadAPI()
 	this->PQpingParams = (PQpingParams_t)SALoadLibraryFunction(m_hLibrary, "PQpingParams");
 
 	this->pg_encoding_to_char = (pg_encoding_to_char_t)SALoadLibraryFunction(m_hLibrary, "pg_encoding_to_char");
+
+	this->PQtransactionStatus = (PQtransactionStatus_t)SALoadLibraryFunction(m_hLibrary, "PQtransactionStatus");
 }
 
 /*virtual */
@@ -372,6 +374,8 @@ void pgAPI::LoadStaticAPI()
 	this->PQpingParams = ::PQpingParams;
 
 	this->pg_encoding_to_char = ::pg_encoding_to_char;
+
+	this->PQtransactionStatus = ::PQtransactionStatus;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_PGSQL
@@ -501,6 +505,8 @@ void pgAPI::ResetAPI()
 	this->PQpingParams = NULL;
 
 	this->pg_encoding_to_char = NULL;
+
+	this->PQtransactionStatus = NULL;
 }
 
 #define VAL(CH)			((CH) - '0')

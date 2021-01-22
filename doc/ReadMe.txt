@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- PostgreSQL: Added PQtransactionStatus native API function.
 -- MySQL: Fixed ::IsAlive method detects the server connection lost with modern MariaDB versions (thanks Johannes Lipp).
 -- MySQL: Added "Utf8CharacterSetName" connection option ("utf8" used by default).
 -- PostgreSQL: Improved the procedure/function parameters detection by using 'search_path' (thanks Dirk Hellmann).
