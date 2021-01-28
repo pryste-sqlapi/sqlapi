@@ -2261,6 +2261,20 @@ SAString::operator const void *() const
 }
 
 /*!
+\return
+A pointer to the binary data buffer.
+\remarks
+Returns the ponter to the binary data contained in a SAString object.
+No bytes are copied only a pointer is returned. Be careful - if you change
+SAString object after you have obtained the bytes pointer, you may cause
+a reallocation of memory that invalidates the pointer.
+*/
+const void* SAString::GetBinaryData() const
+{
+	return (const void*)m_pchData;
+}
+
+/*!
 \param nMinBufLengthInBytes
 The minimum size of the binary data buffer in bytes.
 \return

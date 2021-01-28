@@ -531,6 +531,8 @@ public:
 	size_t GetBinaryLength() const;
 	//! Returns pointer to const binary data buffer.
 	operator const void* () const;
+	//! Returns pointer to const binary data buffer.
+	const void* GetBinaryData() const;
 	//! Gets pointer to modifiable binary data buffer.
 	void* GetBinaryBuffer(size_t nMinBufLengthInBytes);
 	//! Releases control of the buffer returned by GetBinaryBuffer.
