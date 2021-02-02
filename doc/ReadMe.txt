@@ -76,7 +76,7 @@ Version 5.1.3
 -- DB2: Always use SA_dtNumeric for DECIMAL type because of bugs in some driver versions (thanks Frank Hilliger).
 -- Informix: Updated headers to the verison with 64-bit SQLLEN/SQLULEN for 64-bit platforms (thanks Christian Schmitz & Massimo Valle).
 -- MySQL: Added "IgnoreFieldBinaryFlag" option.
--- ODBC: Ignore errors for SQLSetStmtAttr/SQL_ATTR_ROWS_FETCHED_PTR (thanks Christian Schmitz).
+-- ODBC: Ignore errors for SQLSetStmtAttr with SQL_ATTR_ROWS_FETCHED_PTR (thanks Christian Schmitz).
 -- SQL Server (OLEDB): Fixed SAConnection::ClientVersion result (thanks Georgiy Pakhutin).
 
 Version 5.1.2
