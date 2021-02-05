@@ -1200,10 +1200,8 @@ Initializes SAConenction object without associated SAPI one. You have to specify
 */
 SAConnection::SAConnection()
 {
-	//char* x = new char[10];
-
 	m_pSAPI = NULL;
-	m_pCommandsMutex = new SAMutex;
+	m_pCommandsMutex = new SAMutex();
 	m_pCommands = NULL;
 
 	m_eIsolationLevel = SA_LevelUnknown;

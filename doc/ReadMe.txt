@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- General: Default(hidden) SAPI instance un-initializing reorganized (now it's not automatically destroyed after SAGlobals::Initialize() called).
 -- PostgreSQL: Added PQtransactionStatus native API function.
 -- MySQL: Fixed ::IsAlive method detects the server connection lost with modern MariaDB versions (thanks Johannes Lipp).
 -- MySQL: Added "Utf8CharacterSetName" connection option ("utf8" used by default).

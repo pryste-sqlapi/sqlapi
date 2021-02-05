@@ -91,12 +91,12 @@ SAPI *IssClient::QueryGlobalAPI(SAOptions * pOptions)
 
 #if !defined(SA_NO_SQLNCLI)
 	if (NULL == pSAPI && 0 == s.CompareNoCase(_TSA("ODBC")))
-		pSAPI = &m_globalAPI;
+		pSAPI = ISAClient::QueryGlobalAPI(pOptions);
 #endif
 
 #if !defined(SA_NO_SQLNCLI)
 	if (NULL == pSAPI)
-		pSAPI = &m_globalAPI;
+		pSAPI = ISAClient::QueryGlobalAPI(pOptions);
 #else
 #if !defined(SA_NO_OLEDB)
 	if (NULL == pSAPI)

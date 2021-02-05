@@ -337,7 +337,8 @@ public:
 	virtual void UnInitialize();
 
 protected:
-	SAPI m_globalAPI;
+	SAMutex* m_pMutex;
+	SAPI* m_pGlobalAPI;
 	bool m_bInitialized;
 };
 

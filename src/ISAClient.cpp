@@ -15,11 +15,11 @@
 // Character sets conversion helpers
 
 // returns number of chars written
-size_t SAMultiByteToWideChar(wchar_t *pchDataTgt, const char *lpch,
-	size_t nLength, char **lppchStop)
+size_t SAMultiByteToWideChar(wchar_t* pchDataTgt, const char* lpch,
+	size_t nLength, char** lppchStop)
 {
-	wchar_t *pchData = pchDataTgt;
-	const char *mbchar = lpch;
+	wchar_t* pchData = pchDataTgt;
+	const char* mbchar = lpch;
 	size_t count = nLength;
 	while (count > 0)
 	{
@@ -48,7 +48,7 @@ size_t SAMultiByteToWideChar(wchar_t *pchDataTgt, const char *lpch,
 
 // returns number of chars written
 // if pchDataTgt is NULL, function simply counts
-size_t SAWideCharToMultiByte(char *pchDataTgt, const wchar_t *lpch,
+size_t SAWideCharToMultiByte(char* pchDataTgt, const wchar_t* lpch,
 	size_t nLength)
 {
 	size_t nWritten = 0;
@@ -86,58 +86,58 @@ size_t SAWideCharToMultiByte(char *pchDataTgt, const wchar_t *lpch,
 #ifdef SA_UNICODE
 // returns number of chars written
 // if pchDataTgt is NULL, function simply counts
-size_t SAWideCharToUTF8(char *pchDataTgt, const wchar_t *lpch, size_t nLength)
+size_t SAWideCharToUTF8(char* pchDataTgt, const wchar_t* lpch, size_t nLength)
 {
 #ifdef SQLAPI_WINDOWS
 	int nWritten = WideCharToMultiByte(CP_UTF8, 0, lpch, (int)nLength, pchDataTgt, 0, NULL, NULL);
-	if( pchDataTgt )
+	if (pchDataTgt)
 		nWritten = WideCharToMultiByte(CP_UTF8, 0, lpch, (int)nLength, pchDataTgt, nWritten, NULL, NULL);
 #else
 	int nWritten = wchar_to_utf8(lpch, nLength, pchDataTgt, 0,
 		UTF8_IGNORE_ERROR);
-	if( pchDataTgt )
+	if (pchDataTgt)
 		nWritten = wchar_to_utf8(lpch, nLength, pchDataTgt, nWritten,
-		UTF8_IGNORE_ERROR);
+			UTF8_IGNORE_ERROR);
 #endif
 	return nWritten;
 }
 
 // returns number of chars written
-size_t SAUTF8ToWideChar(wchar_t *pchDataTgt, const char *lpch, size_t nLength,
-	char **lppchStop)
+size_t SAUTF8ToWideChar(wchar_t* pchDataTgt, const char* lpch, size_t nLength,
+	char** lppchStop)
 {
 #ifdef SQLAPI_WINDOWS
 	int nWritten = 0;
 	int nLen = (int)nLength; // It's possible we receive part UTF character at the end.
 	// So we try to decrease the buffer for correct size.
-	while( 0 == nWritten && nLen > 0 )
+	while (0 == nWritten && nLen > 0)
 	{
 		nWritten = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, lpch, nLen, pchDataTgt, 0);
-		if( 0 == nWritten )
+		if (0 == nWritten)
 			nLen--;
 	}
 
-	if( pchDataTgt )
+	if (pchDataTgt)
 	{
 		nWritten = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, lpch, nLen, pchDataTgt, nWritten);
-		if( lppchStop )
+		if (lppchStop)
 			*lppchStop = (char*)lpch + nLen;
 	}
 #else
 	size_t nWritten = 0l;
 	size_t nLen = nLength;
-	while( 0 == nWritten && nLen > 0 )
+	while (0 == nWritten && nLen > 0)
 	{
 		nWritten = utf8_to_wchar(lpch, nLen, NULL, 0, 0);
-		if( 0 == nWritten )
+		if (0 == nWritten)
 			nLen--;
 	}
 
-	if( pchDataTgt )
+	if (pchDataTgt)
 	{
 		nWritten = utf8_to_wchar(lpch, nLen, pchDataTgt, nWritten, 0);
-		if( lppchStop )
-			*lppchStop = (char*) lpch + nLen;
+		if (lppchStop)
+			*lppchStop = (char*)lpch + nLen;
 	}
 #endif
 	return nWritten;
@@ -184,42 +184,77 @@ saCommandHandles::~saCommandHandles()
 
 ISAClient::ISAClient()
 {
+	m_pMutex = new SAMutex();
+
 	m_bInitialized = false;
 
-	// Any global API should be uninitialized just the latest linked SAConnection unregistered
-	m_globalAPI.setAutoUnInitialize(true);
+	m_pGlobalAPI = NULL;
 }
 
 ISAClient::~ISAClient()
 {
-	// implicitly un-initialize DBMS API 
-	if (!m_bInitialized)
-		UnInitialize();
+	{
+		SACriticalSectionScope scope(m_pMutex);
+
+		// implicitly un-initialize DBMS API 
+		if (!m_bInitialized)
+		{
+			UnInitialize();
+
+			if (NULL != m_pGlobalAPI)
+			{
+				delete m_pGlobalAPI;
+			}
+		}
+	}
+
+	delete m_pMutex;
 }
 
 /*virtual */
 SAPI* ISAClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
-	return &m_globalAPI;
+	SACriticalSectionScope scope(m_pMutex);
+
+	if (NULL == m_pGlobalAPI)
+	{
+		m_pGlobalAPI = new SAPI();
+		// By default any global API should be uninitialized just the latest linked SAConnection unregistered
+		// But if we use SAGlobals::Initialize() then we should turn off this feature!
+		m_pGlobalAPI->setAutoUnInitialize(!m_bInitialized);
+	}
+
+	return m_pGlobalAPI;
 }
 
 /*virtual */
 void ISAClient::Initialize()
 {
+	SACriticalSectionScope scope(m_pMutex);
+
 	m_bInitialized = true;
-	m_globalAPI.setAutoUnInitialize(false);
+
+	if (NULL != m_pGlobalAPI)
+	{
+		m_pGlobalAPI->setAutoUnInitialize(false);
+	}
 }
 
 /*virtual */
 void ISAClient::UnInitialize()
 {
-	try
+	SACriticalSectionScope scope(m_pMutex);
+
+	if (NULL != m_pGlobalAPI)
 	{
-		m_globalAPI.setClient(SA_Client_NotSpecified);
-	}
-	catch (SAException&)
-	{
-		// DO NOTHING!
+		try
+		{
+			m_pGlobalAPI->setClient(SA_Client_NotSpecified);
+		}
+		catch (SAException&)
+		{
+			// DO NOTHING!
+		}
 	}
 }
 
@@ -231,8 +266,8 @@ void ISAClient::UnInitialize()
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-ISAConnection::ISAConnection(SAConnection *pSAConnection) :
-m_pSAConnection(pSAConnection)
+ISAConnection::ISAConnection(SAConnection* pSAConnection) :
+	m_pSAConnection(pSAConnection)
 {
 }
 
@@ -240,7 +275,7 @@ ISAConnection::~ISAConnection()
 {
 }
 
-SAConnection *ISAConnection::getSAConnection()
+SAConnection* ISAConnection::getSAConnection()
 {
 	return m_pSAConnection;
 }
@@ -251,7 +286,7 @@ long ISAConnection::GetClientVersion() const
 	return m_pSAConnection->NativeAPI()->GetClientVersion();
 }
 
-void ISAConnection::EnumCursors(EnumCursors_t fn, void *pAddlData)
+void ISAConnection::EnumCursors(EnumCursors_t fn, void* pAddlData)
 {
 	if (!m_pSAConnection)
 		return;
@@ -261,23 +296,23 @@ void ISAConnection::EnumCursors(EnumCursors_t fn, void *pAddlData)
 
 bool ISAConnection::getOptionValue(const SAString& sOption, bool bDefault) const
 {
-    return m_pSAConnection->getOptionValue(sOption, bDefault);
+	return m_pSAConnection->getOptionValue(sOption, bDefault);
 }
 
 int ISAConnection::getOptionValue(const SAString& sOption, int nDefault) const
 {
-    return m_pSAConnection->getOptionValue(sOption, nDefault);
+	return m_pSAConnection->getOptionValue(sOption, nDefault);
 }
 
 /*virtual */
-sa_uint64_t ISAConnection::CnvtInternalToInt64(const void *pInternal, size_t nInternalSize)
+sa_uint64_t ISAConnection::CnvtInternalToInt64(const void* pInternal, size_t nInternalSize)
 {
 	assert(nInternalSize == sizeof(sa_int64_t));
 	return *(sa_int64_t*)pInternal;
 }
 
 /*virtual */
-sa_uint64_t ISAConnection::CnvtInternalToUInt64(const void *pInternal, size_t nInternalSize)
+sa_uint64_t ISAConnection::CnvtInternalToUInt64(const void* pInternal, size_t nInternalSize)
 {
 	assert(nInternalSize == sizeof(sa_uint64_t));
 	return *(sa_uint64_t*)pInternal;
@@ -288,7 +323,7 @@ SAString ISAConnection::getOptionValue(const SAString& sOption, const SAChar* sz
 	return m_pSAConnection->getOptionValue(sOption, szDefault);
 }
 
-ISACursor *ISAConnection::GetISACursor(SACommand *pCommand)
+ISACursor* ISAConnection::GetISACursor(SACommand* pCommand)
 {
 	return m_pSAConnection->GetISACursor(pCommand);
 }
@@ -301,9 +336,9 @@ ISACursor *ISAConnection::GetISACursor(SACommand *pCommand)
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-ISACursor::ISACursor(ISAConnection *pISAConnection, SACommand *pCommand) :
-m_pISAConnection(pISAConnection), m_pCommand(pCommand),
-m_fnPreHandleException(NULL), m_eLastFetchType(EFTYP_NONE)
+ISACursor::ISACursor(ISAConnection* pISAConnection, SACommand* pCommand) :
+	m_pISAConnection(pISAConnection), m_pCommand(pCommand),
+	m_fnPreHandleException(NULL), m_eLastFetchType(EFTYP_NONE)
 {
 	m_pParamBuffer = NULL;
 	m_nParamIndSize = 0l;
@@ -325,7 +360,7 @@ ISACursor::~ISACursor()
 }
 
 /*virtual */
-size_t ISACursor::InputBufferSize(const SAParam &Param) const
+size_t ISACursor::InputBufferSize(const SAParam& Param) const
 {
 	assert(Param.ParamDirType() == SA_ParamInput
 		|| Param.ParamDirType() == SA_ParamInputOutput);
@@ -402,13 +437,13 @@ void ISACursor::AllocBindBuffer(size_t nIndSize, size_t nSizeSize)
 
 	int cParamCount = m_pCommand->ParamCount();
 
-	size_t* nCurParamSize = (size_t *)sa_calloc(cParamCount, sizeof(size_t));
-	size_t* nDataSize = (size_t *)sa_calloc(cParamCount, sizeof(size_t));
+	size_t* nCurParamSize = (size_t*)sa_calloc(cParamCount, sizeof(size_t));
+	size_t* nDataSize = (size_t*)sa_calloc(cParamCount, sizeof(size_t));
 
 	int iParam;
 	for (iParam = 0; iParam < cParamCount; ++iParam)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(iParam);
+		SAParam& Param = m_pCommand->ParamByIndex(iParam);
 
 		/*unsigned int */
 		nCurParamSize[iParam] = 0l;
@@ -461,8 +496,8 @@ void ISACursor::AllocBindBuffer(size_t nIndSize, size_t nSizeSize)
 // and it is very important on RISK 
 // platforms (like Sun SPARC) to avoid non-aligment
 void ISACursor::AllocBindBuffer(int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders, size_t nIndSize, size_t nSizeSize,
-	size_t nAddlSize, void **ppAddl)
+	saPlaceHolder** ppPlaceHolders, size_t nIndSize, size_t nSizeSize,
+	size_t nAddlSize, void** ppAddl)
 {
 	m_nParamIndSize = nIndSize;
 	m_nParamSizeSize = nSizeSize;
@@ -470,13 +505,13 @@ void ISACursor::AllocBindBuffer(int nPlaceHolderCount,
 	size_t nAllocatedSize = 0l;
 
 	size_t* nCurParamSize =
-		(size_t *)sa_calloc(nPlaceHolderCount, sizeof(size_t));
-	size_t* nDataSize = (size_t *)sa_calloc(nPlaceHolderCount, sizeof(size_t));
+		(size_t*)sa_calloc(nPlaceHolderCount, sizeof(size_t));
+	size_t* nDataSize = (size_t*)sa_calloc(nPlaceHolderCount, sizeof(size_t));
 
 	int i;
 	for (i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 
 		nCurParamSize[i] = 0l;
 		nCurParamSize[i] += SA_Align16(sizeof(size_t)); // space allocated for data
@@ -602,13 +637,13 @@ void ISACursor::AllocSelectBuffer(size_t nIndSize, size_t nSizeSize,
 	size_t nAllocatedSize = 0l;
 
 	int cFieldCount = m_pCommand->FieldCount();
-	size_t* nCurFieldSize = (size_t *)sa_calloc(cFieldCount, sizeof(size_t));
-	size_t* nDataSize = (size_t *)sa_calloc(cFieldCount, sizeof(size_t));
+	size_t* nCurFieldSize = (size_t*)sa_calloc(cFieldCount, sizeof(size_t));
+	size_t* nDataSize = (size_t*)sa_calloc(cFieldCount, sizeof(size_t));
 
 	int iField;
 	for (iField = 1; iField <= cFieldCount; ++iField)
 	{
-		SAField &Field = m_pCommand->Field(iField);
+		SAField& Field = m_pCommand->Field(iField);
 
 		nCurFieldSize[iField - 1] = 0l;
 		nCurFieldSize[iField - 1] += SA_Align16(sizeof(size_t)); // space allocated for data
@@ -638,12 +673,12 @@ void ISACursor::AllocSelectBuffer(size_t nIndSize, size_t nSizeSize,
 	free(nCurFieldSize);
 	free(nDataSize);
 
-	void *pBuf = m_pSelectBuffer;
+	void* pBuf = m_pSelectBuffer;
 	for (iField = 1; iField <= cFieldCount; ++iField)
 	{
-		void *pInd;
-		void *pSize;
-		void *pValue;
+		void* pInd;
+		void* pSize;
+		void* pValue;
 		size_t nDataBufSize;
 
 		IncFieldBuffer(pBuf, pInd, pSize, nDataBufSize, pValue);
@@ -658,9 +693,9 @@ void ISACursor::AllocSelectBuffer(size_t nIndSize, size_t nSizeSize,
 /*virtual */
 bool ISACursor::ConvertIndicator(
 	int/* nPos*/, // 1-based
-	int/* nNotConverted*/, SAValueRead &vr, ValueType_t/* eValueType*/,
-	void *pInd, size_t nIndSize, void *pSize, size_t nSizeSize,
-	size_t &nRealSize, size_t nBulkReadingBufPos) const
+	int/* nNotConverted*/, SAValueRead& vr, ValueType_t/* eValueType*/,
+	void* pInd, size_t nIndSize, void* pSize, size_t nSizeSize,
+	size_t& nRealSize, size_t nBulkReadingBufPos) const
 {
 	// try all integer types
 	if (nIndSize == sizeof(signed char))
@@ -720,7 +755,7 @@ bool ISACursor::ConvertIndicator(
 }
 
 void ISACursor::GetFieldBuffer(int nPos, // 1-based
-	void *&pValue, size_t &nFieldBufSize)
+	void*& pValue, size_t& nFieldBufSize)
 {
 	if (!m_pSelectBuffer)
 	{
@@ -729,17 +764,17 @@ void ISACursor::GetFieldBuffer(int nPos, // 1-based
 		return;
 	}
 
-	void *pBuf = m_pSelectBuffer;
+	void* pBuf = m_pSelectBuffer;
 	for (int i = 0; i < nPos; ++i)
 	{
-		void *pInd;
-		void *pSize;
+		void* pInd;
+		void* pSize;
 		IncFieldBuffer(pBuf, pInd, pSize, nFieldBufSize, pValue);
 	}
 }
 
-void ISACursor::IncParamBuffer(void *&pBuf, void *&pInd, void *&pSize,
-	size_t &nDataBufSize, void *&pValue)
+void ISACursor::IncParamBuffer(void*& pBuf, void*& pInd, void*& pSize,
+	size_t& nDataBufSize, void*& pValue)
 {
 	nDataBufSize = *(size_t*)pBuf;
 	((char*&)pBuf) += SA_Align16(sizeof(size_t));
@@ -754,8 +789,8 @@ void ISACursor::IncParamBuffer(void *&pBuf, void *&pInd, void *&pSize,
 	((char*&)pBuf) += SA_Align16(nDataBufSize);
 }
 
-void ISACursor::IncFieldBuffer(void *&pBuf, void *&pInd, void *&pSize,
-	size_t &nDataBufSize, void *&pValue)
+void ISACursor::IncFieldBuffer(void*& pBuf, void*& pInd, void*& pSize,
+	size_t& nDataBufSize, void*& pValue)
 {
 	nDataBufSize = *(size_t*)pBuf;
 	((char*&)pBuf) += SA_Align16(sizeof(size_t));
@@ -785,9 +820,9 @@ bool ISACursor::IgnoreUnknownDataType()
 /*virtual */
 bool ISACursor::ConvertValue(
 	int nPos, // 1 - based
-	int nNotConverted, size_t nIndSize, void *pNull, size_t nSizeSize,
-	void *pSize, size_t nBufSize, void *pValue, ValueType_t eValueType,
-	SAValueRead &vr, size_t nBulkReadingBufPos)
+	int nNotConverted, size_t nIndSize, void* pNull, size_t nSizeSize,
+	void* pSize, size_t nBufSize, void* pValue, ValueType_t eValueType,
+	SAValueRead& vr, size_t nBulkReadingBufPos)
 {
 	size_t nRealSize;
 	if (!ConvertIndicator(nPos, nNotConverted, vr, eValueType, pNull, nIndSize,
@@ -799,7 +834,7 @@ bool ISACursor::ConvertValue(
 	if (vr.isNull())
 		return true; // converted
 
-	const void *pData = (char*)pValue + nBulkReadingBufPos * nBufSize;
+	const void* pData = (char*)pValue + nBulkReadingBufPos * nBufSize;
 
 	SADataType_t eDataType;
 	int nativeDataType = 0;
@@ -874,7 +909,7 @@ bool ISACursor::ConvertValue(
 			assert(false);
 		break;
 	case SA_dtInt64:
-		vr.m_eDataType = SA_dtInt64;		
+		vr.m_eDataType = SA_dtInt64;
 		*(sa_int64_t*)vr.m_pScalar = m_pISAConnection->CnvtInternalToInt64(pData, nRealSize);
 		break;
 	case SA_dtUInt64:
@@ -952,22 +987,22 @@ bool ISACursor::ConvertValue(
 // it also assumes that nRealSize is always in bytes not characters
 // Should be overloaded by clients if this is not true
 /*virtual */
-void ISACursor::ConvertString(SAString &String, const void *pData,
+void ISACursor::ConvertString(SAString& String, const void* pData,
 	size_t nRealSize)
 {
 	String = SAString((const char*)pData, nRealSize);
 }
 
-void ISACursor::GetParamBuffer(const SAParam &SrcParam, void *&pValue,
-	size_t &nDataBufSize)
+void ISACursor::GetParamBuffer(const SAParam& SrcParam, void*& pValue,
+	size_t& nDataBufSize)
 {
-	void *pBuf = m_pParamBuffer;
+	void* pBuf = m_pParamBuffer;
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 
-		void *pNull;
-		void *pSize;
+		void* pNull;
+		void* pSize;
 		IncParamBuffer(pBuf, pNull, pSize, nDataBufSize, pValue);
 
 		if (&SrcParam == &Param)
@@ -982,7 +1017,7 @@ int ISACursor::OutputParamIndex(int nParamPos) const
 	int i, nCountPos = 0;
 	for (i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (!isOutputParam(Param))
 			continue;
 
@@ -1004,23 +1039,23 @@ int ISACursor::OutputParamIndex(int nParamPos) const
 
 int ISACursor::OutputParamPos(SAParam* pParam) const
 {
-    if (pParam->ParamDirType() == SA_ParamReturn)
-        return 0;
+	if (pParam->ParamDirType() == SA_ParamReturn)
+		return 0;
 
-    assert(NULL != pParam && isOutputParam(*pParam));
+	assert(NULL != pParam && isOutputParam(*pParam));
 
-    for (int i = 0; i < m_pCommand->ParamCount(); ++i)
-    {
-        SAParam &Param = m_pCommand->ParamByIndex(i);
-        if (!isOutputParam(Param))
-            continue;
-        
-        if (&Param == pParam)
-                return i;
-    }
+	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
+	{
+		SAParam& Param = m_pCommand->ParamByIndex(i);
+		if (!isOutputParam(Param))
+			continue;
 
-    assert(false);
-    return (-1);
+		if (&Param == pParam)
+			return i;
+	}
+
+	assert(false);
+	return (-1);
 }
 
 void ISACursor::ConvertOutputParams()
@@ -1028,15 +1063,15 @@ void ISACursor::ConvertOutputParams()
 	int nOutputs = 0;
 	int nNotConverted = 0;
 
-	void *pBuf = m_pParamBuffer;
+	void* pBuf = m_pParamBuffer;
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		SAParam& Param = m_pCommand->ParamByIndex(i);
 
-		void *pNull;
-		void *pSize;
+		void* pNull;
+		void* pSize;
 		size_t nDataBufSize;
-		void *pValue;
+		void* pValue;
 		IncParamBuffer(pBuf, pNull, pSize, nDataBufSize, pValue);
 
 		if (!isOutputParam(Param))
@@ -1050,8 +1085,8 @@ void ISACursor::ConvertOutputParams()
 
 		SADataType_t eParamType = Param.ParamType();
 		if (eParamType == SA_dtUnknown)
-            throw SAException(SA_Library_Error, SA_Library_Error_UnknownParameterType, m_pCommand->CommandText(), -1,
-			IDS_UNKNOWN_PARAMETER_TYPE, (const SAChar*)Param.Name());
+			throw SAException(SA_Library_Error, SA_Library_Error_UnknownParameterType, m_pCommand->CommandText(), -1,
+				IDS_UNKNOWN_PARAMETER_TYPE, (const SAChar*)Param.Name());
 
 		bool bConverted = ConvertValue(nPos, nNotConverted, m_nParamIndSize,
 			pNull, m_nParamSizeSize, pSize, nDataBufSize, pValue,
@@ -1070,18 +1105,18 @@ void ISACursor::ConvertSelectBufferToFields(size_t nBulkReadingBufPos)
 	int cFieldCount = m_pCommand->FieldCount();
 	int nNotConverted = 0;
 
-	void *pBuf = m_pSelectBuffer;
+	void* pBuf = m_pSelectBuffer;
 	for (int iField = 1; iField <= cFieldCount && pBuf; ++iField)
 	{
-		SAField &Field = m_pCommand->Field(iField);
+		SAField& Field = m_pCommand->Field(iField);
 		SADataType_t eFieldType = Field.FieldType();
 
 		if (eFieldType == SA_dtUnknown && !IgnoreUnknownDataType())
-            throw SAException(SA_Library_Error, SA_Library_Error_UnknownColumnType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_COLUMN_TYPE, (const SAChar*)Field.Name());
+			throw SAException(SA_Library_Error, SA_Library_Error_UnknownColumnType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_COLUMN_TYPE, (const SAChar*)Field.Name());
 
-		void *pInd;
-		void *pSize;
-		void *pValue;
+		void* pInd;
+		void* pSize;
+		void* pValue;
 		size_t nDataBufSize;
 		IncFieldBuffer(pBuf, pInd, pSize, nDataBufSize, pValue);
 
@@ -1101,8 +1136,8 @@ void ISACursor::ConvertSelectBufferToFields(size_t nBulkReadingBufPos)
 }
 
 /*virtual */
-void ISACursor::ConvertLongOrLOB(ValueType_t eValueType, SAValueRead &vr,
-	void *pValue, size_t nBufSize)
+void ISACursor::ConvertLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
+	void* pValue, size_t nBufSize)
 {
 	SADataType_t eDataType;
 	switch (eValueType)
@@ -1163,7 +1198,7 @@ int ISACursor::FieldCountKnownOnly() const
 }
 
 short ISACursor::ParamDirCount(int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders, int nCount, ...) const
+	saPlaceHolder** ppPlaceHolders, int nCount, ...) const
 {
 	short nPlaceHolders = 0;
 
@@ -1266,7 +1301,7 @@ int ISACursor::BulkReadingBufSize() const
 	return sa_tstoi(s);
 }
 
-void ISACursor::WriteLongOrLobToInternalValue(SAValue &value)
+void ISACursor::WriteLongOrLobToInternalValue(SAValue& value)
 {
 	if (value.m_fnWriter != NULL)
 	{
@@ -1274,7 +1309,7 @@ void ISACursor::WriteLongOrLobToInternalValue(SAValue &value)
 
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
-		void *pBuf;
+		void* pBuf;
 		while ((nActualWrite = value.InvokeWriter(ePieceType, SA_DefaultMaxLong, pBuf))
 			!= 0)
 		{
@@ -1313,11 +1348,11 @@ SADummyConverter::SADummyConverter()
 // Helpers
 //////////////////////////////////////////////////////////////////////
 
-void SADummyConverter::FlushExternalData(unsigned char *
+void SADummyConverter::FlushExternalData(unsigned char*
 #ifndef NDEBUG
 	pData
 #endif
-	, size_t &nDataSize)
+	, size_t& nDataSize)
 {
 	assert(!SADummyConverter::IsEmpty());
 
@@ -1328,7 +1363,7 @@ void SADummyConverter::FlushExternalData(unsigned char *
 	m_nExternalDataSize = 0l;
 }
 
-void SADummyConverter::SetExternalData(unsigned char *pExternalData,
+void SADummyConverter::SetExternalData(unsigned char* pExternalData,
 	size_t nExternalDataSize)
 {
 	m_pExternalData = pExternalData;
@@ -1340,7 +1375,7 @@ void SADummyConverter::SetExternalData(unsigned char *pExternalData,
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-void SADummyConverter::PutStream(unsigned char *pExternalData,
+void SADummyConverter::PutStream(unsigned char* pExternalData,
 	size_t nExternalDataSize, SAPieceType_t eExternalPieceType)
 {
 	// we do not support several PutStream calls one by one (no buffering)
@@ -1372,8 +1407,8 @@ bool SADummyConverter::StreamIsEnough(size_t nWantedSize,
 }
 
 /*virtual */
-bool SADummyConverter::GetStream(unsigned char *pData, size_t nWantedSize,
-	size_t &nDataSize, SAPieceType_t &eCnvtPieceType)
+bool SADummyConverter::GetStream(unsigned char* pData, size_t nWantedSize,
+	size_t& nDataSize, SAPieceType_t& eCnvtPieceType)
 {
 	// we do not support buffering
 	// if buffering is required, it should be implemented transparently
@@ -1411,7 +1446,7 @@ bool SADummyConverter::GetStream(unsigned char *pData, size_t nWantedSize,
 	case SA_NextPiece:
 		m_eCnvtPieceType
 			= bFinalExternalPiece ? (bEmptyAfterFlush ? SA_LastPiece
-			: SA_NextPiece) : SA_NextPiece;
+				: SA_NextPiece) : SA_NextPiece;
 		break;
 	default:
 		assert(false);
@@ -1449,10 +1484,10 @@ SABufferConverter::~SABufferConverter()
 // Helpers
 //////////////////////////////////////////////////////////////////////
 
-unsigned char *SABufferConverter::GetAppendBuffer(size_t nAppendBytesMaxCount)
+unsigned char* SABufferConverter::GetAppendBuffer(size_t nAppendBytesMaxCount)
 {
 	m_nBufferSizeAtGetAppendBufferCall = m_Buffer.GetBinaryLength();
-	void *pBuf = m_Buffer.GetBinaryBuffer(m_nBufferSizeAtGetAppendBufferCall
+	void* pBuf = m_Buffer.GetBinaryBuffer(m_nBufferSizeAtGetAppendBufferCall
 		+ nAppendBytesMaxCount);
 	return (unsigned char*)pBuf + m_nBufferSizeAtGetAppendBufferCall;
 }
@@ -1468,15 +1503,15 @@ void SABufferConverter::ReleaseAppendBuffer(size_t nAppendBytesCount)
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-bool SABufferConverter::GetStream(unsigned char *pData, size_t nWantedSize,
-	size_t &nDataSize, SAPieceType_t &eDataPieceType)
+bool SABufferConverter::GetStream(unsigned char* pData, size_t nWantedSize,
+	size_t& nDataSize, SAPieceType_t& eDataPieceType)
 {
 	// do not simply return false
 	// let parent class do this
 	// (and maybe some additional processing, for example reporting empty last piece)
 	if (SABufferConverter::IsEmpty())
 		return SADummyConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	if (m_Buffer.IsEmpty())
 	{
@@ -1487,7 +1522,7 @@ bool SABufferConverter::GetStream(unsigned char *pData, size_t nWantedSize,
 
 		// we need to save data (buffering)
 		FlushExternalData(pData, nDataSize);
-		void *pBuf = m_Buffer.GetBinaryBuffer(nDataSize);
+		void* pBuf = m_Buffer.GetBinaryBuffer(nDataSize);
 		memcpy(pBuf, pData, nDataSize);
 		m_Buffer.ReleaseBinaryBuffer(nDataSize);
 		return false;
@@ -1500,7 +1535,7 @@ bool SABufferConverter::GetStream(unsigned char *pData, size_t nWantedSize,
 		nDataSize = 0l;
 	else
 		FlushExternalData(pData, nDataSize);
-	unsigned char *pBuf = (unsigned char*)m_Buffer.GetBinaryBuffer(nCurSize
+	unsigned char* pBuf = (unsigned char*)m_Buffer.GetBinaryBuffer(nCurSize
 		+ nDataSize);
 	memcpy(pBuf + nCurSize, pData, nDataSize);
 
@@ -1570,7 +1605,7 @@ SAUnicode2MultibyteConverter::~SAUnicode2MultibyteConverter()
 void SAUnicode2MultibyteConverter::SetUseUTF8(bool bUseUTF8/* = true*/)
 {
 	m_bUseUTF = bUseUTF8;
-	m_MB_CUR_MAX = m_bUseUTF ? (unsigned int) 0x04:(unsigned int) MB_CUR_MAX;
+	m_MB_CUR_MAX = m_bUseUTF ? (unsigned int)0x04 : (unsigned int)MB_CUR_MAX;
 }
 #endif
 
@@ -1579,15 +1614,15 @@ void SAUnicode2MultibyteConverter::SetUseUTF8(bool bUseUTF8/* = true*/)
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-bool SAUnicode2MultibyteConverter::GetStream(unsigned char *pData,
-	size_t nWantedSize, size_t &nDataSize, SAPieceType_t &eDataPieceType)
+bool SAUnicode2MultibyteConverter::GetStream(unsigned char* pData,
+	size_t nWantedSize, size_t& nDataSize, SAPieceType_t& eDataPieceType)
 {
 	// do not simply return false
 	// let parent class do this
 	// (and maybe some additional processing, for example reporting empty last piece)
 	if (SAUnicode2MultibyteConverter::IsEmpty())
 		return SABufferConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	// very simple technique: convert all the data and put it 
 	// into the buffer of parent class, then let it deal with it
@@ -1597,7 +1632,7 @@ bool SAUnicode2MultibyteConverter::GetStream(unsigned char *pData,
 		FlushExternalData(pData, nDataSize);
 
 	// chek if we have a reminder from previous conversion
-	unsigned char *pNewData = pData;
+	unsigned char* pNewData = pData;
 	if (m_ReminderBytesCount)
 	{
 		assert(m_ReminderBytesCount < sizeof(wchar_t));
@@ -1619,7 +1654,7 @@ bool SAUnicode2MultibyteConverter::GetStream(unsigned char *pData,
 		// assume that each Unicode character can be converted to max MB_CUR_MAX character
 		size_t nNewMultiByteBytesMax = m_MB_CUR_MAX * (nNewUnicodeChars
 			+ (m_ReminderBytesCount ? 1 : 0));
-		void *pMultiByteBuffer = GetAppendBuffer(nNewMultiByteBytesMax);
+		void* pMultiByteBuffer = GetAppendBuffer(nNewMultiByteBytesMax);
 
 		size_t nNewReminderMultiByteBytes = 0l;
 		if (m_ReminderBytesCount)
@@ -1636,15 +1671,15 @@ bool SAUnicode2MultibyteConverter::GetStream(unsigned char *pData,
 		if (nNewUnicodeChars)
 		{
 #ifdef SA_UNICODE
-			if( m_bUseUTF )
+			if (m_bUseUTF)
 				nNewDataMultiByteBytes = SAWideCharToUTF8(
-				(char*) pMultiByteBuffer + nNewReminderMultiByteBytes,
-				(const wchar_t*) pNewData, nNewUnicodeChars);
+					(char*)pMultiByteBuffer + nNewReminderMultiByteBytes,
+					(const wchar_t*)pNewData, nNewUnicodeChars);
 			else
 #endif
 				nNewDataMultiByteBytes = SAWideCharToMultiByte(
-				(char*)pMultiByteBuffer + nNewReminderMultiByteBytes,
-				(const wchar_t*)pNewData, nNewUnicodeChars);
+					(char*)pMultiByteBuffer + nNewReminderMultiByteBytes,
+					(const wchar_t*)pNewData, nNewUnicodeChars);
 		}
 
 		assert(nNewReminderMultiByteBytes + nNewDataMultiByteBytes <= nNewMultiByteBytesMax);
@@ -1707,7 +1742,7 @@ SAMultibyte2UnicodeConverter::~SAMultibyte2UnicodeConverter()
 void SAMultibyte2UnicodeConverter::SetUseUTF8(bool bUseUTF8/* = true*/)
 {
 	m_bUseUTF = bUseUTF8;
-	m_MB_CUR_MAX = m_bUseUTF ? (unsigned int) 0x04:(unsigned int) MB_CUR_MAX;
+	m_MB_CUR_MAX = m_bUseUTF ? (unsigned int)0x04 : (unsigned int)MB_CUR_MAX;
 }
 #endif
 
@@ -1716,14 +1751,14 @@ void SAMultibyte2UnicodeConverter::SetUseUTF8(bool bUseUTF8/* = true*/)
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-bool SAMultibyte2UnicodeConverter::GetStream(unsigned char *pData,
-	size_t nWantedSize, size_t &nDataSize, SAPieceType_t &eDataPieceType)
+bool SAMultibyte2UnicodeConverter::GetStream(unsigned char* pData,
+	size_t nWantedSize, size_t& nDataSize, SAPieceType_t& eDataPieceType)
 {
 	// do not simply return false
 	// let parent class do this (and maybe some additional processing)
 	if (SAMultibyte2UnicodeConverter::IsEmpty())
 		return SABufferConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	// very simple trick: convert all the data and put it
 	// into the buffer of parent class, then let it deal with it
@@ -1733,7 +1768,7 @@ bool SAMultibyte2UnicodeConverter::GetStream(unsigned char *pData,
 		FlushExternalData(pData, nDataSize);
 
 	// chek if we have a reminder from previous conversion
-	unsigned char *pNewData = pData;
+	unsigned char* pNewData = pData;
 	bool bConvertedFromReminder = false;
 	wchar_t wchConvertedFromReminder = 0;
 	if (m_ReminderBytesCount)
@@ -1779,18 +1814,18 @@ bool SAMultibyte2UnicodeConverter::GetStream(unsigned char *pData,
 	// buffered data (already converted and valid) to client if any
 	if (m_bFatalError)
 		return SABufferConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	size_t nNewMultibyteBytes = nDataSize;
 	size_t nNewReminderBytesCount = nNewMultibyteBytes; // worst case
-	char *lpchStop = (char*)pNewData; // worst case
+	char* lpchStop = (char*)pNewData; // worst case
 
 	if (bConvertedFromReminder || nNewMultibyteBytes)
 	{
 		// in the worst case each byte can represent a Unicode character
 		size_t nNewUnicodeBytesMax = sizeof(wchar_t) * (nNewMultibyteBytes
 			+ (bConvertedFromReminder ? 1 : 0));
-		void *pUnicodeBuffer = GetAppendBuffer(nNewUnicodeBytesMax);
+		void* pUnicodeBuffer = GetAppendBuffer(nNewUnicodeBytesMax);
 
 		if (bConvertedFromReminder)
 		{
@@ -1805,17 +1840,17 @@ bool SAMultibyte2UnicodeConverter::GetStream(unsigned char *pData,
 		if (nNewMultibyteBytes)
 		{
 #ifdef SA_UNICODE
-			if( m_bUseUTF )
+			if (m_bUseUTF)
 				nNewDataUnicodeChars = SAUTF8ToWideChar(
-				(wchar_t*) pUnicodeBuffer + (bConvertedFromReminder ? 1
-				:0), (const char*) pNewData,
-				nNewMultibyteBytes, &lpchStop);
+					(wchar_t*)pUnicodeBuffer + (bConvertedFromReminder ? 1
+						: 0), (const char*)pNewData,
+					nNewMultibyteBytes, &lpchStop);
 			else
 #endif
 				nNewDataUnicodeChars = SAMultiByteToWideChar(
-				(wchar_t*)pUnicodeBuffer + (bConvertedFromReminder ? 1
-				: 0), (const char*)pNewData,
-				nNewMultibyteBytes, &lpchStop);
+					(wchar_t*)pUnicodeBuffer + (bConvertedFromReminder ? 1
+						: 0), (const char*)pNewData,
+					nNewMultibyteBytes, &lpchStop);
 			nNewReminderBytesCount = nNewMultibyteBytes
 				- ((unsigned char*)lpchStop - (unsigned char*)pNewData);
 		}
@@ -1872,36 +1907,36 @@ SAUTF16UnicodeConverter::SAUTF16UnicodeConverter()
 /*virtual */
 SAUTF16UnicodeConverter::~SAUTF16UnicodeConverter()
 {
-	if( m_chReminderBytes )
+	if (m_chReminderBytes)
 		::free(m_chReminderBytes);
 }
 
 /*virtual */
-bool SAUTF16UnicodeConverter::GetStream(unsigned char *pData,
-	size_t nWantedSize, size_t &nDataSize, SAPieceType_t &eDataPieceType)
+bool SAUTF16UnicodeConverter::GetStream(unsigned char* pData,
+	size_t nWantedSize, size_t& nDataSize, SAPieceType_t& eDataPieceType)
 {
 	// do not simply return false
 	// let parent class do this (and maybe some additional processing)
-	if( SAUTF16UnicodeConverter::IsEmpty() )
+	if (SAUTF16UnicodeConverter::IsEmpty())
 		return SABufferConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	// very simple trick: convert all the data and put it
 	// into the buffer of parent class, then let it deal with it
-	if( SADummyConverter::IsEmpty() )
+	if (SADummyConverter::IsEmpty())
 		nDataSize = 0l;
 	else
 		FlushExternalData(pData, nDataSize);
 
 	// check if we have a reminder from previous conversion
-	unsigned char *pNewData = pData;
+	unsigned char* pNewData = pData;
 	bool bConvertedFromReminder = false;
 	UTF32 wchConvertedFromReminder = 0;
-	if( m_ReminderBytesCount )
+	if (m_ReminderBytesCount)
 	{
-		assert(m_ReminderBytesCount < 2*sizeof(UTF16)); // 2 UTF16 -> UTF32
+		assert(m_ReminderBytesCount < 2 * sizeof(UTF16)); // 2 UTF16 -> UTF32
 		// try to complete one UTF16 character
-		while( m_ReminderBytesCount < 2 * sizeof(UTF16) && nDataSize > 0 )
+		while (m_ReminderBytesCount < 2 * sizeof(UTF16) && nDataSize > 0)
 		{
 			m_chReminderBytes[m_ReminderBytesCount] = *pNewData;
 			++m_ReminderBytesCount;
@@ -1909,17 +1944,17 @@ bool SAUTF16UnicodeConverter::GetStream(unsigned char *pData,
 			++pNewData;
 
 			// check if utf16 character has got valid
-			const UTF16* in = (UTF16*) m_chReminderBytes;
-			if( utf16_to_utf32(&in, m_ReminderBytesCount / sizeof(UTF16),
-				&wchConvertedFromReminder, 1, UTF16_IGNORE_ERROR) )
+			const UTF16* in = (UTF16*)m_chReminderBytes;
+			if (utf16_to_utf32(&in, m_ReminderBytesCount / sizeof(UTF16),
+				&wchConvertedFromReminder, 1, UTF16_IGNORE_ERROR))
 			{
 				bConvertedFromReminder = true;
 				break;
 			}
 		}
 	}
-	assert(m_ReminderBytesCount <= 2*sizeof(UTF16));
-	if( m_ReminderBytesCount == 2 * sizeof(UTF16) && !bConvertedFromReminder )
+	assert(m_ReminderBytesCount <= 2 * sizeof(UTF16));
+	if (m_ReminderBytesCount == 2 * sizeof(UTF16) && !bConvertedFromReminder)
 	{
 		m_bFatalError = true;
 		// reminder could not be converted, flush it
@@ -1928,22 +1963,22 @@ bool SAUTF16UnicodeConverter::GetStream(unsigned char *pData,
 
 	// if we have got fatal error just flush
 	// buffered data (already converted and valid) to client if any
-	if( m_bFatalError )
+	if (m_bFatalError)
 		return SABufferConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	size_t nNewMultibyteBytes = nDataSize;
 	size_t nNewReminderBytesCount = nNewMultibyteBytes; // worst case
-	char *lpchStop = (char*) pNewData; // worst case
+	char* lpchStop = (char*)pNewData; // worst case
 
-	if( bConvertedFromReminder || nNewMultibyteBytes )
+	if (bConvertedFromReminder || nNewMultibyteBytes)
 	{
 		// in the worst case each UTF16 can represent a Unicode character
 		size_t nNewUnicodeBytesMax = sizeof(wchar_t) * (nNewMultibyteBytes
-			/ sizeof(UTF16) + (bConvertedFromReminder ? 1:0));
-		void *pUnicodeBuffer = GetAppendBuffer(nNewUnicodeBytesMax);
+			/ sizeof(UTF16) + (bConvertedFromReminder ? 1 : 0));
+		void* pUnicodeBuffer = GetAppendBuffer(nNewUnicodeBytesMax);
 
-		if( bConvertedFromReminder )
+		if (bConvertedFromReminder)
 		{
 			// ? assert(m_ReminderBytesCount == sizeof(wchar_t));
 			memcpy(pUnicodeBuffer, &wchConvertedFromReminder,
@@ -1954,30 +1989,30 @@ bool SAUTF16UnicodeConverter::GetStream(unsigned char *pData,
 		}
 
 		size_t nNewDataUnicodeChars = 0l;
-		if( nNewMultibyteBytes )
+		if (nNewMultibyteBytes)
 		{
-			nNewDataUnicodeChars = utf16_to_utf32((const UTF16**) &lpchStop,
+			nNewDataUnicodeChars = utf16_to_utf32((const UTF16**)&lpchStop,
 				nNewMultibyteBytes / sizeof(UTF16),
-				(UTF32*) ((char*) pUnicodeBuffer
-				+ (bConvertedFromReminder ? 1:0)),
+				(UTF32*)((char*)pUnicodeBuffer
+					+ (bConvertedFromReminder ? 1 : 0)),
 				nNewUnicodeBytesMax / sizeof(wchar_t), UTF16_IGNORE_ERROR);
 			nNewReminderBytesCount = nNewMultibyteBytes
-				- ((unsigned char*) lpchStop - (unsigned char*) pNewData);
+				- ((unsigned char*)lpchStop - (unsigned char*)pNewData);
 		}
 
-		assert(sizeof(wchar_t) * (nNewDataUnicodeChars + (bConvertedFromReminder?1:0)) <= nNewUnicodeBytesMax);
+		assert(sizeof(wchar_t) * (nNewDataUnicodeChars + (bConvertedFromReminder ? 1 : 0)) <= nNewUnicodeBytesMax);
 		ReleaseAppendBuffer(sizeof(wchar_t) * (nNewDataUnicodeChars
-			+ (bConvertedFromReminder ? 1:0)));
+			+ (bConvertedFromReminder ? 1 : 0)));
 	}
 
 	// save new reminder bytes if any
-	if( nNewReminderBytesCount )
+	if (nNewReminderBytesCount)
 	{
 		assert(m_ReminderBytesCount == 0);
-		if( nNewReminderBytesCount < 2 * sizeof(UTF16) ) // not fatal yet
+		if (nNewReminderBytesCount < 2 * sizeof(UTF16)) // not fatal yet
 		{
-			sa_realloc((void**) &m_chReminderBytes, 2 * sizeof(UTF16));
-			while( m_ReminderBytesCount < nNewReminderBytesCount )
+			sa_realloc((void**)&m_chReminderBytes, 2 * sizeof(UTF16));
+			while (m_ReminderBytesCount < nNewReminderBytesCount)
 			{
 				m_chReminderBytes[m_ReminderBytesCount]
 					= lpchStop[m_ReminderBytesCount];
@@ -1997,7 +2032,7 @@ bool SAUTF16UnicodeConverter::GetStream(unsigned char *pData,
 /*virtual */
 bool SAUTF16UnicodeConverter::IsEmpty() const
 {
-	if( !m_ReminderBytesCount )
+	if (!m_ReminderBytesCount)
 		return SABufferConverter::IsEmpty();
 
 	return false;
@@ -2017,30 +2052,30 @@ SAUnicodeUTF16Converter::~SAUnicodeUTF16Converter()
 }
 
 /*virtual */
-bool SAUnicodeUTF16Converter::GetStream(unsigned char *pData,
-	size_t nWantedSize, size_t &nDataSize, SAPieceType_t &eDataPieceType)
+bool SAUnicodeUTF16Converter::GetStream(unsigned char* pData,
+	size_t nWantedSize, size_t& nDataSize, SAPieceType_t& eDataPieceType)
 {
 	// do not simply return false
 	// let parent class do this
 	// (and maybe some additional processing, for example reporting empty last piece)
-	if( SAUnicodeUTF16Converter::IsEmpty() )
+	if (SAUnicodeUTF16Converter::IsEmpty())
 		return SABufferConverter::GetStream(pData, nWantedSize, nDataSize,
-		eDataPieceType);
+			eDataPieceType);
 
 	// very simple technique: convert all the data and put it
 	// into the buffer of parent class, then let it deal with it
-	if( SADummyConverter::IsEmpty() )
+	if (SADummyConverter::IsEmpty())
 		nDataSize = 0l;
 	else
 		FlushExternalData(pData, nDataSize);
 
 	// check if we have a reminder from previous conversion
-	unsigned char *pNewData = pData;
-	if( m_ReminderBytesCount )
+	unsigned char* pNewData = pData;
+	if (m_ReminderBytesCount)
 	{
 		assert(m_ReminderBytesCount < sizeof(wchar_t));
 		// try to complete one Unicode character
-		while( m_ReminderBytesCount < sizeof(wchar_t) && nDataSize > 0 )
+		while (m_ReminderBytesCount < sizeof(wchar_t) && nDataSize > 0)
 		{
 			m_chReminderBytes[m_ReminderBytesCount] = *pNewData;
 			++m_ReminderBytesCount;
@@ -2052,20 +2087,20 @@ bool SAUnicodeUTF16Converter::GetStream(unsigned char *pData,
 
 	size_t nNewUnicodeChars = nDataSize / sizeof(wchar_t);
 
-	if( m_ReminderBytesCount == sizeof(wchar_t) || nNewUnicodeChars )
+	if (m_ReminderBytesCount == sizeof(wchar_t) || nNewUnicodeChars)
 	{
 		// assume that each Unicode character can be converted to max 2 UTF16 symbols
 		size_t nNewMultiByteBytesMax = 2 * sizeof(UTF16) * (nNewUnicodeChars
-			+ (m_ReminderBytesCount ? 1:0));
-		void *pMultiByteBuffer = GetAppendBuffer(nNewMultiByteBytesMax);
+			+ (m_ReminderBytesCount ? 1 : 0));
+		void* pMultiByteBuffer = GetAppendBuffer(nNewMultiByteBytesMax);
 
 		size_t nNewReminderMultiByteBytes = 0l;
-		if( m_ReminderBytesCount )
+		if (m_ReminderBytesCount)
 		{
 			assert(m_ReminderBytesCount == sizeof(wchar_t));
-			const UTF32* in = (UTF32*) m_chReminderBytes;
+			const UTF32* in = (UTF32*)m_chReminderBytes;
 			nNewReminderMultiByteBytes = utf32_to_utf16(&in, 1,
-				(UTF16*) pMultiByteBuffer, nNewMultiByteBytesMax
+				(UTF16*)pMultiByteBuffer, nNewMultiByteBytesMax
 				/ sizeof(UTF16), UTF16_IGNORE_ERROR)
 				* sizeof(UTF16);
 
@@ -2074,27 +2109,27 @@ bool SAUnicodeUTF16Converter::GetStream(unsigned char *pData,
 		}
 
 		size_t nNewDataMultiByteBytes = 0l;
-		if( nNewUnicodeChars )
+		if (nNewUnicodeChars)
 		{
-			const UTF32* in = (UTF32*) pNewData;
+			const UTF32* in = (UTF32*)pNewData;
 			nNewDataMultiByteBytes = utf32_to_utf16(&in, nNewUnicodeChars,
-				(UTF16*) ((char*) pMultiByteBuffer
-				+ nNewReminderMultiByteBytes),
+				(UTF16*)((char*)pMultiByteBuffer
+					+ nNewReminderMultiByteBytes),
 				(nNewMultiByteBytesMax - nNewReminderMultiByteBytes)
 				/ sizeof(UTF16), UTF16_IGNORE_ERROR)
 				* sizeof(UTF16);
 		}
 
-		assert( nNewReminderMultiByteBytes+nNewDataMultiByteBytes <= nNewMultiByteBytesMax );
+		assert(nNewReminderMultiByteBytes + nNewDataMultiByteBytes <= nNewMultiByteBytesMax);
 		ReleaseAppendBuffer(nNewReminderMultiByteBytes + nNewDataMultiByteBytes);
 	}
 
 	// save new reminder bytes if any
 	size_t NewReminderBytesCount = nDataSize % sizeof(wchar_t);
-	if( NewReminderBytesCount )
+	if (NewReminderBytesCount)
 	{
 		assert(m_ReminderBytesCount == 0);
-		while( m_ReminderBytesCount < NewReminderBytesCount )
+		while (m_ReminderBytesCount < NewReminderBytesCount)
 		{
 			m_chReminderBytes[m_ReminderBytesCount] = pNewData[nNewUnicodeChars
 				* sizeof(wchar_t) + m_ReminderBytesCount];
@@ -2109,7 +2144,7 @@ bool SAUnicodeUTF16Converter::GetStream(unsigned char *pData,
 /*virtual */
 bool SAUnicodeUTF16Converter::IsEmpty() const
 {
-	if( !m_ReminderBytesCount )
+	if (!m_ReminderBytesCount)
 		return SABufferConverter::IsEmpty();
 
 	return false;
@@ -2117,13 +2152,13 @@ bool SAUnicodeUTF16Converter::IsEmpty() const
 #endif // defined(SA_UNICODE) && !defined(SQLAPI_WINDOWS)
 
 
-void ISACursor::setBatchExceptionPreHandler(PreHandleException_t fnHandler, void * pAddlData)
+void ISACursor::setBatchExceptionPreHandler(PreHandleException_t fnHandler, void* pAddlData)
 {
 	this->m_fnPreHandleException = fnHandler;
 	this->m_pPreHandleExceptionAddlData = pAddlData;
 }
 
-bool ISACursor::PreHandleException(SAException &x) const
+bool ISACursor::PreHandleException(SAException& x) const
 {
 
 	if (this->m_fnPreHandleException)
@@ -2165,7 +2200,7 @@ bool ISACursor::FetchLast()
 
 bool ISACursor::FetchPos(int/* offset*/, bool/* Relative = false*/)
 {
-    return false;
+	return false;
 }
 
 // Tracing feature
@@ -2193,10 +2228,10 @@ void SATrace(SATraceInfo_t traceInfo, SAConnection* pCon, SACommand* pCmd, const
 //////////////////////////////////////////////////////////////////////
 
 saPlaceHolder::saPlaceHolder(
-	const SAString &sFullName,
+	const SAString& sFullName,
 	size_t nStart,
 	size_t nEnd,
-	SAParam *pParamRef) :
+	SAParam* pParamRef) :
 	m_sFullName(sFullName),
 	m_nStart(nStart),
 	m_nEnd(nEnd),
@@ -2209,7 +2244,7 @@ saPlaceHolder::~saPlaceHolder()
 {
 }
 
-const SAString &saPlaceHolder::getFullName() const
+const SAString& saPlaceHolder::getFullName() const
 {
 	return m_sFullName;
 }
@@ -2224,7 +2259,7 @@ size_t& saPlaceHolder::getEnd()
 	return m_nEnd;
 }
 
-SAParam *saPlaceHolder::getParam() const
+SAParam* saPlaceHolder::getParam() const
 {
 	return m_pParamRef;
 }
