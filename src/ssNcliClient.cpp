@@ -1019,8 +1019,10 @@ SADataType_t IssNCliConnection::CnvtNativeToStd(
                 eDataType = SA_dtShort;
             else if (prec < 10)
                 eDataType = SA_dtLong;
-            else
+            else if (prec < 20)
                 eDataType = SA_dtInt64;
+            else
+                eDataType = SA_dtNumeric;
         }
         else
             eDataType = SA_dtNumeric;

@@ -20,7 +20,7 @@ class IinfConnection : public ISAConnection
 {
 	enum MaxLong
 	{
-		MaxLongAtExecSize = 0x7fffffff+SQL_LEN_DATA_AT_EXEC(0)
+		MaxLongAtExecSize = 0x7fffffff + SQL_LEN_DATA_AT_EXEC(0)
 	};
 	friend class IinfCursor;
 
@@ -32,8 +32,8 @@ class IinfConnection : public ISAConnection
 		SAIsolationLevel_t eIsolationLevel);
 
 	static void CnvtNumericToInternal(
-		const SANumeric &numeric,
-		SQL_NUMERIC_STRUCT &Internal);
+		const SANumeric& numeric,
+		SQL_NUMERIC_STRUCT& Internal);
 
 	SQLHDBC SafeAllocConnect();
 	void SafeFreeConnect(SQLHDBC hdbc);
@@ -51,7 +51,7 @@ protected:
 	virtual ~IinfConnection();
 
 public:
-	IinfConnection(SAConnection *pSAConnection);
+	IinfConnection(SAConnection* pSAConnection);
 
 	virtual long GetClientVersion() const;
 	virtual long GetServerVersion() const;
@@ -60,9 +60,9 @@ public:
 	virtual bool IsConnected() const;
 	virtual bool IsAlive() const;
 	virtual void Connect(
-		const SAString &sDBString,
-		const SAString &sUserID,
-		const SAString &sPassword,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
 		saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
@@ -75,42 +75,42 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *m_pCommand);
+	virtual ISACursor* NewCursor(SACommand* m_pCommand);
 
 	virtual void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const void *pInternal,
+		SANumeric& numeric,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const void *pInternal,
+		SADateTime& date_time,
+		const void* pInternal,
 		int nInternalSize,
 		int nNativeDataType);
 	static void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const TIMESTAMP_STRUCT &Internal,
+		SADateTime& date_time,
+		const TIMESTAMP_STRUCT& Internal,
 		int nNativeDataType);
 	static void CnvtDateTimeToInternal(
-		const SADateTime &date_time,
-		TIMESTAMP_STRUCT &Internal);
+		const SADateTime& date_time,
+		TIMESTAMP_STRUCT& Internal);
 
 	virtual void CnvtInternalToInterval(
-		SAInterval &interval,
-		const void *pInternal,
+		SAInterval& interval,
+		const void* pInternal,
 		int nInternalSize);
 	static void CnvtInternalToInterval(
-		SAInterval &interval,
-		const SQL_INTERVAL_STRUCT &Internal);
+		SAInterval& interval,
+		const SQL_INTERVAL_STRUCT& Internal);
 	static void CnvtIntervalToInternal(
-		const SAInterval &interval,
-		SQL_INTERVAL_STRUCT &Internal);
+		const SAInterval& interval,
+		SQL_INTERVAL_STRUCT& Internal);
 
 	virtual void CnvtInternalToCursor(
-		SACommand *pCursor,
-		const void *pInternal);
+		SACommand* pCursor,
+		const void* pInternal);
 };
 
 //////////////////////////////////////////////////////////////////////
@@ -118,7 +118,7 @@ public:
 //////////////////////////////////////////////////////////////////////
 
 IinfConnection::IinfConnection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
 	Reset();
 }
@@ -138,7 +138,7 @@ SQLINTEGER IinfConnection::LenDataAtExec()
 	char szValue[10];
 	DBAPI().Check(DBAPI().SQLGetInfo(
 		m_handles.m_hdbc, SQL_NEED_LONG_DATA_LEN, szValue, (SQLSMALLINT)sizeof(szValue), &retlen), SQL_HANDLE_DBC, m_handles.m_hdbc);
-	if(retlen > 0 && (*szValue == 'Y' || *szValue == 'y'))
+	if (retlen > 0 && (*szValue == 'Y' || *szValue == 'y'))
 		return SQL_LEN_DATA_AT_EXEC(MaxLongAtExecSize);
 	//return SQL_LEN_DATA_AT_EXEC(0);
 
@@ -147,20 +147,20 @@ SQLINTEGER IinfConnection::LenDataAtExec()
 
 /*virtual */
 void IinfConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const void *pInternal,
+	SADateTime& date_time,
+	const void* pInternal,
 	int nInternalSize,
 	int nNativeDataType)
 {
-	if( nInternalSize != int(sizeof(TIMESTAMP_STRUCT)) )
+	if (nInternalSize != int(sizeof(TIMESTAMP_STRUCT)))
 		return;
 	CnvtInternalToDateTime(date_time, *(const TIMESTAMP_STRUCT*)pInternal, nNativeDataType);
 }
 
 /*static */
 void IinfConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const TIMESTAMP_STRUCT &Internal,
+	SADateTime& date_time,
+	const TIMESTAMP_STRUCT& Internal,
 	int nNativeDataType)
 {
 	switch (nNativeDataType)
@@ -199,8 +199,8 @@ void IinfConnection::CnvtInternalToDateTime(
 
 /*static */
 void IinfConnection::CnvtDateTimeToInternal(
-	const SADateTime &date_time,
-	TIMESTAMP_STRUCT &Internal)
+	const SADateTime& date_time,
+	TIMESTAMP_STRUCT& Internal)
 {
 	SADateTime dt = SADateTime::currentDateTime();
 
@@ -213,23 +213,23 @@ void IinfConnection::CnvtDateTimeToInternal(
 	Internal.second = (SQLUSMALLINT)date_time.GetSecond();
 
 	Internal.fraction = date_time.Fraction();
-}	
+}
 
 /*virtual */
 void IinfConnection::CnvtInternalToInterval(
-	SAInterval &interval,
-	const void *pInternal,
+	SAInterval& interval,
+	const void* pInternal,
 	int nInternalSize)
 {
-	if( nInternalSize != int(sizeof(SQL_INTERVAL_STRUCT)) )
+	if (nInternalSize != int(sizeof(SQL_INTERVAL_STRUCT)))
 		return;
 	CnvtInternalToInterval(interval, *(const SQL_INTERVAL_STRUCT*)pInternal);
 }
 
 /*static */
 void IinfConnection::CnvtInternalToInterval(
-	SAInterval &/*interval*/,
-	const SQL_INTERVAL_STRUCT &/*Internal*/)
+	SAInterval&/*interval*/,
+	const SQL_INTERVAL_STRUCT&/*Internal*/)
 {
 	// TODO:
 	/*
@@ -259,16 +259,16 @@ void IinfConnection::CnvtInternalToInterval(
 
 /*static */
 void IinfConnection::CnvtIntervalToInternal(
-	const SAInterval &/*interval*/,
-	SQL_INTERVAL_STRUCT &/*Internal*/)
+	const SAInterval&/*interval*/,
+	SQL_INTERVAL_STRUCT&/*Internal*/)
 {
 	// TODO:
 }
 
 /*virtual */
 void IinfConnection::CnvtInternalToCursor(
-	SACommand * /*pCursor*/,
-	const void * /*pInternal*/)
+	SACommand* /*pCursor*/,
+	const void* /*pInternal*/)
 {
 	assert(false);
 }
@@ -276,14 +276,14 @@ void IinfConnection::CnvtInternalToCursor(
 /*virtual */
 long IinfConnection::GetClientVersion() const
 {
-	if(0 == DBAPI().GetClientVersion())	// has not been detected
+	if (0 == DBAPI().GetClientVersion())	// has not been detected
 	{
-		if(IsConnected())
+		if (IsConnected())
 		{
 			SAChar szInfoValue[1024];
 			SQLSMALLINT cbInfoValue;
 			DBAPI().SQLGetInfo(m_handles.m_hdbc, SQL_DRIVER_VER, szInfoValue, 1024, &cbInfoValue);
-			szInfoValue[cbInfoValue/sizeof(TSAChar)] = 0;
+			szInfoValue[cbInfoValue / sizeof(TSAChar)] = 0;
 
 			SAString sInfo;
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
@@ -292,7 +292,7 @@ long IinfConnection::GetClientVersion() const
 			sInfo = szInfoValue;
 #endif
 
-			SAChar *sPoint;
+			SAChar* sPoint;
 			short nMajor = (short)sa_tcstol(sInfo, &sPoint, 10);
 			assert(*sPoint == _TSA('.'));
 
@@ -313,7 +313,7 @@ long IinfConnection::GetServerVersion() const
 	SAChar szInfoValue[1024];
 	SQLSMALLINT cbInfoValue;
 	DBAPI().SQLGetInfo(m_handles.m_hdbc, SQL_DBMS_VER, szInfoValue, 1024, &cbInfoValue);
-	szInfoValue[cbInfoValue/sizeof(TSAChar)] = 0;
+	szInfoValue[cbInfoValue / sizeof(TSAChar)] = 0;
 
 	SAString sInfo;
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
@@ -322,7 +322,7 @@ long IinfConnection::GetServerVersion() const
 	sInfo = szInfoValue;
 #endif
 
-	SAChar *sPoint;
+	SAChar* sPoint;
 	short nMajor = (short)sa_tcstol(sInfo, &sPoint, 10);
 	assert(*sPoint == _TSA('.'));
 	sPoint++;
@@ -338,7 +338,7 @@ SAString IinfConnection::GetServerVersionString() const
 	SAChar szInfoValue[1024];
 	SQLSMALLINT cbInfoValue;
 	DBAPI().SQLGetInfo(m_handles.m_hdbc, SQL_DBMS_NAME, szInfoValue, 1024, &cbInfoValue);
-	szInfoValue[cbInfoValue/sizeof(TSAChar)] = 0;
+	szInfoValue[cbInfoValue / sizeof(TSAChar)] = 0;
 
 	SAString sInfo;
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
@@ -351,7 +351,7 @@ SAString IinfConnection::GetServerVersionString() const
 	s += _TSA(" Release ");
 
 	DBAPI().SQLGetInfo(m_handles.m_hdbc, SQL_DBMS_VER, szInfoValue, 1024, &cbInfoValue);
-	szInfoValue[cbInfoValue/sizeof(TSAChar)] = 0;
+	szInfoValue[cbInfoValue / sizeof(TSAChar)] = 0;
 
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
 	sInfo.SetUTF16Chars(szInfoValue);
@@ -379,7 +379,7 @@ bool IinfConnection::IsAlive() const
 		//SACommand cmd(m_pSAConnection, _TSA("sqlcolumns"));
 		cmd.Execute();
 	}
-	catch(SAException&)
+	catch (SAException&)
 	{
 		return false;
 	}
@@ -393,10 +393,10 @@ SQLHDBC IinfConnection::SafeAllocConnect()
 
 	SQLHDBC hdbc = SQL_NULL_HDBC;
 
-	if(DBAPI().SQLAllocHandle)
+	if (DBAPI().SQLAllocHandle)
 		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn, &hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
-	else if( DBAPI(). SQLAllocConnect )
-		DBAPI().Check(DBAPI(). SQLAllocConnect(DBAPI().m_hevn, &hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+	else if (DBAPI().SQLAllocConnect)
+		DBAPI().Check(DBAPI().SQLAllocConnect(DBAPI().m_hevn, &hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
 	else
 		SAException::throwUserException(-1, _TSA("API bug"));
 
@@ -407,9 +407,9 @@ void IinfConnection::SafeFreeConnect(SQLHDBC hdbc)
 {
 	assert(hdbc);
 
-	if(DBAPI().SQLFreeHandle)
+	if (DBAPI().SQLFreeHandle)
 		DBAPI().Check(DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc), SQL_HANDLE_DBC, hdbc);
-	else if(DBAPI().SQLFreeConnect)
+	else if (DBAPI().SQLFreeConnect)
 		DBAPI().Check(DBAPI().SQLFreeConnect(hdbc), SQL_HANDLE_DBC, hdbc);
 	else
 		SAException::throwUserException(-1, _TSA("API bug"));
@@ -417,9 +417,9 @@ void IinfConnection::SafeFreeConnect(SQLHDBC hdbc)
 
 /*virtual */
 void IinfConnection::Connect(
-	const SAString &sDBString,
-	const SAString &sUserID,
-	const SAString &sPassword,
+	const SAString& sDBString,
+	const SAString& sUserID,
+	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
 	assert(DBAPI().m_hevn);
@@ -431,37 +431,37 @@ void IinfConnection::Connect(
 	{
 		hdbc = SafeAllocConnect();
 
-		if( NULL != fHandler )
+		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
 #ifdef SQL_ATTR_USE_TRUSTED_CONTEXT
-		if( sUserID.IsEmpty() ) // trusted connection, also TCTX=1
+		if (sUserID.IsEmpty()) // trusted connection, also TCTX=1
 			DBAPI().Check(DBAPI().SQLSetConnectAttr(hdbc,
-			SQL_ATTR_USE_TRUSTED_CONTEXT, (void*)SQL_TRUE, SQL_IS_INTEGER),
-			SQL_HANDLE_DBC, hdbc);
+				SQL_ATTR_USE_TRUSTED_CONTEXT, (void*)SQL_TRUE, SQL_IS_INTEGER),
+				SQL_HANDLE_DBC, hdbc);
 #endif
 
-		if( SIZE_MAX == sDBString.Find(_TSA('=')) )	// it's not a valid connection string, but it can be DSN name
-			DBAPI().Check(DBAPI().SQLConnect(hdbc, 
+		if (SIZE_MAX == sDBString.Find(_TSA('=')))	// it's not a valid connection string, but it can be DSN name
+			DBAPI().Check(DBAPI().SQLConnect(hdbc,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-			(SQLTCHAR *)sDBString.GetUTF16Chars(), SQL_NTS,
-			(SQLTCHAR *)sUserID.GetUTF16Chars(), SQL_NTS,
-			(SQLTCHAR *)sPassword.GetUTF16Chars(), SQL_NTS),
+				(SQLTCHAR*)sDBString.GetUTF16Chars(), SQL_NTS,
+				(SQLTCHAR*)sUserID.GetUTF16Chars(), SQL_NTS,
+				(SQLTCHAR*)sPassword.GetUTF16Chars(), SQL_NTS),
 #else
-			(SQLTCHAR *)(const SAChar*)sDBString, SQL_NTS,
-			(SQLTCHAR *)(const SAChar*)sUserID, SQL_NTS,
-			(SQLTCHAR *)(const SAChar*)sPassword, SQL_NTS),
+				(SQLTCHAR*)(const SAChar*)sDBString, SQL_NTS,
+				(SQLTCHAR*)(const SAChar*)sUserID, SQL_NTS,
+				(SQLTCHAR*)(const SAChar*)sPassword, SQL_NTS),
 #endif
 			SQL_HANDLE_DBC, hdbc);
 		else
 		{
 			SAString s = sDBString;
-			if( ! sUserID.IsEmpty() )
+			if (!sUserID.IsEmpty())
 			{
 				s += _TSA(";UID=");
 				s += sUserID;
 			}
-			if( ! sPassword.IsEmpty() )
+			if (!sPassword.IsEmpty())
 			{
 				s += _TSA(";PWD=");
 				s += sPassword;
@@ -469,9 +469,9 @@ void IinfConnection::Connect(
 
 			DBAPI().Check(DBAPI().SQLDriverConnect(hdbc, NULL,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-				(SQLTCHAR *)s.GetUTF16Chars(),
+				(SQLTCHAR*)s.GetUTF16Chars(),
 #else
-				(SQLTCHAR *)(const SAChar*)s,
+				(SQLTCHAR*)(const SAChar*)s,
 #endif
 				SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT),
 				SQL_HANDLE_DBC, hdbc);
@@ -492,7 +492,7 @@ void IinfConnection::Connect(
 			DBAPI().SQLSetConnectAttr(hdbc, SQL_INFX_ATTR_LO_AUTOMATIC, (SQLPOINTER)SQL_TRUE, SQL_IS_INTEGER),
 			SQL_HANDLE_DBC, hdbc);
 
-		
+
 		if (getOptionValue(_TSA("UseIDSISAMERRMSG"), false))
 		{
 			DBAPI().Check(
@@ -503,19 +503,19 @@ void IinfConnection::Connect(
 		m_handles.m_hdbc = hdbc;
 		hdbc = SQL_NULL_HDBC;
 
-		if( NULL != fHandler )
+		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}
-	catch(...)
+	catch (...)
 	{
 		// clean up
-		if( hdbc )
+		if (hdbc)
 		{
 			try
 			{
 				SafeFreeConnect(hdbc);
 			}
-			catch(SAException &)
+			catch (SAException&)
 			{
 			}
 		}
@@ -547,7 +547,7 @@ void IinfConnection::Destroy()
 	{
 		SafeFreeConnect(m_handles.m_hdbc);
 	}
-	catch(SAException &)
+	catch (SAException&)
 	{
 	}
 	m_handles.m_hdbc = SQL_NULL_HDBC;
@@ -567,10 +567,10 @@ void IinfConnection::SafeCommit()
 {
 	assert(m_handles.m_hdbc);
 
-	if(DBAPI().SQLEndTran)
+	if (DBAPI().SQLEndTran)
 		DBAPI().Check(DBAPI().SQLEndTran(SQL_HANDLE_DBC, m_handles.m_hdbc, SQL_COMMIT), SQL_HANDLE_DBC, m_handles.m_hdbc);
-	else if(DBAPI().SQLTransact)
-		DBAPI().Check(DBAPI(). SQLTransact(DBAPI().m_hevn, m_handles.m_hdbc, SQL_COMMIT), SQL_HANDLE_DBC, m_handles.m_hdbc);
+	else if (DBAPI().SQLTransact)
+		DBAPI().Check(DBAPI().SQLTransact(DBAPI().m_hevn, m_handles.m_hdbc, SQL_COMMIT), SQL_HANDLE_DBC, m_handles.m_hdbc);
 	else
 		SAException::throwUserException(-1, _TSA("API bug"));
 }
@@ -579,10 +579,10 @@ void IinfConnection::SafeRollback()
 {
 	assert(m_handles.m_hdbc);
 
-	if(DBAPI().SQLEndTran)
+	if (DBAPI().SQLEndTran)
 		DBAPI().Check(DBAPI().SQLEndTran(SQL_HANDLE_DBC, m_handles.m_hdbc, SQL_ROLLBACK), SQL_HANDLE_DBC, m_handles.m_hdbc);
-	else if(DBAPI().SQLTransact)
-		DBAPI().Check(DBAPI(). SQLTransact(DBAPI().m_hevn, m_handles.m_hdbc, SQL_ROLLBACK), SQL_HANDLE_DBC, m_handles.m_hdbc);
+	else if (DBAPI().SQLTransact)
+		DBAPI().Check(DBAPI().SQLTransact(DBAPI().m_hevn, m_handles.m_hdbc, SQL_ROLLBACK), SQL_HANDLE_DBC, m_handles.m_hdbc);
 	else
 		SAException::throwUserException(-1, _TSA("API bug"));
 }
@@ -618,7 +618,7 @@ IinfClient::~IinfClient()
 }
 
 /*virtual */
-IsaAPI *IinfClient::QueryAPIInterface(SAOptions * /*pOptions*/)
+IsaAPI* IinfClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new infAPI();
 }
@@ -660,33 +660,33 @@ class IinfCursor : public ISACursor
 
 protected:
 	virtual size_t InputBufferSize(
-		const SAParam &Param) const;
+		const SAParam& Param) const;
 	virtual size_t OutputBufferSize(
 		SADataType_t eDataType,
 		size_t nDataSize) const;
 	virtual void SetFieldBuffer(
 		int nCol,	// 1-based
-		void *pInd,
+		void* pInd,
 		size_t nIndSize,
-		void *pSize,
+		void* pSize,
 		size_t nSizeSize,
-		void *pValue,
+		void* pValue,
 		size_t nValueSize);
 	virtual bool ConvertIndicator(
 		int nPos,	// 1-based
 		int nNotConverted,
-		SAValueRead &vr,
+		SAValueRead& vr,
 		ValueType_t eValueType,
-		void *pInd, size_t nIndSize,
-		void *pSize, size_t nSizeSize,
-		size_t &nRealSize,
+		void* pInd, size_t nIndSize,
+		void* pSize, size_t nSizeSize,
+		size_t& nRealSize,
 		size_t nBulkReadingBufPos) const;
-    virtual bool IgnoreUnknownDataType();
+	virtual bool IgnoreUnknownDataType();
 
 public:
 	IinfCursor(
-		IinfConnection *pIinfConnection,
-		SACommand *pCommand);
+		IinfConnection* pIinfConnection,
+		SACommand* pCommand);
 	virtual ~IinfCursor();
 
 	virtual bool IsOpened();
@@ -696,18 +696,18 @@ public:
 	virtual void Reset();
 
 	virtual void Prepare(
-		const SAString &sStmt,
+		const SAString& sStmt,
 		SACommandType_t eCmdType,
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// binds parameters
 	void Bind(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// executes statement
 	virtual void Execute(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -719,26 +719,26 @@ public:
 	virtual bool FetchPrior();
 	virtual bool FetchFirst();
 	virtual bool FetchLast();
-    virtual bool FetchPos(int offset, bool Relative = false);
+	virtual bool FetchPos(int offset, bool Relative = false);
 
 	virtual long GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 
 	virtual void ConvertString(
-		SAString &String,
-		const void *pData,
+		SAString& String,
+		const void* pData,
 		size_t nRealSize);
 };
 
@@ -747,9 +747,9 @@ public:
 //////////////////////////////////////////////////////////////////////
 
 IinfCursor::IinfCursor(
-	IinfConnection *pIinfConnection,
-	SACommand *pCommand) :
-ISACursor(pIinfConnection, pCommand)
+	IinfConnection* pIinfConnection,
+	SACommand* pCommand) :
+	ISACursor(pIinfConnection, pCommand)
 {
 	Reset();
 }
@@ -779,11 +779,11 @@ void IinfCursor::Check(
 
 /*virtual */
 size_t IinfCursor::InputBufferSize(
-	const SAParam &Param) const
+	const SAParam& Param) const
 {
-	if(!Param.isNull())
+	if (!Param.isNull())
 	{
-		switch(Param.DataType())
+		switch (Param.DataType())
 		{
 		case SA_dtBool:
 			return sizeof(unsigned char);	// SQL_C_BIT
@@ -820,7 +820,7 @@ SADataType_t IinfCursor::CnvtNativeToStd(
 {
 	SADataType_t eDataType = SA_dtUnknown;
 
-	switch(dbtype)
+	switch (dbtype)
 	{
 	case SQL_CHAR:		// Character string of fixed length
 	case SQL_VARCHAR:	// Variable-length character string
@@ -845,14 +845,16 @@ SADataType_t IinfCursor::CnvtNativeToStd(
 		break;
 	case SQL_DECIMAL:
 	case SQL_NUMERIC:
-		if(scale <= 0)	// check for exact type
+		if (scale <= 0)	// check for exact type
 		{
-			if(prec < 5)
+			if (prec < 5)
 				eDataType = SA_dtShort;
-			else if(prec < 10)
+			else if (prec < 10)
 				eDataType = SA_dtLong;
-			else
+			else if (prec < 20)
 				eDataType = SA_dtInt64;
+			else
+				eDataType = SA_dtNumeric;
 		}
 		else
 			eDataType = SA_dtNumeric;
@@ -892,7 +894,7 @@ SADataType_t IinfCursor::CnvtNativeToStd(
 		break;
 	case SQL_INTERVAL_YEAR:
 	case SQL_INTERVAL_MONTH:
-	case SQL_INTERVAL_DAY:	
+	case SQL_INTERVAL_DAY:
 	case SQL_INTERVAL_HOUR:
 	case SQL_INTERVAL_MINUTE:
 	case SQL_INTERVAL_SECOND:
@@ -907,9 +909,9 @@ SADataType_t IinfCursor::CnvtNativeToStd(
 		eDataType = SA_dtString;
 		break;
 	default:
-        eDataType = SA_dtUnknown;
-        break;
-    }
+		eDataType = SA_dtUnknown;
+		break;
+	}
 
 
 	return eDataType;
@@ -919,7 +921,7 @@ SQLSMALLINT IinfCursor::CnvtStdToNativeValueType(SADataType_t eDataType) const
 {
 	SQLSMALLINT ValueType;
 
-	switch(eDataType)
+	switch (eDataType)
 	{
 	case SA_dtUnknown:
 		throw SAException(SA_Library_Error, SA_Library_Error_UnknownDataType, -1, IDS_UNKNOWN_DATA_TYPE);
@@ -975,9 +977,9 @@ SQLSMALLINT IinfCursor::CnvtStdToNativeValueType(SADataType_t eDataType) const
 		assert(false);
 	}
 
-	if(Connection().m_nDriverODBCVer < 0x00030000)
+	if (Connection().m_nDriverODBCVer < 0x00030000)
 	{
-		switch(eDataType)
+		switch (eDataType)
 		{
 		case SA_dtDateTime:
 			ValueType = SQL_C_TIMESTAMP;
@@ -993,7 +995,7 @@ SQLSMALLINT IinfCursor::CnvtStdToNative(SADataType_t eDataType, int nativeType)
 {
 	SQLSMALLINT dbtype;
 
-	switch(eDataType)
+	switch (eDataType)
 	{
 	case SA_dtUnknown:
 		throw SAException(SA_Library_Error, SA_Library_Error_UnknownDataType, -1, IDS_UNKNOWN_DATA_TYPE);
@@ -1082,16 +1084,16 @@ void IinfCursor::Open()
 {
 	SafeAllocStmt();
 
-	if( isSetScrollable() )
-	{		
+	if (isSetScrollable())
+	{
 		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
 			SQL_ATTR_CONCURRENCY, (SQLPOINTER)SQL_CONCUR_LOCK, SQL_IS_INTEGER);
 		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
-			SQL_ATTR_CURSOR_TYPE, (SQLPOINTER) SQL_CURSOR_DYNAMIC, SQL_IS_INTEGER);		
+			SQL_ATTR_CURSOR_TYPE, (SQLPOINTER)SQL_CURSOR_DYNAMIC, SQL_IS_INTEGER);
 	}
 
 	SAString sOption = m_pCommand->Option(_TSA("SQL_ATTR_QUERY_TIMEOUT"));
-	if( ! sOption.IsEmpty() )
+	if (!sOption.IsEmpty())
 	{
 		SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
 		DBAPI().SQLSetStmtAttr(m_handles.m_hstmt,
@@ -1099,31 +1101,31 @@ void IinfCursor::Open()
 	}
 
 	sOption = m_pCommand->Option(_TSA("SetCursorName"));
-	if( ! sOption.IsEmpty() )
+	if (!sOption.IsEmpty())
 		Check(DBAPI().SQLSetCursorName(m_handles.m_hstmt,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-		(SQLTCHAR *)sOption.GetUTF16Chars(),
+			(SQLTCHAR*)sOption.GetUTF16Chars(),
 #else
-		(SQLTCHAR *)(const SAChar*)sOption,
+			(SQLTCHAR*)(const SAChar*)sOption,
 #endif
-		SQL_NTS), SQL_HANDLE_STMT, m_handles.m_hstmt);
+			SQL_NTS), SQL_HANDLE_STMT, m_handles.m_hstmt);
 }
 
 void IinfCursor::SafeAllocStmt()
 {
 	assert(m_handles.m_hstmt == SQL_NULL_HSTMT);
-	if(DBAPI().SQLAllocHandle)
+	if (DBAPI().SQLAllocHandle)
 		Check(DBAPI().SQLAllocHandle(SQL_HANDLE_STMT, Connection().m_handles.m_hdbc, &m_handles.m_hstmt),
-		SQL_HANDLE_DBC, Connection().m_handles.m_hdbc);
+			SQL_HANDLE_DBC, Connection().m_handles.m_hdbc);
 	else
 		Check(DBAPI().SQLAllocStmt(Connection().m_handles.m_hdbc, &m_handles.m_hstmt),
-		SQL_HANDLE_DBC, Connection().m_handles.m_hdbc);
+			SQL_HANDLE_DBC, Connection().m_handles.m_hdbc);
 	assert(m_handles.m_hstmt != SQL_NULL_HSTMT);
 }
 
 void IinfCursor::SafeFreeStmt()
 {
-	if(DBAPI().SQLFreeHandle)
+	if (DBAPI().SQLFreeHandle)
 		Check(DBAPI().SQLFreeHandle(SQL_HANDLE_STMT, m_handles.m_hstmt), SQL_HANDLE_STMT, m_handles.m_hstmt);
 	else
 		Check(DBAPI().SQLFreeStmt(m_handles.m_hstmt, SQL_DROP), SQL_HANDLE_STMT, m_handles.m_hstmt);
@@ -1148,7 +1150,7 @@ void IinfCursor::Destroy()
 	{
 		SafeFreeStmt();
 	}
-	catch(SAException &)
+	catch (SAException&)
 	{
 	}
 
@@ -1163,33 +1165,33 @@ void IinfCursor::Reset()
 }
 
 /*virtual */
-ISACursor *IinfConnection::NewCursor(SACommand *m_pCommand)
+ISACursor* IinfConnection::NewCursor(SACommand* m_pCommand)
 {
 	return new IinfCursor(this, m_pCommand);
 }
 
 /*virtual */
 void IinfCursor::Prepare(
-	const SAString &sStmt,
+	const SAString& sStmt,
 	SACommandType_t eCmdType,
 	int nPlaceHolderCount,
-	saPlaceHolder**	ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	SAString sStmtInf;
 	size_t nPos = 0l;
 	int i;
-	switch(eCmdType)
+	switch (eCmdType)
 	{
 	case SA_CmdSQLStmt:
 		// replace bind variables with '?' place holder
-		for(i = 0; i < nPlaceHolderCount; i++)
+		for (i = 0; i < nPlaceHolderCount; i++)
 		{
-			sStmtInf += sStmt.Mid(nPos, ppPlaceHolders[i]->getStart()-nPos);
+			sStmtInf += sStmt.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
 			sStmtInf += _TSA("?");
 			nPos = ppPlaceHolders[i]->getEnd() + 1;
 		}
 		// copy tail
-		if(nPos < sStmt.GetLength())
+		if (nPos < sStmt.GetLength())
 			sStmtInf += sStmt.Mid(nPos);
 		break;
 	case SA_CmdStoredProc:
@@ -1213,11 +1215,12 @@ void IinfCursor::Prepare(
 	else
 		Check(DBAPI().SQLPrepare(m_handles.m_hstmt,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-			(SQLTCHAR *)sStmtInf.GetUTF16Chars(),
+			(SQLTCHAR*)sStmtInf.GetUTF16Chars(),
 #else
-			(SQLTCHAR *)(const SAChar*)sStmtInf,
+			(SQLTCHAR*)(const SAChar*)sStmtInf,
 #endif
-			SQL_NTS), SQL_HANDLE_STMT, m_handles.m_hstmt);}
+			SQL_NTS), SQL_HANDLE_STMT, m_handles.m_hstmt);
+}
 
 SAString IinfCursor::CallSubProgramSQL()
 {
@@ -1227,10 +1230,10 @@ SAString IinfCursor::CallSubProgramSQL()
 
 	// check for Return parameter
 	int i;
-	for(i = 0; i < nParams; ++i)
+	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
-		if(Param.ParamDirType() == SA_ParamReturn)
+		SAParam& Param = m_pCommand->ParamByIndex(i);
+		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
 			break;
@@ -1241,20 +1244,20 @@ SAString IinfCursor::CallSubProgramSQL()
 
 	// specify parameters
 	SAString sParams;
-	for(i = 0; i < nParams; ++i)
+	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
-		if(Param.ParamDirType() == SA_ParamReturn)
+		SAParam& Param = m_pCommand->ParamByIndex(i);
+		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
-		if(!sParams.IsEmpty())
+		if (!sParams.IsEmpty())
 			sParams += _TSA(", ");
 		sParams += _TSA("?");
 	}
 	// Informix specific: unlike other drivers
 	// if SP with no parameters is called it should have "()"
 	sSQL += _TSA("(");
-	if(!sParams.IsEmpty())
+	if (!sParams.IsEmpty())
 	{
 		sSQL += sParams;
 	}
@@ -1271,22 +1274,22 @@ void IinfCursor::BindLongs()
 
 	try
 	{
-		while((retcode = DBAPI().SQLParamData(m_handles.m_hstmt, &ValuePtr)) == SQL_NEED_DATA)
+		while ((retcode = DBAPI().SQLParamData(m_handles.m_hstmt, &ValuePtr)) == SQL_NEED_DATA)
 		{
-			SAParam *pParam = (SAParam *)ValuePtr;
+			SAParam* pParam = (SAParam*)ValuePtr;
 			size_t nActualWrite;
 			SAPieceType_t ePieceType = SA_FirstPiece;
-			void *pBuf;
+			void* pBuf;
 
 			SADummyConverter DummyConverter;
-			ISADataConverter *pIConverter = &DummyConverter;
+			ISADataConverter* pIConverter = &DummyConverter;
 			size_t nCnvtSize, nCnvtPieceSize = 0;
 			SAPieceType_t eCnvtPieceType;
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
 			bool bUnicode = pParam->ParamType() == SA_dtCLob || pParam->DataType() == SA_dtCLob ||
 				pParam->ParamType() == SA_dtLongChar || pParam->DataType() == SA_dtLongChar;
 			SAUnicodeUTF16Converter UnicodeUtf2Converter;
-			if( bUnicode )
+			if (bUnicode)
 				pIConverter = &UnicodeUtf2Converter;
 #endif
 			do
@@ -1294,24 +1297,23 @@ void IinfCursor::BindLongs()
 				nActualWrite = pParam->InvokeWriter(ePieceType, IinfConnection::MaxLongAtExecSize, pBuf);
 				pIConverter->PutStream((unsigned char*)pBuf, nActualWrite, ePieceType);
 				// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream
-				while(nCnvtPieceSize = nActualWrite,
+				while (nCnvtPieceSize = nActualWrite,
 					pIConverter->GetStream((unsigned char*)pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
 					Check(DBAPI().SQLPutData(m_handles.m_hstmt, pBuf, nCnvtSize),
-					SQL_HANDLE_STMT, m_handles.m_hstmt);
+						SQL_HANDLE_STMT, m_handles.m_hstmt);
 
-				if(ePieceType == SA_LastPiece)
+				if (ePieceType == SA_LastPiece)
 					break;
-			}
-			while( nActualWrite != 0 );
+			} while (nActualWrite != 0);
 		}
 	}
-	catch(SAException&)
+	catch (SAException&)
 	{
 		DBAPI().SQLCancel(m_handles.m_hstmt);
 		throw;
 	}
 
-	if(retcode != SQL_NO_DATA && retcode != SQL_NEED_DATA)
+	if (retcode != SQL_NO_DATA && retcode != SQL_NEED_DATA)
 		Check(retcode, SQL_HANDLE_STMT, m_handles.m_hstmt);
 }
 
@@ -1323,35 +1325,35 @@ void IinfCursor::UnExecute()
 
 void IinfCursor::Bind(
 	int nPlaceHolderCount,
-	saPlaceHolder**	ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	// we should bind for every place holder ('?')
 	AllocBindBuffer(nPlaceHolderCount, ppPlaceHolders,
 		sizeof(SQLLEN), 0);
-	void *pBuf = m_pParamBuffer;
+	void* pBuf = m_pParamBuffer;
 
-	for(int i = 0; i < nPlaceHolderCount; ++i)
+	for (int i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 
-		void *pInd;
-		void *pSize;
+		void* pInd;
+		void* pSize;
 		size_t nDataBufSize;
-		void *pValue;
+		void* pValue;
 		IncParamBuffer(pBuf, pInd, pSize, nDataBufSize, pValue);
 
 		SADataType_t eDataType = Param.DataType();
 		SADataType_t eParamType = Param.ParamType();
-		if(eParamType == SA_dtUnknown)
+		if (eParamType == SA_dtUnknown)
 			eParamType = eDataType;	// assume
 		// SA_dtUnknown can be used to bind NULL
 		// but some type should be set in that case as well
 		SQLSMALLINT ParameterType = CnvtStdToNative(
 			eParamType == SA_dtUnknown ? SA_dtString : eParamType, Param.ParamNativeType());
 		SQLSMALLINT ValueType = CnvtStdToNativeValueType(
-			eDataType == SA_dtUnknown? SA_dtString : eDataType);
+			eDataType == SA_dtUnknown ? SA_dtString : eDataType);
 
-		SQLLEN *StrLen_or_IndPtr = (SQLLEN *)pInd;
+		SQLLEN* StrLen_or_IndPtr = (SQLLEN*)pInd;
 		SQLPOINTER ParameterValuePtr = (SQLPOINTER)pValue;
 		SQLLEN BufferLength = (SQLLEN)nDataBufSize;
 		SQLULEN ColumnSize = (SQLULEN)Param.ParamSize();
@@ -1359,7 +1361,7 @@ void IinfCursor::Bind(
 			ColumnSize = BufferLength;
 
 		SQLSMALLINT InputOutputType;
-		switch(Param.ParamDirType())
+		switch (Param.ParamDirType())
 		{
 		case SA_ParamInput:
 			InputOutputType = SQL_PARAM_INPUT;
@@ -1381,16 +1383,16 @@ void IinfCursor::Bind(
 		// indicator on input even for pure outputs
 		*StrLen_or_IndPtr = SQL_NULL_DATA;			// field is null
 
-		if(isInputParam(Param))
+		if (isInputParam(Param))
 		{
-			if(Param.isNull())
+			if (Param.isNull())
 				*StrLen_or_IndPtr = SQL_NULL_DATA;		// field is null
 			else
 				*StrLen_or_IndPtr = InputBufferSize(Param);	// field is not null
 
-			if(!Param.isNull())
+			if (!Param.isNull())
 			{
-				switch(eDataType)
+				switch (eDataType)
 				{
 				case SA_dtUnknown:
 					throw SAException(SA_Library_Error, SA_Library_Error_UnknownParameterType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_PARAMETER_TYPE, (const SAChar*)Param.Name());
@@ -1450,7 +1452,7 @@ void IinfCursor::Bind(
 #else
 						(const SAChar*)Param.asString(),
 #endif
-						*StrLen_or_IndPtr);
+						* StrLen_or_IndPtr);
 					break;
 				case SA_dtBytes:
 					assert(*StrLen_or_IndPtr == (SQLLEN)Param.asBytes().GetBinaryLength());
@@ -1468,15 +1470,15 @@ void IinfCursor::Bind(
 				}
 			}
 
-			if(Param.isDefault())
+			if (Param.isDefault())
 				*StrLen_or_IndPtr = SQL_DEFAULT_PARAM;
 		}
 
-		if(isLongOrLob(eDataType))
+		if (isLongOrLob(eDataType))
 		{
 			Check(DBAPI().SQLBindParameter(
 				m_handles.m_hstmt,
-				(SQLUSMALLINT)(i+1),
+				(SQLUSMALLINT)(i + 1),
 				InputOutputType,
 				ValueType,
 				ParameterType,
@@ -1486,12 +1488,12 @@ void IinfCursor::Bind(
 				0, // Buffer length
 				StrLen_or_IndPtr), SQL_HANDLE_STMT, m_handles.m_hstmt);
 		}
-		else if(eDataType == SA_dtNumeric)
+		else if (eDataType == SA_dtNumeric)
 		{
 			SQLSMALLINT Precision;
 			SQLSMALLINT Scale;
 
-			switch(InputOutputType)
+			switch (InputOutputType)
 			{
 			case SQL_PARAM_INPUT:
 				// use precision and scale of input data
@@ -1504,7 +1506,7 @@ void IinfCursor::Bind(
 				Scale = (SQLSMALLINT)Param.ParamScale();
 				break;
 			case SQL_PARAM_INPUT_OUTPUT:
-				if(Param.isNull())
+				if (Param.isNull())
 				{
 					// Param is INOUT but we do not really bind anything
 					// It allows us to optimize precision and scale for return value
@@ -1528,7 +1530,7 @@ void IinfCursor::Bind(
 
 			Check(DBAPI().SQLBindParameter(
 				m_handles.m_hstmt,
-				(SQLUSMALLINT)(i+1),
+				(SQLUSMALLINT)(i + 1),
 				InputOutputType,
 				ValueType,
 				ParameterType,
@@ -1544,7 +1546,7 @@ void IinfCursor::Bind(
 		{
 			Check(DBAPI().SQLBindParameter(
 				m_handles.m_hstmt,
-				(SQLUSMALLINT)(i+1),
+				(SQLUSMALLINT)(i + 1),
 				InputOutputType,
 				ValueType,
 				ParameterType,
@@ -1560,9 +1562,9 @@ void IinfCursor::Bind(
 /*virtual */
 void IinfCursor::Execute(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
-	if(nPlaceHolderCount)
+	if (nPlaceHolderCount)
 		Bind(nPlaceHolderCount, ppPlaceHolders);
 
 	SQLRETURN rc;
@@ -1571,17 +1573,17 @@ void IinfCursor::Execute(
 	if (getOptionValue(_TSA("ExecDirect"), false))
 		rc = DBAPI().SQLExecDirect(m_handles.m_hstmt,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-			(SQLTCHAR *)m_sStmtInf.GetUTF16Chars(),
+			(SQLTCHAR*)m_sStmtInf.GetUTF16Chars(),
 #else
-			(SQLTCHAR *)(const SAChar*)m_sStmtInf,
+			(SQLTCHAR*)(const SAChar*)m_sStmtInf,
 #endif
 			SQL_NTS);
 	else
 		rc = DBAPI().SQLExecute(m_handles.m_hstmt);
 
-	if(rc != SQL_NEED_DATA)
+	if (rc != SQL_NEED_DATA)
 	{
-		if(rc != SQL_NO_DATA)	// SQL_NO_DATA is OK for DELETEs or UPDATEs that haven't affected any rows
+		if (rc != SQL_NO_DATA)	// SQL_NO_DATA is OK for DELETEs or UPDATEs that haven't affected any rows
 			Check(rc, SQL_HANDLE_STMT, m_handles.m_hstmt);
 	}
 	else
@@ -1602,7 +1604,7 @@ void IinfCursor::Cancel()
 /*virtual */
 bool IinfCursor::ResultSetExists()
 {
-	if(!m_bResultSetCanBe)
+	if (!m_bResultSetCanBe)
 		return false;
 
 	SQLSMALLINT ColumnCount;
@@ -1622,7 +1624,7 @@ void IinfCursor::DescribeFields(
 	SQLSMALLINT ColumnCount;
 	Check(DBAPI().SQLNumResultCols(m_handles.m_hstmt, &ColumnCount), SQL_HANDLE_STMT, m_handles.m_hstmt);
 
-	for(SQLSMALLINT nField = 1; nField <= ColumnCount; ++nField)
+	for (SQLSMALLINT nField = 1; nField <= ColumnCount; ++nField)
 	{
 		SQLTCHAR szColName[1024];
 		SQLSMALLINT nColLen;
@@ -1685,7 +1687,7 @@ void IinfCursor::DescribeFields(
 			(int)ColumnSize,
 			DecimalDigits,
 			Nullable == SQL_NO_NULLS,
-            (int)ColumnCount);
+			(int)ColumnCount);
 	}
 }
 
@@ -1705,7 +1707,7 @@ size_t IinfCursor::OutputBufferSize(
 	SADataType_t eDataType,
 	size_t nDataSize) const
 {
-	switch(eDataType)
+	switch (eDataType)
 	{
 	case SA_dtLong:
 	case SA_dtULong:
@@ -1723,9 +1725,9 @@ size_t IinfCursor::OutputBufferSize(
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 		return 0;
-    case SA_dtUnknown: // we have to ignore unknown data types
-        return 0;
-    default:
+	case SA_dtUnknown: // we have to ignore unknown data types
+		return 0;
+	default:
 		break;
 	}
 
@@ -1735,11 +1737,11 @@ size_t IinfCursor::OutputBufferSize(
 /*virtual */
 void IinfCursor::SetFieldBuffer(
 	int nCol,	// 1-based
-	void *pInd,
+	void* pInd,
 	size_t nIndSize,
-	void * /*pSize*/,
+	void* /*pSize*/,
 	size_t/* nSizeSize*/,
-	void *pValue,
+	void* pValue,
 	size_t nBufSize)
 {
 	assert(nIndSize == sizeof(SQLLEN));
@@ -1748,7 +1750,7 @@ void IinfCursor::SetFieldBuffer(
 		return;
 	}
 
-	SAField &Field = m_pCommand->Field(nCol);
+	SAField& Field = m_pCommand->Field(nCol);
 
 	if (Field.FieldType() == SA_dtUnknown) // ignore unknown field type
 	{
@@ -1757,10 +1759,10 @@ void IinfCursor::SetFieldBuffer(
 
 	SQLSMALLINT TargetType = CnvtStdToNativeValueType(Field.FieldType());
 	bool bLong = false;
-	switch(Field.FieldType())
+	switch (Field.FieldType())
 	{
 	case SA_dtUnknown:
-        throw SAException(SA_Library_Error, SA_Library_Error_UnknownColumnType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_COLUMN_TYPE, (const SAChar*)Field.Name());
+		throw SAException(SA_Library_Error, SA_Library_Error_UnknownColumnType, m_pCommand->CommandText(), -1, IDS_UNKNOWN_COLUMN_TYPE, (const SAChar*)Field.Name());
 	case SA_dtBool:
 		assert(nBufSize == sizeof(unsigned char));
 		break;
@@ -1806,7 +1808,7 @@ void IinfCursor::SetFieldBuffer(
 		assert(false);	// unknown type
 	}
 
-	if(!bLong)
+	if (!bLong)
 	{
 		Check(DBAPI().SQLBindCol(
 			m_handles.m_hstmt,
@@ -1866,11 +1868,11 @@ void IinfCursor::SetSelectBuffers()
 bool IinfCursor::ConvertIndicator(
 	int nPos,	// 1-based
 	int/* nNotConverted*/,
-	SAValueRead &vr,
+	SAValueRead& vr,
 	ValueType_t eValueType,
-	void *pInd, size_t nIndSize,
-	void * /*pSize*/, size_t/* nSizeSize*/,
-	size_t &nRealSize,
+	void* pInd, size_t nIndSize,
+	void* /*pSize*/, size_t/* nSizeSize*/,
+	size_t& nRealSize,
 	size_t/* nBulkReadingBufPos*/) const
 {
 	assert(nIndSize == sizeof(SQLLEN));
@@ -1882,7 +1884,7 @@ bool IinfCursor::ConvertIndicator(
 	bool bAddSpaceForNull = false;
 
 	SADataType_t eDataType;
-	switch(eValueType)
+	switch (eValueType)
 	{
 	case ISA_FieldValue:
 		eDataType = ((SAField&)vr).FieldType();
@@ -1891,7 +1893,7 @@ bool IinfCursor::ConvertIndicator(
 		assert(eValueType == ISA_ParamValue);
 		eDataType = ((SAParam&)vr).ParamType();
 	}
-	switch(eDataType)
+	switch (eDataType)
 	{
 	case SA_dtLongBinary:
 	case SA_dtBLob:
@@ -1909,21 +1911,21 @@ bool IinfCursor::ConvertIndicator(
 		break;
 	}
 
-	if(bLong)
+	if (bLong)
 	{
 		TSAChar Buf[1];
 		SQLLEN StrLen_or_IndPtr;
 
 		Check(DBAPI().SQLGetData(
 			m_handles.m_hstmt, (SQLUSMALLINT)nPos,
-			TargetType, Buf, bAddSpaceForNull ? sizeof(TSAChar):0,
+			TargetType, Buf, bAddSpaceForNull ? sizeof(TSAChar) : 0,
 			&StrLen_or_IndPtr), SQL_HANDLE_STMT, m_handles.m_hstmt);
 
 		*vr.m_pbNull = ((int)StrLen_or_IndPtr == SQL_NULL_DATA);
-		if(!vr.isNull())
+		if (!vr.isNull())
 		{
 			// also try to get long size
-			if(StrLen_or_IndPtr >= 0)
+			if (StrLen_or_IndPtr >= 0)
 				nRealSize = StrLen_or_IndPtr;
 			else
 				nRealSize = 0l;	// unknown
@@ -1931,9 +1933,9 @@ bool IinfCursor::ConvertIndicator(
 		return true;	// converted
 	}
 
-    // set unknown data size to null
+	// set unknown data size to null
 	*vr.m_pbNull = eDataType == SA_dtUnknown || (int)(*(SQLLEN*)pInd) == SQL_NULL_DATA;
-	if(!vr.isNull())
+	if (!vr.isNull())
 		nRealSize = *(SQLLEN*)pInd;
 	return true;	// converted
 }
@@ -1941,19 +1943,19 @@ bool IinfCursor::ConvertIndicator(
 /*virtual */
 bool IinfCursor::IgnoreUnknownDataType()
 {
-    return true;
+	return true;
 }
 
 /*virtual */
-void IinfCursor::ConvertString(SAString &String, const void *pData, size_t nRealSize)
+void IinfCursor::ConvertString(SAString& String, const void* pData, size_t nRealSize)
 {
 	// nRealSize is in bytes but we need in characters,
 	// so nRealSize should be a multiply of character size
 	assert(nRealSize % sizeof(TSAChar) == 0);
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-	String.SetUTF16Chars(pData, nRealSize/sizeof(TSAChar));
+	String.SetUTF16Chars(pData, nRealSize / sizeof(TSAChar));
 #else
-	String = SAString((const SAChar*)pData, nRealSize/sizeof(SAChar));
+	String = SAString((const SAChar*)pData, nRealSize / sizeof(SAChar));
 #endif
 }
 
@@ -1962,10 +1964,10 @@ bool IinfCursor::FetchNext()
 {
 	if (!m_cRowsObtained || m_cRowCurrent >= (m_cRowsObtained - 1))
 	{
-		SQLRETURN rc = NULL == DBAPI().SQLFetchScroll ? 
+		SQLRETURN rc = NULL == DBAPI().SQLFetchScroll ?
 			DBAPI().SQLFetch(m_handles.m_hstmt) :
 			DBAPI().SQLFetchScroll(m_handles.m_hstmt, SQL_FETCH_NEXT, 0);
-		
+
 		if (rc != SQL_NO_DATA)
 			Check(rc, SQL_HANDLE_STMT, m_handles.m_hstmt);
 		else
@@ -1998,7 +2000,7 @@ bool IinfCursor::FetchNext()
 /*virtual */
 bool IinfCursor::FetchPrior()
 {
-	if( NULL == DBAPI().SQLFetchScroll )
+	if (NULL == DBAPI().SQLFetchScroll)
 		return false;
 
 	if (!m_cRowsObtained || m_cRowCurrent <= 0)
@@ -2027,7 +2029,7 @@ bool IinfCursor::FetchPrior()
 /*virtual */
 bool IinfCursor::FetchFirst()
 {
-	if( NULL == DBAPI().SQLFetchScroll )
+	if (NULL == DBAPI().SQLFetchScroll)
 		return false;
 
 	SQLRETURN rc = DBAPI().SQLFetchScroll(m_handles.m_hstmt, SQL_FETCH_FIRST, 0);
@@ -2051,7 +2053,7 @@ bool IinfCursor::FetchFirst()
 /*virtual */
 bool IinfCursor::FetchLast()
 {
-	if( NULL == DBAPI().SQLFetchScroll )
+	if (NULL == DBAPI().SQLFetchScroll)
 		return false;
 
 	SQLRETURN rc = DBAPI().SQLFetchScroll(m_handles.m_hstmt, SQL_FETCH_LAST, 0);
@@ -2075,11 +2077,11 @@ bool IinfCursor::FetchLast()
 /*virtual */
 bool IinfCursor::FetchPos(int offset, bool Relative/* = false*/)
 {
-    if (NULL == DBAPI().SQLFetchScroll)
-        return false;
+	if (NULL == DBAPI().SQLFetchScroll)
+		return false;
 
-    SQLRETURN rc = DBAPI().SQLFetchScroll(m_handles.m_hstmt,
-        Relative ? SQL_FETCH_RELATIVE : SQL_FETCH_ABSOLUTE, (SQLLEN)offset);
+	SQLRETURN rc = DBAPI().SQLFetchScroll(m_handles.m_hstmt,
+		Relative ? SQL_FETCH_RELATIVE : SQL_FETCH_ABSOLUTE, (SQLLEN)offset);
 
 	if (rc != SQL_NO_DATA)
 		Check(rc, SQL_HANDLE_STMT, m_handles.m_hstmt);
@@ -2100,23 +2102,23 @@ bool IinfCursor::FetchPos(int offset, bool Relative/* = false*/)
 /*virtual */
 void IinfCursor::ReadLongOrLOB(
 	ValueType_t eValueType,
-	SAValueRead &vr,
-	void * /*pValue*/,
+	SAValueRead& vr,
+	void* /*pValue*/,
 	size_t/* nBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
-	if(eValueType == ISA_FieldValue)
+	if (eValueType == ISA_FieldValue)
 	{
-		SAField &Field = (SAField &)vr;
+		SAField& Field = (SAField&)vr;
 
 		SQLSMALLINT TargetType;
-        SQLLEN StrLen_or_IndPtr = 0l;
+		SQLLEN StrLen_or_IndPtr = 0l;
 		SQLRETURN rc;
 		bool bAddSpaceForNull;
 
-		switch(Field.FieldType())
+		switch (Field.FieldType())
 		{
 		case SA_dtLongBinary:
 		case SA_dtBLob:
@@ -2135,10 +2137,10 @@ void IinfCursor::ReadLongOrLOB(
 		}
 
 		SADummyConverter DummyConverter;
-		ISADataConverter *pIConverter = &DummyConverter;
+		ISADataConverter* pIConverter = &DummyConverter;
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
 		SAUTF16UnicodeConverter Utf16UnicodeConverter;
-		if( bAddSpaceForNull )
+		if (bAddSpaceForNull)
 			pIConverter = &Utf16UnicodeConverter;
 #endif
 
@@ -2147,13 +2149,13 @@ void IinfCursor::ReadLongOrLOB(
 		TSAChar Buf[1];
 		rc = DBAPI().SQLGetData(
 			m_handles.m_hstmt, (SQLUSMALLINT)Field.Pos(),
-			TargetType, Buf, bAddSpaceForNull ? sizeof(TSAChar):0,
+			TargetType, Buf, bAddSpaceForNull ? sizeof(TSAChar) : 0,
 			&StrLen_or_IndPtr);
-		if( rc != SQL_NO_DATA )
+		if (rc != SQL_NO_DATA)
 		{
 			Check(rc, SQL_HANDLE_STMT, m_handles.m_hstmt);
-			if(StrLen_or_IndPtr >= 0)
-				nLongSize = (StrLen_or_IndPtr * (bAddSpaceForNull ? sizeof(SAChar)/sizeof(TSAChar):1));
+			if (StrLen_or_IndPtr >= 0)
+				nLongSize = (StrLen_or_IndPtr * (bAddSpaceForNull ? sizeof(SAChar) / sizeof(TSAChar) : 1));
 		}
 
 		unsigned char* pBuf;
@@ -2177,25 +2179,25 @@ void IinfCursor::ReadLongOrLOB(
 
 		do
 		{
-			if(nLongSize)	// known
+			if (nLongSize)	// known
 				nPortionSize = sa_min(nPortionSize, nLongSize - nTotalRead);
 
 			rc = DBAPI().SQLGetData(
 				m_handles.m_hstmt, (SQLUSMALLINT)Field.Pos(),
-				TargetType, pBuf, nPortionSize + (bAddSpaceForNull ? sizeof(TSAChar):0),
+				TargetType, pBuf, nPortionSize + (bAddSpaceForNull ? sizeof(TSAChar) : 0),
 				&StrLen_or_IndPtr);
 
 			// Some ODBC drivers can return 0 size instead of SQL_NO_DATA (for BLOB/CLOB?)
 			//assert(nPortionSize || rc == SQL_NO_DATA);
 
-			if(rc != SQL_NO_DATA)
+			if (rc != SQL_NO_DATA)
 			{
 				Check(rc, SQL_HANDLE_STMT, m_handles.m_hstmt);
 				size_t NumBytes = (size_t)StrLen_or_IndPtr > nPortionSize || StrLen_or_IndPtr == SQL_NO_TOTAL ? nPortionSize : StrLen_or_IndPtr;
 				nTotalRead += NumBytes;
-				if( ! NumBytes ) // The size of the piece is 0 - end the reading
+				if (!NumBytes) // The size of the piece is 0 - end the reading
 				{
-					if(ePieceType == SA_FirstPiece)
+					if (ePieceType == SA_FirstPiece)
 						ePieceType = SA_OnePiece;
 					else
 						ePieceType = SA_LastPiece;
@@ -2204,37 +2206,36 @@ void IinfCursor::ReadLongOrLOB(
 
 				pIConverter->PutStream(pBuf, NumBytes, ePieceType);
 				// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream
-				while(nCnvtPieceSize = (nCnvtLongSizeMax ? // known
+				while (nCnvtPieceSize = (nCnvtLongSizeMax ? // known
 					sa_min(nCnvtPieceSize, nCnvtLongSizeMax - nTotalPassedToReader) : nCnvtPieceSize),
 					pIConverter->GetStream(pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
 				{
 					vr.InvokeReader(eCnvtPieceType, pBuf, nCnvtSize);
 					nTotalPassedToReader += nCnvtSize;
 
-                    if (ePieceType == SA_FirstPiece)
-                        ePieceType = SA_NextPiece;
-                }
+					if (ePieceType == SA_FirstPiece)
+						ePieceType = SA_NextPiece;
+				}
 			}
 			else
 			{
-				if(ePieceType == SA_FirstPiece)
+				if (ePieceType == SA_FirstPiece)
 					ePieceType = SA_OnePiece;
 				else
 					ePieceType = SA_LastPiece;
-				
-                if (!pIConverter->IsEmpty())
-                {
-                    pIConverter->PutStream(pBuf, 0, ePieceType);
-                    nCnvtPieceSize = (nCnvtLongSizeMax ? // known
-                        sa_min(nCnvtPieceSize, nCnvtLongSizeMax - nTotalPassedToReader) : nCnvtPieceSize);
-                    if (pIConverter->GetStream(pBuf, nCnvtPieceSize, nCnvtSize, ePieceType))
-                        vr.InvokeReader(eCnvtPieceType, pBuf, nCnvtSize);
-                }
-                else
-                    vr.InvokeReader(ePieceType, pBuf, 0);
+
+				if (!pIConverter->IsEmpty())
+				{
+					pIConverter->PutStream(pBuf, 0, ePieceType);
+					nCnvtPieceSize = (nCnvtLongSizeMax ? // known
+						sa_min(nCnvtPieceSize, nCnvtLongSizeMax - nTotalPassedToReader) : nCnvtPieceSize);
+					if (pIConverter->GetStream(pBuf, nCnvtPieceSize, nCnvtSize, ePieceType))
+						vr.InvokeReader(eCnvtPieceType, pBuf, nCnvtSize);
+				}
+				else
+					vr.InvokeReader(ePieceType, pBuf, 0);
 			}
-		}
-		while(rc != SQL_NO_DATA);
+		} while (rc != SQL_NO_DATA);
 	}
 	else
 	{
@@ -2251,37 +2252,37 @@ void IinfCursor::DescribeParamSP()
 	SAString sProcName;
 
 	size_t n = sText.Find('.');
-	if( SIZE_MAX == n )
+	if (SIZE_MAX == n)
 		sProcName = sText;
 	else
 	{
 		sSchemaName = sText.Left(n);
-		sProcName = sText.Mid(n+1);
+		sProcName = sText.Mid(n + 1);
 	}
 
 	SACommand cmd(m_pISAConnection->getSAConnection());
 	cmd.Open();
-	infCommandHandles *pHandles = (infCommandHandles *)cmd.NativeHandles();
+	infCommandHandles* pHandles = (infCommandHandles*)cmd.NativeHandles();
 
-	if( sSchemaName.IsEmpty() )
+	if (sSchemaName.IsEmpty())
 		sSchemaName = SQL_ALL_SCHEMAS;
 
 	Check(DBAPI().SQLProcedureColumns(
 		pHandles->m_hstmt, NULL, 0,
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-		(SQLTCHAR *)sSchemaName.GetUTF16Chars(),
+		(SQLTCHAR*)sSchemaName.GetUTF16Chars(),
 		(SQLSMALLINT)sSchemaName.GetUTF16CharsLength(), //SQL_NTS,
-		(SQLTCHAR *)sProcName.GetUTF16Chars(),
+		(SQLTCHAR*)sProcName.GetUTF16Chars(),
 		(SQLSMALLINT)sProcName.GetUTF16CharsLength(), //SQL_NTS,
 #else
-		(SQLTCHAR *)(const SAChar*)sSchemaName,
+		(SQLTCHAR*)(const SAChar*)sSchemaName,
 		(SQLSMALLINT)sSchemaName.GetLength(), //SQL_NTS,
-		(SQLTCHAR *)(const SAChar*)sProcName,
+		(SQLTCHAR*)(const SAChar*)sProcName,
 		(SQLSMALLINT)sProcName.GetLength(), //SQL_NTS,
 #endif
-		(SQLTCHAR *)NULL, 0), SQL_HANDLE_STMT, pHandles->m_hstmt);
+		(SQLTCHAR*)NULL, 0), SQL_HANDLE_STMT, pHandles->m_hstmt);
 
-	while(cmd.FetchNext())
+	while (cmd.FetchNext())
 	{
 		//		SAString sCat = cmd.Field(1);		// "PROCEDURE_CAT"
 		//		SAString sSchem = cmd.Field(2);		// "PROCEDURE_SCHEM"
@@ -2290,14 +2291,14 @@ void IinfCursor::DescribeParamSP()
 		short nColType = cmd.Field(5);		// "COLUMN_TYPE"
 		short nDataType = cmd.Field(6);		// "DATA_TYPE"
 		//		SAString sType = cmd.Field(7);		// "TYPE_NAME"
-		int nColSize = cmd.Field(8).isNull()? 0 : (int)cmd.Field(8).asLong();		// "COLUMN_SIZE"
+		int nColSize = cmd.Field(8).isNull() ? 0 : (int)cmd.Field(8).asLong();		// "COLUMN_SIZE"
 		//		long nBufferLength = cmd.Field(9).isNull()? 0 : (long)cmd.Field(9);	// "BUFFER_LENGTH"
-		short nDecDigits = cmd.Field(10).isNull()? (short)0 : (short)cmd.Field(10);	// "DECIMAL_DIGITS"
+		short nDecDigits = cmd.Field(10).isNull() ? (short)0 : (short)cmd.Field(10);	// "DECIMAL_DIGITS"
 		//		short nNumPrecPadix = cmd.Field(11).isNull()? 0 : (short)cmd.Field(11);// "NUM_PREC_RADIX"
 		//		short nNullable = cmd.Field(12).isNull()? 0 : (short)cmd.Field(12);	// "NULLABLE"
 
 		SAParamDirType_t eDirType;
-		switch(nColType)
+		switch (nColType)
 		{
 		case SQL_PARAM_INPUT:
 			eDirType = SA_ParamInput;
@@ -2321,7 +2322,7 @@ void IinfCursor::DescribeParamSP()
 		SADataType_t eParamType = CnvtNativeToStd(nDataType, nColSize, nDecDigits);
 
 		SAString sParamName;
-		if(sCol.IsEmpty())
+		if (sCol.IsEmpty())
 		{
 			assert(eDirType == SA_ParamOutput);
 			eDirType = SA_ParamReturn;
@@ -2335,13 +2336,13 @@ void IinfCursor::DescribeParamSP()
 }
 
 /*virtual */
-saConnectionHandles *IinfConnection::NativeHandles()
+saConnectionHandles* IinfConnection::NativeHandles()
 {
 	return &m_handles;
 }
 
 /*virtual */
-saCommandHandles *IinfCursor::NativeHandles()
+saCommandHandles* IinfCursor::NativeHandles()
 {
 	return &m_handles;
 }
@@ -2362,11 +2363,11 @@ void IinfConnection::SafeSetConnectOption(
 {
 	assert(m_handles.m_hdbc);
 
-	if(DBAPI().SQLSetConnectAttr)
+	if (DBAPI().SQLSetConnectAttr)
 		DBAPI().Check(DBAPI().SQLSetConnectAttr(
-		m_handles.m_hdbc,
-		Attribute,
-		(SQLPOINTER)SA_INT_TO_PTR(ValuePtr), StringLength), SQL_HANDLE_DBC, m_handles.m_hdbc);
+			m_handles.m_hdbc,
+			Attribute,
+			(SQLPOINTER)SA_INT_TO_PTR(ValuePtr), StringLength), SQL_HANDLE_DBC, m_handles.m_hdbc);
 	else if (DBAPI().SQLSetConnectOption)
 		DBAPI().Check(DBAPI().SQLSetConnectOption(
 			m_handles.m_hdbc,
@@ -2382,7 +2383,7 @@ void IinfConnection::issueIsolationLevel(
 	SAIsolationLevel_t eIsolationLevel)
 {
 	SQLUINTEGER isolation;
-	switch(eIsolationLevel)
+	switch (eIsolationLevel)
 	{
 	case SA_ReadUncommitted:
 		isolation = SQL_TXN_READ_UNCOMMITTED;
@@ -2410,7 +2411,7 @@ void IinfConnection::setAutoCommit(
 	SAAutoCommit_t eAutoCommit)
 {
 	SQLUINTEGER nAutoCommit;
-	switch(eAutoCommit)
+	switch (eAutoCommit)
 	{
 	case SA_AutoCommitOff:
 		nAutoCommit = SQL_AUTOCOMMIT_OFF;
@@ -2428,14 +2429,14 @@ void IinfConnection::setAutoCommit(
 
 /*virtual */
 void IinfConnection::CnvtInternalToNumeric(
-	SANumeric &numeric,
-	const void *pInternal,
+	SANumeric& numeric,
+	const void* pInternal,
 	int nInternalSize)
 {
-	if( nInternalSize != int(sizeof(SQL_NUMERIC_STRUCT)) )
+	if (nInternalSize != int(sizeof(SQL_NUMERIC_STRUCT)))
 		return;
 
-	SQL_NUMERIC_STRUCT *pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT *)pInternal;
+	SQL_NUMERIC_STRUCT* pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT*)pInternal;
 	numeric.precision = pSQL_NUMERIC_STRUCT->precision;
 	numeric.scale = pSQL_NUMERIC_STRUCT->scale;
 	// set sign
@@ -2454,8 +2455,8 @@ void IinfConnection::CnvtInternalToNumeric(
 
 /*static */
 void IinfConnection::CnvtNumericToInternal(
-	const SANumeric &numeric,
-	SQL_NUMERIC_STRUCT &Internal)
+	const SANumeric& numeric,
+	SQL_NUMERIC_STRUCT& Internal)
 {
 	Internal.precision = numeric.precision;
 	Internal.scale = numeric.scale;
@@ -2478,7 +2479,7 @@ void IinfConnection::CnvtNumericToInternal(
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-ISAConnection *infAPI::NewConnection(SAConnection *pConnection)
+ISAConnection* infAPI::NewConnection(SAConnection* pConnection)
 {
 	return new IinfConnection(pConnection);
 }

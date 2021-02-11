@@ -297,14 +297,14 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("bedlam-m\\SQL2017@test"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
-			con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
@@ -318,22 +318,17 @@ int main(int argc, char** argv)
 			{
 				sa_tprintf(_TSA("Client version: unknown\n"));
 			}
-
-			//con.setAutoCommit(SA_AutoCommitOff);
-
-			//cmd.setOption(_TSA("ICommandPrepare")) = _TSA("SetParameterInfo");
-			cmd.setCommandText("update t1 set f3=:1 where f1=1");
-			cmd.Param(1).setOption(_TSA("UseStreamForLongOrLobParameters")) = SAOPT_TRUE;
-			//cmd.Param(1).setAsLongBinary(FromFileWriter, 1024 * 1024, "D:\\src\\SQLAPI\\OLD\\5.1.3\\sqlapi_trial-5.1.3.exe");
-			cmd.Param(1).setAsLongBinary(FromFileWriter, 1024 * 8, "d:\\IMG_20200706_115411.jpg");
-			//cmd.Param(1).setAsLongBinary() = ReadWholeFile("d:\\IMG_20200706_115411.jpg", true);
-			cmd.Execute();
 						
-			cmd.setCommandText("select f3 from t1 where f1=1");
+			cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
+			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
+			cmd.Execute();
+
+			cmd.setCommandText("select * from TestNumeric;");
 			cmd.Execute();
 			while (cmd.FetchNext())
 			{
-				WriteWholeFile("d:\\1.jpeg", cmd.Field(1).asBytes());
+				printf("id: %s, %s\n", cmd.Field(_TSA("id")).asString().GetMultiByteChars(),
+					cmd.Field(_TSA("numericField")).asString().GetMultiByteChars());
 			}
 
 			cmd.Close();
