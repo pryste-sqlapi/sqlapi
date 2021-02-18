@@ -3008,6 +3008,8 @@ SAParam& SACommand::Param(const SAString& sParamByName)
 	}
 
 	SAParam* pParam = m_pParams->Param(sParamByName);
+	if (NULL == pParam && m_eCmdType == SA_CmdStoredProc)
+		pParam = m_pParams->Param(SAString(_TSA("@")) + sParamByName);
 
 	if (NULL == pParam)
 	{
