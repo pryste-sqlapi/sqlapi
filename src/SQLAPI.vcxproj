@@ -364,6 +364,7 @@
     <ClInclude Include="..\include\db2_win\sqlcli1.h" />
     <ClInclude Include="..\include\db2_win\sqlext.h" />
     <ClInclude Include="..\include\db2_win\sqlsystm.h" />
+    <ClInclude Include="..\include\duckdb\duckdb.h" />
     <ClInclude Include="..\include\ibase\ibase.h" />
     <ClInclude Include="..\include\ibase\iberror.h" />
     <ClInclude Include="..\include\ibase\ib_util.h" />
@@ -441,6 +442,7 @@
     <ClInclude Include="asaClient.h" />
     <ClInclude Include="cubeSqlClient.h" />
     <ClInclude Include="db2Client.h" />
+    <ClInclude Include="duckdbClient.h" />
     <ClInclude Include="ibClient.h" />
     <ClInclude Include="infClient.h" />
     <ClInclude Include="ISAClient.h" />
@@ -507,6 +509,7 @@
     <ClCompile Include="asaClient.cpp" />
     <ClCompile Include="cubeSqlAPI.cpp" />
     <ClCompile Include="cubeSqlClient.cpp" />
+    <ClCompile Include="duckdbClient.cpp" />
     <ClCompile Include="osdep.cpp" />
     <ClCompile Include="SADateTime.cpp" />
     <ClCompile Include="SANumeric.cpp" />

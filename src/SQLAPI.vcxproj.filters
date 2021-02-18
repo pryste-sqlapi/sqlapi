@@ -39,6 +39,7 @@
     <ClCompile Include="SADateTime.cpp" />
     <ClCompile Include="oraAPI.cpp" />
     <ClCompile Include="SQLAPI_C.cpp" />
+    <ClCompile Include="duckdbClient.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="asaClient.h" />
@@ -378,6 +379,10 @@
     <ClInclude Include="..\include\ss_win\msodbcsql.h">
       <Filter>include\ss_win</Filter>
     </ClInclude>
+    <ClInclude Include="duckdbClient.h" />
+    <ClInclude Include="..\include\duckdb\duckdb.h">
+      <Filter>include\duckdb</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SQLAPI.rc" />
@@ -537,6 +542,9 @@
     <Filter Include="build\doc">
       <UniqueIdentifier>{baaa95f9-a150-431a-ad1a-73ac6e6dafb6}</UniqueIdentifier>
       <Extensions>..\doc\*.*</Extensions>
+    </Filter>
+    <Filter Include="include\duckdb">
+      <UniqueIdentifier>{30de9748-2123-40e6-aae9-7bd662c60f1d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

@@ -71,7 +71,6 @@ public:
 
 protected:
 	SADataType_t CnvtNativeToStd(int type);
-	void Commit(SAAutoCommit_t eAutoCommit);
 	static bool CnvtInternalToDateTime(SADateTime &dt, SAString &sVal);
 };
 
@@ -94,9 +93,6 @@ public:
 		IcubeSqlConnection *pIcubeSqlConnection,
 		SACommand *pCommand);
 	virtual ~IcubeSqlCursor();
-
-protected:
-	void ProcessBatchUntilEndOrResultSet();
 
 protected:
 	virtual size_t InputBufferSize(
