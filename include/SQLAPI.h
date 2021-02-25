@@ -737,6 +737,8 @@ public:
 	SADateTime(const struct tm& tmValue);
 	//! Constructs new object from double value (DATE data type in Windows).
 	SADateTime(double dt);
+	//! Constructs new SADateTime object and parses a value from date/time string (ISO format or decimal number).
+	SADateTime(const SAChar* szValue);
 #ifndef UNDER_CE
 	//! Constructs new SADateTime object from standard C structure struct timeb.
 	SADateTime(const struct timeb& tmbValue);
@@ -763,6 +765,9 @@ public:
 	operator double() const;
 	//! Returns a representation of the SADateTime object as a string (format is 'YYYY-MM-DDTHH:MI:SS').
 	operator SAString() const;
+
+	//! Parses the value from a date/time string (ISO format or decimal number).
+	bool ParseString(const SAChar* szValue);
 
 	//! Returns the year this SADateTime object represents.
 	int GetYear() const;		// year, f.ex., 1999, 2000

@@ -4463,15 +4463,14 @@ SADateTime SAValueRead::asDateTime() const
 	case SA_dtInterval:
 		return (SADateTime::currentDateTimeWithFraction() + *m_pInterval);
 	case SA_dtString:
-	case SA_dtBytes:
-		// TODO: yas
-		assert(false); // do not convert to date/time from string
-		break;
-	case SA_dtLongBinary:
 	case SA_dtLongChar:
-	case SA_dtBLob:
 	case SA_dtCLob:
-		assert(false); // do not convert to date/time from Blob
+		dt.ParseString(asString());
+		break;
+	case SA_dtBytes:
+	case SA_dtLongBinary:
+	case SA_dtBLob:
+		dt.ParseString(asBytes());
 		break;
 	case SA_dtCursor:
 		assert(false);
