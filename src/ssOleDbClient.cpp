@@ -2176,52 +2176,52 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			eDataType == SA_dtUnknown ? SA_dtString : eDataType))
 		{
 		case DBTYPE_BOOL:
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_BOOL";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_BOOL";
 			break;
 		case DBTYPE_I2:
 			pParamBindInfo[i].bPrecision = 5;
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_I2";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_I2";
 			break;
 		case DBTYPE_UI2:
 			pParamBindInfo[i].bPrecision = 5;
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_UI2";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_UI2";
 			break;
 		case DBTYPE_I4:
 			pParamBindInfo[i].bPrecision = 10;
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_I4";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_I4";
 			break;
 		case DBTYPE_UI4:
 			pParamBindInfo[i].bPrecision = 10;
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_UI4";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_UI4";
 			break;
 		case DBTYPE_I8:
 			pParamBindInfo[i].bPrecision = 19;
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_I8";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_I8";
 			break;
 		case DBTYPE_R8:
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_R8";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_R8";
 			break;
 		case DBTYPE_NUMERIC:
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_NUMERIC";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_NUMERIC";
 			pParamBindInfo[i].bPrecision = (BYTE)param->asNumeric().precision;
 			pParamBindInfo[i].bScale = (BYTE)param->asNumeric().scale;
 			break;
 		case DBTYPE_DBTIMESTAMP:
 			// The DBTIMESTAMP typedef defined in OLEDB.H header file.
-			pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_DBTIMESTAMP";
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_DBTIMESTAMP";
 			break;
 		case DBTYPE_WSTR:
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
 				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
-					L"NVARCHAR(MAX)" : L"DBTYPE_WVARCHAR";
+					(LPOLESTR)L"NVARCHAR(MAX)" : (LPOLESTR)L"DBTYPE_WVARCHAR";
 			}
 			else
 			{
 				pParamBindInfo[i].ulParamSize =
 					(DBLENGTH)param->asString().GetLength();
-				pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_WVARCHAR";
+				pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_WVARCHAR";
 			}
 			break;
 		case DBTYPE_STR:
@@ -2229,13 +2229,13 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
 				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
-					L"VARCHAR(MAX)" : L"DBTYPE_VARCHAR";
+					(LPOLESTR)L"VARCHAR(MAX)" : (LPOLESTR)L"DBTYPE_VARCHAR";
 			}
 			else
 			{
 				pParamBindInfo[i].ulParamSize =
 					(DBLENGTH)param->asString().GetLength();
-				pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_VARCHAR";
+				pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_VARCHAR";
 			}
 			break;
 		case DBTYPE_BYTES:
@@ -2243,13 +2243,13 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
 				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
-					L"VARBINARY(MAX)" : L"DBTYPE_LONGVARBINARY";
+					(LPOLESTR)L"VARBINARY(MAX)" : (LPOLESTR)L"DBTYPE_LONGVARBINARY";
 			}
 			else
 			{
 				pParamBindInfo[i].ulParamSize =
 					(DBLENGTH)param->asString().GetBinaryLength();
-				pParamBindInfo[i].pwszDataSourceType = L"DBTYPE_VARBINARY";
+				pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_VARBINARY";
 			}
 			break;
 		default:

@@ -818,6 +818,8 @@ public:
 	SADateTime& operator-=(SAInterval interval);
 	SAInterval operator-(const SADateTime& dt) const;
 	//!@}
+	
+	SADateTime& operator=(const SADateTime& dtSrc);
 };
 
 //! A subsidiary class to specify a parameter position for SACommand << operator.
@@ -1256,6 +1258,7 @@ class SQLAPI_API SAValueRead
 	friend class IssNCliCursor;
 	friend class IasaCursor;
 	friend class IcubeSqlCursor;
+	friend class IssOleDbSequentialStream;
 
 protected:
 	SALongOrLobReaderModes_t m_eReaderMode;

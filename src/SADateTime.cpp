@@ -284,12 +284,7 @@ SADateTime::SADateTime()
 
 SADateTime::SADateTime(const SADateTime& other/*!<A reference to the existing SADateTime object.*/)
 {
-	m_tm = other.m_tm;
-	m_tm.tm_isdst = -1;
-	m_nFraction = other.m_nFraction;
-	m_timezone = other.m_timezone;
-
-	m_parts = other.m_parts;
+	*this = other;
 }
 
 SADateTime::SADateTime(const struct tm& tmValue/*!< A struct tm object represents date/time value in standard C structure.*/)
@@ -833,6 +828,18 @@ SADateTime& SADateTime::operator-=(SAInterval interval)
 SAInterval SADateTime::operator-(const SADateTime& dt) const
 {
 	return(SAInterval((double)*this - (double)dt));
+}
+
+SADateTime& SADateTime::operator=(const SADateTime& other)
+{
+	m_tm = other.m_tm;
+	m_tm.tm_isdst = -1;
+	m_nFraction = other.m_nFraction;
+	m_timezone = other.m_timezone;
+
+	m_parts = other.m_parts;
+
+	return *this;
 }
 
 /////////////////////////////////////////////////////////////////////////////

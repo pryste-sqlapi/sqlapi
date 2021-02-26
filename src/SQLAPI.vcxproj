@@ -1,349 +1,88 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Dbg S|Win32">
-      <Configuration>Dbg S</Configuration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="Dbg S|x64">
-      <Configuration>Dbg S</Configuration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="Dbg U|Win32">
-      <Configuration>Dbg U</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Dbg U|x64">
-      <Configuration>Dbg U</Configuration>
-      <Platform>x64</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Dbg|Win32">
-      <Configuration>Dbg</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Dbg|x64">
-      <Configuration>Dbg</Configuration>
-      <Platform>x64</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Rls S|Win32">
-      <Configuration>Rls S</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Rls S|x64">
-      <Configuration>Rls S</Configuration>
-      <Platform>x64</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Rls U|Win32">
-      <Configuration>Rls U</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Rls U|x64">
-      <Configuration>Rls U</Configuration>
-      <Platform>x64</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Rls|Win32">
-      <Configuration>Rls</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Rls|x64">
-      <Configuration>Rls</Configuration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <ProjectGuid>{1357D2A3-8854-4712-A370-3A62CBB381CB}</ProjectGuid>
-    <RootNamespace>SQLAPI</RootNamespace>
-    <Keyword>MakeFileProj</Keyword>
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <ProjectGuid>{FB1BFAB9-F448-4765-BDB3-CE8267B792DB}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|Win32'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|Win32'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls|x64'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|x64'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|x64'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|x64'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|x64'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>v110</PlatformToolset>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|Win32'" Label="PropertySheets">
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Rls|Win32'" Label="PropertySheets">
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|Win32'" Label="PropertySheets">
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|Win32'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|Win32'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|Win32'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Rls|x64'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|x64'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|x64'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|x64'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|x64'" Label="PropertySheets">
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup>
-    <_ProjectFileVersion>11.0.50727.1</_ProjectFileVersion>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <NMakeOutput>sqlapiu.dll</NMakeOutput>
+    <NMakePreprocessorDefinitions>_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile ALL</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean ALL</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean </NMakeCleanCommandLine>
+    <NMakeIncludeSearchPath>..\include</NMakeIncludeSearchPath>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc SA_USE_STL=1 CFG=debug CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  SA_USE_STL=1 CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc SA_USE_STL=1 CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>SA_USE_STL;WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <NMakeOutput>SQLAPI.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|x64'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc SA_SYBASE_LARGE_IDENTIFIERS=1 SA_STRING_EXT=1 SA_64BIT=1 CFG=debug CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc SA_SYBASE_LARGE_IDENTIFIERS=1 SA_STRING_EXT=1 SA_64BIT=1 CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc SA_SYBASE_LARGE_IDENTIFIERS=1 SA_STRING_EXT=1 SA_64BIT=1 CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <NMakeOutput>SQLAPI.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>WIN32;NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|x64'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc SA_USE_STL=1 SA_STATIC_CUBESQL=1 SA_64BIT=1 CFG=debug CFG_LINK=static SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc SA_USE_STL=1 SA_STATIC_CUBESQL=1 SA_64BIT=1 CFG=debug  CFG_LINK=static SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc SA_USE_STL=1 SA_STATIC_CUBESQL=1 SA_64BIT=1 CFG=debug  CFG_LINK=static SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>SA_USE_STL;WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <NMakeOutput>SQLAPI.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls|x64'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_64BIT=1 SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_64BIT=1 SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_64BIT=1 SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|x64'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc SA_64BIT=1 CFG=release CFG_LINK=static SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc SA_64BIT=1 CFG=release CFG_LINK=static SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc SA_64BIT=1 CFG=release CFG_LINK=static SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|x64'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=release SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|Win32'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  CFG_LINK=dynamic SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;_DEBUG;SA_UNICODE;UNICODE;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>D:\src\SQLAPI\SQLAPI\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
-    <OutDir>$(Platform)\$(Configuration)\</OutDir>
-    <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_SYBASE_LARGE_IDENTIFIERS=1 SA_STRING_EXT=1 SA_64BIT=1 SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  CFG_LINK=dynamic SA_SYBASE_LARGE_IDENTIFIERS=1 SA_STRING_EXT=1 SA_64BIT=1 SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /nologo /f Makefile.mvc CFG=debug  CFG_LINK=dynamic SA_64BIT=1 SA_CLIENT_ALL=1 SA_UNICODE=1 SA_DEFINE=SA_NO_TRIAL safe_clean</NMakeCleanCommandLine>
-    <NMakeOutput />
-    <NMakePreprocessorDefinitions>WIN32;_DEBUG;SA_UNICODE;UNICODE;SA_STRING_EXT;SA_UNICODE_WITH_UTF8;$(NMakePreprocessorDefinitions);SA_USE_STL</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include\sqlite;$(SolutionDir)\include\pgsql;$(SolutionDir)\include\informix;$(SolutionDir)\include\db2_win32;$(SolutionDir)\include\ora_win32;$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
-    <IncludePath>$(ProjectDir)\..\include\sybase;$(ProjectDir)\..\include;$(IncludePath)</IncludePath>
-  </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|Win32'">
-    <BuildLog>
-      <Path />
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|Win32'">
-    <BuildLog>
-      <Path>
-      </Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|x64'">
-    <BuildLog>
-      <Path />
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dbg S|x64'">
-    <BuildLog>
-      <Path>
-      </Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Rls|Win32'">
-    <BuildLog>
-      <Path />
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|Win32'">
-    <BuildLog>
-      <Path>
-      </Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|Win32'">
-    <BuildLog>
-      <Path>
-      </Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Rls|x64'">
-    <BuildLog>
-      <Path />
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Rls S|x64'">
-    <BuildLog>
-      <Path>
-      </Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|x64'">
-    <BuildLog>
-      <Path>
-      </Path>
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|Win32'">
-    <BuildLog>
-      <Path />
-    </BuildLog>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
-    <BuildLog>
-      <Path />
-    </BuildLog>
+  <ItemDefinitionGroup>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\include\asaAPI.h" />
@@ -479,6 +218,8 @@
     <None Include="build\Makefile.SA_OBJS_BCC" />
     <None Include="build\Makefile.UTILS" />
     <None Include="build\Makefile.UTILS_UNIX" />
+    <None Include="BUILD_OPTIONS.Makefile" />
+    <None Include="BUILD_OPTIONS_VS.Makefile" />
     <None Include="Makefile" />
     <None Include="Makefile.bcc" />
     <None Include="Makefile.bccosx" />
@@ -494,6 +235,7 @@
     <None Include="Makefile.xlc" />
     <None Include="sqlapi_bcc.bat" />
     <None Include="sqlapi_bccosx.cmd" />
+    <None Include="sqlapi_clang" />
     <None Include="sqlapi_gcc" />
     <None Include="sqlapi_icl.bat" />
     <None Include="sqlapi_ios" />

@@ -793,7 +793,7 @@ void saParams::add(const SAString& sName, SAParam* pParam)
 #endif
 		key = (const SAChar*)sName;
 	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
-	(*m_pParamIndex)[m_pParamIndex->size()] = pParam;
+	(*m_pParamIndex)[(int)m_pParamIndex->size()] = pParam;
 	(*m_pParams)[key] = pParam;
 #else
 	sa_realloc((void**)&m_ppParams, (m_nParamCount + 1) * sizeof(SAParam*));
