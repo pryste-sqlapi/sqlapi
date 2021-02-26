@@ -76,7 +76,7 @@ endif
 
 ifdef SA_CPP_STD
 CPPFLAGS += -std=$(SA_CPP_STD)
-ifdef
+endif
 
 ifeq "$(SQLAPI_OS)" "SQLAPI_FREEBSD"
 CPPFLAGS += -DFREEBSD

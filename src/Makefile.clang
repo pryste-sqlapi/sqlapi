@@ -103,7 +103,7 @@ endif
 
 ifdef SA_CPP_STD
 CPPFLAGS += -std=$(SA_CPP_STD)
-ifdef
+endif
 
 ifdef SA_USE_STL
 CPPDEFS  += -DSA_USE_STL
