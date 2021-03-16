@@ -180,7 +180,7 @@ void infAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void infAPI::UnInitializeClient(const SAPI *pSAPI)
+void infAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

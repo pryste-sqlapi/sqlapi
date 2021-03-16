@@ -283,7 +283,7 @@ public:
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);
-	virtual void UnInitializeClient(const SAPI *pSAPI);
+	virtual void UnInitializeClient(const SAPI *pSAPI, const SAOptions* pOptions);
 
 	virtual long GetClientVersion() const;
 

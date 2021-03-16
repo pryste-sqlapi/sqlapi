@@ -197,7 +197,7 @@ void pgAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void pgAPI::UnInitializeClient(const SAPI *pSAPI)
+void pgAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

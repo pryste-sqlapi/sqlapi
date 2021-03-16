@@ -143,7 +143,7 @@ void cubeSqlAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void cubeSqlAPI::UnInitializeClient(const SAPI *pSAPI)
+void cubeSqlAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

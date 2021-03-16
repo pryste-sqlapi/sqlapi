@@ -4674,9 +4674,9 @@ void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 }
 
 /*virtual */
-void ssOleDbAPI::UnInitializeClient(const SAPI* pSAPI)
+void ssOleDbAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* pOptions)
 {
-	if (pSAPI->Option(SACON_OPTION_OLEDB_INIT).CompareNoCase(_TSA("Skip")))
+	if (pOptions->Option(SACON_OPTION_OLEDB_INIT).CompareNoCase(_TSA("Skip")))
 	{
 		::CoUninitialize();
 	}

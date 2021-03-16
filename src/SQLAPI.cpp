@@ -999,7 +999,7 @@ void SAPI::setClientWithOptions(SAClient_t eSAClient, SAOptions* pOptions)
 		}
 
 		assert(NULL != m_pISAPI);
-		m_pISAPI->UnInitializeClient(this);
+		m_pISAPI->UnInitializeClient(this, pOptions);
 		delete m_pISAPI;
 		m_pISAPI = NULL;
 		m_eSAClient = SA_Client_NotSpecified;
@@ -1106,7 +1106,7 @@ void SAPI::UnRegisterConnection(SAConnection* pConnection)
 
 	if (NULL == m_pConnections && m_autoUnset)
 	{
-		setClient(SA_Client_NotSpecified);
+		setClientWithOptions(SA_Client_NotSpecified, pConnection);
 	}
 }
 

@@ -313,7 +313,7 @@ public:
 	virtual ~IsaAPI();
 
 	virtual void InitializeClient(const SAOptions* pOptions) = 0;
-	virtual void UnInitializeClient(const SAPI* pSAPI) = 0;
+	virtual void UnInitializeClient(const SAPI* pSAPI, const SAOptions* pOptions) = 0;
 
 	virtual long GetClientVersion() const = 0;
 

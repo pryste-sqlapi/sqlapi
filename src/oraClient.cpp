@@ -384,9 +384,15 @@ void IoraConnection::Connect(const SAString& sDBString,
 					OCI_ATTR_PASSWORD, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 			}
 
+			ub4 mode = OCI_SESSGET_SPOOL;
+			if (sUserID.IsEmpty()) // identified externally
+				mode |= OCI_SESSGET_CREDEXT;
+			if (0 == m_pSAConnection->Option(_TSA("ConnectAs")).CompareNoCase(_TSA("SYSDBA")))
+				mode |= OCI_SESSGET_SYSDBA;
+
 			DBAPI().Check(DBAPI().OCISessionGet(getOCIEnv(), m_handles.m_pOCIError, &m_handles.m_pOCISvcCtx, m_handles.m_pOCIAuthInfo,
 				DBAPI().sessionPools[poolIndex].poolName, DBAPI().sessionPools[poolIndex].poolNameLen, NULL,
-				0, NULL, NULL, NULL, OCI_SESSGET_SPOOL), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				0, NULL, NULL, NULL, mode), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 			DBAPI().Check(DBAPI().OCIAttrGet(m_handles.m_pOCISvcCtx, OCI_HTYPE_SVCCTX, &m_handles.m_pOCIServer,
 				NULL, OCI_ATTR_SERVER, m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);

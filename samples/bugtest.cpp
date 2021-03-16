@@ -189,9 +189,42 @@ void mssqlsnapshot(SAConnection& con)
 
 //#include "Scrollable_Cursor.cpp"
 
+#pragma comment( lib, "ole32" )
+
+#include <memory>
+
+void test()
+{
+	try
+	{
+		std::unique_ptr<SAConnection> saConnection(new SAConnection());
+
+		saConnection->setOption(L"UseAPI") = L"OLEDB";
+		saConnection->setOption(L"OLEDBProvider") = L"CompactEdition.4.0";
+		saConnection->setOption(L"CoInitializeEx_COINIT") = L"Skip"; // < with this, second connection fails with COM error
+		saConnection->Connect("d:\\8e4aa3f0-dfee-47c0-9708-7176fab3f00b.sdf", "", "", SA_SQLServer_Client);
+		saConnection->setIsolationLevel(SA_ReadCommitted);
+		saConnection->setAutoCommit(SA_AutoCommitOn);
+	}
+	catch (SAException& x)
+	{	
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+}
+
 int main(int argc, char** argv)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+
+	::CoInitializeEx(NULL, COINIT_MULTITHREADED);
+
+	test();
+
+	test();
+
+	test();
+
+	return 0;
 
 	setlocale(LC_ALL, "");
 
@@ -304,7 +337,8 @@ int main(int argc, char** argv)
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
@@ -318,17 +352,18 @@ int main(int argc, char** argv)
 			{
 				sa_tprintf(_TSA("Client version: unknown\n"));
 			}
-						
+			
+			/*
 			cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
 			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
 			cmd.Execute();
+			*/
 
-			cmd.setCommandText("select * from TestNumeric;");
+			cmd.setCommandText("select f2 from t1 where f1=1");
 			cmd.Execute();
 			while (cmd.FetchNext())
 			{
-				printf("id: %s, %s\n", cmd.Field(_TSA("id")).asString().GetMultiByteChars(),
-					cmd.Field(_TSA("numericField")).asString().GetMultiByteChars());
+				printf("%s\n", cmd[1].asString().GetMultiByteChars());
 			}
 
 			cmd.Close();
