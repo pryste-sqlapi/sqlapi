@@ -8,6 +8,9 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SQLAPI", "src\SQLAPI.vcxproj", "{FB1BFAB9-F448-4765-BDB3-CE8267B792DB}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sqltest", "samples\sqltest.vcxproj", "{EAF30B5A-5D58-4DCA-A215-B8B958B1718E}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FB1BFAB9-F448-4765-BDB3-CE8267B792DB} = {FB1BFAB9-F448-4765-BDB3-CE8267B792DB}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

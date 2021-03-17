@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- DB2: Fixed problem with DECFLOAT data fetching (thanks Wenmin Zhang).
 -- General: SAPI un-initialization uses the context related options (thanks Jacob Pedersen).
 -- General: Added SADateTime::ParseString(const SAChar*) method.
 -- General: SACommand::Param(<name>) also searches for '@<name>' stored procedure parameter name now.
