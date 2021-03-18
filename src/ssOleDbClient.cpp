@@ -177,7 +177,7 @@ public:
 		}
 	}
 
-	~IssOleDbSequentialStream() {}
+	virtual ~IssOleDbSequentialStream() {}
 
 	virtual ULONG STDMETHODCALLTYPE AddRef() {
 		return ++m_ulRefCount;
@@ -2166,6 +2166,8 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 		case SA_ParamReturn:
 		case SA_ParamOutput:
 			pParamBindInfo[i].dwFlags = DBPARAMFLAGS_ISOUTPUT;
+			break;
+		default:
 			break;
 		}
 

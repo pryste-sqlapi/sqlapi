@@ -17,7 +17,9 @@
 #endif
 
 #if defined(_WIN32) || defined(WIN32) || defined(_WIN64) || defined(WIN64) || defined(_WINDOWS) || defined(_WINDOWS_)
+#ifndef SQLAPI_WINDOWS 
 #define SQLAPI_WINDOWS
+#endif
 #include <windows.h>
 #endif
 

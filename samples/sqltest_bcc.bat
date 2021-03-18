@@ -31,7 +31,7 @@ rem SA_UNICODE		build UNICODE version
 rem OBJS		specify test program object file (sqltest.obj by default)
 rem SA_64BIT		build 64-bit version
 rem ***********************************
-set SA_OPTIONS=
+set SA_OPTIONS=SA_32BIT=1
 
 echo ------------------------
 echo --- Building release ---
