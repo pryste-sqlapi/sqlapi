@@ -23,6 +23,7 @@ SA_CLIENT_ALL=1
 # SA_UNICODE		build UNICODE version
 # SA_USE_STL		compile with STL
 # SA_CPP_STD		compile with option that set C++ language version
+# SA_USE_MSC_CRTDBG use MSVC CRT debug header (for built-in memory leak detection)
 # SA_USE_PTHREAD	build thread safe library (Linux/Unix: with pthread library)
 # SA_CPPFLAGS		additional C++ preprocessor options
 # SA_LDFLAGS		additional linking options
