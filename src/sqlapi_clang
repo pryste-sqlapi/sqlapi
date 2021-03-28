@@ -13,7 +13,7 @@
 # ***********************************
 # SA_UNICODE		build UNICODE version
 # ***********************************
-# !!! More options description can be found and defined in $(SA_BUILD_OPTIONS) file
+# !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
 # GNU make required
 GMAKE=make

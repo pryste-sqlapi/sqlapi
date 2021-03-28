@@ -16,7 +16,7 @@ rem SA_64BIT		build 64-bit version
 rem ***********************************
 rem SA_UNICODE		build UNICODE version
 rem ***************************************
-rem !!! More options description can be found and defined in $(SA_BUILD_OPTIONS) file
+rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
 set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
 

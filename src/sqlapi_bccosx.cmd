@@ -18,7 +18,7 @@ rem CFG_LINK=(dynamic|static)
 rem ***********************************
 rem SA_UNICODE		build UNICODE version
 rem ***********************************
-rem !!! More options description can be found and defined in $(SA_BUILD_OPTIONS) file
+rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
 set SYSROOT="D:\yas\Documents\Embarcadero\Studio\SDKs\MacOSX10.10.3.sdk"
 

@@ -20,7 +20,7 @@
 # SA_TOOLCHAIN_PREFIX=arm-none-linux-gnueabi-
 # then at Makefile arm-none-linux-gnueabi-g++ will be used
 # ***********************************
-# !!! More options description can be found and defined in $(SA_BUILD_OPTIONS) file
+# !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
 # Android sample
 #NDK_ROOT=/opt/android-ndk-r10c

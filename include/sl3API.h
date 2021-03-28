@@ -308,4 +308,6 @@ public:
 	sqlite3_stmt *pStmt;
 };
 
+#define SACON_OPTION_SQLITE_SKIP_INIT _TSA("SQLiteSkipInitialization")
+
 #endif //__SLAPI_H__
