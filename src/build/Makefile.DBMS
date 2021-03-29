@@ -159,3 +159,10 @@ SA_OBJS_TLIB = $(SA_OBJS_TLIB) +cubesql.obj +csql_zlib.obj +csql_aescrypt.obj +c
 LIBS = $(LIBS) Ws2_32.lib
 !ENDIF
 !ENDIF
+
+!IFDEF SA_CLIENT_DUCKDB
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_duckdbClient
+SA_INCLUDES_DUCKDB = -I../include/duckdb
+SA_OBJS = $(SA_OBJS) duckdbAPI.obj duckdbClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +duckdbAPI.obj +duckdbClient.obj
+!ENDIF

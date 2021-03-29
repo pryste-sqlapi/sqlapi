@@ -16,7 +16,7 @@ static const char* g_sDuckdbDLLNames = "libduckdb" SHARED_OBJ_SUFFUX SHARED_OBJ_
 // duckdbConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
 
-asaConnectionHandles::asaConnectionHandles()
+duckdbConnectionHandles::duckdbConnectionHandles()
 {
 	pDb = NULL;
 }
@@ -25,7 +25,7 @@ asaConnectionHandles::asaConnectionHandles()
 // asaCommandHandles Class
 //////////////////////////////////////////////////////////////////////
 
-duckdbCommandHandles::asaCommandHandles()
+duckdbCommandHandles::duckdbCommandHandles()
 {
 	pStmt = NULL;
 }

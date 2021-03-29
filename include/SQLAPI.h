@@ -80,6 +80,7 @@ enum eSAClient
 	SA_SQLite_Client, //!< SQLite client
 	SA_SQLAnywhere_Client, //!< SQL Anywhere client
 	SA_CubeSQL_Client, //!< CubeSQL client
+	SA_DuckDB_Client, //!< DuckDB client
 	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
 

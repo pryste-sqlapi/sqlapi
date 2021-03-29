@@ -18,6 +18,18 @@ $(CPPFLAGS_PCH) $(CPPFLAGS) $(CPPDEFS)
 $(SA_INCLUDES_ASA) $(SA_INCLUDES) asaClient.cpp
 |
 
+duckdbAPI.obj:
+	@$(COMPILE_CPP)$@ @&&|
+$(CPPFLAGS_PCH) $(CPPFLAGS) $(CPPDEFS)
+$(SA_INCLUDES_DUCKDB) $(SA_INCLUDES) duckdbAPI.cpp
+|
+
+duckdbClient.obj:
+	@$(COMPILE_CPP)$@ @&&|
+$(CPPFLAGS_PCH) $(CPPFLAGS) $(CPPDEFS)
+$(SA_INCLUDES_DUCKDB) $(SA_INCLUDES) duckdbClient.cpp
+|
+
 cubeSqlAPI.obj:
 	@$(COMPILE_CPP)$@ @&&|
 $(CPPFLAGS_PCH) $(CPPFLAGS) $(CPPDEFS)

@@ -6,6 +6,12 @@ osdep.h.gch:
 osdep.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH_CREATE) $(SA_INCLUDES) osdep.cpp
 
+duckdbAPI.obj:
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_DUCKDB) $(SA_INCLUDES) duckdbAPI.cpp
+
+duckdbClient.obj:
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_DUCKDB) $(SA_INCLUDES) duckdbClient.cpp
+
 sl3API.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLITE) $(SA_INCLUDES) sl3API.cpp
 
