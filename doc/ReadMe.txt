@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- General: New build option SA_BUILD_OPTIONS describes the file name with options.
 -- SQLite: Also use "SQLiteSkipInitialization" option with sqlite3_shutdown (thanks Heribert Scharnagl).
 -- SQLite: Fixed possible memory overlap with multiple commands statement (thanks Jakub Zakrzewski).
 -- DB2: Fixed problem with DECFLOAT data fetching (thanks Wenmin Zhang).
