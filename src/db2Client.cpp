@@ -46,7 +46,7 @@ class Idb2Connection : public ISAConnection
 		SAIsolationLevel_t eIsolationLevel);
 	static SADataType_t CnvtNativeToStd(
 		int nNativeType,
-		SQLULEN ColumnSize,
+		SQLULEN& ColumnSize,
 		SQLLEN nPrec,
 		int nScale);
 	static SQLSMALLINT CnvtStdToNative(
@@ -665,7 +665,7 @@ size_t Idb2Cursor::InputBufferSize(
 /*static */
 SADataType_t Idb2Connection::CnvtNativeToStd(
 	int dbtype,
-	SQLULEN/* ColumnSize*/,
+	SQLULEN& ColumnSize,
 	SQLLEN/* prec*/,
 	int/* scale*/)
 {
@@ -709,6 +709,8 @@ SADataType_t Idb2Connection::CnvtNativeToStd(
 			eDataType = SA_dtNumeric;
 		break;
 	case SQL_DECFLOAT:
+		// Becasue we bind string buffer we should change the column size for max possible display size!
+		ColumnSize = SQLLEN(ColumnSize <= 16 ? 24 : 42);
 		eDataType = SA_dtString;
 		break;
 	case SQL_SMALLINT:
@@ -1559,8 +1561,9 @@ void Idb2Cursor::DescribeFields(
 #else
 		sColName = SAString((const SAChar*)szColName, nColLen);
 #endif
+		SADataType_t dataType = Idb2Connection::CnvtNativeToStd(DataType, ColumnSize, ColumnSize, DecimalDigits);
 		(m_pCommand->*fn)(sColName,
-			Idb2Connection::CnvtNativeToStd(DataType, ColumnSize, ColumnSize, DecimalDigits),
+			dataType,
 			(int)DataType,
 			ColumnSize,
 			(int)ColumnSize,
@@ -2178,7 +2181,7 @@ void Idb2Cursor::DescribeParamSP()
 		short nColType = cmd.Field(5);		// "COLUMN_TYPE"
 		short nDataType = cmd.Field(6);		// "DATA_TYPE"
 		//		SAString sType = cmd.Field(7);		// "TYPE_NAME"
-		int nColSize = cmd.Field(8).isNull()? 0 : (int)cmd.Field(8).asLong();		// "COLUMN_SIZE"
+		SQLULEN nColSize = cmd.Field(8).isNull() ? 0 : cmd.Field(8).asLong();		// "COLUMN_SIZE"
 		//		long nBufferLength = cmd.Field(9).isNull()? 0 : (long)cmd.Field(9);	// "BUFFER_LENGTH"
 		short nDecDigits = cmd.Field(10).isNull()? (short)0 : (short)cmd.Field(10);	// "DECIMAL_DIGITS"
 		//		short nNumPrecPadix = cmd.Field(11).isNull()? 0 : (short)cmd.Field(11);// "NUM_PREC_RADIX"

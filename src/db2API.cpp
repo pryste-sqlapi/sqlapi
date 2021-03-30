@@ -204,7 +204,7 @@ void db2API::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void db2API::UnInitializeClient(const SAPI *pSAPI)
+void db2API::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

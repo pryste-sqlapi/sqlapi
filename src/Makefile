@@ -34,6 +34,10 @@ LIBS = $(SA_LIBS)
 
 SA_INCLUDE_SUFFIX=_linux
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 SA_INCLUDES = -I../include
 CPPDEFS = -D$(SQLAPI_OS) -D$(SA_DEFINE)
 CPPFLAGS = -Wall $(SA_CPPFLAGS)
@@ -68,6 +72,10 @@ ifdef SA_32BIT
 CPPFLAGS += -m32
 LDFLAGS += -m32
 endif
+endif
+
+ifdef SA_CPP_STD
+CPPFLAGS += -std=$(SA_CPP_STD)
 endif
 
 ifeq "$(SQLAPI_OS)" "SQLAPI_FREEBSD"

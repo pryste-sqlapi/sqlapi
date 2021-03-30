@@ -279,7 +279,7 @@ public:
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);
-	virtual void UnInitializeClient(const SAPI *pSAPI);
+	virtual void UnInitializeClient(const SAPI *pSAPI, const SAOptions* pOptions);
 
 	virtual long GetClientVersion() const;
 
@@ -307,5 +307,7 @@ public:
 	sl3CommandHandles();
 	sqlite3_stmt *pStmt;
 };
+
+#define SACON_OPTION_SQLITE_SKIP_INIT _TSA("SQLiteSkipInitialization")
 
 #endif //__SLAPI_H__

@@ -31,6 +31,10 @@ SA_LIBC = libcgcrtl.a libcgstl.a
 SA_LIBC = libcgcrtl.dylib libcgstl.dylib
 !ENDIF
 
+!IFDEF SA_BUILD_OPTIONS
+!INCLUDE $(SA_BUILD_OPTIONS)
+!ENDIF
+
 !IFDEF SA_RUNTIME
 !IF "$(SA_RUNTIME)" == "static"
 SA_LIBC = libcgcrtl.a libcgstl.a 

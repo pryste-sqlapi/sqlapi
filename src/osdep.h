@@ -4,7 +4,9 @@
 #define __OSDEP_H__
 
 #if defined(_WIN32) || defined(_WIN64) || defined(WIN32) || defined(WIN64) || defined(_WINDOWS) || defined(_WINDOWS_)
+#ifndef SQLAPI_WINDOWS
 #define SQLAPI_WINDOWS
+#endif
 #if (defined(_MSC_VER) && _MSC_VER >= 1400)
 
 #define __STDC_LIB_EXT1__ 1
@@ -32,7 +34,7 @@
 
 #include <stdlib.h>
 
-#if (defined(_MSC_VER) && defined(_DEBUG))
+#if (defined(SA_USE_MSC_CRTDBG) && defined(_MSC_VER) && defined(_DEBUG))
 #define _CRTDBG_MAP_ALLOC
 #include <crtdbg.h>
 #endif

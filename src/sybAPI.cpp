@@ -410,7 +410,7 @@ void sybAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void sybAPI::UnInitializeClient(const SAPI* pSAPI)
+void sybAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions*/* pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

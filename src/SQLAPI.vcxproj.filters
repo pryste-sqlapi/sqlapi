@@ -466,6 +466,15 @@
     <None Include="sqlapi_xlc">
       <Filter>scripts</Filter>
     </None>
+    <None Include="BUILD_OPTIONS.Makefile">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="BUILD_OPTIONS_VS.Makefile">
+      <Filter>Makefiles</Filter>
+    </None>
+    <None Include="sqlapi_clang">
+      <Filter>scripts</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="include">

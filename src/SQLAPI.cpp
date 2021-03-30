@@ -790,7 +790,7 @@ void saParams::add(const SAString& sName, SAParam* pParam)
 #endif
 		key = (const SAChar*)sName;
 	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
-	(*m_pParamIndex)[m_pParamIndex->size()] = pParam;
+	(*m_pParamIndex)[(int)m_pParamIndex->size()] = pParam;
 	(*m_pParams)[key] = pParam;
 #else
 	sa_realloc((void**)&m_ppParams, (m_nParamCount + 1) * sizeof(SAParam*));
@@ -996,7 +996,7 @@ void SAPI::setClientWithOptions(SAClient_t eSAClient, SAOptions* pOptions)
 		}
 
 		assert(NULL != m_pISAPI);
-		m_pISAPI->UnInitializeClient(this);
+		m_pISAPI->UnInitializeClient(this, pOptions);
 		delete m_pISAPI;
 		m_pISAPI = NULL;
 		m_eSAClient = SA_Client_NotSpecified;
@@ -1103,7 +1103,7 @@ void SAPI::UnRegisterConnection(SAConnection* pConnection)
 
 	if (NULL == m_pConnections && m_autoUnset)
 	{
-		setClient(SA_Client_NotSpecified);
+		setClientWithOptions(SA_Client_NotSpecified, pConnection);
 	}
 }
 
@@ -3005,6 +3005,8 @@ SAParam& SACommand::Param(const SAString& sParamByName)
 	}
 
 	SAParam* pParam = m_pParams->Param(sParamByName);
+	if (NULL == pParam && m_eCmdType == SA_CmdStoredProc)
+		pParam = m_pParams->Param(SAString(_TSA("@")) + sParamByName);
 
 	if (NULL == pParam)
 	{
@@ -4458,15 +4460,14 @@ SADateTime SAValueRead::asDateTime() const
 	case SA_dtInterval:
 		return (SADateTime::currentDateTimeWithFraction() + *m_pInterval);
 	case SA_dtString:
-	case SA_dtBytes:
-		// TODO: yas
-		assert(false); // do not convert to date/time from string
-		break;
-	case SA_dtLongBinary:
 	case SA_dtLongChar:
-	case SA_dtBLob:
 	case SA_dtCLob:
-		assert(false); // do not convert to date/time from Blob
+		dt.ParseString(asString());
+		break;
+	case SA_dtBytes:
+	case SA_dtLongBinary:
+	case SA_dtBLob:
+		dt.ParseString(asBytes());
 		break;
 	case SA_dtCursor:
 		assert(false);

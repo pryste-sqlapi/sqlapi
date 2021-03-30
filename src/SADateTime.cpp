@@ -284,12 +284,7 @@ SADateTime::SADateTime()
 
 SADateTime::SADateTime(const SADateTime& other/*!<A reference to the existing SADateTime object.*/)
 {
-	m_tm = other.m_tm;
-	m_tm.tm_isdst = -1;
-	m_nFraction = other.m_nFraction;
-	m_timezone = other.m_timezone;
-
-	m_parts = other.m_parts;
+	*this = other;
 }
 
 SADateTime::SADateTime(const struct tm& tmValue/*!< A struct tm object represents date/time value in standard C structure.*/)
@@ -427,6 +422,55 @@ SADateTime::operator double() const
 #endif
 
 	return dt;
+}
+
+SADateTime::SADateTime(const SAChar* szValue/*!< date/time string (ISO format or decimal number)*/)
+{	
+	Init_Tm();
+
+	ParseString(szValue);
+}
+
+bool SADateTime::ParseString(const SAChar* szValue)
+{
+	if (0 == sa_tcsicmp(szValue, _TSA("now")))
+		*this = SADateTime::currentDateTimeWithFraction();
+	else
+	{
+		SAChar* endPt = NULL;
+		double dVal = sa_tcstod(szValue, &endPt);
+		if (dVal != 0 && *endPt == '\0')
+			*this = dVal - 2415018.5;
+		else
+		{
+			int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, ss = 0, n =
+				sa_stscanf(szValue, sa_tcschr(szValue, _TSA('T')) ?
+					_TSA("%d-%d-%dT%d:%d:%d.%d") : _TSA("%d-%d-%d %d:%d:%d.%d"),
+					&year, &month, &day, &hour, &minute, &sec, &ss);
+			if (n < 3) // time only?
+			{
+				n = sa_stscanf(szValue, _TSA("%d:%d:%d.%d"), &hour, &minute, &sec, &ss);
+				if (n >= 2)
+				{
+					*this = SADateTime(hour, minute, sec, ss * 1000000);
+				}
+				else
+					return false;
+			}
+			else if (n == 3) // date only?
+			{
+				*this = SADateTime(year, month, day);
+			}
+			else if (n > 3)
+			{
+				*this = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
+			}
+			else
+				return false;
+		}
+	}
+
+	return true;
 }
 
 SADateTime::operator SAString() const
@@ -784,6 +828,18 @@ SADateTime& SADateTime::operator-=(SAInterval interval)
 SAInterval SADateTime::operator-(const SADateTime& dt) const
 {
 	return(SAInterval((double)*this - (double)dt));
+}
+
+SADateTime& SADateTime::operator=(const SADateTime& other)
+{
+	m_tm = other.m_tm;
+	m_tm.tm_isdst = -1;
+	m_nFraction = other.m_nFraction;
+	m_timezone = other.m_timezone;
+
+	m_parts = other.m_parts;
+
+	return *this;
 }
 
 /////////////////////////////////////////////////////////////////////////////

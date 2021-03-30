@@ -61,6 +61,13 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+-- General: New build option SA_BUILD_OPTIONS describes the file name with options.
+-- SQLite: Also use "SQLiteSkipInitialization" option with sqlite3_shutdown (thanks Heribert Scharnagl).
+-- SQLite: Fixed possible memory overlap with multiple commands statement (thanks Jakub Zakrzewski).
+-- DB2: Fixed problem with DECFLOAT data fetching (thanks Wenmin Zhang).
+-- General: SAPI un-initialization uses the context related options (thanks Jacob Pedersen).
+-- General: Added SADateTime::ParseString(const SAChar*) method.
+-- General: SACommand::Param(<name>) also searches for '@<name>' stored procedure parameter name now.
 -- SQL Server (ODBC): Fixed bug with fetching DECIMAL(p,0) when p > 19 (thanks Fabiano Cainelli).
 -- General: Default(hidden) SAPI instance un-initializing reorganized (now it's not automatically destroyed after SAGlobals::Initialize() called).
 -- PostgreSQL: Added PQtransactionStatus native API function.

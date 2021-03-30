@@ -444,44 +444,7 @@ void Isl3Connection::CnvtInternalToCursor(
 /*static */
 bool Isl3Connection::CnvtInternalToDateTime(SADateTime &dt, const SAChar *sInternal, int nInternalSize)
 {
-	if (0 == sa_tcsncmp(sInternal, _TSA("now"), nInternalSize))
-		dt = SADateTime::currentDateTimeWithFraction();
-	else
-	{
-		SAChar* endPt = NULL;
-		double dVal = sa_tcstod(sInternal, &endPt);
-		if (dVal != 0 && *endPt == '\0')
-			dt = dVal - 2415018.5;
-		else
-		{
-			int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, ss = 0, n =
-				sa_stscanf(sInternal, sa_tcschr(sInternal, _TSA('T')) ?
-				_TSA("%d-%d-%dT%d:%d:%d.%d") : _TSA("%d-%d-%d %d:%d:%d.%d"),
-				&year, &month, &day, &hour, &minute, &sec, &ss);
-			if (n < 3) // time only?
-			{
-				n = sa_stscanf(sInternal, _TSA("%d:%d:%d.%d"), &hour, &minute, &sec, &ss);
-				if (n >= 2)
-				{
-					dt = SADateTime(hour, minute, sec, ss * 1000000);
-				}
-				else
-					return false;
-			}
-			else if (n == 3) // date only?
-			{
-				dt = SADateTime(year, month, day);
-			}
-			else if (n > 3)
-			{
-				dt = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
-			}
-			else
-				return false;
-		}
-	}
-
-	return true;
+	return dt.ParseString(sInternal);
 }
 
 bool Isl3Connection::IsDateTimeType(SAString& sType)
@@ -723,12 +686,16 @@ void Isl3Cursor::Prepare(
 
 	if (NULL != szTail)
 	{
+		// !!! Do not assign m_stmt itself with ::Prepare !!!
+		SAString sTemp;
 #ifdef SA_UNICODE
-		m_stmt.SetUTF16Chars(szTail);
+		sTemp.SetUTF16Chars(szTail);
 #else
-		m_stmt = (const char*)szTail;
+		sTemp = (const char*)szTail;
 #endif
-		m_stmt.TrimLeft();
+		sTemp.TrimLeft();
+		
+		m_stmt = sTemp;
 	}
 }
 

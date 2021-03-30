@@ -29,6 +29,10 @@ LIBS = -lversion
 
 SA_INCLUDE_SUFFIX=_win
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 SA_INCLUDES = -I../include
 CPPDEFS = -D$(SA_DEFINE) -D_WIN32 -DWIN32 -D_WINDOWS
 CPPFLAGS = -Wall $(SA_CPPFLAGS) -Wno-unknown-pragmas
@@ -44,6 +48,10 @@ ifdef SA_32BIT
 CPPFLAGS += -m32
 LDFLAGS += -m32
 endif
+endif
+
+ifdef SA_CPP_STD
+CPPFLAGS += -std=$(SA_CPP_STD)
 endif
 
 ifdef SA_USE_STL

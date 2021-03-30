@@ -34,6 +34,10 @@ LIBS = $(SA_LIBS)
 
 SA_INCLUDE_SUFFIX=_linux
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 SA_INCLUDES = -I../include
 CPPDEFS = -D$(SQLAPI_OS) -D$(SA_DEFINE)
 CPPFLAGS = -Wall $(SA_CPPFLAGS)
@@ -95,6 +99,10 @@ SA_INCLUDES += -I/usr/include/malloc
 SHARED_EXT = dylib
 else
 SHARED_EXT = so
+endif
+
+ifdef SA_CPP_STD
+CPPFLAGS += -std=$(SA_CPP_STD)
 endif
 
 ifdef SA_USE_STL

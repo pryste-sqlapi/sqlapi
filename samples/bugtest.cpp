@@ -304,7 +304,8 @@ int main(int argc, char** argv)
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
@@ -318,17 +319,18 @@ int main(int argc, char** argv)
 			{
 				sa_tprintf(_TSA("Client version: unknown\n"));
 			}
-						
+			
+			/*
 			cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
 			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
 			cmd.Execute();
+			*/
 
-			cmd.setCommandText("select * from TestNumeric;");
+			cmd.setCommandText("select f2 from t2 where f1=1");
 			cmd.Execute();
 			while (cmd.FetchNext())
 			{
-				printf("id: %s, %s\n", cmd.Field(_TSA("id")).asString().GetMultiByteChars(),
-					cmd.Field(_TSA("numericField")).asString().GetMultiByteChars());
+				printf("%s\n", cmd[1].asString().GetMultiByteChars());
 			}
 
 			cmd.Close();
