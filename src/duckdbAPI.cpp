@@ -37,10 +37,10 @@ duckdbCommandHandles::duckdbCommandHandles()
 /*virtual */
 void duckdbAPI::LoadAPI()
 {
-	this->duckdb_open = (duckdb_open_t)SALoadLibraryFunction(m_hLibrary, "duckdb_open"); SALibraryFunctionAssert(this->duckdb_open!= NULL, _TSA("duckdb_open"));
-	this->duckdb_close = (duckdb_close_t)SALoadLibraryFunction(m_hLibrary, "duckdb_close"); SALibraryFunctionAssert(this->duckdb_close!= NULL, _TSA("duckdb_close"));
-	this->duckdb_connect = (duckdb_connect_t)SALoadLibraryFunction(m_hLibrary, "duckdb_connect"); SALibraryFunctionAssert(this->duckdb_connect!= NULL, _TSA("duckdb_connect"));
-	this->duckdb_disconnect = (duckdb_disconnect_t)SALoadLibraryFunction(m_hLibrary, "duckdb_disconnect"); SALibraryFunctionAssert(this->duckdb_disconnect!= NULL, _TSA("duckdb_disconnect"));
+	this->duckdb_open = (duckdb_open_t)SALoadLibraryFunction(m_hLibrary, "duckdb_open"); SALibraryFunctionAssert(this->duckdb_open != NULL, _TSA("duckdb_open"));
+	this->duckdb_close = (duckdb_close_t)SALoadLibraryFunction(m_hLibrary, "duckdb_close"); SALibraryFunctionAssert(this->duckdb_close != NULL, _TSA("duckdb_close"));
+	this->duckdb_connect = (duckdb_connect_t)SALoadLibraryFunction(m_hLibrary, "duckdb_connect"); SALibraryFunctionAssert(this->duckdb_connect != NULL, _TSA("duckdb_connect"));
+	this->duckdb_disconnect = (duckdb_disconnect_t)SALoadLibraryFunction(m_hLibrary, "duckdb_disconnect"); SALibraryFunctionAssert(this->duckdb_disconnect != NULL, _TSA("duckdb_disconnect"));
 	this->duckdb_query = (duckdb_query_t)SALoadLibraryFunction(m_hLibrary, "duckdb_query"); SALibraryFunctionAssert(this->duckdb_query!= NULL, _TSA("duckdb_query"));
 	this->duckdb_destroy_result = (duckdb_destroy_result_t)SALoadLibraryFunction(m_hLibrary, "duckdb_destroy_result"); SALibraryFunctionAssert(this->duckdb_destroy_result!= NULL, _TSA("duckdb_destroy_result"));
 	this->duckdb_column_name = (duckdb_column_name_t)SALoadLibraryFunction(m_hLibrary, "duckdb_column_name"); SALibraryFunctionAssert(this->duckdb_column_name!= NULL, _TSA("duckdb_column_name"));

@@ -170,7 +170,7 @@ long SAExtractVersionFromString(const SAString &sVerString)
 	return bOk ? SA_MAKELONG(nMinor, nMajor) : 0;
 }
 
-void SALibraryFuncionAssert(bool evalAssert, const SAChar* szFunction)
+void SALibraryFunctionAssert(bool evalAssert, const SAChar* szFunction)
 {
 	if (!evalAssert)
 	{

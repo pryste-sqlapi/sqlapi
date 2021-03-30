@@ -19,7 +19,7 @@ class IduckdbConnection : public ISAConnection
 	void Check(const SAString &sCommandText, int nError);
 
 public:
-	cubeSqlAPI& DBAPI() const;
+	duckdbAPI& DBAPI() const;
 
 protected:
 	virtual ~IduckdbConnection();

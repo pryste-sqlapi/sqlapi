@@ -40,6 +40,7 @@
     <ClCompile Include="oraAPI.cpp" />
     <ClCompile Include="SQLAPI_C.cpp" />
     <ClCompile Include="duckdbClient.cpp" />
+    <ClCompile Include="duckdbAPI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="asaClient.h" />
@@ -382,6 +383,9 @@
     <ClInclude Include="duckdbClient.h" />
     <ClInclude Include="..\include\duckdb\duckdb.h">
       <Filter>include\duckdb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\duckdbAPI.h">
+      <Filter>include</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

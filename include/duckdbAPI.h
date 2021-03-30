@@ -90,8 +90,6 @@ protected:
 	void  *m_hLibrary;
 	SAMutex m_loaderMutex;
 
-	sacapi_u32 m_api_version;
-
 	void ResetAPI();
 	void LoadAPI();
 };
