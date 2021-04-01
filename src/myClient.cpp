@@ -1193,6 +1193,13 @@ void ImyConnection::InternalConnect(
 		DBAPI().mysql_options(mysqlConnect,
 			MYSQL_SHARED_MEMORY_BASE_NAME, (const char*)sOption.GetMultiByteChars());
 	}
+	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_LOCAL_INFILE"));
+	if (!sOption.IsEmpty())
+	{
+		unsigned int nVal = sa_tstoi(sOption);
+		DBAPI().mysql_options(mysqlConnect,
+			MYSQL_OPT_LOCAL_INFILE, (const char*)&nVal);
+	}
 	unsigned int sslMode = 0;
 #ifdef SA_USE_OLD_MYSQL_H
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_SECURE_AUTH"));
