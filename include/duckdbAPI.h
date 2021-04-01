@@ -98,14 +98,17 @@ class SQLAPI_API duckdbConnectionHandles : public saConnectionHandles
 {
 public:
 	duckdbConnectionHandles();
-	duckdb_connection *pDb;
+	duckdb_database db;
 };
 
 class SQLAPI_API duckdbCommandHandles : public saCommandHandles
 {
 public:
 	duckdbCommandHandles();
-	duckdb_prepared_statement *pStmt;
+	
+	duckdb_connection conn;
+	duckdb_result result;
+	duckdb_prepared_statement stmt;
 };
 
 #endif //__DUCKDB_API_H__

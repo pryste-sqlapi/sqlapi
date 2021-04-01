@@ -18,7 +18,7 @@ static const char* g_sDuckdbDLLNames = "libduckdb" SHARED_OBJ_SUFFUX SHARED_OBJ_
 
 duckdbConnectionHandles::duckdbConnectionHandles()
 {
-	pDb = NULL;
+	db = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -27,7 +27,9 @@ duckdbConnectionHandles::duckdbConnectionHandles()
 
 duckdbCommandHandles::duckdbCommandHandles()
 {
-	pStmt = NULL;
+	conn = NULL;
+	stmt = NULL;
+	result.column_count = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
