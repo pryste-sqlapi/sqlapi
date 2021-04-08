@@ -51,9 +51,14 @@ void duckdbAPI::LoadAPI()
 	this->duckdb_value_int16 = (duckdb_value_int16_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_int16"); SALibraryFunctionAssert(this->duckdb_value_int16!= NULL, _TSA("duckdb_value_int16"));
 	this->duckdb_value_int32 = (duckdb_value_int32_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_int32"); SALibraryFunctionAssert(this->duckdb_value_int32!= NULL, _TSA("duckdb_value_int32"));
 	this->duckdb_value_int64 = (duckdb_value_int64_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_int64"); SALibraryFunctionAssert(this->duckdb_value_int64!= NULL, _TSA("duckdb_value_int64"));
+	this->duckdb_value_uint8 = (duckdb_value_uint8_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_uint8"); SALibraryFunctionAssert(this->duckdb_value_uint8 != NULL, _TSA("duckdb_value_uint8"));
+	this->duckdb_value_uint16 = (duckdb_value_uint16_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_uint16"); SALibraryFunctionAssert(this->duckdb_value_uint16 != NULL, _TSA("duckdb_value_uint16"));
+	this->duckdb_value_uint32 = (duckdb_value_uint32_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_uint32"); SALibraryFunctionAssert(this->duckdb_value_uint32 != NULL, _TSA("duckdb_value_uint32"));
+	this->duckdb_value_uint64 = (duckdb_value_uint64_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_uint64"); SALibraryFunctionAssert(this->duckdb_value_uint64 != NULL, _TSA("duckdb_value_uint64"));
 	this->duckdb_value_float = (duckdb_value_float_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_float"); SALibraryFunctionAssert(this->duckdb_value_float!= NULL, _TSA("duckdb_value_float"));
 	this->duckdb_value_double = (duckdb_value_double_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_double"); SALibraryFunctionAssert(this->duckdb_value_double!= NULL, _TSA("duckdb_value_double"));
 	this->duckdb_value_varchar = (duckdb_value_varchar_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_varchar"); SALibraryFunctionAssert(this->duckdb_value_varchar!= NULL, _TSA("duckdb_value_varchar"));
+	this->duckdb_value_blob = (duckdb_value_blob_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_blob"); SALibraryFunctionAssert(this->duckdb_value_blob != NULL, _TSA("duckdb_value_blob"));
 	this->duckdb_prepare = (duckdb_prepare_t)SALoadLibraryFunction(m_hLibrary, "duckdb_prepare"); SALibraryFunctionAssert(this->duckdb_prepare!= NULL, _TSA("duckdb_prepare"));
 	this->duckdb_nparams = (duckdb_nparams_t)SALoadLibraryFunction(m_hLibrary, "duckdb_nparams"); SALibraryFunctionAssert(this->duckdb_nparams!= NULL, _TSA("duckdb_nparams"));
 	this->duckdb_bind_boolean = (duckdb_bind_boolean_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_boolean"); SALibraryFunctionAssert(this->duckdb_bind_boolean!= NULL, _TSA("duckdb_bind_boolean"));
@@ -65,6 +70,7 @@ void duckdbAPI::LoadAPI()
 	this->duckdb_bind_double = (duckdb_bind_double_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_double"); SALibraryFunctionAssert(this->duckdb_bind_double!= NULL, _TSA("duckdb_bind_double"));
 	this->duckdb_bind_varchar = (duckdb_bind_varchar_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_varchar"); SALibraryFunctionAssert(this->duckdb_bind_varchar!= NULL, _TSA("duckdb_bind_varchar"));
 	this->duckdb_bind_null = (duckdb_bind_null_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_null"); SALibraryFunctionAssert(this->duckdb_bind_null!= NULL, _TSA("duckdb_bind_null"));
+	this->duckdb_bind_blob = (duckdb_bind_blob_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_blob"); SALibraryFunctionAssert(this->duckdb_bind_blob != NULL, _TSA("duckdb_bind_blob"));
 	this->duckdb_execute_prepared = (duckdb_execute_prepared_t)SALoadLibraryFunction(m_hLibrary, "duckdb_execute_prepared"); SALibraryFunctionAssert(this->duckdb_execute_prepared!= NULL, _TSA("duckdb_execute_prepared"));
 	this->duckdb_destroy_prepare = (duckdb_destroy_prepare_t)SALoadLibraryFunction(m_hLibrary, "duckdb_destroy_prepare"); SALibraryFunctionAssert(this->duckdb_destroy_prepare!= NULL, _TSA("duckdb_destroy_prepare"));
 }
@@ -89,7 +95,7 @@ void duckdbAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void duckdbAPI::UnInitializeClient(const SAPI *pSAPI)
+void duckdbAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
@@ -126,9 +132,14 @@ void duckdbAPI::ResetAPI()
 	this->duckdb_value_int16 = NULL;
 	this->duckdb_value_int32 = NULL;
 	this->duckdb_value_int64 = NULL;
+	this->duckdb_value_uint8 = NULL;
+	this->duckdb_value_uint16 = NULL;
+	this->duckdb_value_uint32 = NULL;
+	this->duckdb_value_uint64 = NULL;
 	this->duckdb_value_float = NULL;
 	this->duckdb_value_double = NULL;
 	this->duckdb_value_varchar = NULL;
+	this->duckdb_value_blob = NULL;
 	this->duckdb_prepare = NULL;
 	this->duckdb_nparams = NULL;
 	this->duckdb_bind_boolean = NULL;
@@ -140,6 +151,7 @@ void duckdbAPI::ResetAPI()
 	this->duckdb_bind_double = NULL;
 	this->duckdb_bind_varchar = NULL;
 	this->duckdb_bind_null = NULL;
+	this->duckdb_bind_blob = NULL;
 	this->duckdb_execute_prepared = NULL;
 	this->duckdb_destroy_prepare = NULL;
 }

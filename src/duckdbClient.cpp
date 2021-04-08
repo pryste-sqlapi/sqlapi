@@ -79,7 +79,8 @@ class IduckdbCursor : public ISACursor
 	duckdbCommandHandles	m_handles;
 
 	bool m_bFetched;
-	long m_nRowsAffected;
+	idx_t m_nCurrentRow;
+
 	void BindBLob(SAParam& Param);
 	void BindCLob(SAParam& Param);
 	void ConvertRowToFields();
@@ -95,7 +96,6 @@ public:
 	virtual ~IduckdbCursor();
 
 protected:
-	void ProcessBatchUntilEndOrResultSet();
 	SAString getNativeQuery(
 		const SAString& sStmt,
 		SACommandType_t eCmdType,
@@ -266,7 +266,7 @@ void IduckdbConnection::Connect(
 #else
 			sDBString.GetMultiByteChars(),
 #endif
-			&m_handles.db));
+			& m_handles.db));
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
@@ -570,10 +570,10 @@ void IduckdbCursor::Destroy()
 void IduckdbCursor::Reset()
 {
 	m_bFetched = false;
-
-	m_nRowsAffected = 0l;
+	m_nCurrentRow = 0;
 
 	m_handles.result.column_count = 0;
+
 	m_handles.stmt = NULL;
 	m_handles.conn = NULL;
 }
@@ -631,7 +631,7 @@ void IduckdbCursor::Prepare(
 #else
 			sNativeQuery.GetMultiByteChars()
 #endif
-		, &m_handles.stmt));
+			, &m_handles.stmt));
 	}
 }
 
@@ -693,58 +693,40 @@ void IduckdbCursor::Execute(
 				break;
 
 			case SA_dtUInt64:
-				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt + 1, i, p.asString().GetMultiByteChars()));
+				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt, i + 1, p.asString().GetMultiByteChars()));
 				break;
 
 			case SA_dtLongBinary:
 			case SA_dtBLob:
-				// read the data into internal buffer
+				// Read the data into internal buffer
 				BindBLob(p);
 			case SA_dtBytes:
-				Check(DBAPI().duckdb_bind_(m_handles.pVm, i,
-					(void*)(const void*)p.asBytes(), (int)p.asBytes().GetBinaryLength()));
+				Check(DBAPI().duckdb_bind_blob(m_handles.stmt, i + 1,
+					p.asBytes().GetBinaryData(), p.asBytes().GetBinaryLength()));
 				break;
 
 			case SA_dtDateTime:
-			{
-				SAString sDate;
-				SADateTime dt = p.asDateTime();
-				sDate.Format(_TSA("%04u-%02u-%02u %02u:%02u:%02u.%03u"),
-					dt.GetYear(), dt.GetMonth(), dt.GetDay(),
-					dt.GetHour(), dt.GetMinute(), dt.GetSecond(),
-					(unsigned int)(dt.Fraction() / 1000000));
-				Check(DBAPI().cubesql_vmbind_text(m_handles.pVm, i,
-					(char*)sDate.GetMultiByteChars(), (int)sDate.GetMultiByteCharsLength()));
-			}
-			break;
+				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt, i + 1, p.asString().GetMultiByteChars()));
+				break;
 
 			case SA_dtDouble:
-				Check(DBAPI().cubesql_vmbind_double(m_handles.pVm, i, p.asDouble()));
+				Check(DBAPI().duckdb_bind_double(m_handles.stmt, i + 1, p.asDouble()));
 				break;
 
 			case SA_dtNumeric:
-				if (0 == p.asNumeric().scale)
-					Check(DBAPI().cubesql_vmbind_int64(m_handles.pVm, i, (sa_int64_t)p.asNumeric()));
-				else if (p.asNumeric().precision > 15)
-				{
-					SAString sNumericVal = p.asNumeric();
-					Check(DBAPI().cubesql_vmbind_text(m_handles.pVm, i,
-						(char*)sNumericVal.GetMultiByteChars(), (int)sNumericVal.GetMultiByteCharsLength()));
-				}
-				else
-					Check(DBAPI().cubesql_vmbind_double(m_handles.pVm, i, p.asDouble()));
+				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt, i + 1, p.asString().GetMultiByteChars()));
 				break;
 
 			case SA_dtLongChar:
 			case SA_dtCLob:
-				// read the data into internal buffer
+				// Read the data into internal buffer
 				BindCLob(p);
 			case SA_dtString:
-				Check(DBAPI().cubesql_vmbind_text(m_handles.pVm, i,
+				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt, i + 1,
 #ifdef SA_UNICODE
-				(char*)p.asString().GetUTF8Chars(), (int)p.asString().GetUTF8CharsLength()));
+					p.asString().GetUTF8Chars()));
 #else
-					(char*)p.asString().GetMultiByteChars(), (int)p.asString().GetMultiByteCharsLength()));
+					p.asString().GetMultiByteChars()));
 #endif					
 				break;
 
@@ -760,9 +742,6 @@ void IduckdbCursor::Execute(
 
 		Check(DBAPI().duckdb_execute_prepared(m_handles.stmt, &m_handles.result));
 	}
-
-	m_nRowsAffected = NULL == m_handles.pC ? (long)DBAPI().cubesql_changes(getConnection()->m_handles.pDb) :
-		DBAPI().cubesql_cursor_numrows(m_handles.pC);
 }
 
 void IduckdbCursor::BindBLob(SAParam& Param)
@@ -819,58 +798,60 @@ void IduckdbCursor::BindCLob(SAParam& Param)
 void IduckdbCursor::UnExecute()
 {
 	m_bFetched = false;
+	m_nCurrentRow = 0;
 
-	m_nRowsAffected = 0;
-
-	if (NULL != m_handles.pC)
+	if (m_handles.result.column_count > 0)
 	{
-		DBAPI().cubesql_cursor_free(m_handles.pC);
-		m_handles.pC = NULL;
+		DBAPI().duckdb_destroy_result(&m_handles.result);
+		m_handles.result.column_count = 0;
+	}
+
+	if (NULL != m_handles.stmt)
+	{
+		DBAPI().duckdb_destroy_prepare(&m_handles.stmt);
+		m_handles.stmt = NULL;
 	}
 }
 
 /*virtual */
 void IduckdbCursor::Cancel()
 {
-	m_nRowsAffected = 0;
-
-	if (NULL != m_handles.pC)
-	{
-		DBAPI().cubesql_cursor_free(m_handles.pC);
-		m_handles.pC = NULL;
-	}
+	// ???
+	// UnExecute();
 }
 
 /*virtual */
 bool IduckdbCursor::ResultSetExists()
 {
-	return (NULL != m_handles.pC);
+	return (m_handles.result.column_count > 0);
 }
 
 /*virtual */
 void IduckdbCursor::DescribeFields(
 	DescribeFields_cb_t fn)
 {
-	if (NULL == m_handles.pC)
+	if (m_handles.result.column_count <= 0)
 	{
 		return;
 	}
 
-	int iCol = DBAPI().cubesql_cursor_numcolumns(m_handles.pC);
+	idx_t iCol = m_handles.result.column_count;
+	duckdb_column* columns = m_handles.result.columns;
 
-	for (int i = 1; i <= iCol; ++i)
+	for (int i = 0; i < iCol && columns; ++i)
 	{
 		int len = 0;
-		const char* szName = DBAPI().cubesql_cursor_field(m_handles.pC, CUBESQL_COLNAME, i, &len);
+		const char* szName = DBAPI().duckdb_column_name(&m_handles.result, i);
 		SAString sName;
 #ifdef SA_UNICODE
 		sName.SetUTF8Chars(szName, len);
 #else
 		sName = SAString(szName, len);
 #endif
-		int type = DBAPI().cubesql_cursor_columntype(m_handles.pC, i);
-		SADataType_t eDataType = getConnection()->CnvtNativeToStd(type);
-		(m_pCommand->*fn)(sName, eDataType, type, SIZE_MAX, 0, 0, false, iCol);
+		SADataType_t eDataType = getConnection()->CnvtNativeToStd(columns);
+		(m_pCommand->*fn)(sName, eDataType, columns->type, SIZE_MAX, 0, 0, false, (int)iCol);
+
+		++columns;
 	}
 
 }
@@ -897,147 +878,133 @@ void IduckdbCursor::SetFieldBuffer(
 /*virtual */
 bool IduckdbCursor::FetchNext()
 {
-	if (NULL == m_handles.pC)
+	if (m_handles.result.column_count <= 0)
 	{
 		return false;
 	}
 
 	if (m_bFetched)
 	{
-		if (kFALSE == DBAPI().cubesql_cursor_seek(m_handles.pC, CUBESQL_SEEKNEXT))
-		{
-			if (!isSetScrollable())
-			{
-				m_pCommand->Close();
-			}
-
+		if (m_nCurrentRow < (m_handles.result.row_count + 1))
+			m_nCurrentRow += 1;
+		else
 			return false;
-		}
-	}
-	else
-	{
-		// frist time, did we get something?
-		if (kTRUE == DBAPI().cubesql_cursor_iseof(m_handles.pC))
-		{
-			if (!isSetScrollable())
-			{
-				m_pCommand->Close();
-			}
-
-			// got empty recordset
-			return false;
-		}
 	}
 
 	m_bFetched = true;
 
-	ConvertRowToFields();
+	if (m_nCurrentRow >= m_handles.result.row_count)
+	{
+		return false;
+	}
 
+	ConvertRowToFields();
 	return true;
 }
 
 /*virtual */
 bool IduckdbCursor::FetchPrior()
 {
-	if (NULL == m_handles.pC)
+	if (m_handles.result.column_count <= 0)
 	{
 		return false;
 	}
 
-	if (kFALSE == DBAPI().cubesql_cursor_seek(m_handles.pC, CUBESQL_SEEKPREV) ||
-		kTRUE == DBAPI().cubesql_cursor_iseof(m_handles.pC))
+
+	if (m_nCurrentRow > 0)
 	{
-		return false;
+		m_nCurrentRow -= 1;
 	}
+	else
+		return false;
 
 	m_bFetched = true;
 
-	ConvertRowToFields();
+	if (m_nCurrentRow >= m_handles.result.row_count)
+	{
+		return false;
+	}
 
+	ConvertRowToFields();
 	return true;
 }
 
 /*virtual */
 bool IduckdbCursor::FetchFirst()
 {
-	if (NULL == m_handles.pC)
+	if (m_handles.result.column_count <= 0)
 	{
 		return false;
 	}
 
-	if (kFALSE == DBAPI().cubesql_cursor_seek(m_handles.pC, CUBESQL_SEEKFIRST))
-	{
-		return false;
-	}
+	m_nCurrentRow = 0;
 
 	m_bFetched = true;
 
-	ConvertRowToFields();
+	if (m_nCurrentRow >= m_handles.result.row_count)
+	{
+		return false;
+	}
 
+	ConvertRowToFields();
 	return true;
 }
 
 /*virtual */
 bool IduckdbCursor::FetchLast()
 {
-	if (NULL == m_handles.pC)
+	if (m_handles.result.column_count <= 0)
 	{
 		return false;
 	}
 
-	if (kFALSE == DBAPI().cubesql_cursor_seek(m_handles.pC, CUBESQL_SEEKLAST))
-	{
-		return false;
-	}
+	m_nCurrentRow = 0;
 
 	m_bFetched = true;
 
-	ConvertRowToFields();
+	if (m_nCurrentRow >= m_handles.result.row_count)
+	{
+		return false;
+	}
 
+	ConvertRowToFields();
 	return true;
 }
 
 /*virtual */
 bool IduckdbCursor::FetchPos(int offset, bool Relative/* = false*/)
 {
-	if (NULL == m_handles.pC)
+	if (m_handles.result.column_count <= 0)
 	{
 		return false;
 	}
 
-	int nRow = DBAPI().cubesql_cursor_currentrow(m_handles.pC);
-
-	if (Relative)
-	{
-		nRow += offset;
-	}
-	else
-	{
-		nRow = offset >= 0 ? offset : (m_nRowsAffected + offset);
-	}
-
-	if (kFALSE == DBAPI().cubesql_cursor_seek(m_handles.pC, nRow))
-	{
-		return false;
-	}
-
+	idx_t nRow = Relative? (m_nCurrentRow + offset) : 
+		(offset >= 0 ? offset : (m_handles.result.column_count + offset));
+	
 	m_bFetched = true;
 
-	ConvertRowToFields();
+	if (nRow < 0 || nRow >= m_handles.result.row_count)
+	{
+		return false;
+	}
 
+	m_nCurrentRow = nRow;
+
+	ConvertRowToFields();
 	return true;
 }
 
 void IduckdbCursor::ConvertRowToFields()
 {
-	for (int i = 1; i <= m_pCommand->FieldCount(); ++i)
+	for (int i = 0; i < m_pCommand->FieldCount(); ++i)
 	{
-		SAField& f = m_pCommand->Field(i);
+		SAField& f = m_pCommand->Field(i + 1);
 		*f.m_pbNull = false;
 
-		int len = 0;
-		char* szVal = DBAPI().cubesql_cursor_field(m_handles.pC, CUBESQL_CURROW, i, &len);
-		if (len <= 0 || NULL == szVal)
+		// Any way to detect the value is NULL?
+		char* szVal = DBAPI().duckdb_value_varchar(&m_handles.result, i, m_nCurrentRow);
+		if (NULL == szVal || (f.FieldType() != SA_dtString && 0 == SAString(szVal).CompareNoCase(_TSA("NULL"))))
 		{
 			*f.m_pbNull = true;
 			continue;
@@ -1046,59 +1013,71 @@ void IduckdbCursor::ConvertRowToFields()
 		switch (f.FieldType())
 		{
 		case SA_dtLong:
+			f.m_eDataType = SA_dtLong;
+			*(long*)f.m_pScalar = DBAPI().duckdb_value_int32(&m_handles.result, i, m_nCurrentRow);
+			break;
+
 		case SA_dtULong:
+			f.m_eDataType = SA_dtULong;
+			*(unsigned long*)f.m_pScalar = DBAPI().duckdb_value_uint32(&m_handles.result, i, m_nCurrentRow);
+			break;
+
 		case SA_dtShort:
+			f.m_eDataType = SA_dtShort;
+			*(short*)f.m_pScalar = DBAPI().duckdb_value_int16(&m_handles.result, i, m_nCurrentRow);
+			break;
+
 		case SA_dtUShort:
+			f.m_eDataType = SA_dtUShort;
+			*(unsigned short*)f.m_pScalar = DBAPI().duckdb_value_uint16(&m_handles.result, i, m_nCurrentRow);
+			break;
+
 		case SA_dtInt64:
+			f.m_eDataType = SA_dtInt64;
+			*(sa_int64_t*)f.m_pScalar = DBAPI().duckdb_value_int64(&m_handles.result, i, m_nCurrentRow);
+			break;
+
 		case SA_dtUInt64:
-		{
-			sa_int64_t value = DBAPI().cubesql_cursor_int64(m_handles.pC, CUBESQL_CURROW, i, 0);
-			if ((value < 0x7FFFFFF) && (value > -0x7FFFFFF))
-			{
-				// just an integer 
-				f.m_eDataType = SA_dtLong;
-				*(long*)f.m_pScalar = (long)value;
-			}
-			else if ((value <= 0xFFFFFFFF) && (value >= 0))
-			{
-				// just an integer 
-				f.m_eDataType = SA_dtULong;
-				*(unsigned long*)f.m_pScalar = (unsigned long)value;
-			}
-			else
-			{
-				f.m_eDataType = SA_dtInt64;
-				*(sa_int64_t*)f.m_pScalar = value;
-			}
-		}
-		break;
+			f.m_eDataType = SA_dtUInt64;
+			*(sa_uint64_t*)f.m_pScalar = DBAPI().duckdb_value_uint64(&m_handles.result, i, m_nCurrentRow);
+			break;
 
 		case SA_dtDouble:
 			f.m_eDataType = SA_dtDouble;
-			*(double*)f.m_pScalar = DBAPI().cubesql_cursor_double(m_handles.pC, CUBESQL_CURROW, i, 0.0);
+			*(double*)f.m_pScalar = DBAPI().duckdb_value_double(&m_handles.result, i, m_nCurrentRow);
 			break;
 
 		case SA_dtBool:
 			f.m_eDataType = SA_dtBool;
-			*(bool*)f.m_pScalar = DBAPI().cubesql_cursor_int(m_handles.pC, CUBESQL_CURROW, i, 0) > 0;
+			*(bool*)f.m_pScalar = DBAPI().duckdb_value_boolean(&m_handles.result, i, m_nCurrentRow);
 			break;
 
 		case SA_dtBytes:
 		case SA_dtBLob:
 		case SA_dtLongBinary:
+		{
 			f.m_eDataType = SA_dtBytes;
-			*f.m_pString = SAString((const void*)szVal, len);
-			break;
+			duckdb_blob blob = DBAPI().duckdb_value_blob(&m_handles.result, i, m_nCurrentRow);
+			if (blob.size <= 0 || NULL == blob.data)
+			{
+				*f.m_pbNull = true;
+			}
+			else
+			{
+				*f.m_pString = SAString((const void*)blob.data, blob.size);
+			}
+		}
+		break;
 
 		case SA_dtNumeric:
 			f.m_eDataType = SA_dtNumeric;
-			*f.m_pNumeric = SAString((const char*)szVal, len);
+			*f.m_pNumeric = SAString((const char*)szVal);
 			break;
 
 		case SA_dtDateTime:
 		{
 			f.m_eDataType = SA_dtDateTime;
-			SAString sDateVal((const char*)szVal, len);
+			SAString sDateVal((const char*)szVal);
 			IduckdbConnection::CnvtInternalToDateTime(*f.m_pDateTime, sDateVal);
 		}
 		break;
@@ -1109,11 +1088,17 @@ void IduckdbCursor::ConvertRowToFields()
 		default:
 			f.m_eDataType = SA_dtString;
 #ifdef SA_UNICODE
-			f.m_pString->SetUTF8Chars((const char*)szVal, len);
+			f.m_pString->SetUTF8Chars((const char*)szVal);
 #else
-			* f.m_pString = SAString((const char*)szVal, len);
+			* f.m_pString = SAString((const char*)szVal);
 #endif		
 			break;
+		}
+
+		if (NULL != szVal)
+		{
+			// Craches! Even the doc says it should be freed
+			// free(szVal);
 		}
 	}
 }
@@ -1122,7 +1107,7 @@ void IduckdbCursor::ConvertRowToFields()
 long IduckdbCursor::GetRowsAffected()
 {
 	// return saved value
-	return m_nRowsAffected;
+	return -1;
 }
 
 /*virtual */
@@ -1136,7 +1121,7 @@ void IduckdbCursor::ReadLongOrLOB(
 	void* pAddlData)
 {
 	// we already read the data so we only pass it from the value string into reader
-	assert(NULL != m_handles.pC);
+	assert(m_nCurrentRow < m_handles.result.row_count);
 
 	// is it default reader?
 	if (NULL == fnReader)
@@ -1216,26 +1201,26 @@ saCommandHandles* IduckdbCursor::NativeHandles()
 // IcubeSqlClient Class
 //////////////////////////////////////////////////////////////////////
 
-IcubeSqlClient::IcubeSqlClient()
+IduckdbClient::IduckdbClient()
 {
 }
 
-IcubeSqlClient::~IcubeSqlClient()
+IduckdbClient::~IduckdbClient()
 {
 }
 
 /*virtual */
-IsaAPI* IcubeSqlClient::QueryAPIInterface(SAOptions* /*pOptions*/)
+IsaAPI* IduckdbClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
-	return new cubeSqlAPI();
+	return new duckdbAPI();
 }
 
 //////////////////////////////////////////////////////////////////////
-// cubeSqlAPI Class
+// duckdbAPI Class
 //////////////////////////////////////////////////////////////////////
 
 /*virtual */
-ISAConnection* cubeSqlAPI::NewConnection(SAConnection* pConnection)
+ISAConnection* duckdbAPI::NewConnection(SAConnection* pConnection)
 {
 	return new IduckdbConnection(pConnection);
 }

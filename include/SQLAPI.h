@@ -1262,6 +1262,7 @@ class SQLAPI_API SAValueRead
 	friend class IasaCursor;
 	friend class IcubeSqlCursor;
 	friend class IssOleDbSequentialStream;
+	friend class IduckdbCursor;
 
 protected:
 	SALongOrLobReaderModes_t m_eReaderMode;
@@ -1429,6 +1430,7 @@ class SQLAPI_API SAValue : public SAValueRead
 	friend class IasaCursor;
 	friend class IcubeSqlCursor;
 	friend class IssOleDbSequentialStream;
+	friend class IduckdbCursor;
 
 private:
 	bool m_bInternalUseDefault;

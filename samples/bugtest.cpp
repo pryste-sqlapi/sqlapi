@@ -305,7 +305,8 @@ int main(int argc, char** argv)
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
 			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-			con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
+			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
+			con.Connect(_TSA(""), _TSA(""), _TSA(""), SA_DuckDB_Client);
 			
 			long nVersionClient = con.ClientVersion();
 			if (nVersionClient)
@@ -325,12 +326,20 @@ int main(int argc, char** argv)
 			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
 			cmd.Execute();
 			*/
+			cmd.setCommandText(_TSA("create table t1(f1 integer, f2 date)"));
+			cmd.Execute();
+			cmd.setCommandText(_TSA("insert into t1(f1,f2) values(1, DATE '2001-11-01')"));
+			cmd.Execute();
+			//cmd.setCommandText(_TSA("insert into t1(f1,f2) values(2, '')"));
+			//cmd.Execute();
+			cmd.setCommandText(_TSA("insert into t1(f1,f2) values(3, NULL)"));
+			cmd.Execute();
 
-			cmd.setCommandText("select f2 from t2 where f1=1");
+			cmd.setCommandText(_TSA("select f1, f2 from t1"));
 			cmd.Execute();
 			while (cmd.FetchNext())
 			{
-				printf("%s\n", cmd[1].asString().GetMultiByteChars());
+				printf("%lld, %s\n", cmd[1].asInt64(), cmd[2].isNull() ? "NULL" : cmd[2].asString().GetMultiByteChars());
 			}
 
 			cmd.Close();
