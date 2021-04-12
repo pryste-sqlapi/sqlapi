@@ -300,38 +300,60 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-			con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
+con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
+//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 			
-			long nVersionClient = con.ClientVersion();
-			if (nVersionClient)
-			{
-				short minor = (short)(nVersionClient & 0xFFFF);
-				short major = (short)(nVersionClient >> 16);
+long nVersionClient = con.ClientVersion();
+if (nVersionClient)
+{
+	short minor = (short)(nVersionClient & 0xFFFF);
+	short major = (short)(nVersionClient >> 16);
 
-				sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
-			}
-			else
-			{
-				sa_tprintf(_TSA("Client version: unknown\n"));
-			}
+	sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
+}
+else
+{
+	sa_tprintf(_TSA("Client version: unknown\n"));
+}
 			
-			/*
-			cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
-			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
-			cmd.Execute();
-			*/
+/*
+cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
+cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
+cmd.Execute();
+*/
 
-			cmd.setCommandText("select f2 from t2 where f1=1");
-			cmd.Execute();
-			while (cmd.FetchNext())
-			{
-				printf("%s\n", cmd[1].asString().GetMultiByteChars());
-			}
+
+//cmd.setCommandText("select f2 from t2 where f1=1");
+con.setAutoCommit(SA_AutoCommitOff);
+/*
+cmd.setCommandText(_TSA("select read_test_tbl()"), SA_CmdSQLStmt);
+cmd.Execute();
+while (cmd.FetchNext())
+{
+	SACommand* pCur = cmd[1].asCursor();
+	if (NULL != pCur)
+	{
+		while (pCur->FetchNext())
+		{
+			printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
+		}
+	}
+}
+*/
+cmd.setCommandText(_TSA("read_test_tbl"), SA_CmdStoredProc);
+cmd.Execute();
+SACommand* pCur = cmd.Param(_TSA("RETURN_VALUE")).asCursor();
+if (NULL != pCur)
+{
+	while (pCur->FetchNext())
+	{
+		printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
+	}
+}
 
 			cmd.Close();
 

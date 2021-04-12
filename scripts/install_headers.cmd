@@ -64,3 +64,6 @@ copy %SRCDIR%\asa\*.h %DSTDIR%\asa\
 
 mkdir %DSTDIR%\cubesql
 copy %SRCDIR%\cubesql\*.h %DSTDIR%\cubesql\
+
+mkdir %DSTDIR%\duckdb
+copy %SRCDIR%\duckdb\*.h %DSTDIR%\duckdb\
