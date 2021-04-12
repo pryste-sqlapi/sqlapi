@@ -9,21 +9,6 @@
 #define SA_STL_MAP std::map
 #endif
 
-#ifdef SQLAPI_AllClients
-#define SQLAPI_odbcClient
-#define SQLAPI_oraClient
-#define SQLAPI_ssClient
-#define SQLAPI_ibClient
-#define SQLAPI_sbClient
-#define SQLAPI_db2Client
-#define SQLAPI_infClient
-#define SQLAPI_sybClient
-#define SQLAPI_myClient
-#define SQLAPI_pgClient
-#define SQLAPI_slClient
-#define SQLAPI_asaClient
-#endif
-
 #ifdef SQLAPI_odbcClient
 #include "odbcClient.h"
 #endif
@@ -62,6 +47,9 @@
 #endif
 #ifdef SQLAPI_cubeSqlClient
 #include "cubeSqlClient.h"
+#endif
+#ifdef SQLAPI_duckdbClient
+#include "duckdbClient.h"
 #endif
 
 #ifdef SQLAPI_odbcClient
@@ -102,6 +90,9 @@ static IasaClient asaClient;	// SQL Anywhere client
 #endif
 #ifdef SQLAPI_cubeSqlClient
 static IcubeSqlClient cubeSqlClient;	// CubeSQL client
+#endif
+#ifdef SQLAPI_duckdbClient
+static IduckdbClient duckdbClient;	// duckdb client
 #endif
 
 static ISAClient* stat_SAClients[] =
@@ -169,6 +160,11 @@ static ISAClient* stat_SAClients[] =
 #endif
 #ifdef SQLAPI_cubeSqlClient
 	& cubeSqlClient,
+#else
+	NULL,
+#endif
+	#ifdef SQLAPI_duckdbClient
+	& duckdbClient,
 #else
 	NULL,
 #endif
@@ -343,6 +339,7 @@ static struct SA_C2S {
 	{ SA_SQLite_Client, _TSA("SQLite") },
 	{ SA_SQLAnywhere_Client, _TSA("SQLAnywhere") },
 	{ SA_CubeSQL_Client, _TSA("CubeSQL") },
+	{ SA_DuckDB_Client, _TSA("DuckDB") },
 };
 
 /*static */

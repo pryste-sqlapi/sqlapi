@@ -126,7 +126,7 @@ void* sa_calloc(size_t num, size_t size);
 void sa_realloc(void** inPtr, size_t newLen);
 
 long SAExtractVersionFromString(const SAString &sVerString);
-void SALibraryFuncionAssert(bool evalAssert, const SAChar* szFunction);
+void SALibraryFunctionAssert(bool evalAssert, const SAChar* szFunction);
 void SAFreeLibrary(void* hLibrary);
 #ifdef SQLAPI_WINDOWS
 void *SAGetVersionInfo(LPCTSTR sDLLName);

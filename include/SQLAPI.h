@@ -82,6 +82,7 @@ enum eSAClient
 	SA_SQLite_Client, //!< SQLite client
 	SA_SQLAnywhere_Client, //!< SQL Anywhere client
 	SA_CubeSQL_Client, //!< CubeSQL client
+	SA_DuckDB_Client, //!< DuckDB client
 	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
 
@@ -1261,6 +1262,7 @@ class SQLAPI_API SAValueRead
 	friend class IasaCursor;
 	friend class IcubeSqlCursor;
 	friend class IssOleDbSequentialStream;
+	friend class IduckdbCursor;
 
 protected:
 	SALongOrLobReaderModes_t m_eReaderMode;
@@ -1428,6 +1430,7 @@ class SQLAPI_API SAValue : public SAValueRead
 	friend class IasaCursor;
 	friend class IcubeSqlCursor;
 	friend class IssOleDbSequentialStream;
+	friend class IduckdbCursor;
 
 private:
 	bool m_bInternalUseDefault;
