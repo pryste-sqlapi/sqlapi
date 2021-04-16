@@ -1211,7 +1211,7 @@ void IpgCursor::Prepare(
 		}
 
 		// Don't use binary params - we don't know param types when the statement prepared!
-		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
+		for (i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
 			SAParam& p = m_pCommand->ParamByIndex(i);
 			SAString s; s.Format(_TSA("$%d"), i + 1);

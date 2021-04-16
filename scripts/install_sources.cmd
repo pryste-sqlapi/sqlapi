@@ -14,6 +14,7 @@ copy %SRCDIR%\*.bat %DSTDIR%\
 copy %SRCDIR%\sqlapi_* %DSTDIR%\
 copy %SRCDIR%\Makefile %DSTDIR%\
 copy %SRCDIR%\Makefile.* %DSTDIR%\
+copy %SRCDIR%\*.Makefile %DSTDIR%\
 
 mkdir %DSTDIR%\build
 copy  %SRCDIR%\build\*.*  %DSTDIR%\build\

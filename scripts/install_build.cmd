@@ -320,7 +320,7 @@ set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 6 version ---
 echo -----------------------------------------------------------
-set DSTDIR=
+set DSTDIR=..\vs6
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
@@ -333,7 +333,7 @@ call ..\..\install_build_msvc.cmd
 echo -----------------------------------------------------------
 echo --- Compile MinGW g++ 3.4 version ---
 echo -----------------------------------------------------------
-set DSTDIR=
+set DSTDIR=..\mingw-i686-3.4
 set PATH=D:\MinGW\3.4\bin;%SAVE_PATH%
 set INCLUDE=
 set LIB=
@@ -342,7 +342,7 @@ call ..\..\install_build_mingw.cmd
 echo -----------------------------------------------------------
 echo --- Compile Borland C++ 5.5 version ---
 echo -----------------------------------------------------------
-set DSTDIR=
+set DSTDIR=..\bcc-55
 set BCCDIR=D:\Borland\BCC55
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
