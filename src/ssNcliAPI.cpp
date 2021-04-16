@@ -127,7 +127,7 @@ void ssNCliAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void ssNCliAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions*/* pOptions*/)
+void ssNCliAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

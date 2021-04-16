@@ -110,7 +110,9 @@
     <ClInclude Include="..\include\ibase\ib_util.h" />
     <ClInclude Include="..\include\informix\infxcli.h" />
     <ClInclude Include="..\include\informix\infxsql.h" />
+    <ClInclude Include="..\include\informix\sql.h" />
     <ClInclude Include="..\include\informix\sqlext.h" />
+    <ClInclude Include="..\include\informix\sqltypes.h" />
     <ClInclude Include="..\include\mysql\errmsg.h" />
     <ClInclude Include="..\include\mysql\mysql.h" />
     <ClInclude Include="..\include\mysql\mysql_com.h" />

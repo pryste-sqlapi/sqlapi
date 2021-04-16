@@ -248,7 +248,7 @@ void sbAPI::InitializeClient(const SAOptions* pOptions)
 }
 
 /*virtual */
-void sbAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions*/* pOptions*/)
+void sbAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

@@ -7,24 +7,17 @@ set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
 set SA_SAMPLE_OPTIONS=SA_64BIT=1
 
 echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 4.8.1 version ---
+echo --- Compile mingw-w64-x86_64-4.8.5-posix-seh-rt_v4-rev0 version ---
 echo -----------------------------------------------------------
-set DSTDIR=..\MinGW-4.8.1-tdm64
-set PATH=D:\MinGW\4.8.1-tdm64\bin;%SAVE_PATH%
+set DSTDIR=..\mingw-w64-x86_64-4.8.5-posix-seh-rt_v4-rev0
+set PATH=d:\mingw-w64\x86_64-4.8.5-posix-seh-rt_v4-rev0\mingw64\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 4.9.2 version ---
+echo --- Compile mingw-w64-x86_64-8.1.0-posix-seh-rt_v6-rev0 version ---
 echo -----------------------------------------------------------
-set DSTDIR=..\MinGW-4.9.2-tdm64
-set PATH=D:\MinGW\4.9.2-tdm64\bin;%SAVE_PATH%
-call ..\..\install_build_mingw.cmd
-
-echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 5.1.0 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\MinGW-5.1.0-tdm64
-set PATH=D:\MinGW\5.1.0-tdm64\bin;%SAVE_PATH%
+set DSTDIR=..\mingw-w64-x86_64-8.1.0-posix-seh-rt_v6-rev0
+set PATH=D:\mingw-w64\x86_64-8.1.0-posix-seh-rt_v6-rev0\mingw64\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
@@ -167,26 +160,26 @@ set SA_OPTIONS=%SA_OPTIONS_BASE%
 set SA_SAMPLE_OPTIONS=
 
 echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 4.8.1 version ---
+echo --- Compile mingw-w64-i686-4.8.5-posix-dwarf-rt_v4-rev0 version ---
 echo -----------------------------------------------------------
-set DSTDIR=..\MinGW-4.8.1-tdm
-set PATH=D:\MinGW\4.8.1-tdm\bin;%SAVE_PATH%
+set DSTDIR=..\mingw-w64-i686-4.8.5-posix-dwarf-rt_v4-rev0
+set PATH=D:\mingw-w64\i686-4.8.5-posix-dwarf-rt_v4-rev0\mingw32\bin;%SAVE_PATH%
 set INCLUDE=
 set LIB=
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 4.9.2 version ---
+echo --- Compile mingw-w64-i686-8.1.0-posix-dwarf-rt_v6-rev0 version ---
 echo -----------------------------------------------------------
-set DSTDIR=..\MinGW-4.9.2-tdm
-set PATH=D:\MinGW\4.9.2-tdm\bin;%SAVE_PATH%
+set DSTDIR=..\mingw-w64-i686-8.1.0-posix-dwarf-rt_v6-rev0
+set PATH=D:\mingw-w64\i686-8.1.0-posix-dwarf-rt_v6-rev0\mingw32\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 5.1.0 version ---
+echo --- Compile MinGW g++ 9.2.0 version ---
 echo -----------------------------------------------------------
-set DSTDIR=..\MinGW-5.1.0-tdm
-set PATH=D:\MinGW\5.1.0-tdm\bin;%SAVE_PATH%
+set DSTDIR=..\mingw-i686-9.2.0
+set PATH=D:\MinGW\9.2\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
@@ -341,7 +334,7 @@ echo -----------------------------------------------------------
 echo --- Compile MinGW g++ 3.4 version ---
 echo -----------------------------------------------------------
 set DSTDIR=
-set PATH=D:\MinGW\latest\bin;%SAVE_PATH%
+set PATH=D:\MinGW\3.4\bin;%SAVE_PATH%
 set INCLUDE=
 set LIB=
 call ..\..\install_build_mingw.cmd

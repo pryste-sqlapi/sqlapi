@@ -1500,10 +1500,10 @@ void IpgCursor::Execute(
 		PGRES_TUPLES_OK == DBAPI().PQresultStatus(m_handles.res))
 	{
 		m_nTuplesCount = DBAPI().PQntuples(m_handles.res);
-		if (m_pCommand->CommandType() == SA_CmdStoredProc && 1 <= m_nTuplesCount)
+		if (m_pCommand->CommandType() == SA_CmdStoredProc && m_nCurrentTuple <= m_nTuplesCount)
 		{
 			// convert output params
-			ConvertPGTupleToParams(0);
+			ConvertPGTupleToParams(m_nCurrentTuple++);
 			// Do not destroy result so it can be processed as usual too!
 			// DBAPI().PQclear(m_handles.res);
 			// m_handles.res = NULL;
@@ -2014,6 +2014,7 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 	{
 		value.m_eDataType = SA_dtCursor;
 		value.m_pCursor->setConnection(m_pCommand->Connection());
+		value.m_pCursor->Close();
 		value.m_pCursor->Open();
 
 		IpgCursor* cursor = Connection().GetCursor(value.m_pCursor);
@@ -2032,7 +2033,7 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 
 		if (NULL != cursor->m_handles.res && PGRES_TUPLES_OK == DBAPI().PQresultStatus(cursor->m_handles.res))
 		{
-			cursor->m_nTuplesCount = DBAPI().PQntuples(m_handles.res);
+			cursor->m_nTuplesCount = DBAPI().PQntuples(cursor->m_handles.res);
 			cursor->m_bResultSetCanBe = true;
 		}
 	}

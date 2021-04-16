@@ -29,18 +29,18 @@ void IntoStringReader(
 	size_t nBlobSize,
 	void* pAddlData);
 
-static FILE *pFile = NULL;
+static FILE* pFile = NULL;
 size_t nTotalBound;
-size_t FromFileWriter(SAPieceType_t &ePieceType,
-	void *pBuf, size_t nLen, void *pAddlData)
+size_t FromFileWriter(SAPieceType_t& ePieceType,
+	void* pBuf, size_t nLen, void* pAddlData)
 {
 	if (ePieceType == SA_FirstPiece)
 	{
-		const char *sFilename = (const char *)pAddlData;
+		const char* sFilename = (const char*)pAddlData;
 		pFile = fopen(sFilename, "rb");
 		if (!pFile)
 			SAException::throwUserException(-1, _TSA("Can not open file '%s'"),
-			(const SAChar*)SAString(sFilename));
+				(const SAChar*)SAString(sFilename));
 		nTotalBound = 0;
 	}
 
@@ -63,17 +63,17 @@ size_t FromFileWriter(SAPieceType_t &ePieceType,
 	return nRead;
 }
 
-SAString ReadWholeFile(const char *sFilename, bool binaryData)
+SAString ReadWholeFile(const char* sFilename, bool binaryData)
 {
 	SAString s;
-	FILE *pFile = fopen(sFilename, binaryData ? "rb" : "rt");
+	FILE* pFile = fopen(sFilename, binaryData ? "rb" : "rt");
 
 	if (!pFile)
 		SAException::throwUserException(-1, _TSA("Error opening file '%s'\n"),
-		(const SAChar*)SAString(sFilename));
+			(const SAChar*)SAString(sFilename));
 
 	fseek(pFile, 0L, SEEK_END);
-	size_t fsz = ftell(pFile);	
+	size_t fsz = ftell(pFile);
 	char* sBuf = (char*)s.GetBinaryBuffer(fsz);
 	fseek(pFile, 0L, SEEK_SET);
 
@@ -82,7 +82,7 @@ SAString ReadWholeFile(const char *sFilename, bool binaryData)
 	do
 	{
 		size_t nRead = fread(sBuf + totalRead, 1, toRead, pFile);
-		if(nRead > 0)
+		if (nRead > 0)
 			totalRead += nRead;
 	} while (!feof(pFile));
 
@@ -91,15 +91,15 @@ SAString ReadWholeFile(const char *sFilename, bool binaryData)
 	return s;
 }
 
-SAString ReadWholeTextFile(const SAChar *szFilename)
+SAString ReadWholeTextFile(const SAChar* szFilename)
 {
 	SAString s;
 	char szBuf[32 * 1024];
-	FILE *pFile = _tfopen(szFilename, _TSA("rb"));
+	FILE* pFile = _tfopen(szFilename, _TSA("rb"));
 
 	if (!pFile)
 		SAException::throwUserException(-1, _TSA("Error opening file '%s'\n"),
-		(const SAChar*)SAString(szFilename));
+			(const SAChar*)SAString(szFilename));
 
 	do
 	{
@@ -111,9 +111,9 @@ SAString ReadWholeTextFile(const SAChar *szFilename)
 	return s;
 }
 
-void WriteWholeFile(const char *sFilename, const SAString& data)
+void WriteWholeFile(const char* sFilename, const SAString& data)
 {
-	FILE *pFile = fopen(sFilename, "wb");
+	FILE* pFile = fopen(sFilename, "wb");
 	size_t n, written = 0, len = data.GetBinaryLength();
 	const void* pData = (const void*)data;
 
@@ -121,7 +121,7 @@ void WriteWholeFile(const char *sFilename, const SAString& data)
 
 	if (!pFile)
 		SAException::throwUserException(-1, _TSA("Error opening file '%s'\n"),
-		(const SAChar*)SAString(sFilename));
+			(const SAChar*)SAString(sFilename));
 
 	while (len > written) {
 		n = fwrite((const char*)pData + written, 1, sa_min(1024, len - written), pFile);
@@ -137,12 +137,12 @@ size_t nTotalRead;
 
 void IntoFileReader(
 	SAPieceType_t ePieceType,
-	void *pBuf,
+	void* pBuf,
 	size_t nLen,
 	size_t nBlobSize,
-	void *pAddlData)
+	void* pAddlData)
 {
-	const char *sFilename = (const char *)pAddlData;
+	const char* sFilename = (const char*)pAddlData;
 
 	if (ePieceType == SA_FirstPiece || ePieceType == SA_OnePiece)
 	{
@@ -151,7 +151,7 @@ void IntoFileReader(
 		pFile = fopen(sFilename, "wb");
 		if (!pFile)
 			SAException::throwUserException(-1, _TSA("Can not open file '%s' for writing"),
-			(const SAChar*)SAString(sFilename));
+				(const SAChar*)SAString(sFilename));
 	}
 
 	fwrite(pBuf, 1, nLen, pFile);
@@ -195,7 +195,12 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
+	SADateTime dt(_TSA("2021-04-21 11:55:21.234567+2:00"));
+
+	SAString sDate = dt;
+
 	SAGlobals::Initialize();
+	return 0;
 
 	// main block
 	{
@@ -300,60 +305,87 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
+			con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
+
+			long nVersionClient = con.ClientVersion();
+			if (nVersionClient)
+			{
+				short minor = (short)(nVersionClient & 0xFFFF);
+				short major = (short)(nVersionClient >> 16);
+
+				sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
+			}
+			else
+			{
+				sa_tprintf(_TSA("Client version: unknown\n"));
+			}
+
+			/*
+			cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
+			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
+			cmd.Execute();
+			*/
+
+
+			//cmd.setCommandText("select f2 from t2 where f1=1");
+			con.setAutoCommit(SA_AutoCommitOff);
 			
-long nVersionClient = con.ClientVersion();
-if (nVersionClient)
-{
-	short minor = (short)(nVersionClient & 0xFFFF);
-	short major = (short)(nVersionClient >> 16);
-
-	sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
-}
-else
-{
-	sa_tprintf(_TSA("Client version: unknown\n"));
-}
+			cmd.setCommandText(_TSA("select read_all_test_tbl()"), SA_CmdSQLStmt);
+			cmd.Execute();
+			while (cmd.FetchNext())
+			{
+				if (cmd[1].DataType() == SA_dtCursor)
+				{
+					SACommand* pCur = cmd[1].asCursor();
+					if (NULL != pCur)
+					{
+						printf("\n%s\n", cmd[1].Name().GetMultiByteChars());
+						while (pCur->FetchNext())
+						{
+							printf("%s = %s;\n", pCur->Field(1).Name().GetMultiByteChars(), pCur->Field(1).asString().GetMultiByteChars());
+						}
+					}
+				}
+				else
+					printf("%s\n", cmd[1].asString().GetMultiByteChars());
+			}
 			
-/*
-cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
-cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
-cmd.Execute();
-*/
+			/*
+			cmd.setCommandText(_TSA("read_test_tbl"), SA_CmdStoredProc);
+			cmd.Execute();
+			while (cmd.FetchNext())
+			{
+				if (cmd[1].DataType() == SA_dtCursor)
+				{
+					SACommand* pCur = cmd[1].asCursor();
+					if (NULL != pCur)
+					{
+						printf("\n%s\n", cmd[1].Name().GetMultiByteChars());
+						while (pCur->FetchNext())
+						{
+							printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
+						}
+					}
+				}
+				else
+					printf("%s\n", cmd[1].asString().GetMultiByteChars());
+			}
 
-
-//cmd.setCommandText("select f2 from t2 where f1=1");
-con.setAutoCommit(SA_AutoCommitOff);
-/*
-cmd.setCommandText(_TSA("select read_test_tbl()"), SA_CmdSQLStmt);
-cmd.Execute();
-while (cmd.FetchNext())
-{
-	SACommand* pCur = cmd[1].asCursor();
-	if (NULL != pCur)
-	{
-		while (pCur->FetchNext())
-		{
-			printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
-		}
-	}
-}
-*/
-cmd.setCommandText(_TSA("read_test_tbl"), SA_CmdStoredProc);
-cmd.Execute();
-SACommand* pCur = cmd.Param(_TSA("RETURN_VALUE")).asCursor();
-if (NULL != pCur)
-{
-	while (pCur->FetchNext())
-	{
-		printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
-	}
-}
+			SACommand* pCur = cmd.Param(_TSA("RETURN_VALUE")).asCursor();
+			if (NULL != pCur)
+			{
+				printf("\nRETURN_VALUE\n");
+				while (pCur->FetchNext())
+				{
+					printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
+				}
+			}
+			*/
 
 			cmd.Close();
 
@@ -362,7 +394,7 @@ if (NULL != pCur)
 		catch (SAException& x)
 		{
 			printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-		}		
+		}
 
 		//con.API()->setClient(SA_Client_NotSpecified);
 	}

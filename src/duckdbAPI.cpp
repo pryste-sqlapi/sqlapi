@@ -95,7 +95,7 @@ void duckdbAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void duckdbAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
+void duckdbAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

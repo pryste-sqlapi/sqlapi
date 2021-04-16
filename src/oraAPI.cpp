@@ -372,7 +372,7 @@ void oraAPI::InitializeClient(const SAOptions* pOptions)
 		InitEnv(pOptions);
 }
 
-void oraAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions*/* pOptions*/)
+void oraAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

@@ -425,10 +425,34 @@ SADateTime::operator double() const
 }
 
 SADateTime::SADateTime(const SAChar* szValue/*!< date/time string (ISO format or decimal number)*/)
-{	
+{
 	Init_Tm();
 
 	ParseString(szValue);
+}
+
+static void ParseFraction(SADateTime& dt, const SAChar* szValue)
+{
+	const SAChar* ss = sa_tcschr(szValue, _TSA('.'));
+	if (NULL != ss)
+	{
+		SAString s;
+		while (++ss && *ss && sa_istdigit(*ss))
+			s += *ss;
+		if (!s.IsEmpty())
+		{
+			if (s.GetLength() > 9)
+				s = s.Left(9);
+			while (s.GetLength() < 9)
+				s += _TSA('0');
+			dt.Fraction() = sa_tstoi((const SAChar*)s);
+		}
+
+		while (ss && *ss && sa_istspace(*ss))
+			++ss;
+		if (ss)
+			dt.Timezone() = ss;
+	}
 }
 
 bool SADateTime::ParseString(const SAChar* szValue)
@@ -443,16 +467,16 @@ bool SADateTime::ParseString(const SAChar* szValue)
 			*this = dVal - 2415018.5;
 		else
 		{
-			int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, ss = 0, n =
-				sa_stscanf(szValue, sa_tcschr(szValue, _TSA('T')) ?
-					_TSA("%d-%d-%dT%d:%d:%d.%d") : _TSA("%d-%d-%d %d:%d:%d.%d"),
-					&year, &month, &day, &hour, &minute, &sec, &ss);
+			int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, n =
+				sa_stscanf(szValue, _TSA("%d-%d-%d%*c%d:%d:%d"),
+					&year, &month, &day, &hour, &minute, &sec);
 			if (n < 3) // time only?
 			{
-				n = sa_stscanf(szValue, _TSA("%d:%d:%d.%d"), &hour, &minute, &sec, &ss);
+				n = sa_stscanf(szValue, _TSA("%d:%d:%d"), &hour, &minute, &sec);
 				if (n >= 2)
 				{
-					*this = SADateTime(hour, minute, sec, ss * 1000000);
+					*this = SADateTime(hour, minute, sec);
+					ParseFraction(*this, szValue);
 				}
 				else
 					return false;
@@ -463,7 +487,8 @@ bool SADateTime::ParseString(const SAChar* szValue)
 			}
 			else if (n > 3)
 			{
-				*this = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
+				*this = SADateTime(year, month, day, hour, minute, sec);
+				ParseFraction(*this, szValue);
 			}
 			else
 				return false;

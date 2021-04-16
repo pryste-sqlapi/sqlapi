@@ -110,7 +110,7 @@ void asaAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void asaAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
+void asaAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 

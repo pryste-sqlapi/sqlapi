@@ -99,3 +99,8 @@ install -d $dstdir/include/cubesql
 install -m 0644 \
     $srcdir/include/cubesql/*.h \
     $dstdir/include/cubesql
+
+install -d $dstdir/include/duckdb
+install -m 0644 \
+    $srcdir/include/duckdb/*.h \
+    $dstdir/include/duckdb

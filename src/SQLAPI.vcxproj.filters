@@ -387,6 +387,12 @@
     <ClInclude Include="..\include\duckdbAPI.h">
       <Filter>include</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\informix\sql.h">
+      <Filter>include\informix</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\informix\sqltypes.h">
+      <Filter>include\informix</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SQLAPI.rc" />

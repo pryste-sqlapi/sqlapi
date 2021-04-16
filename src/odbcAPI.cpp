@@ -171,7 +171,7 @@ void odbcAPI::InitializeClient(const SAOptions *pOptions)
 }
 
 /*virtual */
-void odbcAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions*/* pOptions*/)
+void odbcAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
