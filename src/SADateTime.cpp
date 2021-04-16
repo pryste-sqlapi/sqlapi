@@ -457,7 +457,8 @@ static void ParseFraction(SADateTime& dt, const SAChar* szValue)
 
 bool SADateTime::ParseString(const SAChar* szValue)
 {
-	if (0 == sa_tcsicmp(szValue, _TSA("now")))
+	SAString sNow = SAString(_TSA("now"));
+	if (0 == sNow.CompareNoCase(szValue))
 		*this = SADateTime::currentDateTimeWithFraction();
 	else
 	{
