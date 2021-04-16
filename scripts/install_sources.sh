@@ -4,6 +4,7 @@ install -d $dstdir/src
 install -m 0644 \
     $srcdir/src/Makefile \
     $srcdir/src/Makefile.* \
+    $srcdir/src/*.Makefile \
     $srcdir/src/sqlapi_*.* \
     $srcdir/src/*.cpp \
     $srcdir/src/*.h \
