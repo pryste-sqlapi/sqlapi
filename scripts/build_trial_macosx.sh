@@ -46,18 +46,8 @@ rm -rf $dstdir/src
 # create distribution
 cd $dstdir
 cd ..
-SIZE=`du -sk ./SQLAPI | sed -n '/^[0-9]*/s/\([0-9]*\).*/\1/p'`
-SIZE=$((${SIZE}/1000+5))
-hdiutil create tmp-sqlapi.dmg -megabytes ${SIZE} -ov -type UDIF
-DISK=`hdid tmp-sqlapi.dmg -nomount | sed -ne '/Apple_HFS/s/^\/dev\/\([^ ]*\).*$/\1/p'`
-newfs_hfs -v SQLAPI /dev/${DISK}
-hdiutil eject $DISK
-
-# mount and copy files onto volume
-hdid tmp-sqlapi.dmg
-cp -R ./SQLAPI/ /Volumes/SQLAPI/
-hdiutil eject /Volumes/SQLAPI
-
+# create uncompresed dmg and copy files
+hdiutil create tmp-sqlapi.dmg -ov -volname SQLAPI -fs HFS+ -srcfolder ./SQLAPI
 # convert to compressed image, delete temp image
 rm -f $srcdir/sqlapi_trial-${SQLAPI_VERSION}.dmg
 hdiutil convert tmp-sqlapi.dmg -format UDZO -o $srcdir/sqlapi_trial-${SQLAPI_VERSION}.dmg
