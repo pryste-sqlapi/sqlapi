@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.4
+18 April 2021
 -- General: Added EXPERIMENTAL DuckDB support.
 -- PostgreSQL: Fixed cursor parameter/field processing (thanks Georgiy Pakhutin).
 -- General: New build option SA_BUILD_OPTIONS describes the file name with options.
