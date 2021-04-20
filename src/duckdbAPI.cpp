@@ -8,7 +8,7 @@
 #ifdef SQLAPI_WINDOWS
 static const SAChar *g_sDuckdbDLLNames = _TSA("duckdb.dll");
 #else
-static const char* g_sDuckdbDLLNames = "libduckdb" SHARED_OBJ_SUFFUX SHARED_OBJ_EXT;
+static const char* g_sDuckdbDLLNames = "libduckdb" SHARED_OBJ_EXT;
 #endif
 
 

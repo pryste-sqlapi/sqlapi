@@ -442,7 +442,7 @@ void Isl3Connection::CnvtInternalToCursor(
 }
 
 /*static */
-bool Isl3Connection::CnvtInternalToDateTime(SADateTime &dt, const SAChar *sInternal, int nInternalSize)
+bool Isl3Connection::CnvtInternalToDateTime(SADateTime &dt, const SAChar *sInternal, int /*nInternalSize*/)
 {
 	return dt.ParseString(sInternal);
 }
