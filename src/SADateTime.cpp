@@ -2,6 +2,8 @@
 //
 #include "osdep.h"
 
+const unsigned int NoFraction = 0u;
+
 //////////////////////////////////////////////////////////////////////
 // SADateTime Class
 //////////////////////////////////////////////////////////////////////
@@ -476,7 +478,7 @@ bool SADateTime::ParseString(const SAChar* szValue)
 				n = sa_stscanf(szValue, _TSA("%d:%d:%d"), &hour, &minute, &sec);
 				if (n >= 2)
 				{
-					*this = SADateTime(hour, minute, sec, 0u);
+					*this = SADateTime(hour, minute, sec, NoFraction);
 					ParseFraction(*this, szValue);
 				}
 				else
@@ -503,7 +505,7 @@ SADateTime::operator SAString() const
 {
 	SAString s;
 
-	if (m_parts.hasTime && m_nFraction > 0)
+	if (m_parts.hasTime && m_nFraction > NoFraction)
 	{
 		if (m_parts.hasDate)
 			s.Format(_TSA("%04u-%02u-%02uT%02u:%02u:%02u.%09u"),
@@ -742,7 +744,7 @@ void SADateTime::GetTimeValue(struct timeb& tmv)
 {
 	ftime(&tmv); // setup tz fields
 	tmv.time = mktime(&m_tm);
-	tmv.millitm = (unsigned short)(m_nFraction != 0 ? (m_nFraction / 1000000) : 0);
+	tmv.millitm = (unsigned short)(m_nFraction != NoFraction ? (m_nFraction / 1000000) : 0);
 }
 
 /*!
@@ -752,7 +754,7 @@ SADateTime object supposes that the stored date/time value is a local time.
 void SADateTime::GetTimeValue(struct timeval& tmv)
 {
 	tmv.tv_sec = (long)mktime(&m_tm);
-	tmv.tv_usec = (unsigned long)(m_nFraction != 0 ? (m_nFraction / 1000) : 0);
+	tmv.tv_usec = (unsigned long)(m_nFraction != NoFraction ? (m_nFraction / 1000) : 0);
 }
 #endif
 
@@ -770,7 +772,7 @@ void SADateTime::GetTimeValue(SYSTEMTIME& st)
 	st.wHour = (WORD)m_tm.tm_hour;
 	st.wMinute = (WORD)m_tm.tm_min;
 	st.wSecond = (WORD)m_tm.tm_sec;
-	st.wMilliseconds = (WORD)(m_nFraction != 0 ? (m_nFraction / 1000000) : 0);
+	st.wMilliseconds = (WORD)(m_nFraction != NoFraction ? (m_nFraction / 1000000) : 0);
 }
 #endif
 
@@ -885,7 +887,7 @@ SAInterval::SAInterval(double dVal) : m_interval(dVal)
 
 SAInterval::SAInterval(long nDays, int nHours, int nMins, int nSecs)
 {
-	SetInterval(nDays, nHours, nMins, nSecs, 0);
+	SetInterval(nDays, nHours, nMins, nSecs, NoFraction);
 }
 
 SAInterval::SAInterval(long nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds)
@@ -990,7 +992,7 @@ SAInterval::operator SAString() const
 {
 	SAString s;
 	unsigned int nFraction = Fraction();
-	if (nFraction > 0)
+	if (nFraction > NoFraction)
 	{
 		s.Format(_TSA("%") SA_FMT_STR _TSA("%02u:%02u:%02u.%09u"),
 			m_interval < 0 ? _TSA("-") : _TSA(""),
@@ -1010,7 +1012,7 @@ void SAInterval::SetInterval(long nDays, int nHours, int nMins, int nSecs, unsig
 	m_interval = nDays + ((double)nHours) / 24 + ((double)nMins) / (24 * 60) +
 		((double)nSecs) / (24 * 60 * 60);
 
-	if (nNanoSeconds > 0)
+	if (nNanoSeconds > NoFraction)
 		m_interval += ((double)(nNanoSeconds)) / (24.0 * 60.0 * 60.0 * 1e9);
 }
 
