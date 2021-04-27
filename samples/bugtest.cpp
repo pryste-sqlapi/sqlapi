@@ -167,27 +167,21 @@ void IntoFileReader(
 	}
 }
 
-void mssqlsnapshot(SAConnection& con)
-{
-	con.setOption(_TSA("UseAPI")) = ("OLEDB");
-	con.setOption(_TSA("SSPROP_INIT_APPNAME")) = _TSA("testApp");
-	con.Connect(_TSA("bedlam-m\\sql2017@test;APP=conStrTest"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-	con.setAutoCommit(SA_AutoCommitOff);
-	con.setIsolationLevel(SAIsolationLevel_t::SA_Snapshot);
+//#include "Scrollable_Cursor.cpp"
 
-	SACommand cmd(&con);
-	cmd.setCommandText(_TSA("select client_interface_name, program_name, transaction_isolation_level from sys.dm_exec_sessions where session_id = @@SPID"));
+void t1FetchAll(SACommand& cmd) {
+	printf("\nStart fetching table t1\n");
+
+	cmd.setCommandText("select f2 from t1 order by f1");
 	cmd.Execute();
+
 	while (cmd.FetchNext())
 	{
-		SAString s1 = cmd.Field(1).asString();
-		SAString s2 = cmd.Field(2).asString();
-		SAString s3 = cmd.Field(3).asString();
-		printf("%s, %s, %s\n", s1.GetMultiByteChars(), s2.GetMultiByteChars(), s3.GetMultiByteChars());
+		printf("%s\n", cmd.Field(1).asString().GetMultiByteChars());
 	}
-}
 
-//#include "Scrollable_Cursor.cpp"
+	printf("End fetching table t1\n");
+}
 
 int main(int argc, char** argv)
 {
@@ -200,7 +194,6 @@ int main(int argc, char** argv)
 	SAString sDate = dt;
 
 	SAGlobals::Initialize();
-	return 0;
 
 	// main block
 	{
@@ -305,55 +298,41 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-			con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
 			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
+			con.Connect(_TSA("d:\\test.duckdb"), _TSA(""), _TSA(""), SA_DuckDB_Client);
 
-			long nVersionClient = con.ClientVersion();
-			if (nVersionClient)
-			{
-				short minor = (short)(nVersionClient & 0xFFFF);
-				short major = (short)(nVersionClient >> 16);
+			//printf("\nCreate t1\n");
+			//cmd.setCommandText(_TSA("create table t1(f1 integer, f2 varchar(100))"), SA_CmdSQLStmt);
+			//scmd.Execute();
 
-				sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
-			}
-			else
-			{
-				sa_tprintf(_TSA("Client version: unknown\n"));
-			}
-
-			/*
-			cmd.setCommandText("insert into TestNumeric(numericField) values(:1)");
-			cmd.Param(1).setAsNumeric() = _TSA("2851355042891844964241");
-			cmd.Execute();
-			*/
-
-
-			//cmd.setCommandText("select f2 from t2 where f1=1");
 			con.setAutoCommit(SA_AutoCommitOff);
-			
-			cmd.setCommandText(_TSA("select read_all_test_tbl()"), SA_CmdSQLStmt);
+			t1FetchAll(cmd);
+
+			printf("\nInsert data t1 #1\n");
+			cmd.setCommandText(_TSA("insert into t1(f1, f2) values(1, 'test value #1')"));
 			cmd.Execute();
-			while (cmd.FetchNext())
-			{
-				if (cmd[1].DataType() == SA_dtCursor)
-				{
-					SACommand* pCur = cmd[1].asCursor();
-					if (NULL != pCur)
-					{
-						printf("\n%s\n", cmd[1].Name().GetMultiByteChars());
-						while (pCur->FetchNext())
-						{
-							printf("%s = %s;\n", pCur->Field(1).Name().GetMultiByteChars(), pCur->Field(1).asString().GetMultiByteChars());
-						}
-					}
-				}
-				else
-					printf("%s\n", cmd[1].asString().GetMultiByteChars());
-			}
+
+			printf("\nCommit\n");
+			con.Commit();
+
+			t1FetchAll(cmd);
+
+			printf("\nInsert data t1 #2\n");
+			cmd.setCommandText(_TSA("insert into t1(f1, f2) values(2, 'test value #2')"));
+			cmd.Execute();
+
+			t1FetchAll(cmd);
+
+			printf("\nRollback\n");
+			con.Rollback();
+
+
+			t1FetchAll(cmd);
 			
 			/*
 			cmd.setCommandText(_TSA("read_test_tbl"), SA_CmdStoredProc);

@@ -11,6 +11,8 @@ class IduckdbConnection : public ISAConnection
 	friend class IduckdbCursor;
 
 	SAMutex m_execMutex;
+	void StartTransactionIndirectly();
+	bool m_bTransactionStarted;
 
 	duckdbConnectionHandles m_handles;
 	enum MaxLong { MaxLongPiece = (unsigned int)SA_DefaultMaxLong };
@@ -88,6 +90,7 @@ class IduckdbCursor : public ISACursor
 	void Check(duckdb_state nError);
 
 	duckdbAPI& DBAPI() const;
+	IduckdbConnection& Connection() const;
 
 public:
 	IduckdbCursor(
@@ -236,13 +239,13 @@ SAString IduckdbConnection::GetServerVersionString() const
 /*virtual*/
 bool IduckdbConnection::IsConnected() const
 {
-	return (NULL != m_handles.db);
+	return (NULL != m_handles.db && NULL != m_handles.conn);
 }
 
 /*virtual*/
 bool IduckdbConnection::IsAlive() const
 {
-	return (NULL != m_handles.db);
+	return IsConnected();
 }
 
 /*virtual*/
@@ -253,6 +256,7 @@ void IduckdbConnection::Connect(
 	saConnectionHandler_t fHandler)
 {
 	assert(NULL == m_handles.db);
+	assert(NULL == m_handles.conn);
 
 	try
 	{
@@ -268,6 +272,8 @@ void IduckdbConnection::Connect(
 #endif
 			& m_handles.db));
 
+		Check(DBAPI().duckdb_connect(m_handles.db, &m_handles.conn));
+
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}
@@ -282,15 +288,17 @@ void IduckdbConnection::Connect(
 void IduckdbConnection::Disconnect()
 {
 	assert(NULL != m_handles.db);
-
-	DBAPI().duckdb_close(&m_handles.db);
-
-	Reset();
+	assert(NULL != m_handles.conn);
+	
+	Destroy();
 }
 
 /*virtual*/
 void IduckdbConnection::Destroy()
 {
+	if (NULL != m_handles.conn)
+		DBAPI().duckdb_disconnect(&m_handles.conn);
+
 	if (NULL != m_handles.db)
 		DBAPI().duckdb_close(&m_handles.db);
 
@@ -301,32 +309,67 @@ void IduckdbConnection::Destroy()
 void IduckdbConnection::Reset()
 {
 	m_handles.db = NULL;
+	m_handles.conn = NULL;
+
+	m_bTransactionStarted = false;
 }
 
 /*virtual*/
 void IduckdbConnection::setIsolationLevel(
 	SAIsolationLevel_t /*eIsolationLevel*/)
 {
-	// TODO: ?
+	// commit changes and start new transaction if necessary
+	Commit();
 }
 
 /*virtual*/
 void IduckdbConnection::setAutoCommit(
 	SAAutoCommit_t eAutoCommit)
 {
-	// TODO: ?
+	// commit changes and start new transaction if necessary
+	Commit();
+}
+
+void IduckdbConnection::StartTransactionIndirectly()
+{
+	SACriticalSectionScope scope(&m_execMutex);
+
+	if (!m_bTransactionStarted && m_pSAConnection->AutoCommit() == SA_AutoCommitOff)
+	{
+		SA_TRACE_CMDC(SAString("BEGIN TRANSACTION"));
+		Check(DBAPI().duckdb_query(m_handles.conn, "BEGIN TRANSACTION", NULL));
+		m_bTransactionStarted = true;
+	}
 }
 
 /*virtual*/
 void IduckdbConnection::Commit()
 {
-	// TODO: ?
+	SACriticalSectionScope scope(&m_execMutex);
+
+	if (m_bTransactionStarted)
+	{
+		SA_TRACE_CMDC(_TSA("COMMIT"));
+		Check(DBAPI().duckdb_query(m_handles.conn, "COMMIT", NULL));
+		m_bTransactionStarted = false;
+	}
+
+	// start transaction only when first query executed
 }
 
 /*virtual*/
 void IduckdbConnection::Rollback()
 {
-	// TODO: ?
+	SACriticalSectionScope scope(&m_execMutex);
+
+	if (m_bTransactionStarted)
+	{
+		SA_TRACE_CMDC(_TSA("ROLLBACK"));
+		Check(DBAPI().duckdb_query(m_handles.conn, "ROLLBACK", NULL));
+		m_bTransactionStarted = false;
+	}
+
+	// start transaction only when first query executed
 }
 
 /*virtual*/
@@ -492,11 +535,15 @@ duckdbAPI& IduckdbCursor::DBAPI() const
 	return ((IduckdbConnection*)m_pISAConnection)->DBAPI();
 }
 
+IduckdbConnection& IduckdbCursor::Connection() const
+{
+	return *((IduckdbConnection*)m_pISAConnection);
+}
+
 /*virtual */
 size_t IduckdbCursor::InputBufferSize(
 	const SAParam& /*Param*/) const
 {
-	assert(NULL != m_handles.conn);
 	return 0; // we will directly use parameter buffer/value;
 }
 
@@ -527,13 +574,12 @@ bool IduckdbCursor::ConvertIndicator(
 /*virtual */
 bool IduckdbCursor::IsOpened()
 {
-	return m_handles.conn != NULL;
+	return getOptionValue(_TSA("ExecDirect"), false) || NULL != m_handles.stmt;
 }
 
 /*virtual */
 void IduckdbCursor::Open()
 {
-	Check(DBAPI().duckdb_connect(getConnection()->m_handles.db, &m_handles.conn));
 }
 
 /*virtual */
@@ -557,12 +603,6 @@ void IduckdbCursor::Destroy()
 		m_handles.stmt = NULL;
 	}
 
-	if (NULL != m_handles.conn)
-	{
-		DBAPI().duckdb_disconnect(&m_handles.conn);
-		m_handles.conn = NULL;
-	}
-
 	Reset();
 }
 
@@ -575,7 +615,6 @@ void IduckdbCursor::Reset()
 	m_handles.result.column_count = 0;
 
 	m_handles.stmt = NULL;
-	m_handles.conn = NULL;
 }
 
 SAString IduckdbCursor::getNativeQuery(
@@ -622,10 +661,12 @@ void IduckdbCursor::Prepare(
 
 	if (nPlaceHolderCount > 0 || !getOptionValue(_TSA("ExecDirect"), false))
 	{
+		Connection().StartTransactionIndirectly();
+
 		SAString sNativeQuery = getNativeQuery(sStmt, eCmdType, nPlaceHolderCount, ppPlaceHolders);
 		SA_TRACE_CMD(sNativeQuery);
 
-		Check(DBAPI().duckdb_prepare(m_handles.conn,
+		Check(DBAPI().duckdb_prepare(Connection().m_handles.conn,
 #ifdef SA_UNICODE
 			sNativeQuery.GetUTF8Chars()
 #else
@@ -640,12 +681,14 @@ void IduckdbCursor::Execute(
 	int nPlaceHolderCount,
 	saPlaceHolder** ppPlaceHolders)
 {
+	Connection().StartTransactionIndirectly();
+
 	if (NULL == m_handles.stmt)
 	{
 		SAString sNativeQuery = getNativeQuery(m_pCommand->CommandText(), m_pCommand->CommandType(), nPlaceHolderCount, ppPlaceHolders);
 		SA_TRACE_CMD(sNativeQuery);
 
-		Check(DBAPI().duckdb_query(m_handles.conn,
+		Check(DBAPI().duckdb_query(Connection().m_handles.conn,
 #ifdef SA_UNICODE
 			sNativeQuery.GetUTF8Chars()
 #else

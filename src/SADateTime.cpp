@@ -476,7 +476,7 @@ bool SADateTime::ParseString(const SAChar* szValue)
 				n = sa_stscanf(szValue, _TSA("%d:%d:%d"), &hour, &minute, &sec);
 				if (n >= 2)
 				{
-					*this = SADateTime(hour, minute, sec);
+					*this = SADateTime(hour, minute, sec, 0u);
 					ParseFraction(*this, szValue);
 				}
 				else

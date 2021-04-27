@@ -112,6 +112,7 @@ class SQLAPI_API duckdbConnectionHandles : public saConnectionHandles
 public:
 	duckdbConnectionHandles();
 	duckdb_database db;
+	duckdb_connection conn;
 };
 
 class SQLAPI_API duckdbCommandHandles : public saCommandHandles
@@ -119,7 +120,6 @@ class SQLAPI_API duckdbCommandHandles : public saCommandHandles
 public:
 	duckdbCommandHandles();
 	
-	duckdb_connection conn;
 	duckdb_result result;
 	duckdb_prepared_statement stmt;
 };

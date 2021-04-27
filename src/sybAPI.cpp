@@ -170,7 +170,7 @@ CS_RETCODE CS_PUBLIC sybAPI::DefaultServerMsg_cb(
 		{
 			int nLength = sa_min(message->proclen, CS_MAX_MSG - 2);
 			sa_strncpy(pSybErrInfo->msgstring, message->proc, nLength);
-			pSybErrInfo->msgstring[nLength] = 0;
+			pSybErrInfo->msgstring[nLength] = 0;			
 			sa_strncat(pSybErrInfo->msgstring, ": ", 2);
 			sa_strncat(pSybErrInfo->msgstring, message->text, sa_min(message->textlen, CS_MAX_MSG - nLength - 2));
 		}
