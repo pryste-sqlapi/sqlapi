@@ -18,9 +18,16 @@
 #define SA_FMT_STR "s"
 #endif
 
-int main(int/* argc*/, char** /* argv[]*/)
+int main(int argc, char* argv[])
 {
 	setlocale(LC_ALL, "");
+
+	SAString sDatabase;
+	if(argc > 1)
+	{
+	    sDatabase = argv[1];
+	    sa_tprintf(_TSA("Use connection string: %s\n"), sDatabase.GetMultiByteChars());
+	}
 
 	SAConnection con;
 
@@ -101,10 +108,13 @@ int main(int/* argc*/, char** /* argv[]*/)
 			sa_tprintf(_TSA("Client version: unknown\n"));
 		}
 
-		sa_tprintf(_TSA("Database name (connection string):\t"));
-		SAString sDatabase;
-		sa_tscanf(_TSA("%") SA_FMT_STR, sDatabase.GetBuffer(1024));
-		sDatabase.ReleaseBuffer();
+
+		if(sDatabase.IsEmpty())
+		{
+		    sa_tprintf(_TSA("Database name (connection string):\t"));		
+			sa_tscanf(_TSA("%") SA_FMT_STR, sDatabase.GetBuffer(1024));
+			sDatabase.ReleaseBuffer();
+		}
 		sa_tprintf(_TSA("User name:\t"));
 		SAString sUsername;
 		sa_tscanf(_TSA("%") SA_FMT_STR, sUsername.GetBuffer(1024));
