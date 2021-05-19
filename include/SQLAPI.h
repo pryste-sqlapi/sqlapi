@@ -707,7 +707,7 @@ protected:
 	static bool DateFromTm(
 		unsigned short wYear, unsigned short wMonth, unsigned short wDay,
 		unsigned short wHour, unsigned short wMinute, unsigned short wSecond,
-		unsigned int nNanoSecond,
+		unsigned int nNanoSecond, bool hasDate,
 		double& dtDest);
 	static bool TmFromDate(
 		double dtSrc,

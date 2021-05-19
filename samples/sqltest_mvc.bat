@@ -29,11 +29,11 @@ echo ------------------------
 echo --- Building release ---
 echo ------------------------
 nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=release CFG_LINK=dynamic safe_clean all
-nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=release CFG_LINK=static safe_clean all
+rem nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=release CFG_LINK=static safe_clean all
 
 echo ----------------------
 echo --- Building debug ---
 echo ----------------------
-nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=debug CFG_LINK=dynamic safe_clean all
-nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=debug CFG_LINK=static safe_clean all
+rem nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=debug CFG_LINK=dynamic safe_clean all
+rem nmake /nologo /f Makefile.mvc %SA_OPTIONS% CFG=debug CFG_LINK=static safe_clean all
 

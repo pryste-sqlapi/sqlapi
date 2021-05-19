@@ -51,7 +51,7 @@ endif
 
 ifdef SA_CLIENT_INFORMIX
 SA_CLI_DEFS += -DSQLAPI_infClient
-SA_INCLUDES_INFORMIX = -I../include/informix
+SA_INCLUDES_INFORMIX += -I../include/informix
 SA_OBJS += infAPI.obj infClient.obj
 ifdef SA_STATIC_INFORMIX
 LIBS += -liclit09b

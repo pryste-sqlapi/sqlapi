@@ -44,45 +44,53 @@ int SADateTime::m_saMonthDays[13] =
 /*static */
 bool SADateTime::DateFromTm(unsigned short wYear, unsigned short wMonth, unsigned short wDay,
 	unsigned short wHour, unsigned short wMinute, unsigned short wSecond,
-	unsigned int nNanoSecond,
+	unsigned int nNanoSecond, bool hasDate,
 	double& dtDest)
 {
-	wYear += (unsigned short)1900;
-	// Validate year and month (ignore day of week and milliseconds)
-	if (wYear > 9999 || wMonth < 1 || wMonth > 12)
-		return false;
-
-	//  Check for leap year and set the number of days in the month
-	bool bLeapYear = ((wYear & 3) == 0) &&
-		((wYear % 100) != 0 || (wYear % 400) == 0);
-
-	int nDaysInMonth =
-		m_saMonthDays[wMonth] - m_saMonthDays[wMonth - 1] +
-		((bLeapYear && wDay == 29 && wMonth == 2) ? 1 : 0);
-
-	// Finish validating the date
-	if (wDay < 1 || wDay > nDaysInMonth ||
-		wHour > 23 || wMinute > 59 ||
-		wSecond > 59)
+	// Validate the time part
+	if (wHour > 23 || wMinute > 59 || wSecond > 59)
 	{
 		return false;
 	}
 
 	// Cache the date in days and time in fractional days
-	long nDate;
+	long nDate = 0l;
 	double dblTime;
 
-	//It is a valid date; make Jan 1, 1AD be 1
-	nDate = wYear * 365L + wYear / 4 - wYear / 100 + wYear / 400 +
-		m_saMonthDays[wMonth - 1] + wDay;
+	if (hasDate)
+	{
+		wYear += (unsigned short)1900;
+		// Validate year and month (ignore day of week and milliseconds)
+		if (wYear > 9999 || wMonth < 1 || wMonth > 12)
+			return false;
 
-	//  If leap year and it's before March, subtract 1:
-	if (wMonth <= 2 && bLeapYear)
-		--nDate;
+		//  Check for leap year and set the number of days in the month
+		bool bLeapYear = ((wYear & 3) == 0) &&
+			((wYear % 100) != 0 || (wYear % 400) == 0);
 
-	//  Offset so that 12/30/1899 is 0
-	// TODO: yas must be checked
-	nDate -= 693959L;
+		int nDaysInMonth =
+			m_saMonthDays[wMonth] - m_saMonthDays[wMonth - 1] +
+			((bLeapYear && wDay == 29 && wMonth == 2) ? 1 : 0);
+
+		// Finish validating the date
+		if (wDay < 1 || wDay > nDaysInMonth ||
+			wHour > 23 || wMinute > 59 ||
+			wSecond > 59)
+		{
+			return false;
+		}
+
+		// It is a valid date; make Jan 1, 1AD be 1
+		nDate = wYear * 365L + wYear / 4 - wYear / 100 + wYear / 400 +
+			m_saMonthDays[wMonth - 1] + wDay;
+
+		// If leap year and it's before March, subtract 1:
+		if (wMonth <= 2 && bLeapYear)
+			--nDate;
+
+		// Offset so that 12/30/1899 is 0
+		nDate -= 693959L;
+	}
 
 	dblTime = (((long)wHour * 3600L) +  // hrs in seconds
 		((long)wMinute * 60L) +  // mins in seconds
@@ -416,7 +424,7 @@ SADateTime::operator double() const
 	if (!DateFromTm(
 		(unsigned short)m_tm.tm_year, (unsigned short)(m_tm.tm_mon + 1), (unsigned short)m_tm.tm_mday,
 		(unsigned short)m_tm.tm_hour, (unsigned short)m_tm.tm_min, (unsigned short)m_tm.tm_sec,
-		m_nFraction, dt))
+		m_nFraction, hasDate(), dt))
 #ifdef SQLAPI_DATETIME_WRONG_EXCEPTION
 		throw SAException(SA_Library_Error, SA_Library_Error_WrongDatetime, -1, IDS_DATETIME_WRONG_ERROR);
 #else

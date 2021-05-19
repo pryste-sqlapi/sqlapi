@@ -26,7 +26,12 @@ int main(int argc, char* argv[])
 	if(argc > 1)
 	{
 	    sDatabase = argv[1];
-	    sa_tprintf(_TSA("Use connection string: %s\n"), sDatabase.GetMultiByteChars());
+		sa_tprintf(_TSA("Use connection string: %s\n"),
+#ifdef WIN32
+			(const SAChar*)sDatabase);
+#else
+			sDatabase.GetMultiByteChars());
+#endif
 	}
 
 	SAConnection con;

@@ -299,72 +299,29 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
-			con.Connect(_TSA("d:\\test.duckdb"), _TSA(""), _TSA(""), SA_DuckDB_Client);
+			//con.Connect(_TSA("d:\\test.duckdb"), _TSA(""), _TSA(""), SA_DuckDB_Client);
 
-			//printf("\nCreate t1\n");
-			//cmd.setCommandText(_TSA("create table t1(f1 integer, f2 varchar(100))"), SA_CmdSQLStmt);
-			//scmd.Execute();
+			cmd.setCommandText(_TSA("delete from t2"));
+			cmd.Execute();			
 
-			con.setAutoCommit(SA_AutoCommitOff);
-			t1FetchAll(cmd);
-
-			printf("\nInsert data t1 #1\n");
-			cmd.setCommandText(_TSA("insert into t1(f1, f2) values(1, 'test value #1')"));
+			cmd.setCommandText(_TSA("insert into t2(f1,f2,f3,f4) values(1, 'Сяргей', 'Сяргей', 'Сяргей')"));
 			cmd.Execute();
 
-			printf("\nCommit\n");
-			con.Commit();
-
-			t1FetchAll(cmd);
-
-			printf("\nInsert data t1 #2\n");
-			cmd.setCommandText(_TSA("insert into t1(f1, f2) values(2, 'test value #2')"));
-			cmd.Execute();
-
-			t1FetchAll(cmd);
-
-			printf("\nRollback\n");
-			con.Rollback();
-
-
-			t1FetchAll(cmd);
-			
-			/*
-			cmd.setCommandText(_TSA("read_test_tbl"), SA_CmdStoredProc);
+			cmd.setCommandText(_TSA("select f2,f3,f4 from t2 where f1=1"));
 			cmd.Execute();
 			while (cmd.FetchNext())
 			{
-				if (cmd[1].DataType() == SA_dtCursor)
-				{
-					SACommand* pCur = cmd[1].asCursor();
-					if (NULL != pCur)
-					{
-						printf("\n%s\n", cmd[1].Name().GetMultiByteChars());
-						while (pCur->FetchNext())
-						{
-							printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
-						}
-					}
-				}
-				else
-					printf("%s\n", cmd[1].asString().GetMultiByteChars());
+				printf("F2 = %s\n", cmd.Field(1).asString().GetMultiByteChars());
+				printf("F3 = %s\n", cmd.Field(2).asString().GetMultiByteChars());
+				printf("F4 = %s\n", cmd.Field(3).asString().GetMultiByteChars());
 			}
 
-			SACommand* pCur = cmd.Param(_TSA("RETURN_VALUE")).asCursor();
-			if (NULL != pCur)
-			{
-				printf("\nRETURN_VALUE\n");
-				while (pCur->FetchNext())
-				{
-					printf("%s\n", pCur->Field(1).asString().GetMultiByteChars());
-				}
-			}
-			*/
+			cmd.Param(1).asString();
 
 			cmd.Close();
 
