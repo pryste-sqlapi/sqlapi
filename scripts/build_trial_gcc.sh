@@ -32,22 +32,11 @@ install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 
 gmake=make
 satrial="SA_TRIAL"
-saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
+saoptions="SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
 
 #-------------------------------------------
 cd $dstdir
-barch="amd64"
 cppver="$GCC_VER"
-. $srcdir/scripts/install_build.sh
-#-------------------------------------------
-
-
-unset saoptions
-saoptions="SA_32BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
-
-#-------------------------------------------
-cd $dstdir
-barch="i386"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
 
@@ -57,7 +46,7 @@ rm -rf $dstdir/src
 # create distribution
 cd $dstdir
 cd ..
-tar -czf $srcdir/sqlapi_trial_gcc${GCC_VER}-${SQLAPI_VERSION}.tar.gz ./SQLAPI
+tar -czf $srcdir/sqlapi_trial_gcc${GCC_VER}-${SQLAPI_VERSION}${PKGSFX}.tar.gz ./SQLAPI
 
 cd $srcdir
 rm -rf tmp
