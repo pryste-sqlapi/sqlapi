@@ -7,4 +7,5 @@ cd scripts
 export GCC_VER=-10
 export PKGSFX=-ubuntu-latest-amd64
 sh ./build_trial_gcc.sh
-cp /usr/src/sqlapi/*.tar.gz /repo
+ls  -al /usr/src/sqlapi/*.tar.gz
+cp -v /usr/src/sqlapi/*.tar.gz /repo/sqlapi
