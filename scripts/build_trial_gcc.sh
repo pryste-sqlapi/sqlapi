@@ -57,7 +57,7 @@ rm -rf $dstdir/src
 # create distribution
 cd $dstdir
 cd ..
-tar -czf $srcdir/sqlapi_trial_${GCC_VER}-${SQLAPI_VERSION}.tar.gz ./SQLAPI
+tar -czf $srcdir/sqlapi_trial_gcc${GCC_VER}-${SQLAPI_VERSION}.tar.gz ./SQLAPI
 
 cd $srcdir
 rm -rf tmp
