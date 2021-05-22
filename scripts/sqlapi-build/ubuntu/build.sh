@@ -9,3 +9,11 @@ export PKGSFX=-ubuntu-latest-amd64
 sh ./build_trial_gcc.sh
 ls  -al /usr/src/sqlapi/*.tar.gz
 cp -v /usr/src/sqlapi/*.tar.gz /repo/sqlapi
+cd /usr/src
+
+test -d test || mkdir test
+cd test
+tar -zxf /usr/src/sqlapi/*.tar.gz
+cd SQLAPI/bin
+./sqltests
+
