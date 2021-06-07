@@ -3360,6 +3360,19 @@ SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 	return *noField;
 }
 
+bool SACommand::FieldExists(const SAString& sField)
+{
+	try
+	{
+		SAField& field = Field(sField);
+	}
+	catch (SAException&)
+	{
+		return false;
+	}
+	return true;
+}
+
 /*!
 \param nField
 A one-based field number in a result set.

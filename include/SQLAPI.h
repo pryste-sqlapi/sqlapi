@@ -1229,6 +1229,8 @@ public:
 	SAField& Field(int nField) SQLAPI_THROW(SAException);
 	//! Returns the column specified by its name in the result set.
 	SAField& Field(const SAString& sField) SQLAPI_THROW(SAException);
+	//! Checks the column specified by its name in the result set.
+	bool FieldExists(const SAString& sField);
 	//! Returns the column specified by its position in the result set.
 	SAField& operator[](int nField) SQLAPI_THROW(SAException);
 	//! Returns the column specified by its name in the result set.

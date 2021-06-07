@@ -51,6 +51,9 @@ endif
 
 ifdef SA_CLIENT_INFORMIX
 SA_CLI_DEFS += -DSQLAPI_infClient
+ifdef SA_32BIT
+SA_INCLUDES_INFORMIX += -I../include/informix/x32
+endif
 SA_INCLUDES_INFORMIX += -I../include/informix
 SA_OBJS += infAPI.obj infClient.obj
 ifdef SA_STATIC_INFORMIX
