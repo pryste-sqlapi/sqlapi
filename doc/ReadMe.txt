@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.5
+-- General: Added SACommand::FieldExists method (thanks Santiago Núñez).
 -- General: Fixed time string parsing with SADateTime::ParseString method (thanks Christian Schmitz).
 
 Version 5.1.4
