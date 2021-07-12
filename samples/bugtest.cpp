@@ -299,31 +299,42 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-			con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-			con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
-			//con.Connect(_TSA("d:\\test.duckdb"), _TSA(""), _TSA(""), SA_DuckDB_Client);
+			con.Connect(_TSA("d:\\test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-			cmd.setCommandText(_TSA("delete from t2"));
+			cmd.setCommandText(_TSA("create table if not exists t1(f1 integer not null, f2 varchar(100), primary key (f1))"));
 			cmd.Execute();			
 
-			cmd.setCommandText(_TSA("insert into t2(f1,f2,f3,f4) values(1, 'Сяргей', 'Сяргей', 'Сяргей')"));
+			cmd.setCommandText(_TSA("delete from t1"));
 			cmd.Execute();
 
-			cmd.setCommandText(_TSA("select f2,f3,f4 from t2 where f1=1"));
+			cmd.setCommandText(_T("PRAGMA ignore_check_constraints = 1"));
+			cmd.setCommandText(_T("pragma journal_mode = off"));
 			cmd.Execute();
-			while (cmd.FetchNext())
+
+			cmd.setCommandText(_TSA("insert into t1(f1,f2) values(:1, :2)"));
+			
+			struct timeb start, end;
+			ftime(&start);
+
+			SAString s; s.Format(_TSA("Row_%d"), 0);
+			for (int i = 0; i < 10000; ++i)
 			{
-				printf("F2 = %s\n", cmd.Field(1).asString().GetMultiByteChars());
-				printf("F3 = %s\n", cmd.Field(2).asString().GetMultiByteChars());
-				printf("F4 = %s\n", cmd.Field(3).asString().GetMultiByteChars());
+				//SAString s; s.Format(_TSA("Row_%d"), i);
+				cmd.Param(1).setAsLong() = i;
+				cmd.Param(2).setAsString() = s;
+				cmd.Execute();
 			}
+			
+			ftime(&end);
+			int diff = (int)(1000.0 * (end.time - start.time)
+				+ (end.millitm - start.millitm));
 
-			cmd.Param(1).asString();
-
-			cmd.Close();
+			printf("\nOperation took %u milliseconds\n", diff);
 
 			// con.Disconnect();
 		}

@@ -288,6 +288,7 @@ public:
 protected:
 	void  *m_hLibrary;
 	SAMutex m_loaderMutex;
+	bool m_bSkipInitialization;
 
 	void ResetAPI();
 	void LoadAPI();

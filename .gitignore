@@ -41,3 +41,4 @@ node_modules/
 /sqlapi_src-5.0.7.zip
 /samples/Dbg U
 /serverless/site/.serverless
+*.idb

@@ -193,19 +193,21 @@ void sl3API::InitializeClient(const SAOptions* pOptions)
 			LoadAPI();
 		}
 
-		if (NULL != this->sqlite3_initialize && !pOptions->getOptionValue(SACON_OPTION_SQLITE_SKIP_INIT, false))
+		bool m_bSkipInitialization = pOptions->getOptionValue(SACON_OPTION_SQLITE_SKIP_INIT, false);
+		if (NULL != this->sqlite3_initialize && !m_bSkipInitialization)
 		{
 			this->sqlite3_initialize();
 		}
+		
 	}
 }
 
 /*virtual */
-void sl3API::UnInitializeClient(const SAPI* pSAPI, const SAOptions* pOptions)
+void sl3API::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
-	if (NULL != this->sqlite3_shutdown && !pOptions->getOptionValue(SACON_OPTION_SQLITE_SKIP_INIT, false))
+	if (NULL != this->sqlite3_shutdown && !m_bSkipInitialization)
 	{
 		this->sqlite3_shutdown();
 	}

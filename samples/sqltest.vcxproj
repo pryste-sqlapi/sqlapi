@@ -240,9 +240,9 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rls U|x64'">
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=release CFG_LINK=dynamic safe_clean all</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=release CFG_LINK=dynamic safe_clean all</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=release CFG_LINK=dynamic safe_clean</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=release CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=release CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=release CFG_LINK=dynamic SA_UNICODE=1 safe_clean</NMakeCleanCommandLine>
     <NMakeOutput>..\bin\sqltest.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>

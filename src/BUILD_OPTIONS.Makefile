@@ -55,7 +55,7 @@ SA_STRING_EXT=1
 # SA_INCLUDES_SYBASE	specify Sybase include folder
 # SA_INCLUDES_ODBC	specify ODBC include folder (-I<PATH>)
 # SA_INCLUDES_DB2     specify DB2 include folder  (-I<PATH>)
-# SA_INCLUDES_INFORMIX     specify Informix include folder  (-I<PATH>)
+# SA_INCLUDES_INFORMIX    specify Informix include folder  (-I<PATH>)
 
 # ***********************************
 # SA_SYBASE_LARGE_IDENTIFIERS  turn off OCS compatibility mode
