@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.5
+-- MySQL: Fixed assert() used at myAPI::LoadAPI instead of SALibraryFunctionAssert (thanks Christian Schmitz).
 -- SQLite: Cache "SQLiteSkipInitialization" option value for using at un-initialization function (thanks Heribert Scharnagl).
 -- General: Added SACommand::FieldExists method (thanks Santiago Núñez).
 -- General: Fixed time string parsing with SADateTime::ParseString method (thanks Christian Schmitz).
