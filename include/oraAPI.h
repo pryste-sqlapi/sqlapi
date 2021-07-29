@@ -173,6 +173,10 @@ typedef sword   (*OCILobEnableBuffering_t)(OCISvcCtx      *svchp,
 typedef sword   (*OCILobErase_t)(OCISvcCtx *svchp, OCIError *errhp, OCILobLocator *locp,
                       ub4 *amount, ub4 offset);
 
+typedef sword (*OCILobClose_t)(OCISvcCtx* svchp,
+	OCIError* errhp,
+	OCILobLocator* locp);
+
 typedef sword   (*OCILobFileClose_t)(OCISvcCtx *svchp, OCIError *errhp, 
                          OCILobLocator *filep);
 
@@ -577,6 +581,7 @@ public:
 	OCILobDisableBuffering_t	OCILobDisableBuffering;
 	OCILobEnableBuffering_t	OCILobEnableBuffering;
 	OCILobErase_t	OCILobErase;
+	OCILobClose_t	OCILobClose;
 	OCILobFileClose_t	OCILobFileClose;
 	OCILobFileCloseAll_t	OCILobFileCloseAll;
 	OCILobFileExists_t	OCILobFileExists;

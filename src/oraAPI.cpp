@@ -236,6 +236,7 @@ void oraAPI::LoadAPI()
 	this->OCILobDisableBuffering = (OCILobDisableBuffering_t)SALoadLibraryFunction(m_hLibrary, "OCILobDisableBuffering");	SALibraryFunctionAssert(this->OCILobDisableBuffering != NULL, _TSA("OCILobDisableBuffering"));
 	this->OCILobEnableBuffering = (OCILobEnableBuffering_t)SALoadLibraryFunction(m_hLibrary, "OCILobEnableBuffering");	SALibraryFunctionAssert(this->OCILobEnableBuffering != NULL, _TSA("OCILobEnableBuffering"));
 	this->OCILobErase = (OCILobErase_t)SALoadLibraryFunction(m_hLibrary, "OCILobErase");	SALibraryFunctionAssert(this->OCILobErase != NULL, _TSA("OCILobErase"));
+	this->OCILobClose = (OCILobClose_t)SALoadLibraryFunction(m_hLibrary, "OCILobClose");	SALibraryFunctionAssert(this->OCILobClose != NULL, _TSA("OCILobClose"));
 	this->OCILobFileClose = (OCILobFileClose_t)SALoadLibraryFunction(m_hLibrary, "OCILobFileClose");	SALibraryFunctionAssert(this->OCILobFileClose != NULL, _TSA("OCILobFileClose"));
 	this->OCILobFileCloseAll = (OCILobFileCloseAll_t)SALoadLibraryFunction(m_hLibrary, "OCILobFileCloseAll");	SALibraryFunctionAssert(this->OCILobFileCloseAll != NULL, _TSA("OCILobFileCloseAll"));
 	this->OCILobFileExists = (OCILobFileExists_t)SALoadLibraryFunction(m_hLibrary, "OCILobFileExists");	SALibraryFunctionAssert(this->OCILobFileExists != NULL, _TSA("OCILobFileExists"));
@@ -591,6 +592,7 @@ void oraAPI::LoadStaticAPI()
 	this->OCILobDisableBuffering = ::OCILobDisableBuffering;
 	this->OCILobEnableBuffering = ::OCILobEnableBuffering;
 	this->OCILobErase = ::OCILobErase;
+	this->OCILobClose = ::OCILobClose;
 	this->OCILobFileClose = ::OCILobFileClose;
 	this->OCILobFileCloseAll = ::OCILobFileCloseAll;
 	this->OCILobFileExists = ::OCILobFileExists;

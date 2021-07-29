@@ -275,7 +275,7 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
@@ -304,39 +304,29 @@ int main(int argc, char** argv)
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
 			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
-			con.Connect(_TSA("d:\\test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
+			//con.Connect(_TSA("d:\\test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-			cmd.setCommandText(_TSA("create table if not exists t1(f1 integer not null, f2 varchar(100), primary key (f1))"));
-			cmd.Execute();			
+			/*
+CREATE OR REPLACE PROCEDURE PR1(v_In IN VARCHAR2, v_Out OUT CLOB) IS
+BEGIN
+  v_Out := 'test';
+END;
+/
+			*/
 
-			cmd.setCommandText(_TSA("delete from t1"));
-			cmd.Execute();
-
-			cmd.setCommandText(_T("PRAGMA ignore_check_constraints = 1"));
-			cmd.setCommandText(_T("pragma journal_mode = off"));
-			cmd.Execute();
-
-			cmd.setCommandText(_TSA("insert into t1(f1,f2) values(:1, :2)"));
-			
-			struct timeb start, end;
-			ftime(&start);
-
-			SAString s; s.Format(_TSA("Row_%d"), 0);
-			for (int i = 0; i < 10000; ++i)
+			for(int i = 0;;++i)
 			{
-				//SAString s; s.Format(_TSA("Row_%d"), i);
-				cmd.Param(1).setAsLong() = i;
-				cmd.Param(2).setAsString() = s;
+				cmd.setCommandText(_TSA("PR1"));
+				//cmd.CreateParam("v_In", SA_dtString, -1, 4096, 0, 0, SA_ParamInput);
+				//cmd.CreateParam("v_Out", SA_dtCLob, -1, 10000, 0, 0, SA_ParamOutput);
+				//cmd.CreateParam("v_In", SA_dtString, -1, 4096, 0, 0, SA_ParamInput);
+				//cmd.CreateParam("v_Out", SA_dtCLob, -1, 0, 0, 0, SA_ParamOutput);
+				cmd.Param(_TSA("v_In")).setAsCLob() = _TSA("test");
 				cmd.Execute();
+				SAString res = cmd.Param(_TSA("v_Out")).asString();
+				printf("RESULT(%6d):\n%s\n", i, res.GetMultiByteChars());
 			}
-			
-			ftime(&end);
-			int diff = (int)(1000.0 * (end.time - start.time)
-				+ (end.millitm - start.millitm));
 
-			printf("\nOperation took %u milliseconds\n", diff);
-
-			// con.Disconnect();
 		}
 		catch (SAException& x)
 		{
