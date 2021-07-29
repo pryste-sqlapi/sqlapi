@@ -29,7 +29,7 @@ class IibConnection : public ISAConnection
 	bool			firebirdServer;
 	int				serverVersionMajor;
 
-	enum MaxLong { MaxBlobPiece = 0xFFFF };
+	enum MaxLong { MaxBlobPiece = 0xFFFE }; // Don't use 0xFFFF! Even ics_put_segment uses unsigned short for the buffer length.
 
 	static SAString FormatIdentifierValue(
 		unsigned short nSQLDialect,
@@ -1225,11 +1225,11 @@ void IibCursor::BindClob(ISC_QUAD &BlobID, SAParam &Param)
 	BlobID.gds_quad_low = 0;
 
 	isc_blob_handle blob_handle = ISC_NULL_HANDLE;	// set handle to NULL before using it
-	Check(DBAPI().isc_create_blob(
+	Check(DBAPI().isc_create_blob2(
 		m_StatusVector,
 		&Connection().m_handles.m_db_handle,
 		&Connection().m_handles.m_tr_handle,
-		&blob_handle, &BlobID), m_StatusVector);
+		&blob_handle, &BlobID, 0, NULL), m_StatusVector);
 
 #ifdef SA_UNICODE
 	SAUnicode2MultibyteConverter Converter;
@@ -1251,11 +1251,14 @@ void IibCursor::BindClob(ISC_QUAD &BlobID, SAParam &Param)
 		size_t nCnvtSize;
 		SAPieceType_t eCnvtPieceType;
 		// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream
-		while( nCnvtPieceSize = nActualWrite,
-			Converter.GetStream((unsigned char*)pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
+		nCnvtPieceSize = nActualWrite;
+		while (Converter.GetStream((unsigned char*)pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
+		{
 			Check(DBAPI().isc_put_segment(
-			m_StatusVector, &blob_handle,
-			(unsigned short)nCnvtSize, (char*)pBuf), m_StatusVector);
+				m_StatusVector, &blob_handle,
+				(unsigned short)nCnvtSize, (char*)pBuf), m_StatusVector);
+			nCnvtPieceSize = nActualWrite;
+		}
 #else
 		Check(DBAPI().isc_put_segment(
 			m_StatusVector, &blob_handle,

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.5
+-- InterBase: Fixed default LOB buffer size (0xFFFE instead of 0xFFFF) to avoid LOB writing troubles (thanks Paul Mathers).
 -- Oracle: Fixed memory leaks when ouput LOB parameters used (thanks Asha Baby).
 -- MySQL: Fixed assert() used at myAPI::LoadAPI instead of SALibraryFunctionAssert (thanks Christian Schmitz).
 -- SQLite: Cache "SQLiteSkipInitialization" option value for using at un-initialization function (thanks Heribert Scharnagl).

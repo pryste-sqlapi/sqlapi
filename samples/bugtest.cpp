@@ -189,10 +189,6 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
-	SADateTime dt(_TSA("2021-04-21 11:55:21.234567+2:00"));
-
-	SAString sDate = dt;
-
 	SAGlobals::Initialize();
 
 	// main block
@@ -275,7 +271,7 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
@@ -304,27 +300,23 @@ int main(int argc, char** argv)
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
 			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
-			//con.Connect(_TSA("d:\\test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
+			
+			con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
+			//con.Connect(_TSA("xnet://d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+			con.Connect(_TSA("localhost:d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+			cmd.setCommandText(_TSA("update t1 set fclob=:1 where f1=1"));
+			SAString sVal(_TSA('x'), 64535);
+			sVal += SAString('y', 64535);
+			cmd.Param(1).setAsCLob() = sVal;
+			cmd.Execute();
+			con.Commit();
 
-			/*
-CREATE OR REPLACE PROCEDURE PR1(v_In IN VARCHAR2, v_Out OUT CLOB) IS
-BEGIN
-  v_Out := 'test';
-END;
-/
-			*/
-
-			for(int i = 0;;++i)
-			{
-				cmd.setCommandText(_TSA("PR1"));
-				//cmd.CreateParam("v_In", SA_dtString, -1, 4096, 0, 0, SA_ParamInput);
-				//cmd.CreateParam("v_Out", SA_dtCLob, -1, 10000, 0, 0, SA_ParamOutput);
-				//cmd.CreateParam("v_In", SA_dtString, -1, 4096, 0, 0, SA_ParamInput);
-				//cmd.CreateParam("v_Out", SA_dtCLob, -1, 0, 0, 0, SA_ParamOutput);
-				cmd.Param(_TSA("v_In")).setAsCLob() = _TSA("test");
-				cmd.Execute();
-				SAString res = cmd.Param(_TSA("v_Out")).asString();
-				printf("RESULT(%6d):\n%s\n", i, res.GetMultiByteChars());
+			cmd.setCommandText(_TSA("select fclob from t1 where f1=1"));
+			cmd.Execute();
+			while (cmd.FetchNext())
+			{ 
+				sVal = cmd[1].asCLob();
+				printf("Value lengh=%d, data=%s...\n", sVal.GetLength(), sVal.Left(10).GetMultiByteChars());
 			}
 
 		}
