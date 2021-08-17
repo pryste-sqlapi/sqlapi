@@ -295,37 +295,46 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+			con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			con.setOption(_TSA("SSPROP_AUTH_MODE")) = _TSA("ActiveDirectoryIntegrated");
+			con.setOption("SSPROP_INIT_TRUST_SERVER_CERTIFICATE") = _TSA("VARIANT_TRUE");
+			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
-			
-			con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-			//con.Connect(_TSA("xnet://d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-			con.Connect(_TSA("localhost:d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-			cmd.setCommandText(_TSA("update t1 set fclob=:1 where f1=1"));
-			SAString sVal(_TSA('x'), 64535);
-			sVal += SAString('y', 64535);
-			cmd.Param(1).setAsCLob() = sVal;
-			cmd.Execute();
-			con.Commit();
 
-			cmd.setCommandText(_TSA("select fclob from t1 where f1=1"));
+			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
+			//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+
+			/*
+			CREATE OR REPLACE PROCEDURE PR1(v_In IN VARCHAR2, v_Out OUT CLOB) IS
+			BEGIN
+			v_Out := 'test';
+			END;
+			/
+			for (int i = 0;; ++i)
+			{
+				cmd.setCommandText(_TSA("PR1"));
+				cmd.Param(_TSA("v_In")).setAsString() = _TSA("test");
+				cmd.Execute();
+				SAString res = cmd.Param(_TSA("v_Out")).asCLob();
+				printf("RESULT(%6d):\n%s\n", i, res.GetMultiByteChars());
+			}
+						*/
+
+			cmd.setCommandText(_TSA("select * from employee"));
 			cmd.Execute();
 			while (cmd.FetchNext())
-			{ 
-				sVal = cmd[1].asCLob();
-				printf("Value lengh=%d, data=%s...\n", sVal.GetLength(), sVal.Left(10).GetMultiByteChars());
+			{
+				for (int i = 1; i <= cmd.FieldCount(); ++i)
+					printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
+				printf("\n\n");
 			}
-
 		}
 		catch (SAException& x)
 		{
 			printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 		}
-
-		//con.API()->setClient(SA_Client_NotSpecified);
 	}
 
 
