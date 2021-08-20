@@ -1,5 +1,5 @@
 @echo off
 
-set SQLAPI_VERSION=5.1.5b2
+set SQLAPI_VERSION=5.1.5
 
 set SEVENZIP="C:\Program Files\7-Zip\7z.exe"

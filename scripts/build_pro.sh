@@ -115,6 +115,12 @@ cppver="-7.2"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
 
+#-------------------------------------------
+cd $dstdir
+cppver="-10"
+. $srcdir/scripts/install_build.sh
+#-------------------------------------------
+
 unset saoptions
 saoptions="SA_ODBC_SQL_WCHART_CONVERT=0"
 
@@ -205,6 +211,12 @@ cppver="-6"
 #-------------------------------------------
 cd $dstdir
 cppver="-7.2"
+. $srcdir/scripts/install_build.sh
+#-------------------------------------------
+
+#-------------------------------------------
+cd $dstdir
+cppver="-10"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
 

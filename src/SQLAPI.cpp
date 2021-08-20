@@ -3364,7 +3364,7 @@ bool SACommand::FieldExists(const SAString& sField)
 {
 	try
 	{
-		SAField& field = Field(sField);
+		Field(sField);
 	}
 	catch (SAException&)
 	{
