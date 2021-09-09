@@ -23,12 +23,12 @@ int main(int argc, char* argv[])
 	setlocale(LC_ALL, "");
 
 	SAString sDatabase;
-	if(argc > 1)
+	if (argc > 1)
 	{
-	    sDatabase = argv[1];
+		sDatabase = argv[1];
 		sa_tprintf(_TSA("Use connection string: %s\n"),
 #ifdef WIN32
-			(const SAChar*)sDatabase);
+		(const SAChar*)sDatabase);
 #else
 			sDatabase.GetMultiByteChars());
 #endif
@@ -55,7 +55,7 @@ int main(int argc, char* argv[])
 	SAChar ch = (SAChar)sa_gettchar();
 	try
 	{
-		switch(ch)
+		switch (ch)
 		{
 		case _TSA('1'):
 			con.setClient(SA_Oracle_Client);
@@ -101,11 +101,11 @@ int main(int argc, char* argv[])
 		}
 
 		long nVersionClient = con.ClientVersion();
-		if(nVersionClient)
+		if (nVersionClient)
 		{
 			short minor = (short)(nVersionClient & 0xFFFF);
 			short major = (short)(nVersionClient >> 16);
-		
+
 			sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
 		}
 		else
@@ -114,9 +114,9 @@ int main(int argc, char* argv[])
 		}
 
 
-		if(sDatabase.IsEmpty())
+		if (sDatabase.IsEmpty())
 		{
-		    sa_tprintf(_TSA("Database name (connection string):\t"));		
+			sa_tprintf(_TSA("Database name (connection string):\t"));
 			sa_tscanf(_TSA("%") SA_FMT_STR, sDatabase.GetBuffer(1024));
 			sDatabase.ReleaseBuffer();
 		}
@@ -124,13 +124,13 @@ int main(int argc, char* argv[])
 		SAString sUsername;
 		sa_tscanf(_TSA("%") SA_FMT_STR, sUsername.GetBuffer(1024));
 		sUsername.ReleaseBuffer();
-		if( 0 == sUsername.CompareNoCase(_TSA("-")) )
+		if (0 == sUsername.CompareNoCase(_TSA("-")))
 			sUsername.Empty();
 		sa_tprintf(_TSA("Password:\t"));
 		SAString sPassword;
 		sa_tscanf(_TSA("%") SA_FMT_STR, sPassword.GetBuffer(1024));
 		sPassword.ReleaseBuffer();
-		if( 0 == sPassword.CompareNoCase(_TSA("-")) )
+		if (0 == sPassword.CompareNoCase(_TSA("-")))
 			sPassword.Empty();
 
 		con.Connect(sDatabase, sUsername, sPassword);
@@ -140,15 +140,15 @@ int main(int argc, char* argv[])
 		short major = (short)(nVersionServer >> 16);
 		sa_tprintf(_TSA("Server: %") SA_FMT_STR _TSA("\n"), (const SAChar*)con.ServerVersionString());
 		sa_tprintf(_TSA("Server version: %hd.%hd\n"), major, minor);
-		
-		if(!nVersionClient)
+
+		if (!nVersionClient)
 		{
 			nVersionClient = con.ClientVersion();
-			if(nVersionClient)
+			if (nVersionClient)
 			{
 				short minor = (short)(nVersionClient & 0xFFFF);
 				short major = (short)(nVersionClient >> 16);
-		
+
 				sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
 			}
 			else
@@ -157,7 +157,7 @@ int main(int argc, char* argv[])
 			}
 		}
 	}
-	catch(SAException &x)
+	catch (SAException& x)
 	{
 		// SAConnection::Rollback()
 		// can also throw an exception
@@ -168,13 +168,16 @@ int main(int argc, char* argv[])
 			// on error rollback changes
 			con.Rollback();
 		}
-		catch(SAException &)
+		catch (SAException&)
 		{
 		}
 		// print error message
 		sa_tprintf(_TSA("Error text: %") SA_FMT_STR _TSA("\n"), (const SAChar*)x.ErrText());
 	}
-
+	catch (...)
+	{
+		sa_tprintf(_TSA("unknown exception"));
+	}
 	return 0;
 }
 

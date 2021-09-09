@@ -15,7 +15,8 @@ rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\12.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\14.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
+rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
 rem set BCCDIR="C:\Program Files (x86)\Borland\CBuilder6"
 rem For Borrland 5.02
 rem PATH=%BCCDIR%\Bin

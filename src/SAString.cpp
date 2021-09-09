@@ -48,7 +48,7 @@ struct SAStringData
 	SAStringUtf16Data		*pUTF16Data;
 #endif
 
-	long nRefs;				// reference count
+	sa_atomic_int nRefs;				// reference count
 	size_t nDataLength;		// length of data (including terminator)
 	size_t nAllocLength;	// length of allocation
 	// SAChar data[nAllocLength]
@@ -487,11 +487,7 @@ void SAString::Release()
 	if (GetData() != _saDataNil)
 	{
 		assert(GetData()->nRefs != 0);
-#ifdef SQLAPI_WINDOWS
-		if (InterlockedDecrement(&GetData()->nRefs) <= 0)
-#else
-		if (--GetData()->nRefs <= 0)
-#endif	// !defined(SQLAPI_WINDOWS)
+		if (sa_atomic_decrement(&GetData()->nRefs) <= 0)
 			FreeData(GetData());
 		Init();
 	}
@@ -503,11 +499,7 @@ void SAString::Release(SAStringData *pData)
 	if (pData != _saDataNil)
 	{
 		assert(pData->nRefs != 0);
-#ifdef SQLAPI_WINDOWS
-		if (InterlockedDecrement(&pData->nRefs) <= 0)
-#else
-		if (--pData->nRefs <= 0)
-#endif	// !defined(SQLAPI_WINDOWS)
+		if (sa_atomic_decrement(&pData->nRefs) <= 0)
 			FreeData(pData);
 	}
 }
@@ -541,21 +533,19 @@ SAString::SAString()
 //! Copy constructor
 SAString::SAString(const SAString &stringSrc)
 {
+#ifndef SA_STR_NO_REFS
 	assert(stringSrc.GetData()->nRefs != 0);
 	if (stringSrc.GetData()->nRefs >= 0)
 	{
 		assert(stringSrc.GetData() != _saDataNil);
 		m_pchData = stringSrc.m_pchData;
-#ifdef SQLAPI_WINDOWS
-		InterlockedIncrement(&GetData()->nRefs);
-#else
-		++GetData()->nRefs;
-#endif	// !defined(SQLAPI_WINDOWS)
+		sa_atomic_increment(&GetData()->nRefs);
 	}
 	else
+#endif // SA_STR_NO_REFS
 	{
 		Init();
-		*this = stringSrc;	//*this = stringSrc.m_pchData; - not right, will not copy strings with embedded '\0'
+		*this = stringSrc;
 	}
 }
 
@@ -717,11 +707,7 @@ SAString::~SAString()
 	if (GetData() != _saDataNil)
 	{
 		//  free any attached data
-#ifdef SQLAPI_WINDOWS
-		if (InterlockedDecrement(&GetData()->nRefs) <= 0)
-#else
-		if (--GetData()->nRefs <= 0)
-#endif	// !defined(SQLAPI_WINDOWS)
+		if (sa_atomic_decrement(&GetData()->nRefs) <= 0)
 			FreeData(GetData());
 	}
 }
@@ -837,8 +823,10 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 {
 	if (m_pchData != stringSrc.m_pchData)
 	{
+#ifndef SA_STR_NO_REFS
 		if ((GetData()->nRefs < 0 && GetData() != _saDataNil) ||
 			stringSrc.GetData()->nRefs < 0)
+#endif
 		{
 			// actual copy necessary since one of the strings is locked
 #ifdef SA_UNICODE
@@ -854,18 +842,15 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 
 #endif	// !SA_UNICODE
 		}
-		else
+#ifndef SA_STR_NO_REFS
 		{
 			// can just copy references around
 			Release();
 			assert(stringSrc.GetData() != _saDataNil);
+			sa_atomic_increment(&GetData()->nRefs);
 			m_pchData = stringSrc.m_pchData;
-#ifdef SQLAPI_WINDOWS
-			InterlockedIncrement(&GetData()->nRefs);
-#else
-			++GetData()->nRefs;
-#endif	// !defined(SQLAPI_WINDOWS)
 		}
+#endif // SA_STR_NO_REFS
 	}
 	return *this;
 }

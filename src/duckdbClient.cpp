@@ -881,15 +881,14 @@ void IduckdbCursor::DescribeFields(
 	idx_t iCol = m_handles.result.column_count;
 	duckdb_column* columns = m_handles.result.columns;
 
-	for (int i = 0; i < iCol && columns; ++i)
+	for (idx_t i = 0; i < iCol && columns; ++i)
 	{
-		int len = 0;
 		const char* szName = DBAPI().duckdb_column_name(&m_handles.result, i);
 		SAString sName;
 #ifdef SA_UNICODE
-		sName.SetUTF8Chars(szName, len);
+		sName.SetUTF8Chars(szName);
 #else
-		sName = SAString(szName, len);
+		sName = SAString(szName);
 #endif
 		SADataType_t eDataType = getConnection()->CnvtNativeToStd(columns);
 		(m_pCommand->*fn)(sName, eDataType, columns->type, SIZE_MAX, 0, 0, false, (int)iCol);

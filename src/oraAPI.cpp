@@ -49,7 +49,7 @@ oraConnectionPools& oraConnectionPools::operator = (const oraConnectionPools&)
 
 oraConnectionPool& oraConnectionPools::operator[](int poolIndex)
 {
-	if (m_nCount <= poolIndex)
+	if (m_nCount < poolIndex)
 	{
 		sa_realloc((void**)&m_pPools, sizeof(oraConnectionPool*) * poolIndex);
 		for (int i = m_nCount; i < poolIndex; ++i)
@@ -115,7 +115,7 @@ oraSessionPools& oraSessionPools::operator = (const oraSessionPools&)
 
 oraSessionPool& oraSessionPools::operator[](int poolIndex)
 {
-	if (m_nCount <= poolIndex)
+	if (m_nCount < poolIndex)
 	{
 		sa_realloc((void**)&m_pPools, sizeof(oraSessionPool*) * poolIndex);
 		for (int i = m_nCount; i < poolIndex; ++i)

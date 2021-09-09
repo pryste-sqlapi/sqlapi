@@ -191,6 +191,11 @@ int main(int argc, char** argv)
 
 	SAGlobals::Initialize();
 
+	SAString s1(_TSA("111"));
+	SAString s2(s1);
+	SAString s3;
+	s3 = s1;
+
 	// main block
 	{
 		//SAPI api;

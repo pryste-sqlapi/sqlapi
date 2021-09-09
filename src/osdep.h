@@ -51,6 +51,28 @@
 #include <ctype.h>
 #include <math.h>
 
+#ifdef SQLAPI_WINDOWS
+#define sa_atomic_int LONG
+#define sa_atomic_increment(x) InterlockedIncrement(x)
+#define sa_atomic_decrement(x) InterlockedDecrement(x)
+#else
+#if (__STDC_VERSION__ >= 201112) && !define(__STDC_NO_ATOMICS__)
+// Use C11 atomics
+#include <stdatomic.h>
+#define sa_atomic_int atomic_int
+#define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1) + 1)
+#define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1) - 1)
+#else
+#define sa_atomic_int long
+#define sa_atomic_increment(x) ++x
+#define sa_atomic_decrement(x) --x
+// Disable SAString references if thread-safe required
+#ifdef SA_USE_PTHREAD
+#define SA_STR_NO_REFS 1
+#endif
+#endif
+#endif
+
 #ifdef SA_64BIT
 #define SS_64BIT_SERVER // for OCI7
 #define SYB_LP64 1 // for Sybase
