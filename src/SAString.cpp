@@ -48,7 +48,7 @@ struct SAStringData
 	SAStringUtf16Data		*pUTF16Data;
 #endif
 
-	sa_atomic_int nRefs;				// reference count
+	sa_atomic_int nRefs;	// reference count
 	size_t nDataLength;		// length of data (including terminator)
 	size_t nAllocLength;	// length of allocation
 	// SAChar data[nAllocLength]
@@ -56,6 +56,28 @@ struct SAStringData
 	SAChar *data()           // SAChar * to managed data
 	{
 		return (SAChar *)(this + 1);
+	}
+
+	SAStringData() :  pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
+	{
+#ifdef SA_UNICODE
+		pUTF8Data = NULL;
+		nBinaryDataLengthDiff = 0l;
+#endif	// SA_UNICODE
+#ifndef SQLAPI_WINDOWS
+		pUTF16Data = NULL;
+#endif
+	}
+
+	SAStringData(const SAStringData &other) :  pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
+	{
+#ifdef SA_UNICODE
+		pUTF8Data = NULL;
+		nBinaryDataLengthDiff = 0l;
+#endif	// SA_UNICODE
+#ifndef SQLAPI_WINDOWS
+		pUTF16Data = NULL;
+#endif
 	}
 };
 
@@ -99,6 +121,7 @@ static struct saInitData
 	SAChar data[1];	// SAChar data[nAllocLength+1]
 } _saInitData =
 {
+		/*
 	{
 		0,	// pConvertedData
 #ifdef SA_UNICODE
@@ -108,10 +131,12 @@ static struct saInitData
 #ifndef SQLAPI_WINDOWS
 		0, // pUTF16Data
 #endif
-		- 1,	// nRefs
+		sa_atomic_int(-1),	// nRefs
 		0,	// nDataLength
 		0	// nAllocLength
 	},
+	*/
+	SAStringData(),
 	{
 		0	// SAChar data[nAllocLength]
 	}
@@ -487,7 +512,7 @@ void SAString::Release()
 	if (GetData() != _saDataNil)
 	{
 		assert(GetData()->nRefs != 0);
-		if (sa_atomic_decrement(&GetData()->nRefs) <= 0)
+		if (sa_atomic_decrement(GetData()->nRefs) <= 0)
 			FreeData(GetData());
 		Init();
 	}
@@ -499,7 +524,7 @@ void SAString::Release(SAStringData *pData)
 	if (pData != _saDataNil)
 	{
 		assert(pData->nRefs != 0);
-		if (sa_atomic_decrement(&pData->nRefs) <= 0)
+		if (sa_atomic_decrement(pData->nRefs) <= 0)
 			FreeData(pData);
 	}
 }
@@ -539,7 +564,7 @@ SAString::SAString(const SAString &stringSrc)
 	{
 		assert(stringSrc.GetData() != _saDataNil);
 		m_pchData = stringSrc.m_pchData;
-		sa_atomic_increment(&GetData()->nRefs);
+		sa_atomic_increment(GetData()->nRefs);
 	}
 	else
 #endif // SA_STR_NO_REFS
@@ -707,7 +732,7 @@ SAString::~SAString()
 	if (GetData() != _saDataNil)
 	{
 		//  free any attached data
-		if (sa_atomic_decrement(&GetData()->nRefs) <= 0)
+		if (sa_atomic_decrement(GetData()->nRefs) <= 0)
 			FreeData(GetData());
 	}
 }
@@ -847,8 +872,8 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 			// can just copy references around
 			Release();
 			assert(stringSrc.GetData() != _saDataNil);
-			sa_atomic_increment(&GetData()->nRefs);
 			m_pchData = stringSrc.m_pchData;
+			sa_atomic_increment(GetData()->nRefs);
 		}
 #endif // SA_STR_NO_REFS
 	}

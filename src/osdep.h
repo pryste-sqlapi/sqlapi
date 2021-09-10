@@ -53,19 +53,19 @@
 
 #ifdef SQLAPI_WINDOWS
 #define sa_atomic_int LONG
-#define sa_atomic_increment(x) InterlockedIncrement(x)
-#define sa_atomic_decrement(x) InterlockedDecrement(x)
+#define sa_atomic_increment(x) InterlockedIncrement(&(x))
+#define sa_atomic_decrement(x) InterlockedDecrement(&(x))
 #else
-#if (__STDC_VERSION__ >= 201112) && !define(__STDC_NO_ATOMICS__)
+#if (__cplusplus >= 201103)
 // Use C11 atomics
-#include <stdatomic.h>
-#define sa_atomic_int atomic_int
+#include <atomic>
+#define sa_atomic_int std::atomic_long
 #define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1) + 1)
 #define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1) - 1)
 #else
 #define sa_atomic_int long
-#define sa_atomic_increment(x) ++x
-#define sa_atomic_decrement(x) --x
+#define sa_atomic_increment(x) ++(x)
+#define sa_atomic_decrement(x) --(x)
 // Disable SAString references if thread-safe required
 #ifdef SA_USE_PTHREAD
 #define SA_STR_NO_REFS 1

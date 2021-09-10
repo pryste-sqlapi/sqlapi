@@ -1,14 +1,16 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+﻿#include <stdlib.h>
+
+#ifdef WIN32
+#define _CRT_SECURE_NO_WARNINGS
 #define _CRTDBG_MAP_ALLOC
-#include <stdlib.h>
 #include <crtdbg.h>
+#include <conio.h>
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
-#ifdef WIN32
-#include <conio.h>
-#endif
 #include <ctype.h>
+#include <string.h>
 #include <locale.h>
 
 #ifdef WIN32
@@ -48,7 +50,7 @@ size_t FromFileWriter(SAPieceType_t& ePieceType,
 	nTotalBound += nRead;
 
 	// show progress
-	printf("%d bytes of file bound\n", nTotalBound);
+	printf("%ld bytes of file bound\n", nTotalBound);
 
 	if (feof(pFile))
 	{
@@ -93,13 +95,15 @@ SAString ReadWholeFile(const char* sFilename, bool binaryData)
 
 SAString ReadWholeTextFile(const SAChar* szFilename)
 {
-	SAString s;
+	SAString s(szFilename);
 	char szBuf[32 * 1024];
-	FILE* pFile = _tfopen(szFilename, _TSA("rb"));
+	FILE* pFile = fopen(s.GetMultiByteChars(), "rb");
 
 	if (!pFile)
 		SAException::throwUserException(-1, _TSA("Error opening file '%s'\n"),
 			(const SAChar*)SAString(szFilename));
+
+	s.Empty();
 
 	do
 	{
@@ -162,7 +166,7 @@ void IntoFileReader(
 	{
 		fclose(pFile);
 		pFile = NULL;
-		printf("%s : %d bytes of %d read\n",
+		printf("%s : %ld bytes of %ld read\n",
 			sFilename, nTotalRead, nBlobSize);
 	}
 }
@@ -185,7 +189,9 @@ void t1FetchAll(SACommand& cmd) {
 
 int main(int argc, char** argv)
 {
+#if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+#endif
 
 	setlocale(LC_ALL, "");
 
@@ -195,6 +201,9 @@ int main(int argc, char** argv)
 	SAString s2(s1);
 	SAString s3;
 	s3 = s1;
+	s3 = _TSA("222");
+	SAString s4;
+	SAString s5(s4);
 
 	// main block
 	{
@@ -345,7 +354,7 @@ int main(int argc, char** argv)
 
 	SAGlobals::UnInitialize();
 
-#ifdef _DEBUG
+#if defined(_DEBUG) && defined(WIN32)
 	_CrtDumpMemoryLeaks();
 #endif
 	return 0;
