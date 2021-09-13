@@ -60,8 +60,8 @@
 // Use C11 atomics
 #include <atomic>
 #define sa_atomic_int std::atomic_long
-#define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1) + 1)
-#define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1) - 1)
+#define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1l) + 1l)
+#define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1l) - 1l)
 #else
 #define sa_atomic_int long
 #define sa_atomic_increment(x) ++(x)
