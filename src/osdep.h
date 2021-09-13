@@ -57,7 +57,7 @@
 #define sa_atomic_decrement(x) InterlockedDecrement(&(x))
 #else
 #if (__cplusplus >= 201103)
-// Use C11 atomics
+// Use C++11 atomics
 #include <atomic>
 #define sa_atomic_int std::atomic_long
 #define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1l) + 1l)
