@@ -68,17 +68,6 @@ struct SAStringData
 		pUTF16Data = NULL;
 #endif
 	}
-
-	SAStringData(const SAStringData &other) :  pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
-	{
-#ifdef SA_UNICODE
-		pUTF8Data = NULL;
-		nBinaryDataLengthDiff = 0l;
-#endif	// SA_UNICODE
-#ifndef SQLAPI_WINDOWS
-		pUTF16Data = NULL;
-#endif
-	}
 };
 
 /*! \class SAString
@@ -115,33 +104,18 @@ The original SAString object is not destroyed until its reference count is reduc
 // For an empty string, m_pchData will point here
 // (note: avoids special case of checking for NULL m_pchData)
 // empty string data (and locked)
-static struct saInitData
+struct saInitData
 {
 	SAStringData header;
 	SAChar data[1];	// SAChar data[nAllocLength+1]
-} _saInitData =
-{
-		/*
+
+	saInitData()
 	{
-		0,	// pConvertedData
-#ifdef SA_UNICODE
-		0, // pUTF8Data
-		0,	// nBinaryDataLengthDiff
-#endif	// SA_UNICODE
-#ifndef SQLAPI_WINDOWS
-		0, // pUTF16Data
-#endif
-		sa_atomic_int(-1),	// nRefs
-		0,	// nDataLength
-		0	// nAllocLength
-	},
-	*/
-	SAStringData(),
-	{
-		0	// SAChar data[nAllocLength]
+		data[0] = 0;
 	}
 };
 
+static saInitData _saInitData;
 static SAStringData *_saDataNil = &_saInitData.header;
 static const SAChar *_saPchNil = &_saInitData.data[0];
 // special function to make saEmptyString work even during initialization
@@ -868,6 +842,7 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 #endif	// !SA_UNICODE
 		}
 #ifndef SA_STR_NO_REFS
+		else
 		{
 			// can just copy references around
 			Release();
