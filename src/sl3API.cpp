@@ -193,7 +193,7 @@ void sl3API::InitializeClient(const SAOptions* pOptions)
 			LoadAPI();
 		}
 
-		bool m_bSkipInitialization = pOptions->getOptionValue(SACON_OPTION_SQLITE_SKIP_INIT, false);
+		m_bSkipInitialization = pOptions->getOptionValue(SACON_OPTION_SQLITE_SKIP_INIT, false);
 		if (NULL != this->sqlite3_initialize && !m_bSkipInitialization)
 		{
 			this->sqlite3_initialize();

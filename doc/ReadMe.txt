@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.7
+-- SQLite: Fixed "SQLiteSkipInitialization" option caching (thanks Gilles Vollant).
 
 Version 5.1.6
 15 September 2021
