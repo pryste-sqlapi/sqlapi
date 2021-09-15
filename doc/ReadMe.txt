@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.6
+15 Septebmer 2021
 -- General: Fixed SAString references using for non-Windows OS (thanks Peter Klotz).
 -- Oracle: Fixed bug with connection/session pool using (thanks Peter Klotz).
 
