@@ -740,22 +740,22 @@ void Isl3Cursor::Execute(
 		case SA_dtBool:
 		case SA_dtLong:
 			Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, p.asLong()));
+				m_handles.pStmt, nIdx, (sqlite3_int64)p.asLong()));
 			break;
 
 		case SA_dtULong:
 			Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, p.asULong()));
+				m_handles.pStmt, nIdx, (sqlite3_int64)p.asULong()));
 			break;
 
 		case SA_dtInt64:
 			Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, p.asInt64()));
+				m_handles.pStmt, nIdx, (sqlite3_int64)p.asInt64()));
 			break;
 
 		case SA_dtUInt64:
 			Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, p.asUInt64()));
+				m_handles.pStmt, nIdx, (sqlite3_int64)p.asUInt64()));
 			break;
 
 		case SA_dtLongBinary:
