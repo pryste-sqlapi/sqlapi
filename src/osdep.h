@@ -51,28 +51,6 @@
 #include <ctype.h>
 #include <math.h>
 
-#ifdef SQLAPI_WINDOWS
-#define sa_atomic_int LONG
-#define sa_atomic_increment(x) InterlockedIncrement(&(x))
-#define sa_atomic_decrement(x) InterlockedDecrement(&(x))
-#else
-#if (__cplusplus >= 201103)
-// Use C++11 atomics
-#include <atomic>
-#define sa_atomic_int std::atomic_long
-#define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1l) + 1l)
-#define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1l) - 1l)
-#else
-#define sa_atomic_int long
-#define sa_atomic_increment(x) ++(x)
-#define sa_atomic_decrement(x) --(x)
-// Disable SAString references if thread-safe required
-#ifdef SA_USE_PTHREAD
-#define SA_STR_NO_REFS 1
-#endif
-#endif
-#endif
-
 #ifdef SA_64BIT
 #define SS_64BIT_SERVER // for OCI7
 #define SYB_LP64 1 // for Sybase
@@ -267,6 +245,57 @@ struct lconv
 
 char *setlocale(int category, const char *locale);
 struct lconv* localeconv(void);
+#endif
+
+
+#ifdef SQLAPI_WINDOWS
+#define sa_atomic_int LONG
+#define sa_atomic_increment(x) InterlockedIncrement(&(x))
+#define sa_atomic_decrement(x) InterlockedDecrement(&(x))
+#else
+#if (__cplusplus >= 201103)
+// Use C++11 atomics
+#include <atomic>
+#define sa_atomic_int std::atomic_long
+#define sa_atomic_increment(x) (atomic_fetch_add(&(x), 1l) + 1l)
+#define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1l) - 1l)
+#else
+// Disable SAString references if thread-safe required
+#ifdef SA_USE_PTHREAD
+class sa_atomic_int
+{
+private:
+	int value;
+	SAMutex lock;
+
+public:
+	sa_atomic_int(): value(0) {};
+	sa_atomic_int(int v): value(v) {};
+
+	int operator --() {
+		SACriticalSectionScope cs(&lock);
+		int result = --value;
+		return result;
+	}
+
+	int operator ++() {
+		SACriticalSectionScope cs(&lock);
+		int result = ++value;
+		return result;
+	}
+
+	operator int () {
+		SACriticalSectionScope cs(&lock);
+		int result = value;
+		return result;
+	}
+};
+#else
+#define sa_atomic_int long
+#endif
+#define sa_atomic_increment(x) ++(x)
+#define sa_atomic_decrement(x) --(x)
+#endif
 #endif
 
 #endif // !defined(__OSDEP_H__)

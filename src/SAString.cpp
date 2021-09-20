@@ -532,7 +532,6 @@ SAString::SAString()
 //! Copy constructor
 SAString::SAString(const SAString &stringSrc)
 {
-#ifndef SA_STR_NO_REFS
 	assert(stringSrc.GetData()->nRefs != 0);
 	if (stringSrc.GetData()->nRefs >= 0)
 	{
@@ -541,7 +540,6 @@ SAString::SAString(const SAString &stringSrc)
 		sa_atomic_increment(GetData()->nRefs);
 	}
 	else
-#endif // SA_STR_NO_REFS
 	{
 		Init();
 		*this = stringSrc;
@@ -822,10 +820,8 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 {
 	if (m_pchData != stringSrc.m_pchData)
 	{
-#ifndef SA_STR_NO_REFS
 		if ((GetData()->nRefs < 0 && GetData() != _saDataNil) ||
 			stringSrc.GetData()->nRefs < 0)
-#endif
 		{
 			// actual copy necessary since one of the strings is locked
 #ifdef SA_UNICODE
@@ -841,7 +837,6 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 
 #endif	// !SA_UNICODE
 		}
-#ifndef SA_STR_NO_REFS
 		else
 		{
 			// can just copy references around
@@ -850,7 +845,6 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 			m_pchData = stringSrc.m_pchData;
 			sa_atomic_increment(GetData()->nRefs);
 		}
-#endif // SA_STR_NO_REFS
 	}
 	return *this;
 }

@@ -42,3 +42,4 @@ node_modules/
 /samples/Dbg U
 /serverless/site/.serverless
 *.idb
+**/sqltests

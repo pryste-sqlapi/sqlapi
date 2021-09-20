@@ -21,6 +21,12 @@
 #include <SQLAPI.h>
 #include <samisc.h>
 
+#include <iostream>
+#include <string>
+
+#include <vector>
+#include <thread>
+
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData);
 
@@ -121,7 +127,7 @@ void WriteWholeFile(const char* sFilename, const SAString& data)
 	size_t n, written = 0, len = data.GetBinaryLength();
 	const void* pData = (const void*)data;
 
-	sa_tprintf(_TSA("PRGLEN: %d\n"), len);
+	sa_tprintf(_TSA("PRGLEN: %ld\n"), len);
 
 	if (!pFile)
 		SAException::throwUserException(-1, _TSA("Error opening file '%s'\n"),
@@ -187,7 +193,90 @@ void t1FetchAll(SACommand& cmd) {
 	printf("End fetching table t1\n");
 }
 
-int main(int argc, char** argv)
+int main()
+{
+    SAOptions saOptions;
+    const SAString saStringOption("TheOption");
+    const SAString saStringValue("TheValue");
+
+    saOptions.setOption(saStringOption) = saStringValue;
+
+    using Options = std::vector<std::pair<SAString, SAString>>;
+    const Options options{
+        { "UseSessionPool", "1" },
+        { "UseSessionPool_Timeout", "10000" },
+        { "UseSessionPool_Min", "10" },
+        { "UseSessionPool_Max", "100" },
+        { "UseSessionPool_Incr", "10" },
+    };
+
+    for (const Options::value_type& option : options)
+        saOptions.setOption(option.first) = option.second;
+
+    const auto& threadFunction = [&saOptions, &saStringOption](std::uint64_t counter)
+    {
+    	std::cout << "Run thread #" << counter << std::endl;
+        saOptions.Option(saStringOption);
+    };
+
+    std::vector<std::thread> threads;
+    for (std::uint64_t i = 0;i < 350;++i)
+        threads.emplace_back(threadFunction, i);
+
+    for (std::uint64_t i = 0;i < threads.size();++i)
+        threads[i].join();
+
+    return 0;
+}
+
+int main3(int argc, char *argv[]) {
+	SAConnection con;
+	try {
+		con.Connect(_TSA("test.sqlite"), _TSA(""), _TSA(""), SA_SQLite_Client);
+
+		{
+			SACommand sqlCreate(&con, _TSA("CREATE TABLE IF NOT EXISTS fetch (a VARCHAR(32), b VARCHAR(32))"));
+			sqlCreate.Execute();
+			con.Commit();
+		}
+
+		{
+			SACommand sqlDrop(&con, _TSA("DELETE FROM fetch"));
+			sqlDrop.Execute();
+			con.Commit();
+		}
+
+		{
+			SACommand sqlInsert(&con, _TSA("INSERT INTO fetch (a,b) VALUES (:1, :2)"));
+			sqlInsert << _TSA("a1") << _TSA("b1");
+			sqlInsert.Execute();
+			sqlInsert << _TSA("a2") << _TSA("b2");
+			sqlInsert.Execute();
+			con.Commit();
+		}
+
+		{
+			SACommand sqlQuery(&con, _TSA("SELECT a, b FROM fetch ORDER BY a ASC, b ASC"));
+			sqlQuery.Execute();
+			while (sqlQuery.FetchNext()) {
+				SAString aValue = sqlQuery[1].asString();
+				SAString bValue = sqlQuery[2].asString();
+				std::cout << "AValue: "
+						<< std::string(aValue.GetMultiByteChars(),
+								aValue.GetLength()) << "; BValue: "
+						<< std::string(bValue.GetMultiByteChars(),
+								bValue.GetLength()) << std::endl;
+			}
+		}
+
+	} catch (SAException &x) {
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+
+	return 1;
+}
+
+int main2(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
