@@ -36,6 +36,7 @@ SA_USE_PCH=1
 # SA_PARAM_USE_DEFAULT	Use default parameter values with procedures (by default they are NULL)
 # SA_STRING_EXT	Use some modern SAString modifications
 # SA_THROW_WRONG_DATA_EXCEPTION Throw SAException when value assigned is not correct
+# SA_STR_SAFE_CONVERT_DATA Use mutex for SAString data convertion
 
 SA_STRING_EXT=1
 

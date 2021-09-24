@@ -423,13 +423,15 @@ void SAMutex::Release()
 SACriticalSectionScope::SACriticalSectionScope(SAMutex *pSAMutex) :
 m_pSAMutex(pSAMutex)
 {
-	m_pSAMutex->Wait();
+	if(NULL != m_pSAMutex)
+		m_pSAMutex->Wait();
 }
 
 /*virtual */
 SACriticalSectionScope::~SACriticalSectionScope()
 {
-	m_pSAMutex->Release();
+	if (NULL != m_pSAMutex)
+		m_pSAMutex->Release();
 }
 
 #ifdef SA_INTERNAL_STRTOULL

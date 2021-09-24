@@ -35,6 +35,7 @@ struct SAStringUtf16Data
 
 struct SAStringData
 {
+	SAMutex* pConverterMutex;
 	SAStringConvertedData	*pConvertedData;	// pointer to converted data, if any
 
 #ifdef SA_UNICODE
@@ -58,7 +59,7 @@ struct SAStringData
 		return (SAChar *)(this + 1);
 	}
 
-	SAStringData() :  pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
+	SAStringData() :  pConverterMutex(NULL), pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
 	{
 #ifdef SA_UNICODE
 		pUTF8Data = NULL;
@@ -146,6 +147,12 @@ void SAString::AllocBuffer(size_t nLen)
 		pData->nAllocLength = nAllocLength;
 
 		// start of SAString special
+		pData->pConverterMutex =
+#ifdef SA_STR_SAFE_CONVERT_DATA
+			new SAMutex();
+#else
+			NULL;
+#endif
 		pData->pConvertedData = NULL;
 #ifdef SA_UNICODE
 		pData->pUTF8Data = NULL;
@@ -174,6 +181,8 @@ void SAString::FreeData(SAStringData *pData)
 	if (pData->pUTF16Data)
 		delete[](unsigned char*)pData->pUTF16Data;
 #endif
+	if (pData->pConverterMutex)
+		delete pData->pConverterMutex;
 	if (pData->pConvertedData)
 		delete[](unsigned char*)pData->pConvertedData;
 	if (pData)
@@ -191,19 +200,24 @@ void SAString::ConcatBinaryInPlace(size_t nSrcLenInBytes, const void *pSrcData)
 	if (nSrcLenInBytes == 0)
 		return;
 
-	// if a conversion has been made already, it is not valid any more
-	if (GetData()->pConvertedData)
-		delete[](unsigned char*)GetData()->pConvertedData;
-	GetData()->pConvertedData = NULL;
+	{
+		SACriticalSectionScope csConvert(GetData()->pConverterMutex);
 
-	if (GetData()->pUTF8Data)
-		delete[](unsigned char*)GetData()->pUTF8Data;
-	GetData()->pUTF8Data = NULL;
+		// if a conversion has been made already, it is not valid any more
+		if (GetData()->pConvertedData)
+			delete[](unsigned char*)GetData()->pConvertedData;
+		GetData()->pConvertedData = NULL;
+
+		if (GetData()->pUTF8Data)
+			delete[](unsigned char*)GetData()->pUTF8Data;
+		GetData()->pUTF8Data = NULL;
 #ifndef SQLAPI_WINDOWS
-	if (GetData()->pUTF16Data)
-		delete[](unsigned char*)GetData()->pUTF16Data;
-	GetData()->pUTF16Data = NULL;
+		if (GetData()->pUTF16Data)
+			delete[](unsigned char*)GetData()->pUTF16Data;
+		GetData()->pUTF16Data = NULL;
 #endif
+	}
+
 	// if the buffer is too small, or we have a width mis-match, just
 	//   allocate a new buffer (slow but sure)
 	size_t nNewLenInBytes = GetBinaryLength() + nSrcLenInBytes;
@@ -239,23 +253,27 @@ void SAString::ConcatInPlace(size_t nSrcLen, const SAChar *lpszSrcData)
 	if (nSrcLen == 0)
 		return;
 
-	// if a conversion has been made already, it is not valid any more
-	if (GetData()->pConvertedData)
-		delete[](unsigned char*)GetData()->pConvertedData;
-	GetData()->pConvertedData = NULL;
-	// whether we have binary data or not
-	// it will no longer be binary after we apply SAChar* concatenation
+	{
+		SACriticalSectionScope csConvert(GetData()->pConverterMutex);
+
+		// if a conversion has been made already, it is not valid any more
+		if (GetData()->pConvertedData)
+			delete[](unsigned char*)GetData()->pConvertedData;
+		GetData()->pConvertedData = NULL;
+		// whether we have binary data or not
+		// it will no longer be binary after we apply SAChar* concatenation
 #ifdef SA_UNICODE
-	if (GetData()->pUTF8Data)
-		delete[](unsigned char*)GetData()->pUTF8Data;
-	GetData()->pUTF8Data = NULL;
-	GetData()->nBinaryDataLengthDiff = 0l;
+		if (GetData()->pUTF8Data)
+			delete[](unsigned char*)GetData()->pUTF8Data;
+		GetData()->pUTF8Data = NULL;
+		GetData()->nBinaryDataLengthDiff = 0l;
 #endif
 #ifndef SQLAPI_WINDOWS
-	if (GetData()->pUTF16Data)
-		delete[](unsigned char*)GetData()->pUTF16Data;
-	GetData()->pUTF16Data = NULL;
+		if (GetData()->pUTF16Data)
+			delete[](unsigned char*)GetData()->pUTF16Data;
+		GetData()->pUTF16Data = NULL;
 #endif
+	}
 
 	// if the buffer is too small, or we have a width mis-match, just
 	//   allocate a new buffer (slow but sure)
@@ -429,6 +447,8 @@ void SAString::CopyBeforeWrite()
 	// start of SAString special
 	else
 	{
+		SACriticalSectionScope csConvert(GetData()->pConverterMutex);
+
 		// if a conversion has been made already, it is not valid any more
 		if (GetData()->pConvertedData)
 			delete[](unsigned char*)GetData()->pConvertedData;
@@ -460,6 +480,8 @@ void SAString::AllocBeforeWrite(size_t nLen)
 	// start of SAString special
 	else
 	{
+		SACriticalSectionScope csConvert(GetData()->pConverterMutex);
+
 		// if a conversion has been made already, it is not valid any more
 		if (GetData()->pConvertedData)
 			delete[](unsigned char*)GetData()->pConvertedData;
@@ -2323,6 +2345,8 @@ void SAString::ReleaseBinaryBuffer(size_t nNewLengthInBytes)
 #ifdef SA_UNICODE
 static void ConvertToMultiByteChars(SAStringData *pData)
 {
+	SACriticalSectionScope csConvert(pData->pConverterMutex);
+
 	if (pData->pConvertedData || pData == _saDataNil)	// already converted and cached or empty
 		return;
 
@@ -2343,6 +2367,8 @@ static void ConvertToMultiByteChars(SAStringData *pData)
 #ifdef SQLAPI_WINDOWS
 static void ConvertToUTF8Chars(SAStringData *pData)
 {
+	SACriticalSectionScope csConvert(pData->pConverterMutex);
+
 	if (pData->pUTF8Data || pData == _saDataNil)	// already converted and cached or empty
 		return;
 
@@ -2363,6 +2389,8 @@ static void ConvertToUTF8Chars(SAStringData *pData)
 #else
 static void ConvertToUTF8Chars(SAStringData *pData)
 {
+	SACriticalSectionScope csConvert(pData->pConverterMutex);
+
 	if (pData->pUTF8Data || pData == _saDataNil)	// already converted and cached or empty
 		return;
 
@@ -2446,6 +2474,8 @@ void SAString::SetUTF8Chars(const char* szSrc, size_t nSrcLen/* = SIZE_MAX*/)
 
 static void ConvertToWideChars(SAStringData *pData)
 {
+	SACriticalSectionScope csConvert(pData->pConverterMutex);
+
 	if (pData->pConvertedData || pData == _saDataNil)	// already converted and cached or empty
 		return;
 
@@ -2468,6 +2498,7 @@ const void *SAString::GetUTF16Chars() const
 	return GetWideChars();
 #else
 	SAStringData *pData = GetData();
+	SACriticalSectionScope csConvert(pData->pConverterMutex);
 
 	if (!pData->pUTF16Data)	// already converted and cached
 	{

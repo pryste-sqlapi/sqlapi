@@ -193,7 +193,7 @@ void t1FetchAll(SACommand& cmd) {
 	printf("End fetching table t1\n");
 }
 
-int main()
+int main2()
 {
     SAOptions saOptions;
     const SAString saStringOption("TheOption");
@@ -276,7 +276,7 @@ int main3(int argc, char *argv[]) {
 	return 1;
 }
 
-int main2(int argc, char** argv)
+int main(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);

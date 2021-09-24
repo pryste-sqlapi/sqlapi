@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.7
+-- General: Added SA_STR_SAFE_CONVERT_DATA build option to make SAString utf8/utf16/wide char/multi-byte conversion thread safe (thanks Peter Klotz).
 -- General: Improved SAString references using for non-Windows OS (thanks Peter Klotz).
 -- SQLite: Fixed "SQLiteSkipInitialization" option caching (thanks Gilles Vollant).
 
