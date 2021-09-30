@@ -43,3 +43,5 @@ node_modules/
 /serverless/site/.serverless
 *.idb
 **/sqltests
+/samples/Unicode.txt
+/bin/Unicode.txt

@@ -1755,7 +1755,7 @@ void IoraCursor::SetCharSetOptions(const SAString& sOCI_ATTR_CHARSET_FORM,
 {
 	if (!sOCI_ATTR_CHARSET_FORM.IsEmpty())
 	{
-		if (sOCI_ATTR_CHARSET_FORM.CompareNoCase(_TSA("SQLCS_IMPLICIT")) == 0)
+		if (0 == sOCI_ATTR_CHARSET_FORM.CompareNoCase(_TSA("SQLCS_IMPLICIT")))
 		{
 			ub1 form = SQLCS_IMPLICIT;
 			Check(
@@ -1764,8 +1764,7 @@ void IoraCursor::SetCharSetOptions(const SAString& sOCI_ATTR_CHARSET_FORM,
 					m_handles.m_pOCIError), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
 		}
-		else if (sOCI_ATTR_CHARSET_FORM.CompareNoCase(_TSA("SQLCS_NCHAR"))
-			== 0)
+		else if (0 == sOCI_ATTR_CHARSET_FORM.CompareNoCase(_TSA("SQLCS_NCHAR")))
 		{
 			ub1 form = SQLCS_NCHAR;
 			Check(
@@ -2128,9 +2127,10 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 		// if there are known options for this parameter, set them
 		SAString sOCI_ATTR_CHARSET_FORM = Param.Option(_TSA("OCI_ATTR_CHARSET_FORM"));
 #ifdef SA_UNICODE
-		if (sOCI_ATTR_CHARSET_FORM.IsEmpty() &&
-			DBAPI().UseUCS2())
+		if (!sOCI_ATTR_CHARSET_FORM.IsEmpty() && DBAPI().UseUCS2())
+		{
 			sOCI_ATTR_CHARSET_FORM = SAString(_TSA("SQLCS_NCHAR"));
+		}
 #endif            
 		SetCharSetOptions(sOCI_ATTR_CHARSET_FORM,
 			Param.Option(_TSA("OCI_ATTR_CHARSET_ID")), pOCIBind,
@@ -3135,11 +3135,13 @@ void IoraCursor::SetFieldBuffer(
 	assert(pOCIDefine);
 
 	// if there are known options for this parameter, set them
-	SAString sOCI_ATTR_CHARSET_FORM =
+	SAString sOCI_ATTR_CHARSET_FORM = Field.Option(_TSA("OCI_ATTR_CHARSET_FORM"));
 #ifdef SA_UNICODE
-		DBAPI().UseUCS2() ? SAString(_TSA("SQLCS_NCHAR")) :
-#endif
-		Field.Option(_TSA("OCI_ATTR_CHARSET_FORM"));
+	if (!sOCI_ATTR_CHARSET_FORM.IsEmpty() && DBAPI().UseUCS2())
+	{
+		sOCI_ATTR_CHARSET_FORM = SAString(_TSA("SQLCS_NCHAR"));
+	}
+#endif		
 	SetCharSetOptions(sOCI_ATTR_CHARSET_FORM,
 		Field.Option(_TSA("OCI_ATTR_CHARSET_ID")), pOCIDefine,
 		OCI_HTYPE_DEFINE);

@@ -195,41 +195,41 @@ void t1FetchAll(SACommand& cmd) {
 
 int main2()
 {
-    SAOptions saOptions;
-    const SAString saStringOption("TheOption");
-    const SAString saStringValue("TheValue");
+	SAOptions saOptions;
+	const SAString saStringOption("TheOption");
+	const SAString saStringValue("TheValue");
 
-    saOptions.setOption(saStringOption) = saStringValue;
+	saOptions.setOption(saStringOption) = saStringValue;
 
-    using Options = std::vector<std::pair<SAString, SAString>>;
-    const Options options{
-        { "UseSessionPool", "1" },
-        { "UseSessionPool_Timeout", "10000" },
-        { "UseSessionPool_Min", "10" },
-        { "UseSessionPool_Max", "100" },
-        { "UseSessionPool_Incr", "10" },
-    };
+	using Options = std::vector<std::pair<SAString, SAString>>;
+	const Options options{
+		{ "UseSessionPool", "1" },
+		{ "UseSessionPool_Timeout", "10000" },
+		{ "UseSessionPool_Min", "10" },
+		{ "UseSessionPool_Max", "100" },
+		{ "UseSessionPool_Incr", "10" },
+	};
 
-    for (const Options::value_type& option : options)
-        saOptions.setOption(option.first) = option.second;
+	for (const Options::value_type& option : options)
+		saOptions.setOption(option.first) = option.second;
 
-    const auto& threadFunction = [&saOptions, &saStringOption](std::uint64_t counter)
-    {
-    	std::cout << "Run thread #" << counter << std::endl;
-        saOptions.Option(saStringOption);
-    };
+	const auto& threadFunction = [&saOptions, &saStringOption](std::uint64_t counter)
+	{
+		std::cout << "Run thread #" << counter << std::endl;
+		saOptions.Option(saStringOption);
+	};
 
-    std::vector<std::thread> threads;
-    for (std::uint64_t i = 0;i < 350;++i)
-        threads.emplace_back(threadFunction, i);
+	std::vector<std::thread> threads;
+	for (std::uint64_t i = 0; i < 350; ++i)
+		threads.emplace_back(threadFunction, i);
 
-    for (std::uint64_t i = 0;i < threads.size();++i)
-        threads[i].join();
+	for (std::uint64_t i = 0; i < threads.size(); ++i)
+		threads[i].join();
 
-    return 0;
+	return 0;
 }
 
-int main3(int argc, char *argv[]) {
+int main3(int argc, char* argv[]) {
 	SAConnection con;
 	try {
 		con.Connect(_TSA("test.sqlite"), _TSA(""), _TSA(""), SA_SQLite_Client);
@@ -262,21 +262,125 @@ int main3(int argc, char *argv[]) {
 				SAString aValue = sqlQuery[1].asString();
 				SAString bValue = sqlQuery[2].asString();
 				std::cout << "AValue: "
-						<< std::string(aValue.GetMultiByteChars(),
-								aValue.GetLength()) << "; BValue: "
-						<< std::string(bValue.GetMultiByteChars(),
-								bValue.GetLength()) << std::endl;
+					<< std::string(aValue.GetMultiByteChars(),
+						aValue.GetLength()) << "; BValue: "
+					<< std::string(bValue.GetMultiByteChars(),
+						bValue.GetLength()) << std::endl;
 			}
 		}
 
-	} catch (SAException &x) {
+	}
+	catch (SAException& x) {
 		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
 	return 1;
 }
 
-int main(int argc, char** argv)
+#include <string>
+#include <map>
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <SQLAPI.h>
+
+void testUnicodeLower()
+{
+	try
+	{
+		SAConnection connection;
+		connection.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+#if defined(SA_UNICODE)
+		connection.setOption("OCI_ATTR_CHARSET_FORM") = SAString(_TSA("SQLCS_IMPLICIT"));
+#endif
+
+		const std::size_t fileSize = 4382592;
+		std::string characters;
+		characters.resize(fileSize);
+		{
+			const std::string fileName("Unicode.txt");
+			std::ifstream in(fileName, std::ios::in | std::ios::binary);
+			if (!in.is_open())
+				throw std::runtime_error("Opening of " + fileName + " failed!");
+			in.read((char*)characters.data(), fileSize);
+			if (in.fail() && !in.eof())
+				throw std::runtime_error("Reading from " + fileName + " failed!");
+		}
+
+		using CharacterInfos = std::map<std::size_t, std::pair<std::size_t, std::size_t>>;
+		const CharacterInfos characterInfos{
+			{ 1, { 128, 4000 } }, // 1 iteration
+			{ 2, { 1920, 2000 } }, // 1 iteration
+			{ 3, { 61440, 1333 } }, // 138+1 iterations (last has 366 bytes, 122 characters)
+			{ 4, { 1048576, 1000 } }, // 1048+1 iterations (last has 2304 bytes, 576 characters)
+		};
+
+		const auto& toTextSAString = [](const std::string& p_str) -> SAString
+		{
+#if defined(SA_UNICODE)
+			SAString result;
+			result.SetUTF8Chars(p_str.c_str(), p_str.size());
+			return result;
+#else
+			return SAString(p_str.c_str(), p_str.size());
+#endif
+		};
+
+		std::size_t index = 0U;
+		for (const CharacterInfos::value_type& characterInfo : characterInfos)
+		{
+			const std::size_t bytesPerCharacter = characterInfo.first;
+			const std::size_t numberOfCharacters = characterInfo.second.first;
+			const std::size_t characterLimit = characterInfo.second.second;
+			for (std::size_t c = 0; c < numberOfCharacters;)
+			{
+				const std::size_t charactersToAdd = min(numberOfCharacters - c, characterLimit);
+				c += charactersToAdd;
+				const std::size_t bytesToAdd = charactersToAdd * bytesPerCharacter;
+				const std::string input = characters.substr(index, bytesToAdd);
+				index += bytesToAdd;
+
+				SACommand command(&connection, _TSA("SELECT LOWER(:1) AS RESULT__ FROM DUAL"));
+				command.setOption("PreFetchRows") = toTextSAString("100"); // --> this line determines if "ORA-01406: fetched column value was truncated" is triggered!
+				command.Param(1).setAsString() = toTextSAString(input);
+				command.Execute();
+				if (command.FetchNext())
+				{
+					const SAString result = command.Field("RESULT__").asString();
+					if (result.GetLength() < 50U)
+						std::cout << "Incorrect result!" << std::endl;
+				}
+
+			}
+		}
+		connection.Disconnect();
+
+	}
+	catch (const SAException& e)
+	{
+		std::cout << "An exception occurred!" << std::endl;
+#if defined(SA_UNICODE)
+		std::cout << e.ErrText().GetUTF8Chars() << std::endl;
+#else
+		std::cout << e.ErrText().GetMultiByteChars() << std::endl;
+#endif
+	}
+}
+
+int main()
+{
+	try
+	{
+		testUnicodeLower();
+		return EXIT_SUCCESS;
+	}
+	catch (const std::exception& e) {
+		std::cout << e.what() << std::endl;
+	}
+	return EXIT_FAILURE;
+}
+
+int mainX(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -395,15 +499,15 @@ int main(int argc, char** argv)
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-			con.setOption(_TSA("UseAPI")) = ("OLEDB");
+			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-			con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-			con.setOption(_TSA("SSPROP_AUTH_MODE")) = _TSA("ActiveDirectoryIntegrated");
-			con.setOption("SSPROP_INIT_TRUST_SERVER_CERTIFICATE") = _TSA("VARIANT_TRUE");
-			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
+			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
+			//con.setOption(_TSA("SSPROP_AUTH_MODE")) = _TSA("ActiveDirectoryIntegrated");
+			//con.setOption("SSPROP_INIT_TRUST_SERVER_CERTIFICATE") = _TSA("VARIANT_TRUE");
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 
 			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
@@ -425,7 +529,7 @@ int main(int argc, char** argv)
 			}
 						*/
 
-			cmd.setCommandText(_TSA("select * from employee"));
+			cmd.setCommandText(_TSA("select * from t1"));
 			cmd.Execute();
 			while (cmd.FetchNext())
 			{
