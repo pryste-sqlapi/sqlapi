@@ -1233,8 +1233,7 @@ size_t IoraCursor::OutputBufferSize(SADataType_t eDataType,
 		if (DBAPI().UseUCS2())
 			return (sizeof(utext) * (nDataSize ? nDataSize : 4000));
 #endif
-		return ISACursor::OutputBufferSize(eDataType,
-			nDataSize ? nDataSize : 4000);
+		return (Connection().mb_cur_max() * (nDataSize ? nDataSize : 4000));
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 		return sizeof(LongContext_t);
@@ -2888,14 +2887,6 @@ void IoraCursor::DescribeFields(DescribeFields_cb_t fn)
 		else
 #endif
 			colName = SAString(sColName, nColNameLen);
-
-		if (SA_dtString == eFieldType)
-		{
-#ifdef SA_UNICODE
-			if (!DBAPI().UseUCS2())
-#endif
-				dbsize = (ub2)(dbsize * Connection().mb_cur_max());
-		}
 
 		(m_pCommand->*fn)(colName, eFieldType, (int)dbtype, dbsize, prec,
 			scale, isnull == 0, (int)cFields);
@@ -4659,7 +4650,7 @@ void IoraCursor::DescribeParamSP()
 #ifdef SA_UNICODE
 			if (!DBAPI().UseUCS2())
 #endif
-				dsize = (ub2)((dsize ? dsize : 4000) * Connection().mb_cur_max());
+				dsize = (ub2)(Connection().mb_cur_max() * (dsize ? dsize : 4000));
 		}
 
 		SAParam& param = m_pCommand->CreateParam(sParamName, eParamType,

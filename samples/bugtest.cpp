@@ -289,6 +289,7 @@ void testUnicodeLower()
 	try
 	{
 		SAConnection connection;
+		printf("Connect to Oracle...\n");
 		connection.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 #if defined(SA_UNICODE)
 		connection.setOption("OCI_ATTR_CHARSET_FORM") = SAString(_TSA("SQLCS_IMPLICIT"));
@@ -334,21 +335,30 @@ void testUnicodeLower()
 			const std::size_t characterLimit = characterInfo.second.second;
 			for (std::size_t c = 0; c < numberOfCharacters;)
 			{
-				const std::size_t charactersToAdd = min(numberOfCharacters - c, characterLimit);
+				const std::size_t charactersToAdd = std::min(numberOfCharacters - c, characterLimit);
 				c += charactersToAdd;
 				const std::size_t bytesToAdd = charactersToAdd * bytesPerCharacter;
 				const std::string input = characters.substr(index, bytesToAdd);
 				index += bytesToAdd;
 
 				SACommand command(&connection, _TSA("SELECT LOWER(:1) AS RESULT__ FROM DUAL"));
-				command.setOption("PreFetchRows") = toTextSAString("100"); // --> this line determines if "ORA-01406: fetched column value was truncated" is triggered!
-				command.Param(1).setAsString() = toTextSAString(input);
+				// command.setOption("PreFetchRows") = toTextSAString("100"); // --> this line determines if "ORA-01406: fetched column value was truncated" is triggered!
+				SAString sInput = toTextSAString(input);
+				//command.Param(1).setAsCLob() = sInput;
+				command.Param(1).setAsString() = sInput;
+				std::cout << "Input size: " << sInput.GetLength() << "... ";
 				command.Execute();
+				std::cout << "executed ... output size = " << command.Field("RESULT__").FieldSize() << " ... ";
 				if (command.FetchNext())
 				{
+					std::cout << "fetched ... " << std::endl;
 					const SAString result = command.Field("RESULT__").asString();
-					if (result.GetLength() < 50U)
+					if (result.GetLength() < 50U || 0 != result.CompareNoCase(sInput))
+					{
 						std::cout << "Incorrect result!" << std::endl;
+						std::cout << "IN: " << sInput.GetMultiByteChars() << std::endl;
+						std::cout << "OUT(" << result.GetLength() << "): " << result.GetMultiByteChars() << std::endl;
+					}
 				}
 
 			}
@@ -369,6 +379,8 @@ void testUnicodeLower()
 
 int main()
 {
+	setlocale(LC_ALL, "");
+
 	try
 	{
 		testUnicodeLower();
