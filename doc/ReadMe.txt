@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.7
+15 October 2021
 -- Oracle: Fixed character field length overflow (thanks Peter Klotz).
 -- Oracle: Fixed OCI_ATTR_CHARSET_FORM option using (thanks Peter Klotz).
 -- General: Added SA_STR_SAFE_CONVERT_DATA build option to make SAString utf8/utf16/wide char/multi-byte conversion thread safe (thanks Peter Klotz).
