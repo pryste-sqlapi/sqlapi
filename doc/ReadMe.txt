@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.8
+-- CubeSQL: 'DOWNLOAD' command supported (thanks Christian Schmitz).
 
 Version 5.1.7
 15 October 2021

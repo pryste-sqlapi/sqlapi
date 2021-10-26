@@ -689,6 +689,7 @@ void IcubeSqlCursor::Execute(
 {
 	SAString sStmt = m_pCommand->CommandText();
 	bool bSelectCmd = !sStmt.IsEmpty() && (0 == sStmt.Left(6).CompareNoCase(_TSA("SELECT")) || 0 == sStmt.Left(4).CompareNoCase(_TSA("SHOW")));
+	bool bDownloadCmd = !sStmt.IsEmpty() && (0 == sStmt.Left(8).CompareNoCase(_TSA("DOWNLOAD")));
 	int kServerCursor = !getOptionValue(_TSA("UseServerSideCursor"), true) || getOptionValue(SACMD_SCROLLABLE, false) ? kFALSE : kTRUE;
 	const char* szQuery =
 #ifdef SA_UNICODE
@@ -811,8 +812,15 @@ void IcubeSqlCursor::Execute(
 			Check(CUBESQL_ERR);
 	}
 
-	m_nRowsAffected = NULL == m_handles.pC ? (long)DBAPI().cubesql_changes(getConnection()->m_handles.pDb) :
-		DBAPI().cubesql_cursor_numrows(m_handles.pC);
+	if (bDownloadCmd)
+	{
+		m_nRowsAffected = -1;
+	}
+	else
+	{
+		m_nRowsAffected = NULL == m_handles.pC ? (long)DBAPI().cubesql_changes(getConnection()->m_handles.pDb) :
+			DBAPI().cubesql_cursor_numrows(m_handles.pC);
+	}
 }
 
 void IcubeSqlCursor::BindBLob(SAParam &Param)
