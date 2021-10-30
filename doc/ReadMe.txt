@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.8
+-- Firebird: Fixed NUMBER/DECIMAL mapping into SA_dtNumeric (thanks Christian Schmitz).
 -- CubeSQL: 'DOWNLOAD' command supported (thanks Christian Schmitz).
 
 Version 5.1.7

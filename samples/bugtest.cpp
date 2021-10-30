@@ -277,122 +277,7 @@ int main3(int argc, char* argv[]) {
 	return 1;
 }
 
-#include <string>
-#include <map>
-#include <iostream>
-#include <fstream>
-#include <string>
-#include <SQLAPI.h>
-
-void testUnicodeLower()
-{
-	try
-	{
-		SAConnection connection;
-		printf("Connect to Oracle...\n");
-		connection.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-#if defined(SA_UNICODE)
-		connection.setOption("OCI_ATTR_CHARSET_FORM") = SAString(_TSA("SQLCS_IMPLICIT"));
-#endif
-
-		const std::size_t fileSize = 4382592;
-		std::string characters;
-		characters.resize(fileSize);
-		{
-			const std::string fileName("Unicode.txt");
-			std::ifstream in(fileName, std::ios::in | std::ios::binary);
-			if (!in.is_open())
-				throw std::runtime_error("Opening of " + fileName + " failed!");
-			in.read((char*)characters.data(), fileSize);
-			if (in.fail() && !in.eof())
-				throw std::runtime_error("Reading from " + fileName + " failed!");
-		}
-
-		using CharacterInfos = std::map<std::size_t, std::pair<std::size_t, std::size_t>>;
-		const CharacterInfos characterInfos{
-			{ 1, { 128, 4000 } }, // 1 iteration
-			{ 2, { 1920, 2000 } }, // 1 iteration
-			{ 3, { 61440, 1333 } }, // 138+1 iterations (last has 366 bytes, 122 characters)
-			{ 4, { 1048576, 1000 } }, // 1048+1 iterations (last has 2304 bytes, 576 characters)
-		};
-
-		const auto& toTextSAString = [](const std::string& p_str) -> SAString
-		{
-#if defined(SA_UNICODE)
-			SAString result;
-			result.SetUTF8Chars(p_str.c_str(), p_str.size());
-			return result;
-#else
-			return SAString(p_str.c_str(), p_str.size());
-#endif
-		};
-
-		std::size_t index = 0U;
-		for (const CharacterInfos::value_type& characterInfo : characterInfos)
-		{
-			const std::size_t bytesPerCharacter = characterInfo.first;
-			const std::size_t numberOfCharacters = characterInfo.second.first;
-			const std::size_t characterLimit = characterInfo.second.second;
-			for (std::size_t c = 0; c < numberOfCharacters;)
-			{
-				const std::size_t charactersToAdd = std::min(numberOfCharacters - c, characterLimit);
-				c += charactersToAdd;
-				const std::size_t bytesToAdd = charactersToAdd * bytesPerCharacter;
-				const std::string input = characters.substr(index, bytesToAdd);
-				index += bytesToAdd;
-
-				SACommand command(&connection, _TSA("SELECT LOWER(:1) AS RESULT__ FROM DUAL"));
-				// command.setOption("PreFetchRows") = toTextSAString("100"); // --> this line determines if "ORA-01406: fetched column value was truncated" is triggered!
-				SAString sInput = toTextSAString(input);
-				//command.Param(1).setAsCLob() = sInput;
-				command.Param(1).setAsString() = sInput;
-				std::cout << "Input size: " << sInput.GetLength() << "... ";
-				command.Execute();
-				std::cout << "executed ... output size = " << command.Field("RESULT__").FieldSize() << " ... ";
-				if (command.FetchNext())
-				{
-					std::cout << "fetched ... " << std::endl;
-					const SAString result = command.Field("RESULT__").asString();
-					if (result.GetLength() < 50U || 0 != result.CompareNoCase(sInput))
-					{
-						std::cout << "Incorrect result!" << std::endl;
-						std::cout << "IN: " << sInput.GetMultiByteChars() << std::endl;
-						std::cout << "OUT(" << result.GetLength() << "): " << result.GetMultiByteChars() << std::endl;
-					}
-				}
-
-			}
-		}
-		connection.Disconnect();
-
-	}
-	catch (const SAException& e)
-	{
-		std::cout << "An exception occurred!" << std::endl;
-#if defined(SA_UNICODE)
-		std::cout << e.ErrText().GetUTF8Chars() << std::endl;
-#else
-		std::cout << e.ErrText().GetMultiByteChars() << std::endl;
-#endif
-	}
-}
-
-int main()
-{
-	setlocale(LC_ALL, "");
-
-	try
-	{
-		testUnicodeLower();
-		return EXIT_SUCCESS;
-	}
-	catch (const std::exception& e) {
-		std::cout << e.what() << std::endl;
-	}
-	return EXIT_FAILURE;
-}
-
-int mainX(int argc, char** argv)
+int main(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -511,7 +396,7 @@ int mainX(int argc, char** argv)
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -522,8 +407,8 @@ int mainX(int argc, char** argv)
 			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 
-			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-			//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
+			con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
+			con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
 			/*
 			CREATE OR REPLACE PROCEDURE PR1(v_In IN VARCHAR2, v_Out OUT CLOB) IS
@@ -542,12 +427,20 @@ int mainX(int argc, char** argv)
 						*/
 
 			cmd.setCommandText(_TSA("select * from t1"));
+			//cmd.Param(_TSA("objname")).setAsString() = _TSA("t1");
+			//cmd.Param(_TSA("mode")).setAsDefault();
 			cmd.Execute();
-			while (cmd.FetchNext())
+			while (cmd.isResultSet())
 			{
-				for (int i = 1; i <= cmd.FieldCount(); ++i)
-					printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
-				printf("\n\n");
+				//for (int i = 1; i <= cmd.FieldCount(); ++i)
+				//	cmd.Field(i).setFieldType(SA_dtCLob);
+
+				while (cmd.FetchNext())
+				{
+					for (int i = 1; i <= cmd.FieldCount(); ++i)
+						printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
+					printf("\n\n");
+				}
 			}
 		}
 		catch (SAException& x)

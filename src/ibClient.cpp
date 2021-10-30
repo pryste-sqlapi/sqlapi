@@ -1586,7 +1586,9 @@ SADataType_t IibConnection::CnvtNativeToStd(
 		return SA_dtDouble;
 	case SQL_INT64:
 		*pnPrec = 18;	// max precision in InterBase
-		return SA_dtInt64;
+		if (sqlscale == 0)
+			return SA_dtInt64;
+		return SA_dtNumeric;
 	case SQL_FLOAT:
 		*pnPrec = 7;	// IEEE single precision: 7 digits
 		return SA_dtDouble;
