@@ -307,7 +307,7 @@ void IssNCliConnection::CnvtDateTimeToInternal(
 	Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
 	Internal.second = (SQLUSMALLINT)date_time.GetSecond();
 
-	int nDig = (int)pow(10.0, 9 - Precision);
+    int nDig = 1; for (; (9 - Precision) > 0; ++Precision) nDig *= 10;
 	Internal.fraction = date_time.Fraction() / nDig * nDig;
 }
 
@@ -326,7 +326,7 @@ void IssNCliConnection::CnvtDateTimeToInternal(
 	Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
 	Internal.second = (SQLUSMALLINT)date_time.GetSecond();
 
-    int nDig = (int)pow(10.0, 9 - Precision);
+    int nDig = 1; for (; (9 - Precision) > 0; ++Precision) nDig *= 10;
     Internal.fraction = date_time.Fraction() / nDig * nDig;
 
 	SAString sTZ = date_time.Timezone();

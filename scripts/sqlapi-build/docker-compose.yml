@@ -10,3 +10,10 @@ services:
     volumes:
       - ../../../sqlapi:/repo/sqlapi
 
+ centos7:
+    container_name: centos7
+    image: sqlapi-build-centos7
+    build: ./centos7
+    command: bash ./build.sh
+    volumes:
+      - ../../../sqlapi:/repo/sqlapi

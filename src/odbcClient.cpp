@@ -252,7 +252,7 @@ void IodbcConnection::CnvtDateTimeToInternal(
 	Internal.minute = (SQLUSMALLINT)date_time.GetMinute();
 	Internal.second = (SQLUSMALLINT)date_time.GetSecond();
 
-	int nDig = (int)pow(10.0, 9 - scale);
+	int nDig = 1; for (; (9 - scale) > 0; ++scale) nDig *= 10;
 	Internal.fraction = date_time.Fraction() / nDig * nDig;
 }
 

@@ -283,6 +283,7 @@ int main(int argc, char** argv)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif
 
+
 	setlocale(LC_ALL, "");
 
 	SAGlobals::Initialize();
@@ -294,6 +295,9 @@ int main(int argc, char** argv)
 	s3 = _TSA("222");
 	SAString s4;
 	SAString s5(s4);
+
+	//SAGlobals::doubleConvertPrecision() = 16;
+
 
 	// main block
 	{
@@ -396,7 +400,7 @@ int main(int argc, char** argv)
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -407,8 +411,8 @@ int main(int argc, char** argv)
 			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 
-			con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-			con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
+			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
+			//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
 			/*
 			CREATE OR REPLACE PROCEDURE PR1(v_In IN VARCHAR2, v_Out OUT CLOB) IS
@@ -426,7 +430,12 @@ int main(int argc, char** argv)
 			}
 						*/
 
-			cmd.setCommandText(_TSA("select * from t1"));
+			cmd.setCommandText(_TSA("update t1 set fdouble2=:1"));
+			cmd.Param(1).setAsDouble() = 45.3401234567891234;
+			cmd.Execute();
+			con.Commit();
+
+			cmd.setCommandText(_TSA("select fdouble2 from t1"));
 			//cmd.Param(_TSA("objname")).setAsString() = _TSA("t1");
 			//cmd.Param(_TSA("mode")).setAsDefault();
 			cmd.Execute();
@@ -437,6 +446,7 @@ int main(int argc, char** argv)
 
 				while (cmd.FetchNext())
 				{
+					double dVal = cmd[1].asDouble();
 					for (int i = 1; i <= cmd.FieldCount(); ++i)
 						printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
 					printf("\n\n");
