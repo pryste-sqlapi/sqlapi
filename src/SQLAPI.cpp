@@ -372,7 +372,7 @@ void SAGlobals::SetTraceFunction(
 	saTraceData = pData;
 }
 
-static int DEFAULT_DOUBLE_CONVERT_PRECISION = 17;
+static int DEFAULT_DOUBLE_CONVERT_PRECISION = 15;
 
 /*static */
 int& SAGlobals::doubleConvertPrecision()
