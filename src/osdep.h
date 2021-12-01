@@ -253,7 +253,7 @@ struct lconv* localeconv(void);
 #define sa_atomic_increment(x) InterlockedIncrement(&(x))
 #define sa_atomic_decrement(x) InterlockedDecrement(&(x))
 #else
-#if (__cplusplus >= 201103)
+#if (__cplusplus >= 201103) && !defined(SA_DISABLE_ATOMIC_HEADER)
 // Use C++11 atomics
 #include <atomic>
 #define sa_atomic_int std::atomic_long

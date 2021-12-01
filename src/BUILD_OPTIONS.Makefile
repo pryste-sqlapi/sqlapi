@@ -28,6 +28,7 @@ SA_CLIENT_ALL=1
 # SA_CPPFLAGS		additional C++ preprocessor options
 # SA_LDFLAGS		additional linking options
 # SA_INTERNAL_STRTOULL
+# SA_DISABLE_ATOMIC_HEADER
 
 SA_USE_PCH=1
 

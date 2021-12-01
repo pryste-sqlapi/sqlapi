@@ -400,7 +400,7 @@ int main(int argc, char** argv)
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -408,7 +408,7 @@ int main(int argc, char** argv)
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
 			//con.setOption(_TSA("SSPROP_AUTH_MODE")) = _TSA("ActiveDirectoryIntegrated");
 			//con.setOption("SSPROP_INIT_TRUST_SERVER_CERTIFICATE") = _TSA("VARIANT_TRUE");
-			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
+			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 
 			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
@@ -430,23 +430,13 @@ int main(int argc, char** argv)
 			}
 						*/
 
-			cmd.setCommandText(_TSA("update t1 set fdouble2=:1"));
-			cmd.Param(1).setAsDouble() = 45.3401234567891234;
-			cmd.Execute();
-			con.Commit();
-
-			cmd.setCommandText(_TSA("select fdouble2 from t1"));
-			//cmd.Param(_TSA("objname")).setAsString() = _TSA("t1");
-			//cmd.Param(_TSA("mode")).setAsDefault();
+			cmd.setCommandText(_TSA("testNull"));
+			cmd.Param(_TSA("InParam")).setAsDefault();
 			cmd.Execute();
 			while (cmd.isResultSet())
 			{
-				//for (int i = 1; i <= cmd.FieldCount(); ++i)
-				//	cmd.Field(i).setFieldType(SA_dtCLob);
-
 				while (cmd.FetchNext())
 				{
-					double dVal = cmd[1].asDouble();
 					for (int i = 1; i <= cmd.FieldCount(); ++i)
 						printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
 					printf("\n\n");

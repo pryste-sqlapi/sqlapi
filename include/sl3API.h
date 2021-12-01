@@ -18,6 +18,7 @@ typedef int (*sqlite3_close_t)(sqlite3 *);
 typedef int (*sqlite3_extended_result_codes_t)(sqlite3*, int onoff);
 typedef sqlite3_int64 (*sqlite3_last_insert_rowid_t)(sqlite3*);
 typedef int (*sqlite3_changes_t)(sqlite3*);
+typedef sqlite3_int64 (*sqlite3_changes64_t)(sqlite3*);
 typedef int (*sqlite3_total_changes_t)(sqlite3*);
 typedef void (*sqlite3_interrupt_t)(sqlite3*);
 typedef int (*sqlite3_complete_t)(const char *sql);
@@ -225,7 +226,7 @@ public:
 	sqlite3_clear_bindings_t sqlite3_clear_bindings;
 	sqlite3_finalize_t sqlite3_finalize;
 	sqlite3_interrupt_t sqlite3_interrupt;
-	sqlite3_changes_t sqlite3_changes;
+	sqlite3_changes_t sqlite3_changes;	
 	sqlite3_column_int64_t sqlite3_column_int64;
 	sqlite3_column_double_t sqlite3_column_double;
 	sqlite3_column_blob_t sqlite3_column_blob;
@@ -276,6 +277,8 @@ public:
 	sqlite3_config_t sqlite3_config;
 	sqlite3_initialize_t sqlite3_initialize;
 	sqlite3_shutdown_t sqlite3_shutdown;
+
+	sqlite3_changes64_t sqlite3_changes64;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.8
+-- General: Added SA_DISABLE_ATOMIC_HEADER build option.
 -- General: Default double conversion precision decreased from 17 to 15 (thanks Frank Hilliger).
 -- InterBase: Fixed NUMBER/DECIMAL mapping into SA_dtNumeric (thanks Christian Schmitz).
 -- CubeSQL: 'DOWNLOAD' command supported (thanks Christian Schmitz).

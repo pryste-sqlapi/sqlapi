@@ -919,7 +919,7 @@ void Isl3Cursor::BindCLob(SAParam &Param)
 /*virtual */
 void Isl3Cursor::UnExecute()
 {
-	m_nRowsAffected = 0;
+	m_nRowsAffected = 0l;
 	if (NULL != m_handles.pStmt)
 	{
 		Check(DBAPI().sqlite3_reset(m_handles.pStmt));
