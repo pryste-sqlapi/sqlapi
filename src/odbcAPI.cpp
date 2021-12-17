@@ -207,6 +207,23 @@ long odbcAPI::GetClientVersion() const
 	return m_nDLLVersionLoaded;
 }
 
+void odbcAPI::SetMessageCallback(odbcMsgHandler_t fHandler, void* pAddInfo, SAConnection* pCon/* = NULL*/)
+{
+	SACriticalSectionScope cs(&m_loaderMutex);
+
+	if (NULL == pCon)
+	{
+		this->msgCallbackData.fHandler = fHandler;
+		this->msgCallbackData.pAddInfo = pAddInfo;
+	}
+	else if (pCon->isConnected() && SA_ODBC_Client == pCon->Client())
+	{
+		odbcConnectionHandles* pHCon = (odbcConnectionHandles*)pCon->NativeHandles();
+		pHCon->msgCallbackData.fHandler = fHandler;
+		pHCon->msgCallbackData.pAddInfo = pAddInfo;
+	}
+}
+
 void odbcAPI::Check(
 	SQLRETURN return_code,
 	SQLSMALLINT HandleType,

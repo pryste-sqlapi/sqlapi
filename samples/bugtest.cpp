@@ -277,7 +277,38 @@ int main3(int argc, char* argv[]) {
 	return 1;
 }
 
+#include <ssNcliAPI.h>
+
+void ssMsgHandler(const SAString& sSqlcode, const SAString& sMessage, void* pAddInfo)
+{
+	printf("MSG: %s %s\n", sSqlcode.GetMultiByteChars(), sMessage.GetMultiByteChars());
+}
+
 int main(int argc, char** argv)
+{
+	SAConnection con;
+
+	try
+	{
+		con.setClient(SA_SQLServer_Client);		
+		con.Connect(_TSA("BEDLAM-M\\SQL2019@test"), _TSA(""), _TSA(""));
+		((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, &con);
+		SACommand cmd(&con, _TSA("PRINT 'Hello guy!'"));
+		//cmd.setOption(_TSA("ExecDirect")) = _TSA("1");
+		cmd.Execute();
+
+		cmd.setCommandText(_TSA("select * from tt1"));
+		cmd.Execute();
+	}
+	catch (SAException& x)
+	{
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+
+	return 0;
+}
+
+int mainX(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);

@@ -162,6 +162,23 @@ long ssNCliAPI::GetClientVersion() const
 
 #define SA_MAX_MESSAGE_LENGTH	4096
 
+void ssNCliAPI::SetMessageCallback(ssMsgHandler_t fHandler, void* pAddInfo, SAConnection* pCon/* = NULL*/)
+{
+	SACriticalSectionScope cs(&m_loaderMutex);
+
+	if (NULL == pCon)
+	{
+		this->msgCallbackData.fHandler = fHandler;
+		this->msgCallbackData.pAddInfo = pAddInfo;
+	}
+	else if (pCon->isConnected() && SA_SQLServer_Client == pCon->Client())
+	{
+		ssNCliConnectionHandles* pHCon = (ssNCliConnectionHandles*)pCon->NativeHandles();
+		pHCon->msgCallbackData.fHandler = fHandler;
+		pHCon->msgCallbackData.pAddInfo = pAddInfo;
+	}
+}
+
 void ssNCliAPI::Check(
 	SQLRETURN return_code,
 	SQLSMALLINT HandleType,
@@ -170,63 +187,86 @@ void ssNCliAPI::Check(
 	Check(SAString(), return_code, HandleType, Handle);
 }
 
+bool ssNCliAPI::ReadDiagRec(SQLSMALLINT HandleType, SQLHANDLE Handle, SQLSMALLINT i, SQLINTEGER& NativeError, SAString& sCode, SAString& sMsg)
+{
+	SQLRETURN rc;
+	SQLWCHAR Sqlstate[5 + 1];
+	SQLWCHAR szMsg[SA_MAX_MESSAGE_LENGTH + 1];
+	SQLSMALLINT TextLength;
+
+	rc = this->SQLGetDiagRecW(HandleType, Handle,
+		i, Sqlstate, &NativeError,
+		szMsg, SA_MAX_MESSAGE_LENGTH, &TextLength);
+
+	sCode.Empty();
+	sMsg.Empty();
+
+	if (SQL_SUCCESS == rc || SQL_SUCCESS_WITH_INFO == rc)
+	{
+		SQLWCHAR2String(sCode, Sqlstate);
+		SQLWCHAR2String(sMsg, szMsg);
+
+		return true;
+	}
+
+	return false;
+}
+
 void ssNCliAPI::Check(
 	const SAString& sCommandText,
 	SQLRETURN return_code,
 	SQLSMALLINT HandleType,
-	SQLHANDLE Handle)
+	SQLHANDLE Handle,
+	ssMsgHandler_t fMsgHandler/* = NULL*/,
+	void* pMsgAddInfo/* = NULL*/)
 {
 	if (return_code == SQL_SUCCESS)
 		return;
 
-	if (return_code == SQL_SUCCESS_WITH_INFO)
-		return;
-
-	SQLWCHAR Sqlstate[5 + 1];
 	SQLINTEGER NativeError = SQLINTEGER(0), NativeError2;
-	SQLWCHAR szMsg[SA_MAX_MESSAGE_LENGTH + 1];
-	SAString sMsg, s;
-	SQLSMALLINT TextLength;
-
+	SAString sMsg, sCode, sMessage;
 	SQLSMALLINT i = SQLSMALLINT(1);
-	SQLRETURN rc;
-	SAException* pNested = NULL;
 
-	do
+	if (return_code == SQL_SUCCESS_WITH_INFO)
 	{
-		Sqlstate[0] = '\0';
-		szMsg[0] = '\0';
-
-		rc = this->SQLGetDiagRecW(HandleType, Handle,
-			i++, Sqlstate, &NativeError2,
-			szMsg, SA_MAX_MESSAGE_LENGTH, &TextLength);
-
-		if (SQL_SUCCESS == rc || SQL_SUCCESS_WITH_INFO == rc)
+		if (NULL != fMsgHandler)
 		{
-			if (sMsg.GetLength() > 0)
-				pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
-
-			NativeError = NativeError2;
-
-			sMsg = SQLWCHAR2String(s, Sqlstate);
-			sMsg += _TSA(" ");
-			sMsg += SQLWCHAR2String(s, szMsg);
+			while (ReadDiagRec(HandleType, Handle, i++, NativeError, sCode, sMsg))
+			{
+				fMsgHandler(sCode, sMsg, pMsgAddInfo);
+			}
 		}
-	} while (SQL_SUCCESS == rc);
+		
+		if (NULL != msgCallbackData.fHandler)
+		{
+			while (ReadDiagRec(HandleType, Handle, i++, NativeError, sCode, sMsg))
+			{
+				msgCallbackData.fHandler(sCode, sMsg, msgCallbackData.pAddInfo);
+			}
+		}
 
-
-	if (SQL_SUCCESS != rc &&
-		SQL_SUCCESS_WITH_INFO != rc &&
-		SQL_NO_DATA != rc)
-	{
-		if (!sMsg.IsEmpty())
-			sMsg += _TSA("\n");
-		if (!NativeError)
-			NativeError = return_code;
-		sMsg += _TSA("rc != SQL_SUCCESS");
+		return;
 	}
 
-	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
+	SAException* pNested = NULL;
+	
+	while (ReadDiagRec(HandleType, Handle, i++, NativeError2, sCode, sMsg))
+	{
+		if (sMessage.GetLength() > 0)
+			pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMessage);
+		
+		NativeError = NativeError2;
+		sMessage = sCode + _TSA(" ") + sMsg;
+	}
+
+	if (sMessage.IsEmpty())
+	{
+		if (!NativeError)
+			NativeError = return_code;
+		sMessage += _TSA("rc != SQL_SUCCESS");
+	}
+
+	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMessage);
 }
 
 void ssNCliAPI::ResetAPI()

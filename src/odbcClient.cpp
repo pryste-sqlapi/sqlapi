@@ -79,6 +79,10 @@ class IodbcConnection : public ISAConnection
 		const SADateTime &date_time,
 		TIMESTAMP_STRUCT &Internal,
 		int scale);
+
+	void Check(SQLRETURN return_code, SQLSMALLINT HandleType, SQLHANDLE Handle);
+	void Check(const SAString& sCommandText, SQLRETURN return_code, SQLSMALLINT HandleType, SQLHANDLE Handle);
+
 public:
 	odbcAPI& DBAPI() const;
 
@@ -161,7 +165,7 @@ bool IodbcConnection::NeedLongDataLen()
 {
 	SQLSMALLINT retlen = 0;
 	TSAChar szValue[10];
-	DBAPI().Check(DBAPI().SQLGetInfo(
+	Check(DBAPI().SQLGetInfo(
 		m_handles.m_hdbc, SQL_NEED_LONG_DATA_LEN, szValue, (SQLSMALLINT)sizeof(szValue), &retlen),
 		SQL_HANDLE_DBC, m_handles.m_hdbc);
 	if (retlen > 0)
@@ -177,7 +181,7 @@ bool IodbcConnection::HasSchemaSupport()
 {
 	TSAChar szValue[256];
 	SQLSMALLINT schemaTermActualLen = 0;
-	DBAPI().Check(DBAPI().SQLGetInfo(m_handles.m_hdbc, SQL_SCHEMA_TERM, szValue,
+	Check(DBAPI().SQLGetInfo(m_handles.m_hdbc, SQL_SCHEMA_TERM, szValue,
 		(SQLSMALLINT)sizeof(szValue), &schemaTermActualLen), SQL_HANDLE_DBC, m_handles.m_hdbc);
 	// if there is no schema terminator (i.e. length = 0, assume this database does not support schema's
 	return (schemaTermActualLen > 0);
@@ -418,6 +422,16 @@ bool IodbcConnection::IsAlive() const
 	return true;
 }
 
+void IodbcConnection::Check(SQLRETURN return_code, SQLSMALLINT HandleType, SQLHANDLE Handle)
+{
+	Check(SAString(), return_code, HandleType, Handle);
+}
+
+void IodbcConnection::Check(const SAString& sCommandText, SQLRETURN return_code, SQLSMALLINT HandleType, SQLHANDLE Handle)
+{
+	DBAPI().Check(SAString(), return_code, HandleType, Handle, m_handles.msgCallbackData.fHandler, m_handles.msgCallbackData.pAddInfo);
+}
+
 /*virtual */
 void IodbcConnection::Connect(
 	const SAString &sDBString,
@@ -432,7 +446,7 @@ void IodbcConnection::Connect(
 
 	try
 	{
-		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_henv,
+		Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_henv,
 			&hdbc), SQL_HANDLE_ENV, DBAPI().m_henv);
 
 		if (NULL != fHandler)
@@ -470,7 +484,7 @@ void IodbcConnection::Connect(
 		}
 
 		if (sOption.IsEmpty() && sDBString.Find(_TSA('=')) == SIZE_MAX)	// it's not a valid connection string, but it can be DSN name
-			DBAPI().Check(DBAPI().SQLConnect(hdbc,
+			Check(DBAPI().SQLConnect(hdbc,
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 			(SQLTCHAR *)sDBString.GetUTF16Chars(), SQL_NTS,
 			(SQLTCHAR *)sUserID.GetUTF16Chars(), SQL_NTS,
@@ -503,13 +517,13 @@ void IodbcConnection::Connect(
 			SQLHWND hWnd = NULL;
 			if (!sOption.IsEmpty())
 				hWnd = (SQLHWND)SA_INT_TO_PTR(sa_tcstoul((const SAChar*)sOption, NULL, 16));
-			DBAPI().Check(DBAPI().SQLDriverConnect(
+			Check(DBAPI().SQLDriverConnect(
 				hdbc, hWnd,
 				(SQLTCHAR *)(const SAChar*)s,
 				SQL_NTS, OutConnectionString, 1024, &StringLength2, uDriverCompletion),
 				SQL_HANDLE_DBC, hdbc);
 #else
-			DBAPI().Check(DBAPI().SQLDriverConnect(
+			Check(DBAPI().SQLDriverConnect(
 				hdbc, NULL,
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 				(SQLTCHAR *)s.GetUTF16Chars(),
@@ -578,9 +592,9 @@ void IodbcConnection::Disconnect()
 {
 	assert(m_handles.m_hdbc);
 
-	DBAPI().Check(DBAPI().SQLDisconnect(m_handles.m_hdbc),
+	Check(DBAPI().SQLDisconnect(m_handles.m_hdbc),
 		SQL_HANDLE_DBC, m_handles.m_hdbc);
-	DBAPI().Check(DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc),
+	Check(DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc),
 		SQL_HANDLE_DBC, m_handles.m_hdbc);
 
 	m_handles.m_hdbc = SQL_NULL_HDBC;
@@ -609,7 +623,7 @@ void IodbcConnection::Commit()
 {
 	assert(m_handles.m_hdbc);
 
-	DBAPI().Check(DBAPI().SQLEndTran(SQL_HANDLE_DBC, m_handles.m_hdbc, SQL_COMMIT),
+	Check(DBAPI().SQLEndTran(SQL_HANDLE_DBC, m_handles.m_hdbc, SQL_COMMIT),
 		SQL_HANDLE_DBC, m_handles.m_hdbc);
 }
 
@@ -618,7 +632,7 @@ void IodbcConnection::Rollback()
 {
 	assert(m_handles.m_hdbc);
 
-	DBAPI().Check(DBAPI().SQLEndTran(SQL_HANDLE_DBC, m_handles.m_hdbc, SQL_ROLLBACK),
+	Check(DBAPI().SQLEndTran(SQL_HANDLE_DBC, m_handles.m_hdbc, SQL_ROLLBACK),
 		SQL_HANDLE_DBC, m_handles.m_hdbc);
 }
 
@@ -806,7 +820,7 @@ void IodbcCursor::Check(
 {
 	try
 	{
-		DBAPI().Check(m_pCommand->CommandText(), return_code, HandleType, Handle);
+		Connection().Check(m_pCommand->CommandText(), return_code, HandleType, Handle);
 		return;
 	}
 	catch (SAException& x)
@@ -820,7 +834,7 @@ void IodbcCursor::Check(
 			case SQL_HANDLE_STMT:
 			{
 				try {
-					DBAPI().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_DBC, pCon->m_handles.m_hdbc);
+					Connection().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_DBC, pCon->m_handles.m_hdbc);
 					return;
 				}
 				catch (SAException& x) {
@@ -832,7 +846,7 @@ void IodbcCursor::Check(
 			case SQL_HANDLE_DBC:
 			{
 				try {
-					DBAPI().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_ENV, DBAPI().m_henv);
+					Connection().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_ENV, DBAPI().m_henv);
 					return;
 				}
 				catch (SAException& x) {
@@ -845,7 +859,6 @@ void IodbcCursor::Check(
 
 		throw;
 	}
-
 }
 
 /*virtual */
@@ -2862,7 +2875,7 @@ void IodbcConnection::issueIsolationLevel(
 
 	assert(m_handles.m_hdbc);
 
-	DBAPI().Check(DBAPI().SQLSetConnectAttr(
+	Check(DBAPI().SQLSetConnectAttr(
 		m_handles.m_hdbc,
 		SQL_ATTR_TXN_ISOLATION,
 		isolation, 0), SQL_HANDLE_DBC, m_handles.m_hdbc);
@@ -2888,7 +2901,7 @@ void IodbcConnection::setAutoCommit(
 
 	assert(m_handles.m_hdbc);
 
-	DBAPI().Check(DBAPI().SQLSetConnectAttr(
+	Check(DBAPI().SQLSetConnectAttr(
 		m_handles.m_hdbc,
 		SQL_ATTR_AUTOCOMMIT,
 		nAutoCommit, 0), SQL_HANDLE_DBC, m_handles.m_hdbc);
@@ -3034,72 +3047,96 @@ ISAConnection *odbcAPI::NewConnection(SAConnection *pConnection)
 // !!! Important !!! odbcAPI::Check uses SA_ODBC_SQL_WCHART_CONVERT that can be defined locally only
 #define SA_ODBC_MAX_MESSAGE_LENGTH	4096
 
+bool odbcAPI::ReadDiagRec(SQLSMALLINT HandleType, SQLHANDLE Handle, SQLSMALLINT i, SQLINTEGER& NativeError, SAString& sCode, SAString& sMsg)
+{
+	SQLRETURN rc;
+	SQLTCHAR Sqlstate[5 + 1];
+	SQLTCHAR szMsg[SA_ODBC_MAX_MESSAGE_LENGTH + 1];
+	SQLSMALLINT TextLength;
+
+	// Zero fill the string buffers - some drivers doesn't null terminate this strings
+	memset(Sqlstate, 0, sizeof(Sqlstate));
+	memset(szMsg, 0, sizeof(szMsg));
+
+	rc = this->SQLGetDiagRec(HandleType, Handle,
+		i, Sqlstate, &NativeError,
+		szMsg, SA_ODBC_MAX_MESSAGE_LENGTH, &TextLength);
+
+	sCode.Empty();
+	sMsg.Empty();
+
+	if (SQL_SUCCESS == rc || SQL_SUCCESS_WITH_INFO == rc)
+	{
+#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
+		sCode.SetUTF16Chars(Sqlstate);
+#else
+		sCode = Sqlstate;
+#endif
+#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
+		sMsg.SetUTF16Chars(szMsg);
+#else
+		sMsg = szMsg;
+#endif
+		return true;
+	}
+
+	return false;
+}
+
 void odbcAPI::Check(
 	const SAString& sCommandText,
 	SQLRETURN return_code,
 	SQLSMALLINT HandleType,
-	SQLHANDLE Handle)
+	SQLHANDLE Handle,
+	odbcMsgHandler_t fMsgHandler/* = NULL*/,
+	void* pMsgAddInfo/* = NULL*/)
 {
 	if (return_code == SQL_SUCCESS)
 		return;
-	if (return_code == SQL_SUCCESS_WITH_INFO)
-		return;
 
-	SQLTCHAR Sqlstate[5 + 1];
 	SQLINTEGER NativeError = SQLINTEGER(0), NativeError2;
-	SQLTCHAR szMsg[SA_ODBC_MAX_MESSAGE_LENGTH + 1];
-	SAString sMsg;
-	SQLSMALLINT TextLength;
-
+	SAString sMsg, sCode, sMessage;
 	SQLSMALLINT i = SQLSMALLINT(1);
-	SQLRETURN rc;
-	SAException* pNested = NULL;
 
-	do
+	if (return_code == SQL_SUCCESS_WITH_INFO)
 	{
-		// Zero fill the string buffers - some drivers doesn't null terminate this strings
-		memset(Sqlstate, 0, sizeof(Sqlstate));
-		memset(szMsg, 0, sizeof(szMsg));
-
-		rc = this->SQLGetDiagRec(HandleType, Handle,
-			i++, Sqlstate, &NativeError2,
-			szMsg, SA_ODBC_MAX_MESSAGE_LENGTH, &TextLength);
-
-		if (SQL_SUCCESS == rc || SQL_SUCCESS_WITH_INFO == rc)
+		if (NULL != fMsgHandler)
 		{
-			if (sMsg.GetLength() > 0)
-				pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
-
-			NativeError = NativeError2;
-
-#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
-			SAString s; s.SetUTF16Chars(Sqlstate);
-			sMsg += s;
-#else
-			sMsg += Sqlstate;
-#endif
-			sMsg += _TSA(" ");
-#if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
-			s.SetUTF16Chars(szMsg);
-			sMsg += s;
-#else
-			sMsg += szMsg;
-#endif
+			while (ReadDiagRec(HandleType, Handle, i++, NativeError, sCode, sMsg))
+			{
+				fMsgHandler(sCode, sMsg, pMsgAddInfo);
+			}
 		}
-	} while (SQL_SUCCESS == rc);
 
+		if (NULL != msgCallbackData.fHandler)
+		{
+			while (ReadDiagRec(HandleType, Handle, i++, NativeError, sCode, sMsg))
+			{
+				msgCallbackData.fHandler(sCode, sMsg, msgCallbackData.pAddInfo);
+			}
+		}
 
-	if (SQL_SUCCESS != rc &&
-		SQL_SUCCESS_WITH_INFO != rc &&
-		SQL_NO_DATA != rc)
-	{
-		// iODBC can return SQL_ERROR after all errors was fetched successfully
-		if (!sMsg.IsEmpty())
-			sMsg += _TSA("\n");
-		if (!NativeError)
-			NativeError = return_code;
-		sMsg += _TSA("rc != SQL_SUCCESS");
+		return;
 	}
 
-	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMsg);
+	SAException* pNested = NULL;
+
+	while (ReadDiagRec(HandleType, Handle, i++, NativeError2, sCode, sMsg))
+	{
+		if (sMessage.GetLength() > 0)
+			pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMessage);
+
+		NativeError = NativeError2;
+		sMessage = sCode + _TSA(" ") + sMsg;
+	}
+
+	if (sMessage.IsEmpty())
+	{
+		// iODBC can return SQL_ERROR after all errors was fetched successfully
+		if (!NativeError)
+			NativeError = return_code;
+		sMessage += _TSA("rc != SQL_SUCCESS");
+	}
+
+	throw SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMessage);
 }

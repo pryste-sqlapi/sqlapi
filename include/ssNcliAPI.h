@@ -100,311 +100,311 @@ typedef UINT64          SQLSETPOSIROW;
 #include <sqlext.h>
 #include <msodbcsql.h>
 
-typedef SQLRETURN  (SQL_API *SQLAllocHandle_t)(SQLSMALLINT HandleType,
-           SQLHANDLE InputHandle, SQLHANDLE *OutputHandle);
-typedef SQLRETURN  (SQL_API *SQLBindCol_t)(
-	SQLHSTMT StatementHandle, 
+typedef SQLRETURN(SQL_API* SQLAllocHandle_t)(SQLSMALLINT HandleType,
+	SQLHANDLE InputHandle, SQLHANDLE* OutputHandle);
+typedef SQLRETURN(SQL_API* SQLBindCol_t)(
+	SQLHSTMT StatementHandle,
 	SQLUSMALLINT ColumnNumber,
-	SQLSMALLINT TargetType, 
+	SQLSMALLINT TargetType,
 	SQLPOINTER TargetValue,
-	SQLLEN BufferLength, 
-	SQLLEN *StrLen_or_Ind);
-typedef SQLRETURN (SQL_API *SQLBindParameter_t)(
-    SQLHSTMT           hstmt,
-    SQLUSMALLINT       ipar,
-    SQLSMALLINT        fParamType,
-    SQLSMALLINT        fCType,
-    SQLSMALLINT        fSqlType,
-    SQLULEN			   cbColDef,
-    SQLSMALLINT        ibScale,
-    SQLPOINTER         rgbValue,
-    SQLLEN		       cbValueMax,
-    SQLLEN			  *pcbValue);
-typedef SQLRETURN	(SQL_API	*SQLBulkOperations_t)(
+	SQLLEN BufferLength,
+	SQLLEN* StrLen_or_Ind);
+typedef SQLRETURN(SQL_API* SQLBindParameter_t)(
+	SQLHSTMT           hstmt,
+	SQLUSMALLINT       ipar,
+	SQLSMALLINT        fParamType,
+	SQLSMALLINT        fCType,
+	SQLSMALLINT        fSqlType,
+	SQLULEN			   cbColDef,
+	SQLSMALLINT        ibScale,
+	SQLPOINTER         rgbValue,
+	SQLLEN		       cbValueMax,
+	SQLLEN* pcbValue);
+typedef SQLRETURN(SQL_API* SQLBulkOperations_t)(
 	SQLHSTMT			StatementHandle,
 	SQLSMALLINT			Operation);
-typedef SQLRETURN (SQL_API *SQLBrowseConnectW_t)(
-    SQLHDBC            hdbc,
-    SQLWCHAR        *szConnStrIn,
-    SQLSMALLINT        cbConnStrIn,
-    SQLWCHAR        *szConnStrOut,
-    SQLSMALLINT        cbConnStrOutMax,
-    SQLSMALLINT    *pcbConnStrOut);
-typedef SQLRETURN  (SQL_API *SQLCancel_t)(SQLHSTMT StatementHandle);
-typedef SQLRETURN  (SQL_API *SQLCloseCursor_t)(SQLHSTMT StatementHandle);
+typedef SQLRETURN(SQL_API* SQLBrowseConnectW_t)(
+	SQLHDBC            hdbc,
+	SQLWCHAR* szConnStrIn,
+	SQLSMALLINT        cbConnStrIn,
+	SQLWCHAR* szConnStrOut,
+	SQLSMALLINT        cbConnStrOutMax,
+	SQLSMALLINT* pcbConnStrOut);
+typedef SQLRETURN(SQL_API* SQLCancel_t)(SQLHSTMT StatementHandle);
+typedef SQLRETURN(SQL_API* SQLCloseCursor_t)(SQLHSTMT StatementHandle);
 #if defined(_WIN64) || defined(SA_64BIT)
-typedef SQLRETURN (SQL_API *SQLColAttributeW_t)(
+typedef SQLRETURN(SQL_API* SQLColAttributeW_t)(
 	SQLHSTMT		hstmt,
 	SQLUSMALLINT	iCol,
 	SQLUSMALLINT	iField,
 	SQLPOINTER		pCharAttr,
-	SQLSMALLINT		cbCharAttrMax,	
-	SQLSMALLINT		*pcbCharAttr,
-	SQLLEN			*pNumAttr);	
+	SQLSMALLINT		cbCharAttrMax,
+	SQLSMALLINT* pcbCharAttr,
+	SQLLEN* pNumAttr);
 #else
-typedef SQLRETURN (SQL_API *SQLColAttributeW_t)(
+typedef SQLRETURN(SQL_API* SQLColAttributeW_t)(
 	SQLHSTMT		hstmt,
 	SQLUSMALLINT	iCol,
 	SQLUSMALLINT	iField,
 	SQLPOINTER		pCharAttr,
-	SQLSMALLINT		cbCharAttrMax,	
-	SQLSMALLINT		*pcbCharAttr,
-	SQLPOINTER		pNumAttr);	
+	SQLSMALLINT		cbCharAttrMax,
+	SQLSMALLINT* pcbCharAttr,
+	SQLPOINTER		pNumAttr);
 #endif
-typedef SQLRETURN (SQL_API *SQLColumnPrivilegesW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName,
-    SQLWCHAR        *szColumnName,
-    SQLSMALLINT        cbColumnName);
-typedef SQLRETURN (SQL_API *SQLColumnsW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName,
-    SQLWCHAR        *szColumnName,
-    SQLSMALLINT        cbColumnName);
-typedef SQLRETURN (SQL_API *SQLConnectW_t)(
-    SQLHDBC            hdbc,
-    SQLWCHAR        *szDSN,
-    SQLSMALLINT        cbDSN,
-    SQLWCHAR        *szUID,
-    SQLSMALLINT        cbUID,
-    SQLWCHAR        *szAuthStr,
-    SQLSMALLINT        cbAuthStr);
-typedef SQLRETURN  (SQL_API *SQLCopyDesc_t)(SQLHDESC SourceDescHandle,
-           SQLHDESC TargetDescHandle);
-typedef SQLRETURN  (SQL_API *SQLDescribeColW_t)(
-    SQLHSTMT           hstmt,
-    SQLUSMALLINT       icol,
-    SQLWCHAR        *szColName,
-    SQLSMALLINT        cbColNameMax,
-    SQLSMALLINT    *pcbColName,
-    SQLSMALLINT    *pfSqlType,
-    SQLULEN       *pcbColDef,
-    SQLSMALLINT    *pibScale,
-    SQLSMALLINT    *pfNullable);
-typedef SQLRETURN (SQL_API *SQLDescribeParam_t)(
-    SQLHSTMT           hstmt,
-    SQLUSMALLINT       ipar,
-    SQLSMALLINT 	  *pfSqlType,
-    SQLULEN		 	  *pcbParamDef,
-    SQLSMALLINT 	  *pibScale,
-    SQLSMALLINT 	  *pfNullable);
-typedef SQLRETURN  (SQL_API *SQLDisconnect_t)(SQLHDBC ConnectionHandle);
-typedef SQLRETURN (SQL_API *SQLDriverConnectW_t)(
-    SQLHDBC            hdbc,
-    SQLHWND            hwnd,
-    SQLWCHAR        *szConnStrIn,
-    SQLSMALLINT        cbConnStrIn,
-    SQLWCHAR        *szConnStrOut,
-    SQLSMALLINT        cbConnStrOutMax,
-    SQLSMALLINT    *pcbConnStrOut,
-    SQLUSMALLINT       fDriverCompletion);
-typedef SQLRETURN  (SQL_API *SQLEndTran_t)(SQLSMALLINT HandleType, SQLHANDLE Handle,
-           SQLSMALLINT CompletionType);
-typedef SQLRETURN (SQL_API *SQLExecDirectW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szSqlStr,
-    SQLINTEGER         cbSqlStr);
-typedef SQLRETURN  (SQL_API *SQLExecute_t)(SQLHSTMT StatementHandle);
-typedef SQLRETURN (SQL_API *SQLExtendedFetch_t)(
-    SQLHSTMT           hstmt,
-    SQLUSMALLINT       fFetchType,
-    SQLLEN			   irow,
-    SQLULEN		 	  *pcrow,
-    SQLUSMALLINT 	  *rgfRowStatus);
-typedef SQLRETURN  (SQL_API *SQLFetch_t)(SQLHSTMT StatementHandle);
-typedef SQLRETURN  (SQL_API *SQLFetchScroll_t)(
+typedef SQLRETURN(SQL_API* SQLColumnPrivilegesW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName,
+	SQLWCHAR* szColumnName,
+	SQLSMALLINT        cbColumnName);
+typedef SQLRETURN(SQL_API* SQLColumnsW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName,
+	SQLWCHAR* szColumnName,
+	SQLSMALLINT        cbColumnName);
+typedef SQLRETURN(SQL_API* SQLConnectW_t)(
+	SQLHDBC            hdbc,
+	SQLWCHAR* szDSN,
+	SQLSMALLINT        cbDSN,
+	SQLWCHAR* szUID,
+	SQLSMALLINT        cbUID,
+	SQLWCHAR* szAuthStr,
+	SQLSMALLINT        cbAuthStr);
+typedef SQLRETURN(SQL_API* SQLCopyDesc_t)(SQLHDESC SourceDescHandle,
+	SQLHDESC TargetDescHandle);
+typedef SQLRETURN(SQL_API* SQLDescribeColW_t)(
+	SQLHSTMT           hstmt,
+	SQLUSMALLINT       icol,
+	SQLWCHAR* szColName,
+	SQLSMALLINT        cbColNameMax,
+	SQLSMALLINT* pcbColName,
+	SQLSMALLINT* pfSqlType,
+	SQLULEN* pcbColDef,
+	SQLSMALLINT* pibScale,
+	SQLSMALLINT* pfNullable);
+typedef SQLRETURN(SQL_API* SQLDescribeParam_t)(
+	SQLHSTMT           hstmt,
+	SQLUSMALLINT       ipar,
+	SQLSMALLINT* pfSqlType,
+	SQLULEN* pcbParamDef,
+	SQLSMALLINT* pibScale,
+	SQLSMALLINT* pfNullable);
+typedef SQLRETURN(SQL_API* SQLDisconnect_t)(SQLHDBC ConnectionHandle);
+typedef SQLRETURN(SQL_API* SQLDriverConnectW_t)(
+	SQLHDBC            hdbc,
+	SQLHWND            hwnd,
+	SQLWCHAR* szConnStrIn,
+	SQLSMALLINT        cbConnStrIn,
+	SQLWCHAR* szConnStrOut,
+	SQLSMALLINT        cbConnStrOutMax,
+	SQLSMALLINT* pcbConnStrOut,
+	SQLUSMALLINT       fDriverCompletion);
+typedef SQLRETURN(SQL_API* SQLEndTran_t)(SQLSMALLINT HandleType, SQLHANDLE Handle,
+	SQLSMALLINT CompletionType);
+typedef SQLRETURN(SQL_API* SQLExecDirectW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szSqlStr,
+	SQLINTEGER         cbSqlStr);
+typedef SQLRETURN(SQL_API* SQLExecute_t)(SQLHSTMT StatementHandle);
+typedef SQLRETURN(SQL_API* SQLExtendedFetch_t)(
+	SQLHSTMT           hstmt,
+	SQLUSMALLINT       fFetchType,
+	SQLLEN			   irow,
+	SQLULEN* pcrow,
+	SQLUSMALLINT* rgfRowStatus);
+typedef SQLRETURN(SQL_API* SQLFetch_t)(SQLHSTMT StatementHandle);
+typedef SQLRETURN(SQL_API* SQLFetchScroll_t)(
 	SQLHSTMT		StatementHandle,
-    SQLSMALLINT		FetchOrientation,
+	SQLSMALLINT		FetchOrientation,
 	SQLLEN			FetchOffset);
-typedef SQLRETURN  (SQL_API *SQLFreeHandle_t)(SQLSMALLINT HandleType, SQLHANDLE Handle);
-typedef SQLRETURN  (SQL_API *SQLFreeStmt_t)(SQLHSTMT StatementHandle,
-           SQLUSMALLINT Option);
-typedef SQLRETURN (SQL_API *SQLForeignKeysW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szPkCatalogName,
-    SQLSMALLINT        cbPkCatalogName,
-    SQLWCHAR        *szPkSchemaName,
-    SQLSMALLINT        cbPkSchemaName,
-    SQLWCHAR        *szPkTableName,
-    SQLSMALLINT        cbPkTableName,
-    SQLWCHAR        *szFkCatalogName,
-    SQLSMALLINT        cbFkCatalogName,
-    SQLWCHAR        *szFkSchemaName,
-    SQLSMALLINT        cbFkSchemaName,
-    SQLWCHAR        *szFkTableName,
-    SQLSMALLINT        cbFkTableName);
-typedef SQLRETURN  (SQL_API *SQLGetConnectAttrW_t)(
-    SQLHDBC            hdbc,
-    SQLINTEGER         fAttribute,
-    SQLPOINTER         rgbValue,
-    SQLINTEGER         cbValueMax,
-    SQLINTEGER     *pcbValue);
-typedef SQLRETURN (SQL_API *SQLGetConnectOptionW_t)(
-    SQLHDBC            hdbc,
-    SQLUSMALLINT       fOption,
-    SQLPOINTER         pvParam);
-typedef SQLRETURN (SQL_API *SQLGetCursorNameW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCursor,
-    SQLSMALLINT        cbCursorMax,
-    SQLSMALLINT    *pcbCursor);
-typedef SQLRETURN  (SQL_API *SQLGetData_t)(
+typedef SQLRETURN(SQL_API* SQLFreeHandle_t)(SQLSMALLINT HandleType, SQLHANDLE Handle);
+typedef SQLRETURN(SQL_API* SQLFreeStmt_t)(SQLHSTMT StatementHandle,
+	SQLUSMALLINT Option);
+typedef SQLRETURN(SQL_API* SQLForeignKeysW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szPkCatalogName,
+	SQLSMALLINT        cbPkCatalogName,
+	SQLWCHAR* szPkSchemaName,
+	SQLSMALLINT        cbPkSchemaName,
+	SQLWCHAR* szPkTableName,
+	SQLSMALLINT        cbPkTableName,
+	SQLWCHAR* szFkCatalogName,
+	SQLSMALLINT        cbFkCatalogName,
+	SQLWCHAR* szFkSchemaName,
+	SQLSMALLINT        cbFkSchemaName,
+	SQLWCHAR* szFkTableName,
+	SQLSMALLINT        cbFkTableName);
+typedef SQLRETURN(SQL_API* SQLGetConnectAttrW_t)(
+	SQLHDBC            hdbc,
+	SQLINTEGER         fAttribute,
+	SQLPOINTER         rgbValue,
+	SQLINTEGER         cbValueMax,
+	SQLINTEGER* pcbValue);
+typedef SQLRETURN(SQL_API* SQLGetConnectOptionW_t)(
+	SQLHDBC            hdbc,
+	SQLUSMALLINT       fOption,
+	SQLPOINTER         pvParam);
+typedef SQLRETURN(SQL_API* SQLGetCursorNameW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCursor,
+	SQLSMALLINT        cbCursorMax,
+	SQLSMALLINT* pcbCursor);
+typedef SQLRETURN(SQL_API* SQLGetData_t)(
 	SQLHSTMT		StatementHandle,
-    SQLUSMALLINT	ColumnNumber,
+	SQLUSMALLINT	ColumnNumber,
 	SQLSMALLINT		TargetType,
 	SQLPOINTER		TargetValue,
 	SQLLEN			BufferLength,
-	SQLLEN			*StrLen_or_Ind);
-typedef SQLRETURN (SQL_API *SQLGetDescFieldW_t)(
-    SQLHDESC           hdesc,
-    SQLSMALLINT        iRecord,
-    SQLSMALLINT        iField,
-    SQLPOINTER         rgbValue,
-    SQLINTEGER		   cbValueMax,
-    SQLINTEGER     *pcbValue);
-typedef SQLRETURN (SQL_API *SQLGetDescRecW_t)(
-    SQLHDESC           hdesc,
-    SQLSMALLINT        iRecord,
-    SQLWCHAR        *szName,
-    SQLSMALLINT        cbNameMax,
-    SQLSMALLINT    *pcbName,
-    SQLSMALLINT    *pfType,
-    SQLSMALLINT    *pfSubType,
-    SQLLEN         *pLength,
-    SQLSMALLINT    *pPrecision, 
-    SQLSMALLINT    *pScale,
-    SQLSMALLINT    *pNullable);
-typedef SQLRETURN (SQL_API *SQLGetDiagFieldW_t)(
-    SQLSMALLINT        fHandleType,
-    SQLHANDLE          handle,
-    SQLSMALLINT        iRecord,
-    SQLSMALLINT        fDiagField,
-    SQLPOINTER         rgbDiagInfo,
-    SQLSMALLINT        cbDiagInfoMax,
-    SQLSMALLINT    *pcbDiagInfo);
-typedef SQLRETURN (SQL_API *SQLGetDiagRecW_t)(
-    SQLSMALLINT        fHandleType,
-    SQLHANDLE          handle,
-    SQLSMALLINT        iRecord,
-    SQLWCHAR        *szSqlState,
-    SQLINTEGER     *pfNativeError,
-    SQLWCHAR        *szErrorMsg,
-    SQLSMALLINT        cbErrorMsgMax,
-    SQLSMALLINT    *pcbErrorMsg);
-typedef SQLRETURN  (SQL_API *SQLGetEnvAttr_t)(
+	SQLLEN* StrLen_or_Ind);
+typedef SQLRETURN(SQL_API* SQLGetDescFieldW_t)(
+	SQLHDESC           hdesc,
+	SQLSMALLINT        iRecord,
+	SQLSMALLINT        iField,
+	SQLPOINTER         rgbValue,
+	SQLINTEGER		   cbValueMax,
+	SQLINTEGER* pcbValue);
+typedef SQLRETURN(SQL_API* SQLGetDescRecW_t)(
+	SQLHDESC           hdesc,
+	SQLSMALLINT        iRecord,
+	SQLWCHAR* szName,
+	SQLSMALLINT        cbNameMax,
+	SQLSMALLINT* pcbName,
+	SQLSMALLINT* pfType,
+	SQLSMALLINT* pfSubType,
+	SQLLEN* pLength,
+	SQLSMALLINT* pPrecision,
+	SQLSMALLINT* pScale,
+	SQLSMALLINT* pNullable);
+typedef SQLRETURN(SQL_API* SQLGetDiagFieldW_t)(
+	SQLSMALLINT        fHandleType,
+	SQLHANDLE          handle,
+	SQLSMALLINT        iRecord,
+	SQLSMALLINT        fDiagField,
+	SQLPOINTER         rgbDiagInfo,
+	SQLSMALLINT        cbDiagInfoMax,
+	SQLSMALLINT* pcbDiagInfo);
+typedef SQLRETURN(SQL_API* SQLGetDiagRecW_t)(
+	SQLSMALLINT        fHandleType,
+	SQLHANDLE          handle,
+	SQLSMALLINT        iRecord,
+	SQLWCHAR* szSqlState,
+	SQLINTEGER* pfNativeError,
+	SQLWCHAR* szErrorMsg,
+	SQLSMALLINT        cbErrorMsgMax,
+	SQLSMALLINT* pcbErrorMsg);
+typedef SQLRETURN(SQL_API* SQLGetEnvAttr_t)(
 	SQLHENV EnvironmentHandle,
 	SQLINTEGER Attribute,
 	SQLPOINTER Value,
 	SQLINTEGER BufferLength,
-	SQLINTEGER *StringLength);
-typedef SQLRETURN  (SQL_API *SQLGetFunctions_t)(
+	SQLINTEGER* StringLength);
+typedef SQLRETURN(SQL_API* SQLGetFunctions_t)(
 	SQLHDBC ConnectionHandle,
 	SQLUSMALLINT FunctionId,
-	SQLUSMALLINT *Supported);
-typedef SQLRETURN  (SQL_API *SQLGetInfoW_t)(
-    SQLHDBC            hdbc,
-    SQLUSMALLINT       fInfoType,
-    SQLPOINTER         rgbInfoValue,
-    SQLSMALLINT        cbInfoValueMax,
-    SQLSMALLINT    *pcbInfoValue);
-typedef SQLRETURN (SQL_API	*SQLGetTypeInfoW_t)(
+	SQLUSMALLINT* Supported);
+typedef SQLRETURN(SQL_API* SQLGetInfoW_t)(
+	SQLHDBC            hdbc,
+	SQLUSMALLINT       fInfoType,
+	SQLPOINTER         rgbInfoValue,
+	SQLSMALLINT        cbInfoValueMax,
+	SQLSMALLINT* pcbInfoValue);
+typedef SQLRETURN(SQL_API* SQLGetTypeInfoW_t)(
 	SQLHSTMT			StatementHandle,
 	SQLSMALLINT			DataType);
-typedef SQLRETURN  (SQL_API *SQLGetStmtAttrW_t)(
-    SQLHSTMT           hstmt,
-    SQLINTEGER         fAttribute,
-    SQLPOINTER         rgbValue,
-    SQLINTEGER         cbValueMax,
-    SQLINTEGER     *pcbValue);
-typedef SQLRETURN (SQL_API *SQLMoreResults_t)(
-    SQLHSTMT           hstmt);
-typedef SQLRETURN (SQL_API *SQLNativeSqlW_t)(
-    SQLHDBC            hdbc,
-    SQLWCHAR        *szSqlStrIn,
-    SQLINTEGER         cbSqlStrIn,
-    SQLWCHAR        *szSqlStr,
-    SQLINTEGER         cbSqlStrMax,
-    SQLINTEGER     *pcbSqlStr);
-typedef SQLRETURN (SQL_API *SQLNumParams_t)(
-    SQLHSTMT           hstmt,
-    SQLSMALLINT 	  *pcpar);
-typedef SQLRETURN  (SQL_API *SQLNumResultCols_t)(
+typedef SQLRETURN(SQL_API* SQLGetStmtAttrW_t)(
+	SQLHSTMT           hstmt,
+	SQLINTEGER         fAttribute,
+	SQLPOINTER         rgbValue,
+	SQLINTEGER         cbValueMax,
+	SQLINTEGER* pcbValue);
+typedef SQLRETURN(SQL_API* SQLMoreResults_t)(
+	SQLHSTMT           hstmt);
+typedef SQLRETURN(SQL_API* SQLNativeSqlW_t)(
+	SQLHDBC            hdbc,
+	SQLWCHAR* szSqlStrIn,
+	SQLINTEGER         cbSqlStrIn,
+	SQLWCHAR* szSqlStr,
+	SQLINTEGER         cbSqlStrMax,
+	SQLINTEGER* pcbSqlStr);
+typedef SQLRETURN(SQL_API* SQLNumParams_t)(
+	SQLHSTMT           hstmt,
+	SQLSMALLINT* pcpar);
+typedef SQLRETURN(SQL_API* SQLNumResultCols_t)(
 	SQLHSTMT StatementHandle,
-	SQLSMALLINT *ColumnCount);
-typedef SQLRETURN  (SQL_API *SQLParamData_t)(
+	SQLSMALLINT* ColumnCount);
+typedef SQLRETURN(SQL_API* SQLParamData_t)(
 	SQLHSTMT StatementHandle,
-	SQLPOINTER *Value);
-typedef SQLRETURN (SQL_API *SQLParamOptions_t)(
-    SQLHSTMT          hstmt,
-    SQLULEN		      crow,
-    SQLULEN			  *pirow);
-typedef SQLRETURN  (SQL_API *SQLPrepareW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szSqlStr,
-    SQLINTEGER         cbSqlStr);
-typedef SQLRETURN (SQL_API *SQLPrimaryKeysW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName);
-typedef SQLRETURN (SQL_API *SQLProcedureColumnsW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szProcName,
-    SQLSMALLINT        cbProcName,
-    SQLWCHAR        *szColumnName,
-    SQLSMALLINT        cbColumnName);
-typedef SQLRETURN (SQL_API *SQLProceduresW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szProcName,
-    SQLSMALLINT        cbProcName);
-typedef SQLRETURN  (SQL_API *SQLPutData_t)(
+	SQLPOINTER* Value);
+typedef SQLRETURN(SQL_API* SQLParamOptions_t)(
+	SQLHSTMT          hstmt,
+	SQLULEN		      crow,
+	SQLULEN* pirow);
+typedef SQLRETURN(SQL_API* SQLPrepareW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szSqlStr,
+	SQLINTEGER         cbSqlStr);
+typedef SQLRETURN(SQL_API* SQLPrimaryKeysW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName);
+typedef SQLRETURN(SQL_API* SQLProcedureColumnsW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szProcName,
+	SQLSMALLINT        cbProcName,
+	SQLWCHAR* szColumnName,
+	SQLSMALLINT        cbColumnName);
+typedef SQLRETURN(SQL_API* SQLProceduresW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szProcName,
+	SQLSMALLINT        cbProcName);
+typedef SQLRETURN(SQL_API* SQLPutData_t)(
 	SQLHSTMT	StatementHandle,
-    SQLPOINTER	Data,
+	SQLPOINTER	Data,
 	SQLLEN		StrLen_or_Ind);
-typedef SQLRETURN  (SQL_API *SQLRowCount_t)(
-	SQLHSTMT	StatementHandle, 
-	SQLLEN		*RowCount);
-typedef SQLRETURN  (SQL_API *SQLSetConnectAttrW_t)(
-    SQLHDBC            hdbc,
-    SQLINTEGER         fAttribute,
-    SQLPOINTER         rgbValue,
-    SQLINTEGER         cbValue);
-typedef SQLRETURN  (SQL_API *SQLSetConnectOptionW_t)(
-    SQLHDBC            hdbc,
-    SQLUSMALLINT       fOption,
-    SQLULEN            vParam);
-typedef SQLRETURN (SQL_API *SQLSetCursorNameW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCursor,
-    SQLSMALLINT        cbCursor);
-typedef SQLRETURN  (SQL_API *SQLSetDescFieldW_t)(
+typedef SQLRETURN(SQL_API* SQLRowCount_t)(
+	SQLHSTMT	StatementHandle,
+	SQLLEN* RowCount);
+typedef SQLRETURN(SQL_API* SQLSetConnectAttrW_t)(
+	SQLHDBC            hdbc,
+	SQLINTEGER         fAttribute,
+	SQLPOINTER         rgbValue,
+	SQLINTEGER         cbValue);
+typedef SQLRETURN(SQL_API* SQLSetConnectOptionW_t)(
+	SQLHDBC            hdbc,
+	SQLUSMALLINT       fOption,
+	SQLULEN            vParam);
+typedef SQLRETURN(SQL_API* SQLSetCursorNameW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCursor,
+	SQLSMALLINT        cbCursor);
+typedef SQLRETURN(SQL_API* SQLSetDescFieldW_t)(
 	SQLHDESC DescriptorHandle,
-	SQLSMALLINT RecNumber, 
+	SQLSMALLINT RecNumber,
 	SQLSMALLINT FieldIdentifier,
-    SQLPOINTER Value, 
+	SQLPOINTER Value,
 	SQLINTEGER BufferLength);
-typedef SQLRETURN  (SQL_API *SQLSetDescRec_t)(
+typedef SQLRETURN(SQL_API* SQLSetDescRec_t)(
 	SQLHDESC	DescriptorHandle,
 	SQLSMALLINT RecNumber,
 	SQLSMALLINT Type,
@@ -413,75 +413,78 @@ typedef SQLRETURN  (SQL_API *SQLSetDescRec_t)(
 	SQLSMALLINT Precision,
 	SQLSMALLINT Scale,
 	SQLPOINTER	Data,
-	SQLLEN		*StringLength,
-	SQLLEN		*Indicator);
-typedef SQLRETURN  (SQL_API *SQLSetEnvAttr_t)(SQLHENV EnvironmentHandle,
-           SQLINTEGER Attribute, SQLPOINTER Value,
-           SQLINTEGER StringLength);
-typedef SQLRETURN (SQL_API *SQLSetPos_t)(
-    SQLHSTMT           hstmt,
-    SQLSETPOSIROW      irow,
-    SQLUSMALLINT       fOption,
-    SQLUSMALLINT       fLock);
-typedef SQLRETURN (SQL_API *SQLSetScrollOptions_t)(
-    SQLHSTMT           hstmt,
-    SQLUSMALLINT       fConcurrency,
-    SQLLEN		       crowKeyset,
-    SQLUSMALLINT       crowRowset);
-typedef SQLRETURN  (SQL_API *SQLSetStmtAttrW_t)(
-    SQLHSTMT           hstmt,
-    SQLINTEGER         fAttribute,
-    SQLPOINTER         rgbValue,
-    SQLINTEGER         cbValueMax);
-typedef SQLRETURN  (SQL_API *SQLSpecialColumnsW_t)(
-    SQLHSTMT           hstmt,
-    SQLUSMALLINT       fColType,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName,
-    SQLUSMALLINT       fScope,
-    SQLUSMALLINT       fNullable);
-typedef SQLRETURN  (SQL_API *SQLStatisticsW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName,
-    SQLUSMALLINT       fUnique,
-    SQLUSMALLINT       fAccuracy);
-typedef SQLRETURN (SQL_API *SQLTablePrivilegesW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName);
-typedef SQLRETURN  (SQL_API *SQLTablesW_t)(
-    SQLHSTMT           hstmt,
-    SQLWCHAR        *szCatalogName,
-    SQLSMALLINT        cbCatalogName,
-    SQLWCHAR        *szSchemaName,
-    SQLSMALLINT        cbSchemaName,
-    SQLWCHAR        *szTableName,
-    SQLSMALLINT        cbTableName,
-    SQLWCHAR        *szTableType,
-    SQLSMALLINT        cbTableType);
+	SQLLEN* StringLength,
+	SQLLEN* Indicator);
+typedef SQLRETURN(SQL_API* SQLSetEnvAttr_t)(SQLHENV EnvironmentHandle,
+	SQLINTEGER Attribute, SQLPOINTER Value,
+	SQLINTEGER StringLength);
+typedef SQLRETURN(SQL_API* SQLSetPos_t)(
+	SQLHSTMT           hstmt,
+	SQLSETPOSIROW      irow,
+	SQLUSMALLINT       fOption,
+	SQLUSMALLINT       fLock);
+typedef SQLRETURN(SQL_API* SQLSetScrollOptions_t)(
+	SQLHSTMT           hstmt,
+	SQLUSMALLINT       fConcurrency,
+	SQLLEN		       crowKeyset,
+	SQLUSMALLINT       crowRowset);
+typedef SQLRETURN(SQL_API* SQLSetStmtAttrW_t)(
+	SQLHSTMT           hstmt,
+	SQLINTEGER         fAttribute,
+	SQLPOINTER         rgbValue,
+	SQLINTEGER         cbValueMax);
+typedef SQLRETURN(SQL_API* SQLSpecialColumnsW_t)(
+	SQLHSTMT           hstmt,
+	SQLUSMALLINT       fColType,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName,
+	SQLUSMALLINT       fScope,
+	SQLUSMALLINT       fNullable);
+typedef SQLRETURN(SQL_API* SQLStatisticsW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName,
+	SQLUSMALLINT       fUnique,
+	SQLUSMALLINT       fAccuracy);
+typedef SQLRETURN(SQL_API* SQLTablePrivilegesW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName);
+typedef SQLRETURN(SQL_API* SQLTablesW_t)(
+	SQLHSTMT           hstmt,
+	SQLWCHAR* szCatalogName,
+	SQLSMALLINT        cbCatalogName,
+	SQLWCHAR* szSchemaName,
+	SQLSMALLINT        cbSchemaName,
+	SQLWCHAR* szTableName,
+	SQLSMALLINT        cbTableName,
+	SQLWCHAR* szTableType,
+	SQLSMALLINT        cbTableType);
 
 #ifdef SQLAPI_WINDOWS
-typedef HANDLE (_stdcall *OpenSqlFilestream_t) (
-           LPCWSTR                        FilestreamPath,
-           SQL_FILESTREAM_DESIRED_ACCESS  DesiredAccess,
-           ULONG                          OpenOptions,
-           LPBYTE                         FilestreamTransactionContext,
-           SSIZE_T                        FilestreamTransactionContextLength,
-           PLARGE_INTEGER                 AllocationSize);
+typedef HANDLE(_stdcall* OpenSqlFilestream_t) (
+	LPCWSTR                        FilestreamPath,
+	SQL_FILESTREAM_DESIRED_ACCESS  DesiredAccess,
+	ULONG                          OpenOptions,
+	LPBYTE                         FilestreamTransactionContext,
+	SSIZE_T                        FilestreamTransactionContextLength,
+	PLARGE_INTEGER                 AllocationSize);
 #endif
+
+//! MSSQL ODBC messages handling callback
+typedef void (SQLAPI_CALLBACK* ssMsgHandler_t)(const SAString& sSqlcode, const SAString& sMessage, void* pAddInfo);
 
 class SQLAPI_API ssNCliAPI : public IsaAPI
 {
@@ -562,15 +565,15 @@ public:
 	bool osDriver;
 
 public:
-	virtual void InitializeClient(const SAOptions *pOptions);
+	virtual void InitializeClient(const SAOptions* pOptions);
 	virtual void UnInitializeClient(const SAPI* pSAPI, const SAOptions* pOptions);
 
 	virtual long GetClientVersion() const;
 
-	virtual ISAConnection *NewConnection(SAConnection *pConnection);
+	virtual ISAConnection* NewConnection(SAConnection* pConnection);
 
 protected:
-	void  *m_hLibrary;
+	void* m_hLibrary;
 	SAMutex m_loaderMutex;
 	long m_nDLLVersionLoaded;
 
@@ -579,16 +582,27 @@ protected:
 	void InitEnv();
 	void UnInitEnv();
 
+	struct {
+		ssMsgHandler_t fHandler;
+		void* pAddInfo;
+	} msgCallbackData = { NULL, NULL };
+	
+	bool ReadDiagRec(SQLSMALLINT HandleType, SQLHANDLE Handle, SQLSMALLINT i, SQLINTEGER& NativeError, SAString& sCode, SAString& sMsg);
+
 public:
+	void SetMessageCallback(ssMsgHandler_t fHandler, void* pAddInfo, SAConnection* pCon = NULL);
+
 	void Check(
 		SQLRETURN return_code,
 		SQLSMALLINT HandleType,
 		SQLHANDLE Handle);
 	void Check(
-		const SAString &sCommandText,
+		const SAString& sCommandText,
 		SQLRETURN return_code,
 		SQLSMALLINT HandleType,
-		SQLHANDLE Handle);
+		SQLHANDLE Handle,
+		ssMsgHandler_t fMsgHandler = NULL,
+		void* pMsgAddInfo = NULL);
 	static SAString& SQLWCHAR2String(SAString& dst, const SQLWCHAR* szSrc, size_t nSrcLen = SIZE_MAX);
 };
 
@@ -598,6 +612,11 @@ public:
 	ssNCliConnectionHandles();
 
 	SQLHDBC	m_hdbc;
+
+	struct {
+		ssMsgHandler_t fHandler;
+		void* pAddInfo;
+	} msgCallbackData = { NULL, NULL };
 };
 
 class SQLAPI_API ssNCliCommandHandles : public saCommandHandles
