@@ -486,6 +486,17 @@ typedef HANDLE(_stdcall* OpenSqlFilestream_t) (
 //! MSSQL ODBC messages handling callback
 typedef void (SQLAPI_CALLBACK* ssMsgHandler_t)(const SAString& sSqlcode, const SAString& sMessage, void* pAddInfo);
 
+typedef struct SQLAPI_API _ssMsgCallbackData {
+	ssMsgHandler_t fHandler;
+	void* pAddInfo;
+
+	_ssMsgCallbackData()
+	{
+		fHandler = NULL;
+		pAddInfo = NULL;
+	}
+} ssMsgCallbackData;
+
 class SQLAPI_API ssNCliAPI : public IsaAPI
 {
 public:
@@ -582,10 +593,7 @@ protected:
 	void InitEnv();
 	void UnInitEnv();
 
-	struct {
-		ssMsgHandler_t fHandler;
-		void* pAddInfo;
-	} msgCallbackData = { NULL, NULL };
+	ssMsgCallbackData msgCallbackData;
 	
 	bool ReadDiagRec(SQLSMALLINT HandleType, SQLHANDLE Handle, SQLSMALLINT i, SQLINTEGER& NativeError, SAString& sCode, SAString& sMsg);
 
@@ -613,10 +621,7 @@ public:
 
 	SQLHDBC	m_hdbc;
 
-	struct {
-		ssMsgHandler_t fHandler;
-		void* pAddInfo;
-	} msgCallbackData = { NULL, NULL };
+	ssMsgCallbackData msgCallbackData;
 };
 
 class SQLAPI_API ssNCliCommandHandles : public saCommandHandles

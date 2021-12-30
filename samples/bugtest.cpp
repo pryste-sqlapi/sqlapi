@@ -291,8 +291,9 @@ int main(int argc, char** argv)
 	try
 	{
 		con.setClient(SA_SQLServer_Client);		
+		//((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, NULL);
 		con.Connect(_TSA("BEDLAM-M\\SQL2019@test"), _TSA(""), _TSA(""));
-		((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, &con);
+		//((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, &con);
 		SACommand cmd(&con, _TSA("PRINT 'Hello guy!'"));
 		cmd.Execute();
 

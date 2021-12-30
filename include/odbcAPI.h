@@ -365,6 +365,17 @@ typedef SQLRETURN(SQL_API* SQLTransact_t)(SQLHENV EnvironmentHandle,
 //! ODBC messages handling callback
 typedef void (SQLAPI_CALLBACK* odbcMsgHandler_t)(const SAString& sSqlcode, const SAString& sMessage, void* pAddInfo);
 
+typedef struct SQLAPI_API _odbcMsgCallbackData {
+	odbcMsgHandler_t fHandler;
+	void* pAddInfo;
+
+	_odbcMsgCallbackData()
+	{
+		fHandler = NULL;
+		pAddInfo = NULL;
+	}
+} odbcMsgCallbackData;
+
 class SQLAPI_API odbcAPI : public IsaAPI
 {
 public:
@@ -480,10 +491,7 @@ protected:
 	void InitEnv(const SAOptions* pOptions);
 	void UnInitEnv();
 
-	struct {
-		odbcMsgHandler_t fHandler;
-		void* pAddInfo;
-	} msgCallbackData = { NULL, NULL };
+	odbcMsgCallbackData msgCallbackData;
 
 	bool ReadDiagRec(SQLSMALLINT HandleType, SQLHANDLE Handle, SQLSMALLINT i, SQLINTEGER& NativeError, SAString& sCode, SAString& sMsg);
 
@@ -498,10 +506,7 @@ public:
 
 	SQLHDBC	m_hdbc;
 
-	struct {
-		odbcMsgHandler_t fHandler;
-		void* pAddInfo;
-	} msgCallbackData = { NULL, NULL };
+	odbcMsgCallbackData msgCallbackData;
 };
 
 class SQLAPI_API odbcCommandHandles : public saCommandHandles
