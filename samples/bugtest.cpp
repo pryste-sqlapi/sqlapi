@@ -294,7 +294,6 @@ int main(int argc, char** argv)
 		con.Connect(_TSA("BEDLAM-M\\SQL2019@test"), _TSA(""), _TSA(""));
 		((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, &con);
 		SACommand cmd(&con, _TSA("PRINT 'Hello guy!'"));
-		//cmd.setOption(_TSA("ExecDirect")) = _TSA("1");
 		cmd.Execute();
 
 		cmd.setCommandText(_TSA("select * from tt1"));
