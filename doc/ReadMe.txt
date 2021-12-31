@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.8
+31 December 2021
 -- ODBC: Added odbcAPI::SetMessageCallback method that allows to log API function SQL_SUCCESS_WITH_INFO results.
 -- SQL Server (ODBC): Added ssNCliAPI::SetMessageCallback method that allows to log API function SQL_SUCCESS_WITH_INFO results.
 -- General: Added SA_DISABLE_ATOMIC_HEADER build option.
