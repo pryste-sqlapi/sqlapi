@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.9
+-- Oracle: Added OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE / OCI_ATTR_LOBPREFETCH_SIZE / OCI_ATTR_LOBPREFETCH_LENGTH parameters (thanks Pawel Jasinski).
 
 Version 5.1.8
 31 December 2021

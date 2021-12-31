@@ -640,6 +640,16 @@ void IoraConnection::PostInit()
 			m_handles.m_pOCIError), m_handles.m_pOCIError,
 			OCI_HTYPE_ERROR);
 	}
+
+	int default_lobprefetch_size = getOptionValue(_TSA("OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE"), 0);
+	if (0 != default_lobprefetch_size)
+	{
+		DBAPI().Check(DBAPI().OCIAttrSet((dvoid*)m_handles.m_pOCISession,
+			OCI_HTYPE_SESSION, (dvoid*)&default_lobprefetch_size,
+			(ub4)0, OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE,
+			m_handles.m_pOCIError), m_handles.m_pOCIError,
+			OCI_HTYPE_ERROR);
+	}
 }
 
 void IoraConnection::Attach(oraExternalConnection& extConnection)
@@ -3136,6 +3146,24 @@ void IoraCursor::SetFieldBuffer(
 	SetCharSetOptions(sOCI_ATTR_CHARSET_FORM,
 		Field.Option(_TSA("OCI_ATTR_CHARSET_ID")), pOCIDefine,
 		OCI_HTYPE_DEFINE);
+
+
+	ub4 prefetch_size = getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_SIZE"), 0);
+	if (0 != prefetch_size)
+	{
+		Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
+			(dvoid*)&prefetch_size, (ub4)0, OCI_ATTR_LOBPREFETCH_SIZE,
+			m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+	}
+
+	/* Set prefetch length attribute */
+	boolean prefetch_length = getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH"), 0);
+	if (0 != prefetch_length)
+	{
+		Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
+			(dvoid*)&prefetch_length, (ub4)0, OCI_ATTR_LOBPREFETCH_LENGTH,
+			m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+	}
 }
 
 /*virtual */
@@ -4240,435 +4268,435 @@ void IoraCursor::DescribeParamSP()
 				eNameType = NameMethod;
 				sMethod = sName;
 			}
-	}assert(eNameType != NameUnknown);
+		}assert(eNameType != NameUnknown);
 
-	// describe as package
-	if (eNameType == NamePkg)
-	{
-		do
+		// describe as package
+		if (eNameType == NamePkg)
 		{
+			do
+			{
 #ifdef SA_UNICODE
-			if (DBAPI().UseUCS2())
-				szDescName = (dvoid*)sPkg.GetUTF16Chars(),
-				nDescNameLen = (ub4)sPkg.GetUTF16CharsLength() * sizeof(utext);
-			else
+				if (DBAPI().UseUCS2())
+					szDescName = (dvoid*)sPkg.GetUTF16Chars(),
+					nDescNameLen = (ub4)sPkg.GetUTF16CharsLength() * sizeof(utext);
+				else
 #endif
-				szDescName = (dvoid*)sPkg.GetMultiByteChars(), nDescNameLen =
-				(ub4)sPkg.GetLength();
+					szDescName = (dvoid*)sPkg.GetMultiByteChars(), nDescNameLen =
+					(ub4)sPkg.GetLength();
 
-			status =
-				DBAPI().OCIDescribeAny(
-					Connection().m_handles.m_pOCISvcCtx,
-					m_handles.m_pOCIError, szDescName, nDescNameLen,
-					OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PKG,
-					pDescr);
-
-			try
-			{
-				Check(status, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
-				eNameType = NamePkgDescribed;
-			}
-			catch (SAException& x)
-			{
-				if (x.ErrNativeCode() != 4043) // object "string" does not exist
-					throw;
-			}
-
-			if (status != OCI_SUCCESS)
-			{
-				// if not package then may be synonym
-				Check(
-					DBAPI().OCIDescribeAny(
-						Connection().m_handles.m_pOCISvcCtx,
-						m_handles.m_pOCIError, szDescName,
-						nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
-						OCI_PTYPE_SYN, pDescr),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-				// get the parameter handle
-				Check(
-					DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE,
-						&parmh, NULL, OCI_ATTR_PARAM,
-						m_handles.m_pOCIError),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-				szDescName = NULL, nDescNameLen = 0;
-				status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
-					&szDescName, &nDescNameLen, OCI_ATTR_SCHEMA_NAME,
-					m_handles.m_pOCIError);
-				sPkg = SAString(szDescName, nDescNameLen);
-				Check(status, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
-
-				szDescName = NULL, nDescNameLen = 0;
-				status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
-					&szDescName, &nDescNameLen, OCI_ATTR_NAME,
-					m_handles.m_pOCIError);
-				sPkg += _TSA('.') + SAString(szDescName, nDescNameLen);
-				Check(status, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
-
-				eNameType = NameUnknown;
-				continue;
-			}
-} while (eNameType == NameUnknown);
-		}
-
-	OCIParam* sublisth = NULL;
-	ub4 nSubs = 0, nSub;
-	ub2 nOverload;
-
-	switch (eNameType)
-	{
-	case NamePkgDescribed:
-		// get the parameter handle
-		Check(
-			DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE, &parmh,
-				NULL, OCI_ATTR_PARAM, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		// get parameter for list of subprograms
-		Check(
-			DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM, &sublisth,
-				NULL, OCI_ATTR_LIST_SUBPROGRAMS,
-				m_handles.m_pOCIError), m_handles.m_pOCIError,
-			OCI_HTYPE_ERROR);
-		// How many subroutines are in this package?
-		Check(
-			DBAPI().OCIAttrGet(sublisth, OCI_DTYPE_PARAM, &nSubs,
-				NULL, OCI_ATTR_NUM_PARAMS, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		// find our subprogram
-		nOverload =
-			(ub2)sa_tcstol(m_pCommand->Option(_TSA("Overload")), NULL, 10);
-		if (!nOverload)
-			nOverload = 1; // first overload is the default one
-		for (nSub = 0; nSub < nSubs; ++nSub)
-		{
-			Check(
-				DBAPI().OCIParamGet(sublisth, OCI_DTYPE_PARAM,
-					m_handles.m_pOCIError, (dvoid**)&parmh, nSub),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-			// Get the routine type and name
-			ub4 nLen;
-			SAString sMethodName;
-
-#ifdef SA_UNICODE
-			if (DBAPI().UseUCS2())
-			{
-				utext* szNameWide = NULL;
-				Check(DBAPI().OCIAttrGet(
-					parmh, OCI_DTYPE_PARAM, &szNameWide, &nLen, OCI_ATTR_NAME,
-					m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-				sMethodName.SetUTF16Chars(szNameWide, nLen / sizeof(utext));
-		}
-			else
-#endif
-			{
-				char* szName = NULL;
-				Check(
-					DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
-						&szName, &nLen, OCI_ATTR_NAME,
-						m_handles.m_pOCIError),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-				sMethodName = SAString(szName, nLen);
-			}
-
-			if (sMethod.CompareNoCase(sMethodName) != 0)
-				continue;
-			if (--nOverload)
-				continue; // the name matches but we need higher overload
-
-			ub1 nSubType;
-			Check(
-				DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM, &nSubType,
-					NULL, OCI_ATTR_PTYPE, m_handles.m_pOCIError),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-			switch (nSubType)
-			{
-			case OCI_PTYPE_PROC:
-				eNameType = NameProc;
-				break;
-			case OCI_PTYPE_FUNC:
-				eNameType = NameFunc;
-				break;
-			default:
-				assert(false);
-			}
-
-			break;
-	}
-
-		if (eNameType == NamePkgDescribed)
-		{
-			// method was not found in the package
-			// make next dummy call to get Oracle native error
-#ifdef SA_UNICODE
-			if (DBAPI().UseUCS2())
-				szDescName = (dvoid*)sName.GetUTF16Chars(),
-				nDescNameLen = (ub4)sName.GetUTF16CharsLength() * sizeof(utext);
-			else
-#endif
-				szDescName = (dvoid*)sName.GetMultiByteChars(), nDescNameLen =
-				(ub4)sName.GetLength();
-
-			Check(
-				DBAPI().OCIDescribeAny(
-					Connection().m_handles.m_pOCISvcCtx,
-					m_handles.m_pOCIError, szDescName, nDescNameLen,
-					OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PROC,
-					pDescr), m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
-
-			assert(false);
-			}
-		break;
-	case NameMethod:
-		do
-		{
-			// first check for procedure
-#ifdef SA_UNICODE
-			if (DBAPI().UseUCS2())
-				szDescName = (dvoid*)sMethod.GetUTF16Chars(),
-				nDescNameLen = (ub4)sMethod.GetUTF16CharsLength() * sizeof(utext);
-			else
-#endif
-				szDescName = (dvoid*)sMethod.GetMultiByteChars(), nDescNameLen =
-				(ub4)sMethod.GetLength();
-
-			status =
-				DBAPI().OCIDescribeAny(
-					Connection().m_handles.m_pOCISvcCtx,
-					m_handles.m_pOCIError, szDescName, nDescNameLen,
-					OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PROC,
-					pDescr);
-
-			try
-			{
-				Check(status, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
-				eNameType = NameProc;
-			}
-			catch (SAException& x)
-			{
-				if (x.ErrNativeCode() != 4043) // object "string" does not exist
-					throw;
-			}
-
-			if (status != OCI_SUCCESS)
-			{
-				// if not procedure then may be function
 				status =
 					DBAPI().OCIDescribeAny(
 						Connection().m_handles.m_pOCISvcCtx,
-						m_handles.m_pOCIError, szDescName,
-						nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
-						OCI_PTYPE_FUNC, pDescr);
+						m_handles.m_pOCIError, szDescName, nDescNameLen,
+						OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PKG,
+						pDescr);
 
 				try
 				{
 					Check(status, m_handles.m_pOCIError,
 						OCI_HTYPE_ERROR);
-					eNameType = NameFunc;
+					eNameType = NamePkgDescribed;
 				}
 				catch (SAException& x)
 				{
 					if (x.ErrNativeCode() != 4043) // object "string" does not exist
 						throw;
 				}
-			}
 
-			if (status != OCI_SUCCESS)
-			{
-				// if not procedure then may be synonym
-				Check(
-					DBAPI().OCIDescribeAny(
-						Connection().m_handles.m_pOCISvcCtx,
-						m_handles.m_pOCIError, szDescName,
-						nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
-						OCI_PTYPE_SYN, pDescr),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				if (status != OCI_SUCCESS)
+				{
+					// if not package then may be synonym
+					Check(
+						DBAPI().OCIDescribeAny(
+							Connection().m_handles.m_pOCISvcCtx,
+							m_handles.m_pOCIError, szDescName,
+							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
+							OCI_PTYPE_SYN, pDescr),
+						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-				// get the parameter handle
-				Check(
-					DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE,
-						&parmh, NULL, OCI_ATTR_PARAM,
-						m_handles.m_pOCIError),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					// get the parameter handle
+					Check(
+						DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE,
+							&parmh, NULL, OCI_ATTR_PARAM,
+							m_handles.m_pOCIError),
+						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-				szDescName = NULL, nDescNameLen = 0;
-				status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
-					&szDescName, &nDescNameLen, OCI_ATTR_SCHEMA_NAME,
-					m_handles.m_pOCIError);
-				sMethod = SAString(szDescName, nDescNameLen);
-				Check(status, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
+					szDescName = NULL, nDescNameLen = 0;
+					status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
+						&szDescName, &nDescNameLen, OCI_ATTR_SCHEMA_NAME,
+						m_handles.m_pOCIError);
+					sPkg = SAString(szDescName, nDescNameLen);
+					Check(status, m_handles.m_pOCIError,
+						OCI_HTYPE_ERROR);
 
-				szDescName = NULL, nDescNameLen = 0;
-				status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
-					&szDescName, &nDescNameLen, OCI_ATTR_NAME,
-					m_handles.m_pOCIError);
-				sMethod += _TSA('.') + SAString(szDescName, nDescNameLen);
-				Check(status, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
+					szDescName = NULL, nDescNameLen = 0;
+					status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
+						&szDescName, &nDescNameLen, OCI_ATTR_NAME,
+						m_handles.m_pOCIError);
+					sPkg += _TSA('.') + SAString(szDescName, nDescNameLen);
+					Check(status, m_handles.m_pOCIError,
+						OCI_HTYPE_ERROR);
 
-				eNameType = NameUnknown;
-				continue; // go to up
-			}
+					eNameType = NameUnknown;
+					continue;
+				}
+			} while (eNameType == NameUnknown);
+		}
 
+		OCIParam* sublisth = NULL;
+		ub4 nSubs = 0, nSub;
+		ub2 nOverload;
+
+		switch (eNameType)
+		{
+		case NamePkgDescribed:
 			// get the parameter handle
 			Check(
 				DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE, &parmh,
 					NULL, OCI_ATTR_PARAM, m_handles.m_pOCIError),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-			} while (NameUnknown == eNameType);
-			break;
-	default:
-		assert(false);
-		}
-
-	assert(eNameType == NameProc || eNameType == NameFunc);
-	// now we can describe subprogram params
-	OCIParam* phArgLst;
-	ub2 nArgs;
-	// Get the number of arguments and the arg list
-	Check(
-		DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM, &phArgLst, NULL,
-			OCI_ATTR_LIST_ARGUMENTS, m_handles.m_pOCIError),
-		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-	Check(
-		DBAPI().OCIAttrGet(phArgLst, OCI_DTYPE_PARAM, &nArgs, NULL,
-			OCI_ATTR_NUM_PARAMS, m_handles.m_pOCIError),
-		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-	OCIParam* phArg;
-
-#ifdef SA_UNICODE
-	utext* szNameWide = NULL;
-#endif
-	char* szName = NULL;
-	ub4 nLen;
-	ub2 dtype, dsize;
-	OCITypeParamMode iomode;
-	sb1 scale;
-	ub1 prec, hasdef = 0;
-
-	for (int i = 0; i <= nArgs; ++i)
-	{
-		if (i == 0 && eNameType != NameFunc)
-			continue;
-		if (i == nArgs && eNameType != NameProc)
-			break;
-
-		Check(
-			DBAPI().OCIParamGet(phArgLst, OCI_DTYPE_PARAM,
-				m_handles.m_pOCIError, (dvoid**)&phArg, i),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-#ifdef SA_UNICODE
-		if (DBAPI().UseUCS2())
-			Check(DBAPI().OCIAttrGet(phArg,
-				OCI_DTYPE_PARAM, &szNameWide, &nLen,
-				OCI_ATTR_NAME, m_handles.m_pOCIError),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		else
-#endif
+			// get parameter for list of subprograms
 			Check(
-				DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &szName, &nLen,
-					OCI_ATTR_NAME, m_handles.m_pOCIError),
+				DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM, &sublisth,
+					NULL, OCI_ATTR_LIST_SUBPROGRAMS,
+					m_handles.m_pOCIError), m_handles.m_pOCIError,
+				OCI_HTYPE_ERROR);
+			// How many subroutines are in this package?
+			Check(
+				DBAPI().OCIAttrGet(sublisth, OCI_DTYPE_PARAM, &nSubs,
+					NULL, OCI_ATTR_NUM_PARAMS, m_handles.m_pOCIError),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			// find our subprogram
+			nOverload =
+				(ub2)sa_tcstol(m_pCommand->Option(_TSA("Overload")), NULL, 10);
+			if (!nOverload)
+				nOverload = 1; // first overload is the default one
+			for (nSub = 0; nSub < nSubs; ++nSub)
+			{
+				Check(
+					DBAPI().OCIParamGet(sublisth, OCI_DTYPE_PARAM,
+						m_handles.m_pOCIError, (dvoid**)&parmh, nSub),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-		Check(
-			DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &dtype, NULL,
-				OCI_ATTR_DATA_TYPE, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		Check(
-			DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &dsize, NULL,
-				OCI_ATTR_DATA_SIZE, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		Check(
-			DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &iomode, NULL,
-				OCI_ATTR_IOMODE, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		Check(
-			DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &prec, NULL,
-				OCI_ATTR_PRECISION, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		Check(
-			DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &scale, NULL,
-				OCI_ATTR_SCALE, m_handles.m_pOCIError),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		/*
-		DBAPI().Check(DBAPI().OCIAttrGet(
-		phArg, OCI_DTYPE_PARAM,
-		&hasdef, NULL, OCI_ATTR_HAS_DEFAULT,
-		m_handles.m_pOCIError),
-		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		*/
+				// Get the routine type and name
+				ub4 nLen;
+				SAString sMethodName;
 
-		SADataType_t eParamType = CnvtNativeToStd(dtype, 0, dsize, prec,
-			scale);
-		int nNativeType = dtype;
-		SAParamDirType_t eDirType;
-		switch (iomode)
-		{
-		case OCI_TYPEPARAM_IN:
-			eDirType = SA_ParamInput;
+#ifdef SA_UNICODE
+				if (DBAPI().UseUCS2())
+				{
+					utext* szNameWide = NULL;
+					Check(DBAPI().OCIAttrGet(
+						parmh, OCI_DTYPE_PARAM, &szNameWide, &nLen, OCI_ATTR_NAME,
+						m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					sMethodName.SetUTF16Chars(szNameWide, nLen / sizeof(utext));
+				}
+				else
+#endif
+				{
+					char* szName = NULL;
+					Check(
+						DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
+							&szName, &nLen, OCI_ATTR_NAME,
+							m_handles.m_pOCIError),
+						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					sMethodName = SAString(szName, nLen);
+				}
+
+				if (sMethod.CompareNoCase(sMethodName) != 0)
+					continue;
+				if (--nOverload)
+					continue; // the name matches but we need higher overload
+
+				ub1 nSubType;
+				Check(
+					DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM, &nSubType,
+						NULL, OCI_ATTR_PTYPE, m_handles.m_pOCIError),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+				switch (nSubType)
+				{
+				case OCI_PTYPE_PROC:
+					eNameType = NameProc;
+					break;
+				case OCI_PTYPE_FUNC:
+					eNameType = NameFunc;
+					break;
+				default:
+					assert(false);
+				}
+
+				break;
+			}
+
+			if (eNameType == NamePkgDescribed)
+			{
+				// method was not found in the package
+				// make next dummy call to get Oracle native error
+#ifdef SA_UNICODE
+				if (DBAPI().UseUCS2())
+					szDescName = (dvoid*)sName.GetUTF16Chars(),
+					nDescNameLen = (ub4)sName.GetUTF16CharsLength() * sizeof(utext);
+				else
+#endif
+					szDescName = (dvoid*)sName.GetMultiByteChars(), nDescNameLen =
+					(ub4)sName.GetLength();
+
+				Check(
+					DBAPI().OCIDescribeAny(
+						Connection().m_handles.m_pOCISvcCtx,
+						m_handles.m_pOCIError, szDescName, nDescNameLen,
+						OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PROC,
+						pDescr), m_handles.m_pOCIError,
+					OCI_HTYPE_ERROR);
+
+				assert(false);
+			}
 			break;
-		case OCI_TYPEPARAM_OUT:
-			eDirType = SA_ParamOutput;
-			break;
-		case OCI_TYPEPARAM_INOUT:
-			eDirType = SA_ParamInputOutput;
+		case NameMethod:
+			do
+			{
+				// first check for procedure
+#ifdef SA_UNICODE
+				if (DBAPI().UseUCS2())
+					szDescName = (dvoid*)sMethod.GetUTF16Chars(),
+					nDescNameLen = (ub4)sMethod.GetUTF16CharsLength() * sizeof(utext);
+				else
+#endif
+					szDescName = (dvoid*)sMethod.GetMultiByteChars(), nDescNameLen =
+					(ub4)sMethod.GetLength();
+
+				status =
+					DBAPI().OCIDescribeAny(
+						Connection().m_handles.m_pOCISvcCtx,
+						m_handles.m_pOCIError, szDescName, nDescNameLen,
+						OCI_OTYPE_NAME, OCI_DEFAULT, OCI_PTYPE_PROC,
+						pDescr);
+
+				try
+				{
+					Check(status, m_handles.m_pOCIError,
+						OCI_HTYPE_ERROR);
+					eNameType = NameProc;
+				}
+				catch (SAException& x)
+				{
+					if (x.ErrNativeCode() != 4043) // object "string" does not exist
+						throw;
+				}
+
+				if (status != OCI_SUCCESS)
+				{
+					// if not procedure then may be function
+					status =
+						DBAPI().OCIDescribeAny(
+							Connection().m_handles.m_pOCISvcCtx,
+							m_handles.m_pOCIError, szDescName,
+							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
+							OCI_PTYPE_FUNC, pDescr);
+
+					try
+					{
+						Check(status, m_handles.m_pOCIError,
+							OCI_HTYPE_ERROR);
+						eNameType = NameFunc;
+					}
+					catch (SAException& x)
+					{
+						if (x.ErrNativeCode() != 4043) // object "string" does not exist
+							throw;
+					}
+				}
+
+				if (status != OCI_SUCCESS)
+				{
+					// if not procedure then may be synonym
+					Check(
+						DBAPI().OCIDescribeAny(
+							Connection().m_handles.m_pOCISvcCtx,
+							m_handles.m_pOCIError, szDescName,
+							nDescNameLen, OCI_OTYPE_NAME, OCI_DEFAULT,
+							OCI_PTYPE_SYN, pDescr),
+						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+					// get the parameter handle
+					Check(
+						DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE,
+							&parmh, NULL, OCI_ATTR_PARAM,
+							m_handles.m_pOCIError),
+						m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+					szDescName = NULL, nDescNameLen = 0;
+					status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
+						&szDescName, &nDescNameLen, OCI_ATTR_SCHEMA_NAME,
+						m_handles.m_pOCIError);
+					sMethod = SAString(szDescName, nDescNameLen);
+					Check(status, m_handles.m_pOCIError,
+						OCI_HTYPE_ERROR);
+
+					szDescName = NULL, nDescNameLen = 0;
+					status = DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM,
+						&szDescName, &nDescNameLen, OCI_ATTR_NAME,
+						m_handles.m_pOCIError);
+					sMethod += _TSA('.') + SAString(szDescName, nDescNameLen);
+					Check(status, m_handles.m_pOCIError,
+						OCI_HTYPE_ERROR);
+
+					eNameType = NameUnknown;
+					continue; // go to up
+				}
+
+				// get the parameter handle
+				Check(
+					DBAPI().OCIAttrGet(pDescr, OCI_HTYPE_DESCRIBE, &parmh,
+						NULL, OCI_ATTR_PARAM, m_handles.m_pOCIError),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			} while (NameUnknown == eNameType);
 			break;
 		default:
 			assert(false);
-			continue;
 		}
 
-		SAString sParamName;
-		if (i == 0)
+		assert(eNameType == NameProc || eNameType == NameFunc);
+		// now we can describe subprogram params
+		OCIParam* phArgLst;
+		ub2 nArgs;
+		// Get the number of arguments and the arg list
+		Check(
+			DBAPI().OCIAttrGet(parmh, OCI_DTYPE_PARAM, &phArgLst, NULL,
+				OCI_ATTR_LIST_ARGUMENTS, m_handles.m_pOCIError),
+			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		Check(
+			DBAPI().OCIAttrGet(phArgLst, OCI_DTYPE_PARAM, &nArgs, NULL,
+				OCI_ATTR_NUM_PARAMS, m_handles.m_pOCIError),
+			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+		OCIParam* phArg;
+
+#ifdef SA_UNICODE
+		utext* szNameWide = NULL;
+#endif
+		char* szName = NULL;
+		ub4 nLen;
+		ub2 dtype, dsize;
+		OCITypeParamMode iomode;
+		sb1 scale;
+		ub1 prec, hasdef = 0;
+
+		for (int i = 0; i <= nArgs; ++i)
 		{
-			assert(nLen == 0);
-			assert(eDirType == SA_ParamOutput);
-			eDirType = SA_ParamReturn;
-			sParamName = _TSA("RETURN_VALUE");
-		}
-		else
-		{
+			if (i == 0 && eNameType != NameFunc)
+				continue;
+			if (i == nArgs && eNameType != NameProc)
+				break;
+
+			Check(
+				DBAPI().OCIParamGet(phArgLst, OCI_DTYPE_PARAM,
+					m_handles.m_pOCIError, (dvoid**)&phArg, i),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
 #ifdef SA_UNICODE
 			if (DBAPI().UseUCS2())
-				sParamName.SetUTF16Chars(szNameWide, nLen / sizeof(utext));
+				Check(DBAPI().OCIAttrGet(phArg,
+					OCI_DTYPE_PARAM, &szNameWide, &nLen,
+					OCI_ATTR_NAME, m_handles.m_pOCIError),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 			else
 #endif
-				sParamName = SAString(szName, nLen);
-		}
+				Check(
+					DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &szName, &nLen,
+						OCI_ATTR_NAME, m_handles.m_pOCIError),
+					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-		if (SA_dtString == eParamType)
-		{
+			Check(
+				DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &dtype, NULL,
+					OCI_ATTR_DATA_TYPE, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			Check(
+				DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &dsize, NULL,
+					OCI_ATTR_DATA_SIZE, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			Check(
+				DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &iomode, NULL,
+					OCI_ATTR_IOMODE, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			Check(
+				DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &prec, NULL,
+					OCI_ATTR_PRECISION, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			Check(
+				DBAPI().OCIAttrGet(phArg, OCI_DTYPE_PARAM, &scale, NULL,
+					OCI_ATTR_SCALE, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			/*
+			DBAPI().Check(DBAPI().OCIAttrGet(
+			phArg, OCI_DTYPE_PARAM,
+			&hasdef, NULL, OCI_ATTR_HAS_DEFAULT,
+			m_handles.m_pOCIError),
+			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			*/
+
+			SADataType_t eParamType = CnvtNativeToStd(dtype, 0, dsize, prec,
+				scale);
+			int nNativeType = dtype;
+			SAParamDirType_t eDirType;
+			switch (iomode)
+			{
+			case OCI_TYPEPARAM_IN:
+				eDirType = SA_ParamInput;
+				break;
+			case OCI_TYPEPARAM_OUT:
+				eDirType = SA_ParamOutput;
+				break;
+			case OCI_TYPEPARAM_INOUT:
+				eDirType = SA_ParamInputOutput;
+				break;
+			default:
+				assert(false);
+				continue;
+			}
+
+			SAString sParamName;
+			if (i == 0)
+			{
+				assert(nLen == 0);
+				assert(eDirType == SA_ParamOutput);
+				eDirType = SA_ParamReturn;
+				sParamName = _TSA("RETURN_VALUE");
+			}
+			else
+			{
 #ifdef SA_UNICODE
-			if (!DBAPI().UseUCS2())
+				if (DBAPI().UseUCS2())
+					sParamName.SetUTF16Chars(szNameWide, nLen / sizeof(utext));
+				else
 #endif
-				dsize = (ub2)(Connection().mb_cur_max() * (dsize ? dsize : 4000));
+					sParamName = SAString(szName, nLen);
+			}
+
+			if (SA_dtString == eParamType)
+			{
+#ifdef SA_UNICODE
+				if (!DBAPI().UseUCS2())
+#endif
+					dsize = (ub2)(Connection().mb_cur_max() * (dsize ? dsize : 4000));
+			}
+
+			SAParam& param = m_pCommand->CreateParam(sParamName, eParamType,
+				nNativeType, dsize, prec, scale, eDirType);
+			if (hasdef)
+				param.setAsDefault();
 		}
 
-		SAParam& param = m_pCommand->CreateParam(sParamName, eParamType,
-			nNativeType, dsize, prec, scale, eDirType);
-		if (hasdef)
-			param.setAsDefault();
-	}
-
-	try
-	{
-		Check(
-			DBAPI().OCIHandleFree(pDescr, OCI_HTYPE_DESCRIBE),
-			getOCIEnv(),
-			OCI_HTYPE_ENV);
-	}
-	catch (SAException&)
-	{
-	}
+		try
+		{
+			Check(
+				DBAPI().OCIHandleFree(pDescr, OCI_HTYPE_DESCRIBE),
+				getOCIEnv(),
+				OCI_HTYPE_ENV);
+		}
+		catch (SAException&)
+		{
+		}
 	}
 	catch (SAException&)
 	{ // clean up
@@ -4908,7 +4936,7 @@ void IoraConnection::CnvtDateTimeToInternal(const SADateTime& date_time, OCIDate
 				(ub1)(date_time.hasDate() ? date_time.GetDay() : dt.GetDay()),
 				(ub1)date_time.GetHour(), (ub1)date_time.GetMinute(), (ub1)date_time.GetSecond(),
 				(ub4)date_time.Fraction(), tz, tzLen), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-}
+	}
 }
 
 /*virtual */
