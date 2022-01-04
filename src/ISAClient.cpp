@@ -2172,6 +2172,11 @@ bool ISACursor::getOptionValue(const SAString& sOption, bool bDefault) const
 	return m_pCommand->getOptionValue(sOption, bDefault);
 }
 
+int ISACursor::getOptionValue(const SAString& sOption, int nDefault) const
+{
+	return m_pCommand->getOptionValue(sOption, nDefault);
+}
+
 bool ISACursor::isSetScrollable() const
 {
 	SAString sOption = m_pCommand->Option(SACMD_SCROLLABLE);

@@ -929,6 +929,7 @@ typedef struct tagLongContext
 	sb2* pInd;
 	unsigned char* pBuf;
 	ub4 Len;
+	SAValueRead* pReaderCache;
 } LongContext_t;
 
 class IoraCursor : public ISACursor
@@ -980,7 +981,7 @@ class IoraCursor : public ISACursor
 		dvoid** bufpp, ub4** alenp, ub1* piecep, dvoid** indp,
 		ub2** rcodep);
 
-	static sb4 LongDefineOrOutBind(dvoid* octxp, dvoid** bufpp, ub4** alenpp,
+	static sb4 LongDefineOrOutBind(dvoid* octxp, ub4 iter, dvoid** bufpp, ub4** alenpp,
 		ub1* piecep, dvoid** indpp);
 
 	void SetCharSetOptions(const SAString& sOCI_ATTR_CHARSET_FORM,
@@ -2222,6 +2223,18 @@ void IoraCursor::UnExecute()
 				}
 			}
 			break;
+		case SA_dtLongBinary:
+		case SA_dtLongChar:
+			for (i = 0; i < m_cRowsToPrefetch; ++i)
+			{
+				LongContext_t* pLongContext = ((LongContext_t*)pValue) + i;
+				if (NULL != pLongContext->pReaderCache)
+				{
+					delete pLongContext->pReaderCache;
+					pLongContext->pReaderCache = NULL;
+				}
+			}
+			break;
 		case SA_dtCursor:
 			if (NULL != Field.asCursor())
 				Field.asCursor()->UnExecute();
@@ -2491,11 +2504,11 @@ sb4 IoraCursor::LongInBind(dvoid* ictxp, OCIBind* /*bindp*/, ub4/* iter*/,
 }
 
 /*static */
-sb4 IoraCursor::LongOutBind(dvoid* octxp, OCIBind* /*bindp*/, ub4/* iter*/,
+sb4 IoraCursor::LongOutBind(dvoid* octxp, OCIBind* /*bindp*/, ub4 iter,
 	ub4/* index*/, dvoid** bufpp, ub4** alenpp, ub1* piecep, dvoid** indpp,
 	ub2** /*rcodep*/)
 {
-	return LongDefineOrOutBind(octxp, bufpp, alenpp, piecep, indpp);
+	return LongDefineOrOutBind(octxp, iter, bufpp, alenpp, piecep, indpp);
 }
 
 /*static */
@@ -3106,22 +3119,39 @@ void IoraCursor::SetFieldBuffer(
 				(ub2*)pSize, NULL, OCI_DYNAMIC_FETCH),
 			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-		LongContext_t* pLongContext = (LongContext_t*)pValue;
-		pLongContext->pReader = &Field;
-		pLongContext->pWriter = 0;
-		pLongContext->pInd = (sb2*)pInd;
+		for (i = 0; i < m_cRowsToPrefetch; ++i)
+		{
+			LongContext_t* pLongContext = ((LongContext_t*)pValue) + i;
+			pLongContext->pReader = &Field;
+			pLongContext->pWriter = 0;
+			pLongContext->pInd = ((sb2*)pInd) + i;
+			pLongContext->eState = LongContextCallback;
+			if (getOptionValue(SACMD_OPTION_LONG_PREFETCH_CACHE, false))
+			{
+				pLongContext->pReaderCache = new SAValueRead(Field);
+				pLongContext->pReaderCache->m_nReaderWantedPieceSize =
+					getOptionValue(SACMD_OPTION_LONG_PREFETCH_CACHE_PIECE_SIZE, 2000);
+			}
+			else
+			{
+				pLongContext->pReaderCache = NULL;
+			}
+		}
 
+		/* Callbacks is used always!
+		
 		// check if this long should be piecewised
 		if (WhichFieldIsPiecewise() == &Field)
 			pLongContext->eState = LongContextPiecewiseDefine;
 		else // if not then callbacks
+		*/
 		{
 			Check(
 				DBAPI().OCIDefineDynamic(pOCIDefine,
-					m_handles.m_pOCIError, (dvoid*)pLongContext,
+					m_handles.m_pOCIError, (dvoid*)pValue,
 					&LongDefine), m_handles.m_pOCIError,
 				OCI_HTYPE_ERROR);
-			pLongContext->eState = LongContextCallback;
+			// pLongContext->eState = LongContextCallback;
 		}
 	}
 	else
@@ -3148,21 +3178,24 @@ void IoraCursor::SetFieldBuffer(
 		OCI_HTYPE_DEFINE);
 
 
-	ub4 prefetch_size = getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_SIZE"), 0);
-	if (0 != prefetch_size)
+	if (SA_dtBLob == Field.FieldType() || SA_dtCLob == Field.FieldType())
 	{
-		Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
-			(dvoid*)&prefetch_size, (ub4)0, OCI_ATTR_LOBPREFETCH_SIZE,
-			m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-	}
+		ub4 prefetch_size = Field.getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_SIZE"), 0);
+		if (0 != prefetch_size)
+		{
+			Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
+				(dvoid*)&prefetch_size, (ub4)0, OCI_ATTR_LOBPREFETCH_SIZE,
+				m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}
 
-	/* Set prefetch length attribute */
-	boolean prefetch_length = getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH"), 0);
-	if (0 != prefetch_length)
-	{
-		Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
-			(dvoid*)&prefetch_length, (ub4)0, OCI_ATTR_LOBPREFETCH_LENGTH,
-			m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		/* Set prefetch length attribute */
+		boolean prefetch_length = Field.getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH"), 0);
+		if (0 != prefetch_length)
+		{
+			Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
+				(dvoid*)&prefetch_length, (ub4)0, OCI_ATTR_LOBPREFETCH_LENGTH,
+				m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}
 	}
 }
 
@@ -3172,7 +3205,8 @@ void IoraCursor::SetSelectBuffers()
 	SAString sOption = m_pCommand->Option(SACMD_PREFETCH_ROWS);
 	if (!sOption.IsEmpty())
 	{
-		int cLongs = FieldCount(3, SA_dtLongBinary, SA_dtLongChar, SA_dtCursor);
+		int cLongs = getOptionValue(SACMD_OPTION_LONG_PREFETCH_CACHE, false) ?
+			FieldCount(1, SA_dtCursor) : FieldCount(3, SA_dtLongBinary, SA_dtLongChar, SA_dtCursor);
 		if (cLongs) // do not use bulk fetch if there are long columns or refcursor
 			m_cRowsToPrefetch = 1;
 		else
@@ -3638,11 +3672,19 @@ void IoraCursor::ReadLong(ValueType_t
 		// after long fields callbacks last Piece is read but not
 		// processed, do it now
 		SAPieceType_t ePieceType = SA_LastPiece;
-		vr.InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
+		if (NULL != pLongContext->pReaderCache)
+		{
+			pLongContext->pReaderCache->InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
+		}
+		else
+		{
+			vr.InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
+		}
 
 		// send data from internal buffer to user callback
 		// Convert the data when it's necessary
-		SAString sLong = *pLongContext->pReader->m_pString;
+		SAString sLong = NULL == pLongContext->pReaderCache ?
+			*pLongContext->pReader->m_pString : *pLongContext->pReaderCache->m_pString;
 		size_t nLongSize = sLong.GetBinaryLength();
 		const char* data = (const char*)sLong.GetBinaryBuffer(nLongSize);
 
@@ -4045,7 +4087,7 @@ void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
 		assert(nBufSize == sizeof(LongContext_t));
 		if (nBufSize != sizeof(LongContext_t))
 			return;
-		ReadLong(eValueType, vr, (LongContext_t*)pValue, fnReader,
+		ReadLong(eValueType, vr, ((LongContext_t*)pValue + LocatorPosInArray), fnReader,
 			nReaderWantedPieceSize, pAddlData);
 		break;
 	case SA_dtBLob:
@@ -4077,18 +4119,19 @@ void IoraCursor::ReadLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
 }
 
 /*static */
-sb4 IoraCursor::LongDefine(dvoid* octxp, OCIDefine* /*defnp*/, ub4/* iter*/,
+sb4 IoraCursor::LongDefine(dvoid* octxp, OCIDefine* /*defnp*/, ub4 iter,
 	dvoid** bufpp, ub4** alenpp, ub1* piecep, dvoid** indpp,
 	ub2** /*rcodep*/)
 {
-	return LongDefineOrOutBind(octxp, bufpp, alenpp, piecep, indpp);
+	return LongDefineOrOutBind(octxp, iter, bufpp, alenpp, piecep, indpp);
 }
 
 /*static */
-sb4 IoraCursor::LongDefineOrOutBind(dvoid* octxp, dvoid** bufpp, ub4** alenpp,
+sb4 IoraCursor::LongDefineOrOutBind(dvoid* octxp, ub4 iter, dvoid** bufpp, ub4** alenpp,
 	ub1* piecep, dvoid** indpp)
 {
-	LongContext_t* pLongContext = (LongContext_t*)octxp;
+	LongContext_t* pLongContext = ((LongContext_t*)octxp) + iter;
+	SAValueRead* vr = NULL == pLongContext->pReaderCache ? pLongContext->pReader : pLongContext->pReaderCache;
 
 	if (*piecep == OCI_ONE_PIECE || *piecep == OCI_FIRST_PIECE)
 	{
@@ -4097,9 +4140,8 @@ sb4 IoraCursor::LongDefineOrOutBind(dvoid* octxp, dvoid** bufpp, ub4** alenpp,
 
 		// always read callback Longs into internal buffer
 		// we will execute real Reader later after Execute() or FetchNext() has completed
-		size_t nPortionSize = pLongContext->pReader->PrepareReader(nBlobSize,
-			UB4MAXVAL, pLongContext->pBuf, NULL,
-			pLongContext->pReader->m_nReaderWantedPieceSize, NULL);
+		size_t nPortionSize = vr->PrepareReader(nBlobSize, UB4MAXVAL,
+			pLongContext->pBuf, NULL, vr->m_nReaderWantedPieceSize, NULL);
 
 		*bufpp = pLongContext->pBuf;
 		*alenpp = &pLongContext->Len;
@@ -4111,7 +4153,7 @@ sb4 IoraCursor::LongDefineOrOutBind(dvoid* octxp, dvoid** bufpp, ub4** alenpp,
 		assert(*piecep == OCI_NEXT_PIECE);
 
 		SAPieceType_t ePieceType = SA_NextPiece;
-		pLongContext->pReader->InvokeReader(ePieceType, pLongContext->pBuf,
+		vr->InvokeReader(ePieceType, pLongContext->pBuf,
 			pLongContext->Len);
 
 		*bufpp = pLongContext->pBuf;

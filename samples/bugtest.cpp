@@ -277,38 +277,7 @@ int main3(int argc, char* argv[]) {
 	return 1;
 }
 
-#include <ssNcliAPI.h>
-
-void ssMsgHandler(const SAString& sSqlcode, const SAString& sMessage, void* pAddInfo)
-{
-	printf("MSG: %s %s\n", sSqlcode.GetMultiByteChars(), sMessage.GetMultiByteChars());
-}
-
 int main(int argc, char** argv)
-{
-	SAConnection con;
-
-	try
-	{
-		con.setClient(SA_SQLServer_Client);		
-		//((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, NULL);
-		con.Connect(_TSA("BEDLAM-M\\SQL2019@test"), _TSA(""), _TSA(""));
-		//((ssNCliAPI*)con.NativeAPI())->SetMessageCallback(ssMsgHandler, &con);
-		SACommand cmd(&con, _TSA("PRINT 'Hello guy!'"));
-		cmd.Execute();
-
-		cmd.setCommandText(_TSA("select * from tt1"));
-		cmd.Execute();
-	}
-	catch (SAException& x)
-	{
-		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-	}
-
-	return 0;
-}
-
-int mainX(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -431,7 +400,10 @@ int mainX(int argc, char** argv)
 
 			//con.setOption(_TSA("CharacterSet")) = _TSA("utf8mb4");
 			//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-			//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+			con.setOption(_TSA("OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE")) = _TSA("2000");
+			con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH")) = _TSA("1");
+			con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_SIZE")) = _TSA("4000");
+			con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 			//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 			//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -439,7 +411,7 @@ int mainX(int argc, char** argv)
 			//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
 			//con.setOption(_TSA("SSPROP_AUTH_MODE")) = _TSA("ActiveDirectoryIntegrated");
 			//con.setOption("SSPROP_INIT_TRUST_SERVER_CERTIFICATE") = _TSA("VARIANT_TRUE");
-			con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
+			//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
 			//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
 
 			//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
@@ -460,9 +432,17 @@ int mainX(int argc, char** argv)
 				printf("RESULT(%6d):\n%s\n", i, res.GetMultiByteChars());
 			}
 						*/
+			cmd.setCommandText(_TSA("update t1 set blong=:1 where f1=1"));
+			cmd.Param(1).setAsLongBinary() = SAString(SAChar('A'), 2);
+			cmd.Execute();
+			cmd.setCommandText(_TSA("update t1 set blong=:1 where f1=2"));
+			cmd.Param(1).setAsLongBinary() = SAString(SAChar('B'), 4);
+			cmd.Execute();
 
-			cmd.setCommandText(_TSA("testNull"));
-			cmd.Param(_TSA("InParam")).setAsDefault();
+			con.Commit();
+			cmd.setOption(_TSA("UseLongPrefetchCache")) = _TSA("1");
+			cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("10");
+			cmd.setCommandText(_TSA("select blong from t1"));
 			cmd.Execute();
 			while (cmd.isResultSet())
 			{

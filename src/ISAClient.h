@@ -191,6 +191,7 @@ protected:
 
 	bool isSetScrollable() const;
 	bool getOptionValue(const SAString& sOption, bool bDefault) const;
+	int getOptionValue(const SAString& sOption, int nDefault) const;
 
 public:
 	ISACursor(
