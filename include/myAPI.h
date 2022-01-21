@@ -49,22 +49,13 @@ typedef MYSQL *		(STDCALL *mysql_connect_t)(MYSQL *mysql, const char *host,
 				      const char *user, const char *passwd);
 typedef my_bool		(STDCALL *mysql_change_user_t)(MYSQL *mysql, const char *user, 
 					  const char *passwd, const char *db);
-//#if MYSQL_VERSION_ID >= 32200
-typedef MYSQL *		(STDCALL *mysql_real_connect2_t)(MYSQL *mysql, const char *host,
+typedef MYSQL *		(STDCALL *mysql_real_connect_t)(MYSQL *mysql, const char *host,
 					   const char *user,
 					   const char *passwd,
 					   const char *db,
 					   unsigned int port,
 					   const char *unix_socket,
 					   long unsigned int clientflag);
-//#else
-typedef MYSQL *		(STDCALL *mysql_real_connect1_t)(MYSQL *mysql, const char *host,
-					   const char *user,
-					   const char *passwd,
-					   unsigned int port,
-					   const char *unix_socket,
-					   long unsigned int clientflag);
-//#endif
 typedef void	(STDCALL *mysql_close_t)(MYSQL *sock);
 typedef int		(STDCALL *mysql_next_result_t)(MYSQL *mysql);
 typedef int		(STDCALL *mysql_select_db_t)(MYSQL *mysql, const char *db);
@@ -85,6 +76,7 @@ typedef int		(STDCALL *mysql_ping_t)(MYSQL *mysql);
 typedef const char *		(STDCALL *mysql_stat_t)(MYSQL *mysql);
 typedef const char *		(STDCALL *mysql_get_server_info_t)(MYSQL *mysql);
 typedef const char *		(STDCALL *mysql_get_client_info_t)(void);
+typedef unsigned long (STDCALL *mysql_get_client_version_t)(void);
 typedef const char *		(STDCALL *mysql_get_host_info_t)(MYSQL *mysql);
 typedef unsigned int	(STDCALL *mysql_get_proto_info_t)(MYSQL *mysql);
 typedef MYSQL_RES *	(STDCALL *mysql_list_dbs_t)(MYSQL *mysql,const char *wild);
@@ -204,8 +196,7 @@ public:
 	mysql_ssl_set_t mysql_ssl_set;
 	mysql_connect_t mysql_connect;
 	mysql_change_user_t mysql_change_user;
-	mysql_real_connect1_t mysql_real_connect1;
-	mysql_real_connect2_t mysql_real_connect2;
+	mysql_real_connect_t mysql_real_connect;
 	mysql_close_t mysql_close;
 	mysql_next_result_t mysql_next_result;
 	mysql_select_db_t mysql_select_db;
@@ -223,6 +214,7 @@ public:
 	mysql_stat_t mysql_stat;
 	mysql_get_server_info_t mysql_get_server_info;
 	mysql_get_client_info_t mysql_get_client_info;
+	mysql_get_client_version_t mysql_get_client_version;
 	mysql_get_host_info_t mysql_get_host_info;
 	mysql_get_proto_info_t mysql_get_proto_info;
 	mysql_list_dbs_t mysql_list_dbs;

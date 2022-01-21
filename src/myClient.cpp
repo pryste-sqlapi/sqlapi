@@ -1272,30 +1272,14 @@ void ImyConnection::InternalConnect(
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
-		if (DBAPI().mysql_real_connect2) // version with database name
-		{
-			if (!DBAPI().mysql_real_connect2(
-				mysqlConnect,
-				sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
-				szUsername, szPassword, szDatabase,
-				port,
-				sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
-				client_flag))
-				DBAPI().Check(mysqlConnect);
-		}
-		else
-		{
-			if (!DBAPI().mysql_real_connect1(
-				mysqlConnect,
-				sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
-				szUsername, szPassword,
-				port,
-				sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
-				client_flag))
-				DBAPI().Check(mysqlConnect);
-			if (!sDatabase.IsEmpty() && DBAPI().mysql_select_db(mysqlConnect, szDatabase))
-				DBAPI().Check(mysqlConnect);
-		}
+		if (!DBAPI().mysql_real_connect(
+			mysqlConnect,
+			sHost.IsEmpty() ? (const char*)NULL : sHost.GetMultiByteChars(),
+			szUsername, szPassword, szDatabase,
+			port,
+			sUnixSocket.IsEmpty() ? (const char*)NULL : sUnixSocket.GetMultiByteChars(),
+			client_flag))
+			DBAPI().Check(mysqlConnect);
 
 		mysql = mysqlConnect;
 		mysqlConnect = NULL;

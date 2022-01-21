@@ -1779,6 +1779,14 @@ void IssNCliCursor::Bind(
 					assert(false);
 				}
 			}
+			else
+			{
+				// We need this because NULL value bind cannot use SQL_WVARCHAR/SQL_C_WCHAR but only SQL_VARCHAR/SQL_C_CHAR
+				if (eParamType == SA_dtUnknown && ParameterType == SQL_WVARCHAR)
+					ParameterType = SQL_VARCHAR;
+				if (eDataType == SA_dtUnknown && ValueType == SQL_C_WCHAR)
+					ValueType = SQL_C_CHAR;
+			}
 
 			if (Param.isDefault())
 				*StrLen_or_IndPtr = SQL_DEFAULT_PARAM;
@@ -2675,7 +2683,7 @@ void IssNCliCursor::ReadLongOrLOB(
 		// when UTF-8 local codepage is used. So ignore the calculated size - the driver should
 		// return the data correctly
 		nLongSize = 0l;
-	}
+}
 #endif
 
 	unsigned char* pBuf;

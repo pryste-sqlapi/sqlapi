@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.9
+-- General: Fixed SAValueRead::asString() format used for 64-bit integers and Borland C++ (thanks Andrew Tsirkin).
+-- SQL Server: Fixed SAParam::setAsNull() can be used without defining the data type (thanks Jacob Pedersen).
 -- Oracle: Added ability to prefetch LONG fields with options "UseLongPrefetchCache" and "LongPrefetchCachePieceSize" (thanks Pawel Jasinski).
 -- MySQL:  Compatible prefix in the server version info is ignored now (thanks Frank Hilliger).
 -- Oracle: Added OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE / OCI_ATTR_LOBPREFETCH_SIZE / OCI_ATTR_LOBPREFETCH_LENGTH parameters (thanks Pawel Jasinski).

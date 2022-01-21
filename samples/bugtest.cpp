@@ -279,6 +279,67 @@ int main3(int argc, char* argv[]) {
 
 int main(int argc, char** argv)
 {
+	SAConnection con;
+
+	try
+	{
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
+		//con.setClient(SA_SQLServer_Client);
+		con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
+				
+		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
+		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@"), _TSA(""), _TSA(""));
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		long ver = con.ClientVersion();
+		
+		SACommand cmd(&con,
+			_TSA("create table t1(f1 integer, f2 image, f3 ntext)"));
+		//cmd.Execute();
+
+		cmd.setCommandText(_TSA("delete from t1"));
+		cmd.Execute();
+
+		cmd.setCommandText(
+			_TSA("insert into t1(f1, f2, f3) values(1, :1, :2)"));
+		//cmd.Param(1).setAsNull();
+		//cmd.Param(2).setAsNull();
+		cmd.Param(1).setAsBytes() = SAString(_TSA('A'), 5);		
+		cmd.Param(2).setAsString() = SAString(_TSA('B'), 5);
+		/*
+		cmd.Param(1).setAsLongBinary() = SAString(_TSA('A'), 5);
+		cmd.Param(2).setAsLongChar() = SAString(_TSA('B'), 5);
+ERROR: Requested conversion is not supported.[, , , , , ]
+		*/
+		cmd.Execute();
+
+		cmd.setCommandText(_TSA("select f2, f3 from t1"));
+		cmd.Execute();
+		printf("image data type = %d, text data type = %d\n",
+			(int)cmd.Field(1).FieldType(), (int)cmd.Field(2).FieldType()); 
+/*
+image data type = 14, text data type = 15
+(SA_dtLongBinary == 14, SA_dtLongChar = 15)
+*/ 
+		while (cmd.FetchNext()) {
+			printf("f2 = %s, f3 = %s\n",
+				cmd.Field(1).asString().GetMultiByteChars(),
+				cmd.Field(2).asString().GetMultiByteChars());
+		}
+		/*
+f2 = 41004100410041004100, f3 = BBBBB
+		*/
+	}
+	catch (SAException& x)
+	{
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+
+	return 0;
+}
+
+int mainX(int argc, char** argv)
+{
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif

@@ -4582,10 +4582,22 @@ SAString SAValueRead::asString() const
 		s.Format(_TSA("%lu"), *(unsigned long*)m_pScalar);
 		return s;
 	case SA_dtInt64:
-		s.Format(_TSA("%lld"), *(sa_int64_t*)m_pScalar);
+		s.Format(
+#ifdef __BORLANDC__
+		_TSA("%Ld")
+#else
+		_TSA("%lld")
+#endif
+			, * (sa_int64_t*)m_pScalar);
 		return s;
 	case SA_dtUInt64:
-		s.Format(_TSA("%llu"), *(sa_uint64_t*)m_pScalar);
+		s.Format(
+#ifdef __BORLANDC__
+		_TSA("%Lu")
+#else
+		_TSA("%llu")
+#endif
+			, *(sa_uint64_t*)m_pScalar);
 		return s;
 	case SA_dtDouble:	// 15-17 is the maximum precision of double
 		s.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), *(double*)m_pScalar);

@@ -73,22 +73,10 @@ void myAPI::LoadAPI()
 
 	this->mysql_get_server_info = (mysql_get_server_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_get_server_info"); SALibraryFunctionAssert(this->mysql_get_server_info != NULL, _TSA("mysql_get_server_info"));
 	this->mysql_get_client_info = (mysql_get_client_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_get_client_info"); SALibraryFunctionAssert(this->mysql_get_client_info != NULL, _TSA("mysql_get_client_info"));
+	this->mysql_get_client_version = (mysql_get_client_version_t)SALoadLibraryFunction(m_hLibrary, "mysql_get_client_version");
 	this->mysql_get_host_info = (mysql_get_host_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_get_host_info"); SALibraryFunctionAssert(this->mysql_get_host_info != NULL, _TSA("mysql_get_host_info"));
 	this->mysql_get_proto_info = (mysql_get_proto_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_get_proto_info"); SALibraryFunctionAssert(this->mysql_get_proto_info != NULL, _TSA("mysql_get_proto_info"));
-
-	long version = SAExtractVersionFromString(this->mysql_get_client_info());
-
-	if (version < 0x00030016) // < 3.22
-	{
-		this->mysql_real_connect1 = (mysql_real_connect1_t)SALoadLibraryFunction(m_hLibrary, "mysql_real_connect"); SALibraryFunctionAssert(this->mysql_real_connect1 != NULL, _TSA("mysql_real_connect1"));
-		this->mysql_real_connect2 = NULL;
-	}
-	else
-	{
-		this->mysql_real_connect1 = NULL;
-		this->mysql_real_connect2 = (mysql_real_connect2_t)SALoadLibraryFunction(m_hLibrary, "mysql_real_connect"); SALibraryFunctionAssert(this->mysql_real_connect2 != NULL, _TSA("mysql_real_connect2"));
-	}
-
+	this->mysql_real_connect = (mysql_real_connect_t)SALoadLibraryFunction(m_hLibrary, "mysql_real_connect"); SALibraryFunctionAssert(this->mysql_real_connect != NULL, _TSA("mysql_real_connect"));
 	this->mysql_close = (mysql_close_t)SALoadLibraryFunction(m_hLibrary, "mysql_close"); SALibraryFunctionAssert(this->mysql_close != NULL, _TSA("mysql_close"));
 	this->mysql_next_result = (mysql_next_result_t)SALoadLibraryFunction(m_hLibrary, "mysql_next_result"); //SALibraryFunctionAssert(this->mysql_next_result != NULL, _TSA("mysql_next_result"));
 	this->mysql_select_db = (mysql_select_db_t)SALoadLibraryFunction(m_hLibrary, "mysql_select_db"); SALibraryFunctionAssert(this->mysql_select_db != NULL, _TSA("mysql_select_db"));
@@ -239,7 +227,11 @@ myAPI::myAPI()
 /*virtual */
 long myAPI::GetClientVersion() const
 {
-	if (this->mysql_get_client_info)
+	if (this->mysql_get_client_version)
+	{
+		return this->mysql_get_client_version();
+	}
+	else if (this->mysql_get_client_info)
 	{
 		const char* sClientVer = this->mysql_get_client_info();
 		char* sPoint;
@@ -295,8 +287,7 @@ void myAPI::ResetAPI()
 	this->mysql_ssl_set = NULL;
 	this->mysql_connect = NULL;
 	this->mysql_change_user = NULL;
-	this->mysql_real_connect1 = NULL;
-	this->mysql_real_connect2 = NULL;
+	this->mysql_real_connect = NULL;
 	this->mysql_close = NULL;
 	this->mysql_next_result = NULL;
 	this->mysql_select_db = NULL;
@@ -314,6 +305,7 @@ void myAPI::ResetAPI()
 	this->mysql_stat = NULL;
 	this->mysql_get_server_info = NULL;
 	this->mysql_get_client_info = NULL;
+	this->mysql_get_client_version = NULL;
 	this->mysql_get_host_info = NULL;
 	this->mysql_get_proto_info = NULL;
 	this->mysql_list_dbs = NULL;
@@ -479,26 +471,10 @@ void myAPI::LoadStaticAPI()
 
 	this->mysql_get_server_info = ::mysql_get_server_info;
 	this->mysql_get_client_info = ::mysql_get_client_info;
+	this->mysql_get_client_version = ::mysql_get_client_version;
 	this->mysql_get_host_info = ::mysql_get_host_info;
 	this->mysql_get_proto_info = ::mysql_get_proto_info;
-
-	/*
-	long version = SAExtractVersionFromString(this->mysql_get_client_info());
-
-	if( version < 0x00030016 ) // < 3.22
-	{
-	this->mysql_real_connect1 = (mysql_real_connect1_t)::GetProcAddress(g_hMySQLDLL, "mysql_real_connect"); assert(this->mysql_real_connect1 != NULL);
-	this->mysql_real_connect2 = NULL;
-	}
-	else
-	{
-	this->mysql_real_connect1 = NULL;
-	this->mysql_real_connect2 = (mysql_real_connect2_t)::GetProcAddress(g_hMySQLDLL, "mysql_real_connect"); assert(this->mysql_real_connect2 != NULL);
-	}
-	*/
-	this->mysql_real_connect1 = NULL;
-	this->mysql_real_connect2 = ::mysql_real_connect;
-
+	this->mysql_real_connect = ::mysql_real_connect;
 	this->mysql_close = ::mysql_close;
 	this->mysql_next_result = ::mysql_next_result;
 	this->mysql_select_db = ::mysql_select_db;

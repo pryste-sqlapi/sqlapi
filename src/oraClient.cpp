@@ -911,19 +911,8 @@ typedef struct tagBlobReturningContext
 	ub4* pnBLobBindsRowCount;
 } BlobReturningContext_t;
 
-typedef enum SALongContextState
-{
-	LongContextNormal = 1,
-	LongContextPiecewiseDefine = 2,
-	LongContextPiecewiseBind = 4,
-	LongContextPiecewise = LongContextPiecewiseDefine
-	| LongContextPiecewiseBind,
-	LongContextCallback = 8
-} LongContextState_t;
-
 typedef struct tagLongContext
 {
-	LongContextState_t eState;
 	SAValueRead* pReader;
 	SAValue* pWriter;
 	sb2* pInd;
@@ -940,9 +929,6 @@ class IoraCursor : public ISACursor
 
 	int* m_pDTY; // array of bound parameters types
 
-	unsigned char m_PiecewiseNullCheckPreFetch[1];
-	bool m_bPiecewiseFetchPending;
-
 	oraAPI& DBAPI() const;
 	OCIEnv* getOCIEnv() const;
 	IoraConnection& Connection() const;
@@ -956,11 +942,9 @@ class IoraCursor : public ISACursor
 
 	ub4 implicitResultCount;
 
-	void DiscardPiecewiseFetch();
 	void ReadLong(ValueType_t eValueType, SAValueRead& vr,
 		LongContext_t* pLongContext, saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize, void* pAddlData);
-	void CheckPiecewiseNull();
 	SAField* WhichFieldIsPiecewise() const;
 	void ReadLob(ValueType_t eValueType, SAValueRead& vr,
 		OCILobLocator* pOCILobLocator, saLongOrLobReader_t fnReader,
@@ -1094,8 +1078,6 @@ IoraCursor::IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand) :
 	ISACursor(pIora8Connection, pCommand)
 {
 	m_pDTY = NULL;
-
-	m_bPiecewiseFetchPending = false;
 
 	m_ppLobReturnPlaceHolders = NULL;
 	m_pppBLobReturningLocs = NULL;
@@ -2010,7 +1992,6 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 				DBAPI().OCIBindDynamic(pOCIBind, m_handles.m_pOCIError,
 					pLongContext, icbfp, pLongContext, ocbfp),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-			pLongContext->eState = LongContextCallback;
 		}
 		else if (bLob)
 		{
@@ -3125,7 +3106,6 @@ void IoraCursor::SetFieldBuffer(
 			pLongContext->pReader = &Field;
 			pLongContext->pWriter = 0;
 			pLongContext->pInd = ((sb2*)pInd) + i;
-			pLongContext->eState = LongContextCallback;
 			if (getOptionValue(SACMD_OPTION_LONG_PREFETCH_CACHE, false))
 			{
 				pLongContext->pReaderCache = new SAValueRead(Field);
@@ -3138,21 +3118,11 @@ void IoraCursor::SetFieldBuffer(
 			}
 		}
 
-		/* Callbacks is used always!
-		
-		// check if this long should be piecewised
-		if (WhichFieldIsPiecewise() == &Field)
-			pLongContext->eState = LongContextPiecewiseDefine;
-		else // if not then callbacks
-		*/
-		{
-			Check(
-				DBAPI().OCIDefineDynamic(pOCIDefine,
-					m_handles.m_pOCIError, (dvoid*)pValue,
-					&LongDefine), m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
-			// pLongContext->eState = LongContextCallback;
-		}
+		Check(
+			DBAPI().OCIDefineDynamic(pOCIDefine,
+				m_handles.m_pOCIError, (dvoid*)pValue,
+				&LongDefine), m_handles.m_pOCIError,
+			OCI_HTYPE_ERROR);
 	}
 	else
 	{
@@ -3227,64 +3197,6 @@ void IoraCursor::SetSelectBuffers()
 	AllocSelectBuffer(sizeof(sb2), sizeof(ub2), m_cRowsToPrefetch);
 }
 
-void IoraCursor::CheckPiecewiseNull()
-{
-	// because of serious bug in 8i
-	// with piecewise reading of LONG
-	// we will not use it (piecewise reading of LONG)
-	// will use callbacks instead
-	// so this function will never be called
-	assert(false);
-
-	SAField* pField = WhichFieldIsPiecewise();
-	assert(pField);
-	void* pValue;
-	size_t nFieldBufSize;
-	GetFieldBuffer(pField->Pos(), pValue, nFieldBufSize);
-	assert(nFieldBufSize == sizeof(LongContext_t));
-	LongContext_t* pLongContext = (LongContext_t*)pValue;
-
-	// to check if piecewise fetched column is null (or not)
-	// we have to read at least one byte from piecewise stream
-	OCIDefine* pOCIDefine;
-	ub4 type;
-	ub1 in_out;
-	ub4 iter, idx;
-	ub1 piece;
-
-	sword rc;
-	Check(
-		DBAPI().OCIStmtGetPieceInfo(m_handles.getStmtForFetch(),
-			m_handles.m_pOCIError, (dvoid**)&pOCIDefine, &type,
-			&in_out, &iter, &idx, &piece), m_handles.m_pOCIError,
-		OCI_HTYPE_ERROR);
-	pLongContext->Len = (ub4)sizeof(m_PiecewiseNullCheckPreFetch);
-	Check(
-		DBAPI().OCIStmtSetPieceInfo(pOCIDefine, type,
-			m_handles.m_pOCIError, &m_PiecewiseNullCheckPreFetch[0],
-			&pLongContext->Len, piece, pLongContext->pInd, NULL),
-		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-	rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(), m_handles.m_pOCIError, 1,
-		OCI_FETCH_NEXT, OCI_DEFAULT);
-
-	if (rc != OCI_NEED_DATA)
-	{
-		Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-		// cloumn was null or whole Long* was read
-		m_bPiecewiseFetchPending = false;
-	}
-
-	// set null indicator manually
-	// because Oracle set it only if null or whole read
-	*(sb2*)pLongContext->pInd = (sb2)(pLongContext->Len ? 0 : -1);
-
-	// if column was not null then fetched piece is saved
-	// in m_PiecewiseNullCheckPreFetch, it's len in pLongContext->Len
-	// and we will use it when actual read request happen
-}
-
 /*virtual */
 void IoraCursor::ConvertString(SAString& String, const void* pData,
 	size_t nRealSize)
@@ -3308,20 +3220,12 @@ bool IoraCursor::FetchNext()
 	if (m_cRowsToPrefetch != 1)
 		return FetchNextArray();
 
-	if (m_bPiecewiseFetchPending)
-		DiscardPiecewiseFetch();
-
 	sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
 		m_handles.m_pOCIError, 1, OCI_FETCH_NEXT, OCI_DEFAULT);
 	if (rc != OCI_NO_DATA)
 	{
 		if (rc != OCI_NEED_DATA)
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		else
-		{
-			m_bPiecewiseFetchPending = true;
-			CheckPiecewiseNull();
-		}
 
 		// use default helpers
 		ConvertSelectBufferToFields(0);
@@ -3348,9 +3252,6 @@ bool IoraCursor::FetchPrior()
 	if (NULL == DBAPI().OCIStmtFetch2)
 		return false;
 
-	if (m_bPiecewiseFetchPending)
-		DiscardPiecewiseFetch();
-
 	sword rc = DBAPI().OCIStmtFetch2(m_handles.getStmtForFetch(),
 		m_handles.m_pOCIError, 1, OCI_FETCH_PRIOR, (sb4)0, OCI_DEFAULT);
 
@@ -3358,11 +3259,6 @@ bool IoraCursor::FetchPrior()
 	{
 		if (rc != OCI_NEED_DATA)
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		else
-		{
-			m_bPiecewiseFetchPending = true;
-			CheckPiecewiseNull();
-		}
 
 		// use default helpers
 		ConvertSelectBufferToFields(0);
@@ -3378,9 +3274,6 @@ bool IoraCursor::FetchFirst()
 	if (NULL == DBAPI().OCIStmtFetch2)
 		return false;
 
-	if (m_bPiecewiseFetchPending)
-		DiscardPiecewiseFetch();
-
 	sword rc = DBAPI().OCIStmtFetch2(m_handles.getStmtForFetch(),
 		m_handles.m_pOCIError, 1, OCI_FETCH_FIRST, (sb4)0, OCI_DEFAULT);
 
@@ -3388,11 +3281,6 @@ bool IoraCursor::FetchFirst()
 	{
 		if (rc != OCI_NEED_DATA)
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		else
-		{
-			m_bPiecewiseFetchPending = true;
-			CheckPiecewiseNull();
-		}
 
 		// use default helpers
 		ConvertSelectBufferToFields(0);
@@ -3408,9 +3296,6 @@ bool IoraCursor::FetchLast()
 	if (NULL == DBAPI().OCIStmtFetch2)
 		return false;
 
-	if (m_bPiecewiseFetchPending)
-		DiscardPiecewiseFetch();
-
 	sword rc = DBAPI().OCIStmtFetch2(m_handles.getStmtForFetch(),
 		m_handles.m_pOCIError, 1, OCI_FETCH_LAST, (sb4)0, OCI_DEFAULT);
 
@@ -3418,11 +3303,6 @@ bool IoraCursor::FetchLast()
 	{
 		if (rc != OCI_NEED_DATA)
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		else
-		{
-			m_bPiecewiseFetchPending = true;
-			CheckPiecewiseNull();
-		}
 
 		// use default helpers
 		ConvertSelectBufferToFields(0);
@@ -3437,9 +3317,6 @@ bool IoraCursor::FetchPos(int offset, bool Relative/* = false*/)
 	if (NULL == DBAPI().OCIStmtFetch2)
 		return false;
 
-	if (m_bPiecewiseFetchPending)
-		DiscardPiecewiseFetch();
-
 	sword rc = DBAPI().OCIStmtFetch2(m_handles.getStmtForFetch(), m_handles.m_pOCIError, 1,
 		Relative ? OCI_FETCH_RELATIVE : OCI_FETCH_ABSOLUTE, (sb4)offset, OCI_DEFAULT);
 
@@ -3447,11 +3324,6 @@ bool IoraCursor::FetchPos(int offset, bool Relative/* = false*/)
 	{
 		if (rc != OCI_NEED_DATA)
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		else
-		{
-			m_bPiecewiseFetchPending = true;
-			CheckPiecewiseNull();
-		}
 
 		// use default helpers
 		ConvertSelectBufferToFields(0);
@@ -3463,8 +3335,6 @@ bool IoraCursor::FetchPos(int offset, bool Relative/* = false*/)
 
 bool IoraCursor::FetchNextArray()
 {
-	assert(!m_bPiecewiseFetchPending);
-
 	if (m_cRowCurrent == m_cRowsObtained)
 	{
 		if (!m_bOCI_NO_DATA)
@@ -3515,38 +3385,6 @@ bool IoraCursor::FetchNextArray()
 	return false;
 }
 
-void IoraCursor::DiscardPiecewiseFetch()
-{
-	OCIDefine* pOCIDefine;
-	ub4 type;
-	ub1 in_out;
-	ub4 iter, idx;
-	ub1 piece;
-	sb2 ind;
-	char buf[0xFFFF];
-	ub4 alen = sizeof(buf);
-
-	sword rc;
-	do
-	{
-		Check(
-			DBAPI().OCIStmtGetPieceInfo(m_handles.getStmtForFetch(),
-				m_handles.m_pOCIError, (dvoid**)&pOCIDefine, &type,
-				&in_out, &iter, &idx, &piece), m_handles.m_pOCIError,
-			OCI_HTYPE_ERROR);
-		Check(
-			DBAPI().OCIStmtSetPieceInfo(pOCIDefine, type,
-				m_handles.m_pOCIError, buf, &alen, piece, &ind, NULL),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-		rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(), m_handles.m_pOCIError,
-			1, OCI_FETCH_NEXT, OCI_DEFAULT);
-	} while (rc == OCI_NEED_DATA);
-	Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-	m_bPiecewiseFetchPending = false;
-}
-
 void IoraCursor::ReadLong(ValueType_t
 #if defined(SA_UNICODE) && ! defined(SQLAPI_WINDOWS)
 	eValueType
@@ -3564,168 +3402,63 @@ void IoraCursor::ReadLong(ValueType_t
 		pIConverter = &Utf2UnicodeConverter;
 #endif
 
-	if (pLongContext->eState & LongContextPiecewise)
+	// we always read long data into internal buffer!
+	// after long fields callbacks last Piece is read but not
+	// processed, do it now
+	SAPieceType_t ePieceType = SA_LastPiece;
+	if (NULL != pLongContext->pReaderCache)
 	{
-		assert(pLongContext->pReader == WhichFieldIsPiecewise());
-
-		size_t nBlobSize = 0l; // no way to determine size before fetch
-
-		unsigned char* pBuf;
-		size_t nPortionSize = pLongContext->pReader->PrepareReader(nBlobSize,
-			SB4MAXVAL, pBuf, fnReader, nReaderWantedPieceSize, pAddlData);
-
-		SAPieceType_t ePieceType = SA_FirstPiece;
-		// for SQLAPI Callback prefetching should be transparent
-		// so, first use prefetched (when checking for null) data
-		// and send it as if it was just fetched from Oracle
-		size_t nPrefetchedSent = 0l;
-		while (pLongContext->Len - nPrefetchedSent >= nPortionSize)
-		{
-			memcpy(pBuf, m_PiecewiseNullCheckPreFetch + nPrefetchedSent,
-				nPortionSize);
-			nPrefetchedSent += nPortionSize;
-
-			if (!m_bPiecewiseFetchPending) // all data was fetched during prefetch
-			{
-				if (pLongContext->Len == nPrefetchedSent)
-				{
-					if (ePieceType == SA_NextPiece)
-						ePieceType = SA_LastPiece;
-					else // the whole Long was read in one piece
-					{
-						assert(ePieceType == SA_FirstPiece);
-						ePieceType = SA_OnePiece;
-					}
-				}
-			}
-			pLongContext->pReader->InvokeReader(ePieceType, pBuf, nPortionSize);
-
-			if (ePieceType == SA_FirstPiece)
-				ePieceType = SA_NextPiece;
-		}
-
-		// then if needed fetch all remaining data
-		if (m_bPiecewiseFetchPending)
-		{
-			sword rc;
-			do
-			{
-				OCIDefine* pOCIDefine;
-				ub4 type;
-				ub1 in_out;
-				ub4 iter, idx;
-				ub1 piece;
-				ub4 alen = (ub4)nPortionSize;
-
-				// a tail from prefetching buffer remains?
-				size_t nPrefetchedTail = pLongContext->Len - nPrefetchedSent;
-				assert(nPrefetchedTail < nPortionSize);
-				if (nPrefetchedTail)
-				{
-					memcpy(pBuf, m_PiecewiseNullCheckPreFetch + nPrefetchedSent,
-						nPrefetchedTail);
-					nPrefetchedSent += nPrefetchedTail;
-					// we will ask Oracle to read less during this piece
-					alen -= (ub4)nPrefetchedTail;
-				}assert(pLongContext->Len == nPrefetchedSent);
-
-				Check(
-					DBAPI().OCIStmtGetPieceInfo(m_handles.getStmtForFetch(),
-						m_handles.m_pOCIError, (dvoid**)&pOCIDefine,
-						&type, &in_out, &iter, &idx, &piece),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-				Check(
-					DBAPI().OCIStmtSetPieceInfo(pOCIDefine, type,
-						m_handles.m_pOCIError, pBuf + nPrefetchedTail,
-						&alen, piece, pLongContext->pInd, NULL),
-					m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-				rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
-					m_handles.m_pOCIError, 1, OCI_FETCH_NEXT, OCI_DEFAULT);
-
-				if (rc != OCI_NEED_DATA)
-				{
-					if (ePieceType == SA_NextPiece)
-						ePieceType = SA_LastPiece;
-					else // the whole Long was read in one piece
-					{
-						assert(ePieceType == SA_FirstPiece);
-						ePieceType = SA_OnePiece;
-					}
-				}
-				pLongContext->pReader->InvokeReader(ePieceType, pBuf,
-					nPrefetchedTail + alen);
-
-				if (ePieceType == SA_FirstPiece)
-					ePieceType = SA_NextPiece;
-			} while (rc == OCI_NEED_DATA);
-			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-			m_bPiecewiseFetchPending = false;
-		}
+		pLongContext->pReaderCache->InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
 	}
 	else
 	{
-		assert(pLongContext->eState == LongContextCallback);
-
-		// we always read long data into internal buffer!
-		// after long fields callbacks last Piece is read but not
-		// processed, do it now
-		SAPieceType_t ePieceType = SA_LastPiece;
-		if (NULL != pLongContext->pReaderCache)
-		{
-			pLongContext->pReaderCache->InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
-		}
-		else
-		{
-			vr.InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
-		}
-
-		// send data from internal buffer to user callback
-		// Convert the data when it's necessary
-		SAString sLong = NULL == pLongContext->pReaderCache ?
-			*pLongContext->pReader->m_pString : *pLongContext->pReaderCache->m_pString;
-		size_t nLongSize = sLong.GetBinaryLength();
-		const char* data = (const char*)sLong.GetBinaryBuffer(nLongSize);
-
-		unsigned char* pBuf;
-		size_t nPortionSize = vr.PrepareReader(0, SB4MAXVAL, pBuf, fnReader,
-			nReaderWantedPieceSize, pAddlData);
-
-		size_t nTotal = 0l;
-		ePieceType = SA_FirstPiece;
-		do
-		{
-			size_t nLen = nPortionSize;
-			if (nLongSize - nTotal < nLen)
-				nLen = nLongSize - nTotal;
-
-			memcpy(pBuf, data + nTotal, nLen);
-			nTotal += nLen;
-
-			if (nTotal == nLongSize)
-			{
-				if (ePieceType == SA_NextPiece)
-					ePieceType = SA_LastPiece;
-				else // the whole Long was read in one piece
-				{
-					assert(ePieceType == SA_FirstPiece);
-					ePieceType = SA_OnePiece;
-				}
-			}
-
-			pIConverter->PutStream(pBuf, nLen, ePieceType);
-			size_t nCnvtSize;
-			SAPieceType_t eCnvtPieceType;
-			while (pIConverter->GetStream(pBuf, nLen, nCnvtSize, eCnvtPieceType))
-				vr.InvokeReader(eCnvtPieceType, pBuf, nCnvtSize);
-
-			if (ePieceType == SA_FirstPiece)
-				ePieceType = SA_NextPiece;
-		} while (nTotal < nLongSize);
-
-		sLong.ReleaseBinaryBuffer(nLongSize);
+		vr.InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
 	}
+
+	// send data from internal buffer to user callback
+	// Convert the data when it's necessary
+	SAString sLong = NULL == pLongContext->pReaderCache ?
+		*pLongContext->pReader->m_pString : *pLongContext->pReaderCache->m_pString;
+	size_t nLongSize = sLong.GetBinaryLength();
+	const char* data = (const char*)sLong.GetBinaryBuffer(nLongSize);
+
+	unsigned char* pBuf;
+	size_t nPortionSize = vr.PrepareReader(0, SB4MAXVAL, pBuf, fnReader,
+		nReaderWantedPieceSize, pAddlData);
+
+	size_t nTotal = 0l;
+	ePieceType = SA_FirstPiece;
+	do
+	{
+		size_t nLen = nPortionSize;
+		if (nLongSize - nTotal < nLen)
+			nLen = nLongSize - nTotal;
+
+		memcpy(pBuf, data + nTotal, nLen);
+		nTotal += nLen;
+
+		if (nTotal == nLongSize)
+		{
+			if (ePieceType == SA_NextPiece)
+				ePieceType = SA_LastPiece;
+			else // the whole Long was read in one piece
+			{
+				assert(ePieceType == SA_FirstPiece);
+				ePieceType = SA_OnePiece;
+			}
+		}
+
+		pIConverter->PutStream(pBuf, nLen, ePieceType);
+		size_t nCnvtSize;
+		SAPieceType_t eCnvtPieceType;
+		while (pIConverter->GetStream(pBuf, nLen, nCnvtSize, eCnvtPieceType))
+			vr.InvokeReader(eCnvtPieceType, pBuf, nCnvtSize);
+
+		if (ePieceType == SA_FirstPiece)
+			ePieceType = SA_NextPiece;
+	} while (nTotal < nLongSize);
+
+	sLong.ReleaseBinaryBuffer(nLongSize);
 }
 
 void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead& vr,
