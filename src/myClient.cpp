@@ -570,6 +570,7 @@ class ImyCursor : public ISACursor
 		void* pAddlData);
 
 	myAPI& DBAPI() const;
+	ImyConnection& Connection() const;
 	void Check(MYSQL* mysql) const;
 	void Check(MYSQL_STMT* stmt) const;
 
@@ -687,6 +688,11 @@ ImyCursor::~ImyCursor()
 myAPI& ImyCursor::DBAPI() const
 {
 	return ((ImyConnection*)m_pISAConnection)->DBAPI();
+}
+
+ImyConnection& ImyCursor::Connection() const
+{
+	return *((ImyConnection*)m_pISAConnection);
 }
 
 void ImyCursor::Check(MYSQL* mysql) const

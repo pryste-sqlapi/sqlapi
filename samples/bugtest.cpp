@@ -290,7 +290,7 @@ int main(int argc, char** argv)
 				
 		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@"), _TSA(""), _TSA(""));
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		long ver = con.ClientVersion();
 		
 		SACommand cmd(&con,

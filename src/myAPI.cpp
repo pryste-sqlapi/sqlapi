@@ -151,6 +151,8 @@ void myAPI::LoadAPI()
 	this->mysql_stmt_field_count = (mysql_stmt_field_count_t)SALoadLibraryFunction(m_hLibrary, "mysql_stmt_field_count");
 
 	this->mysql_get_character_set_info = (mysql_get_character_set_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_get_character_set_info");
+
+	this->mariadb_get_info = (mariadb_get_info_t)SALoadLibraryFunction(m_hLibrary, "mariadb_get_info");
 }
 
 /*virtual */
@@ -227,13 +229,19 @@ myAPI::myAPI()
 /*virtual */
 long myAPI::GetClientVersion() const
 {
-	if (this->mysql_get_client_version)
+	const char* sClientVer = NULL;
+	
+	if (NULL != this->mariadb_get_info)
 	{
-		return this->mysql_get_client_version();
+		this->mariadb_get_info(NULL, MARIADB_CLIENT_VERSION, (void*)&sClientVer);
 	}
-	else if (this->mysql_get_client_info)
+	else if (NULL != this->mysql_get_client_info)
 	{
-		const char* sClientVer = this->mysql_get_client_info();
+		sClientVer = this->mysql_get_client_info();
+	}
+
+	if (NULL != sClientVer)
+	{
 		char* sPoint;
 		short nMajor = (short)strtol(sClientVer, &sPoint, 10);
 		assert(*sPoint == '.');
@@ -363,6 +371,8 @@ void myAPI::ResetAPI()
 	this->mysql_stmt_field_count = NULL;
 
 	this->mysql_get_character_set_info = NULL;
+
+	this->mariadb_get_info = NULL;
 }
 
 void myAPI::Check(MYSQL* mysql)
@@ -550,6 +560,8 @@ void myAPI::LoadStaticAPI()
 	this->mysql_stmt_field_count = ::mysql_stmt_field_count;
 
 	this->mysql_get_character_set_info = ::mysql_get_character_set_info;
+
+	// this->mariadb_get_info = ::mariadb_get_info;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_MYSQL

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.9
+-- MySQL: Fixed an incorrect client version detection with the latest MariaDB client package (thanks Frank Hilliger).
 -- General: Fixed SAValueRead::asString() format used for 64-bit integers and Borland C++ (thanks Andrew Tsirkin).
 -- SQL Server: Fixed SAParam::setAsNull() can be used without defining the data type (thanks Jacob Pedersen).
 -- Oracle: Added ability to prefetch LONG fields with options "UseLongPrefetchCache" and "LongPrefetchCachePieceSize" (thanks Pawel Jasinski).
