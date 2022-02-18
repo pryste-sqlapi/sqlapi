@@ -351,6 +351,7 @@ SAMutex::SAMutex()
 #if defined(SA_USE_PTHREAD)
 	pthread_mutex_init(&m_mutex, NULL);
 	m_locks = 0;
+	m_owner_thread = 0;
 	pthread_mutex_init(&m_helper_mutex, NULL);
 #endif	// defined(SA_USE_PTHREAD)
 }

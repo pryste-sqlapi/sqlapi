@@ -35,11 +35,11 @@ endif
 
 SA_INCLUDES = -I../include
 CPPDEFS = -D$(SA_DEFINE) -D_WIN32 -DWIN32 -D_WINDOWS
-CPPFLAGS = -Wall $(SA_CPPFLAGS) -m32 -mwin32
+CPPFLAGS = -Wall -m32 -mwin32
 LDFLAGS = $(SA_LDFLAGS)
 
 ifdef SA_CPP_STD
-CPPFLAGS += -std=$(SA_CPP_STD)
+SA_CPPFLAGS += -std=$(SA_CPP_STD)
 endif
 
 ifdef SA_USE_STL
@@ -112,8 +112,8 @@ ifdef SA_USE_PCH
 DEPS=osdep.h.gch
 endif
 
-COMPILE_CC=$(CC) -c -o 
-COMPILE_CPP=$(CPP) $(CPPFLAGS) -c $(CPPDEFS) $(SA_CLI_DEFS) -o 
+COMPILE_CC=$(CC) $(SA_CFLAGS)  -c -o 
+COMPILE_CPP=$(CPP) $(SA_CPPFLAGS) $(CPPFLAGS) -c $(CPPDEFS) $(SA_CLI_DEFS) -o 
 
 ifeq "$(CFG_LINK)" "dynamic"
 

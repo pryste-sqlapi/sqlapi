@@ -261,7 +261,7 @@ struct lconv* localeconv(void);
 #define sa_atomic_decrement(x) (atomic_fetch_sub(&(x), 1l) - 1l)
 #else
 // Disable SAString references if thread-safe required
-#ifdef SA_USE_PTHREAD
+#if defined(SA_USE_PTHREAD) && defined(SA_USE_PTHREAD_FOR_ATOMIC)
 class sa_atomic_int
 {
 private:
