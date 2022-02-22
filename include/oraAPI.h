@@ -549,6 +549,7 @@ public:
 	OCILogoff_t	OCILogoff;
 	OCIPasswordChange_t	OCIPasswordChange;
 	OCIStmtPrepare_t	OCIStmtPrepare;
+	OCIStmtPrepare2_t	OCIStmtPrepare2;
 	OCIBindByPos_t	OCIBindByPos;
 	OCIBindByName_t	OCIBindByName;
 	OCIBindObject_t	OCIBindObject;

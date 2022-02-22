@@ -1651,22 +1651,45 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 
 #ifdef SA_UNICODE
 	if (DBAPI().UseUCS2())
-		Check(DBAPI().OCIStmtPrepare(
-			m_handles.m_pOCIStmt,
-			m_handles.m_pOCIError,
-			(CONST text*)m_sInternalPrepareStmt.GetUTF16Chars(),
-			(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
-			OCI_NTV_SYNTAX,
-			OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+	{
+		if (NULL == DBAPI().OCIStmtPrepare2)
+		{
+			Check(DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(CONST text*)m_sInternalPrepareStmt.GetUTF16Chars(),
+				(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
+				OCI_NTV_SYNTAX, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}
+		else
+		{
+			Check(DBAPI().OCIStmtPrepare2(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(const OraText*)m_sInternalPrepareStmt.GetUTF16Chars(),
+				(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
+				NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+		}
+	}
 	else
 #endif
-		Check(
-			DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt,
-				m_handles.m_pOCIError,
+	{
+		if (NULL == DBAPI().OCIStmtPrepare2)
+		{
+			Check(DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
 				(CONST text*) m_sInternalPrepareStmt.GetMultiByteChars(),
 				(ub4)m_sInternalPrepareStmt.GetMultiByteCharsLength(),
-				OCI_NTV_SYNTAX, OCI_DEFAULT), m_handles.m_pOCIError,
-			OCI_HTYPE_ERROR);
+				OCI_NTV_SYNTAX, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		else
+		{
+			Check(DBAPI().OCIStmtPrepare2(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(const OraText*)m_sInternalPrepareStmt.GetMultiByteChars(),
+				(ub4)m_sInternalPrepareStmt.GetMultiByteCharsLength(),
+				NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+
+		}
+	}
 
 	m_nOraStmtType = 0; // unknown
 	// no binds are in effect after parsing

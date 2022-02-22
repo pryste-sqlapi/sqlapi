@@ -204,6 +204,7 @@ void oraAPI::LoadAPI()
 	this->OCILogoff = (OCILogoff_t)SALoadLibraryFunction(m_hLibrary, "OCILogoff");	SALibraryFunctionAssert(this->OCILogoff != NULL, _TSA("OCILogoff"));
 	this->OCIPasswordChange = (OCIPasswordChange_t)SALoadLibraryFunction(m_hLibrary, "OCIPasswordChange");	SALibraryFunctionAssert(this->OCIPasswordChange != NULL, _TSA("OCIPasswordChange"));
 	this->OCIStmtPrepare = (OCIStmtPrepare_t)SALoadLibraryFunction(m_hLibrary, "OCIStmtPrepare");	SALibraryFunctionAssert(this->OCIStmtPrepare != NULL, _TSA("OCIStmtPrepare"));
+	this->OCIStmtPrepare2 = (OCIStmtPrepare2_t)SALoadLibraryFunction(m_hLibrary, "OCIStmtPrepare2");
 	this->OCIBindByPos = (OCIBindByPos_t)SALoadLibraryFunction(m_hLibrary, "OCIBindByPos");	SALibraryFunctionAssert(this->OCIBindByPos != NULL, _TSA("OCIBindByPos"));
 	this->OCIBindByName = (OCIBindByName_t)SALoadLibraryFunction(m_hLibrary, "OCIBindByName");	SALibraryFunctionAssert(this->OCIBindByName != NULL, _TSA("OCIBindByName"));
 	this->OCIBindObject = (OCIBindObject_t)SALoadLibraryFunction(m_hLibrary, "OCIBindObject");	SALibraryFunctionAssert(this->OCIBindObject != NULL, _TSA("OCIBindObject"));
@@ -430,6 +431,7 @@ void oraAPI::ResetAPI()
 	this->OCILogoff = NULL;
 	this->OCIPasswordChange = NULL;
 	this->OCIStmtPrepare = NULL;
+	this->OCIStmtPrepare2 = NULL;
 	this->OCIBindByPos = NULL;
 	this->OCIBindByName = NULL;
 	this->OCIBindObject = NULL;
@@ -560,6 +562,8 @@ void oraAPI::LoadStaticAPI()
 	this->OCILogoff = ::OCILogoff;
 	this->OCIPasswordChange = ::OCIPasswordChange;
 	this->OCIStmtPrepare = ::OCIStmtPrepare;
+	// comment OCIStmtPrepare2 out if OCI library is old
+	this->OCIStmtPrepare2 = ::OCIStmtPrepare2;
 	this->OCIBindByPos = ::OCIBindByPos;
 	this->OCIBindByName = ::OCIBindByName;
 	this->OCIBindObject = ::OCIBindObject;
