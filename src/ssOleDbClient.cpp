@@ -1264,6 +1264,7 @@ void IssOleDbConnection::Connect(
 	// 9) SSPROP_INIT_TRUST_SERVER_CERTIFICATE	
 	// 10) SSPROP_AUTH_MODE
 	// 11) SSPROP_AUTH_ACCESS_TOKEN
+	// 12) SSPROP_INIT_MULTISUBNETFAILOVER 	
 	// or can be: (Compact Edition - SA_DBPROPSET_SSCE_DBINIT): 
 	// 1) DBPROP_SSCE_DBPASSWORD
 	// 2) DBPROP_SSCE_ENCRYPTDATABASE
@@ -1674,6 +1675,21 @@ void IssOleDbConnection::Connect(
 			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_WSID;
 			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
 			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsWorkstationId;
+			++nSQLServerProps;
+		}		
+		sOption = m_pSAConnection->Option(_TSA("SSPROP_INIT_MULTISUBNETFAILOVER"));
+		if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
+		{
+			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_MULTISUBNETFAILOVER;
+			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BOOL;
+			SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_TRUE;
+			++nSQLServerProps;
+		}
+		else if (sOption.CompareNoCase(_TSA("VARIANT_FALSE")) == 0)
+		{
+			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_MULTISUBNETFAILOVER;
+			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BOOL;
+			SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_FALSE;
 			++nSQLServerProps;
 		}
 	}
