@@ -1257,12 +1257,15 @@ void IoraCursor::Open()
 		getOCIEnv(),
 		OCI_HTYPE_ENV);
 
-	Check(
-		DBAPI().OCIHandleAlloc(
+	if (NULL == DBAPI().OCIStmtPrepare2)
+	{
+		Check(
+			DBAPI().OCIHandleAlloc(
+				getOCIEnv(),
+				(dvoid**)&m_handles.m_pOCIStmt, OCI_HTYPE_STMT, 0, NULL),
 			getOCIEnv(),
-			(dvoid**)&m_handles.m_pOCIStmt, OCI_HTYPE_STMT, 0, NULL),
-		getOCIEnv(),
-		OCI_HTYPE_ENV);
+			OCI_HTYPE_ENV);
+	}
 }
 
 /*virtual */
@@ -1271,9 +1274,18 @@ void IoraCursor::Close()
 	assert(m_handles.m_pOCIStmt != NULL);
 	assert(m_handles.m_pOCIError != NULL);
 
-	Check(
-		DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT),
-		m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+	if (NULL == DBAPI().OCIStmtPrepare2)
+	{
+		Check(
+			DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT),
+			m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+	}
+	else
+	{
+		Check(
+			DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (const OraText*)NULL, (ub4)0, OCI_DEFAULT),
+			m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+	}
 
 	Check(
 		DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR),
@@ -1662,10 +1674,11 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 		}
 		else
 		{
-			Check(DBAPI().OCIStmtPrepare2(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+			Check(DBAPI().OCIStmtPrepare2(ConnectionHandles().m_pOCISvcCtx,
+				&m_handles.m_pOCIStmt, m_handles.m_pOCIError,
 				(const OraText*)m_sInternalPrepareStmt.GetUTF16Chars(),
 				(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
-				NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
+				(const OraText*)NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		}
@@ -1680,12 +1693,14 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 				(ub4)m_sInternalPrepareStmt.GetMultiByteCharsLength(),
 				OCI_NTV_SYNTAX, OCI_DEFAULT),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}
 		else
 		{
-			Check(DBAPI().OCIStmtPrepare2(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+			Check(DBAPI().OCIStmtPrepare2(ConnectionHandles().m_pOCISvcCtx,
+				&m_handles.m_pOCIStmt, m_handles.m_pOCIError,
 				(const OraText*)m_sInternalPrepareStmt.GetMultiByteChars(),
 				(ub4)m_sInternalPrepareStmt.GetMultiByteCharsLength(),
-				NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
+				(const OraText*)NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		}

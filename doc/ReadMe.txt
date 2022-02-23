@@ -61,7 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.9
--- Oracle: Use OCIStmtPrepare2  instead of OCIStmtPrepare when available (thanks Frank Hilliger).
+-- Oracle: Use OCIStmtPrepare2 instead of OCIStmtPrepare when available (thanks Frank Hilliger).
 -- MySQL: Fixed an incorrect client version detection with the latest MariaDB client package (thanks Frank Hilliger).
 -- General: Fixed SAValueRead::asString() format used for 64-bit integers and Borland C++ (thanks Andrew Tsirkin).
 -- SQL Server: Fixed SAParam::setAsNull() can be used without defining the data type (thanks Jacob Pedersen).

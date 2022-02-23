@@ -277,7 +277,7 @@ int main3(int argc, char* argv[]) {
 	return 1;
 }
 
-int main(int argc, char** argv)
+int mainX(int argc, char** argv)
 {
 	SAConnection con;
 
@@ -285,12 +285,12 @@ int main(int argc, char** argv)
 	{
 		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		//con.setClient(SA_SQLServer_Client);
+		con.setClient(SA_SQLServer_Client);
 		con.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
 				
 		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@"), _TSA(""), _TSA(""));
-		con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		long ver = con.ClientVersion();
 		
 		SACommand cmd(&con,
@@ -338,7 +338,7 @@ f2 = 41004100410041004100, f3 = BBBBB
 	return 0;
 }
 
-int mainX(int argc, char** argv)
+int main(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
