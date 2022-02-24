@@ -281,6 +281,9 @@ int main(int argc, char** argv)
 {
 	SAConnection con;
 
+	SAString s(_TSA("Vq3\]}WMp***(nX=m"));
+
+
 	try
 	{
 		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
