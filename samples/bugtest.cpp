@@ -287,12 +287,15 @@ int main(int argc, char** argv)
 	try
 	{
 		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		//con.setOption(_TSA("SSPROP_INIT_TRUST_SERVER_CERTIFICATE")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		con.setClient(SA_SQLServer_Client);
 		//.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
 				
 		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
-		con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
+		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
+		con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		long ver = con.ClientVersion();
 		

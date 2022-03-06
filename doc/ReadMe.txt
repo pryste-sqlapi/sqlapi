@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.1.9
+-- General: Added SA_USE_PTHREAD_FOR_ATOMIC build option (required for using SAMutex instead of <atomic> for thread safe SAString data buffer on Unix/Linux).
+-- SQLServer (OLEDB): MSOLEDBSQL19 driver supported (thanks Björn Eggstein).
 -- SQLServer (OLEDB): Added SSPROP_INIT_MULTISUBNETFAILOVER connection option.
 -- Oracle: Use OCIStmtPrepare2 instead of OCIStmtPrepare when available (thanks Frank Hilliger).
 -- MySQL: Fixed an incorrect client version detection with the latest MariaDB client package (thanks Frank Hilliger).

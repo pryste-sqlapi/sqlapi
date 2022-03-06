@@ -1145,7 +1145,9 @@ void IssOleDbConnection::Connect(
 		if (sOption.IsEmpty())
 		{
 			// try SQLNCLI first and SQLOLEDB if failed
-			hr = ::CLSIDFromProgID(L"MSOLEDBSQL", &clsid);
+			hr = ::CLSIDFromProgID(L"MSOLEDBSQL19", &clsid);
+			if (NOERROR != hr)
+				hr = ::CLSIDFromProgID(L"MSOLEDBSQL", &clsid);
 			if (NOERROR != hr)
 				hr = ::CLSIDFromProgID(L"SQLNCLI11", &clsid);
 			if (NOERROR != hr)
