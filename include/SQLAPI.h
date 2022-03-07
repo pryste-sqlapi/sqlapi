@@ -1148,7 +1148,8 @@ public:
 	//! Sets the command text.
 	void setCommandText(
 		const SAString& sSQL, //!< A SAString object represents command text string (an SQL statement or a stored procedure name).
-		SACommandType_t eCmdType = SA_CmdUnknown);
+		SACommandType_t eCmdType = SA_CmdUnknown //!< The type of the command.
+	);
 	//! Returns the command text associated with the SACommand object.
 	SAString CommandText() const;
 	//! Returns the command type currently associated with the SACommand object.
@@ -1179,7 +1180,8 @@ public:
 	SAParam& CreateParam(
 		const SAString& sName, //!< A string representing the name of parameter
 		SADataType_t eParamType, //!< Type of the parameter's value
-		SAParamDirType_t eDirType = SA_ParamInput); //!< Type of the parameter
+		SAParamDirType_t eDirType = SA_ParamInput //!< Type of the parameter
+	);
 	SAParam& CreateParam(
 		const SAString& sName, //!< A string representing the name of parameter
 		SADataType_t eParamType, //!< Type of the parameter's value
@@ -1187,7 +1189,8 @@ public:
 		size_t nParamSize, //!< An integer value represents parameter's value size
 		int	nParamPrecision, //!< An integer value represents parameter's value precision
 		int	nParamScale, //!< An integer value represents parameter's value scale
-		SAParamDirType_t eDirType); //!< Type of the parameter
+		SAParamDirType_t eDirType //!< Type of the parameter
+	); 
 	//!@}
 	//! Destroys all parameters associated with the specified command.
 	void DestroyParams();

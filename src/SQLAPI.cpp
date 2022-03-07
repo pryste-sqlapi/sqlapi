@@ -3021,24 +3021,9 @@ SAParam& SACommand::Param(const SAString& sParamByName)
 A reference to the SAPos object which represents the position
 (by number or name) of input parameter in the command.
 
-\param null
-If you want to assign null value to an input variable you have to include
-SANull object in the chain of bind operators in place of null value.
-
-\param Value
-A value of an input variable.
-
-\param LongValue
-A reference to an aiding object representing a value of a long input variable
-or a callback function which will be used for getting the long value.
-
-\param LobValue
-A reference to an aiding object representing a value of a Lob input variable or
-a callback function which will be used for getting the Lob value.
-
 \remarks
 This operator is used for associating data objects to the command object. Every
-command object maintains an internal heterogeneous array of parameter objects - 
+command object maintains an internal heterogeneous array of parameter objects -
 this operator assigns values to parameter objects from this array.
 
 Because of the operator returns a reference to a SACommand object you can chain
@@ -3052,7 +3037,12 @@ SACommand& SACommand::operator << (const SAPos& pos)
 	return *this;
 }
 
-SACommand& SACommand::operator << (const SANull&)
+/*!
+\param null
+If you want to assign null value to an input variable you have to include
+SANull object in the chain of bind operators in place of null value.
+*/
+SACommand& SACommand::operator << (const SANull& null)
 {
 	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
@@ -3062,6 +3052,10 @@ SACommand& SACommand::operator << (const SANull&)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (bool Value)
 {
 	SAParam& param =
@@ -3072,6 +3066,10 @@ SACommand& SACommand::operator << (bool Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (short Value)
 {
 	SAParam& param =
@@ -3082,6 +3080,10 @@ SACommand& SACommand::operator << (short Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (unsigned short Value)
 {
 	SAParam& param =
@@ -3092,6 +3094,10 @@ SACommand& SACommand::operator << (unsigned short Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (long Value)
 {
 	SAParam& param =
@@ -3102,6 +3108,10 @@ SACommand& SACommand::operator << (long Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (unsigned long Value)
 {
 	SAParam& param =
@@ -3112,6 +3122,10 @@ SACommand& SACommand::operator << (unsigned long Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (double Value)
 {
 	SAParam& param =
@@ -3122,6 +3136,10 @@ SACommand& SACommand::operator << (double Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SANumeric& Value)
 {
 	SAParam& param =
@@ -3132,6 +3150,10 @@ SACommand& SACommand::operator << (const SANumeric& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (sa_int64_t Value)
 {
 	SAParam& param =
@@ -3142,6 +3164,10 @@ SACommand& SACommand::operator << (sa_int64_t Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (sa_uint64_t Value)
 {
 	SAParam& param =
@@ -3152,6 +3178,10 @@ SACommand& SACommand::operator << (sa_uint64_t Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SADateTime& Value)
 {
 	SAParam& param =
@@ -3162,12 +3192,21 @@ SACommand& SACommand::operator << (const SADateTime& Value)
 	return *this;
 }
 
-// special overload for string constants
+/*!
+\param Value
+A value of an input variable.
+
+The special overload for string constants
+*/
 SACommand& SACommand::operator << (const SAChar* Value)
 {
 	return operator << (SAString(Value));
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SAString& Value)
 {
 	SAParam& param =
@@ -3178,6 +3217,10 @@ SACommand& SACommand::operator << (const SAString& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SABytes& Value)
 {
 	SAParam& param =
@@ -3188,6 +3231,10 @@ SACommand& SACommand::operator << (const SABytes& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SALongBinary& Value)
 {
 	SAParam& param =
@@ -3201,6 +3248,10 @@ SACommand& SACommand::operator << (const SALongBinary& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SALongChar& Value)
 {
 	SAParam& param =
@@ -3214,6 +3265,10 @@ SACommand& SACommand::operator << (const SALongChar& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SABLob& Value)
 {
 	SAParam& param =
@@ -3228,6 +3283,10 @@ SACommand& SACommand::operator << (const SABLob& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SACLob& Value)
 {
 	SAParam& param =
@@ -3241,6 +3300,10 @@ SACommand& SACommand::operator << (const SACLob& Value)
 	return *this;
 }
 
+/*!
+\param Value
+A value of an input variable.
+*/
 SACommand& SACommand::operator << (const SAValueRead& Value)
 {
 	SAParam& param =
@@ -3690,7 +3753,7 @@ A native error code depends on a class of error.
 If error class is DBMS API error the SAException::ErrNativeCode method returns error code received from DBMS Server or Client.
 If error class is User-defined error the SAException::ErrNativeCode method returns an error code specified by user
 (see SAException::throwUserException method). If error class is Library error the SAException::ErrNativeCode method
-returns -1 or any special code defined in \ref SALibraryErrorType_t enum.
+returns -1 or any special code defined in SALibraryErrorType_t enum.
 
 \see
 SAException::ErrClass

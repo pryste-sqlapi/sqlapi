@@ -434,7 +434,7 @@ SAErrorClass_t sqlapi_set_auto_commit(SAConnection* conn, SAAutoCommit_t mode, S
 /*! Changes the database session isolation level.
 
 \param conn The connection handle
-\param mode The isolation level
+\param level The isolation level
 \param err The error handle for the detailed diagnostic or 0
 
 \see SAConnection::setIsolationLevel
@@ -499,7 +499,7 @@ void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAC
 
 /*! Executes SQL command.
 
-\param conn The connection handle
+\param cmd The command handle
 \param szQuery SQL command (or 0 - then he previously prepared command executed again)
 \param err The error handle for the detailed diagnostic or 0
 
@@ -747,7 +747,7 @@ SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err)
 /*! Returns SAParam handle.
 
 \param cmd The command handle
-\param nIndex The name of the parameter
+\param szParamByName The name of the parameter
 \param err The error handle for the detailed diagnostic or 0
 
 \see SACommand::Param
