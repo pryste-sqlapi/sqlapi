@@ -3197,9 +3197,9 @@ void IoraCursor::SetFieldBuffer(
 		}
 
 		/* Set prefetch length attribute */
-		boolean prefetch_length = Field.getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH"), 0);
-		if (0 != prefetch_length)
+		if (Field.getOptionValue(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH"), false))
 		{
+			boolean prefetch_length = TRUE;
 			Check(DBAPI().OCIAttrSet(pOCIDefine, OCI_HTYPE_DEFINE,
 				(dvoid*)&prefetch_length, (ub4)0, OCI_ATTR_LOBPREFETCH_LENGTH,
 				m_handles.m_pOCIError), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
