@@ -352,6 +352,7 @@ public:
 
 	MYSQL *mysql;	// MySQL connection struct
 	MYSQL* mysqlKill; // MySQL connection struct for killing the main connection thread
+	bool connected;
 };
 
 class SQLAPI_API myCommandHandles : public saCommandHandles

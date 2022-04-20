@@ -33,6 +33,7 @@ myConnectionHandles::myConnectionHandles()
 {
 	mysql = NULL;
 	mysqlKill = NULL;
+	connected = false;
 }
 
 //////////////////////////////////////////////////////////////////////

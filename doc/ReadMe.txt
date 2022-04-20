@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.1.9
+               Welcome to SQLAPI++ Library 5.1.10
 ****************************************************************
 
 1. INTRODUCTION
@@ -59,6 +59,9 @@ src\sqlapi_ss		- batch file to compile SQLAPI++ Solaris Studio C++ compiler (rel
 We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
+
+Version 5.1.10
+-- MySQL: Fixed pre-connection handler can deal with allocated DB handles (thanks Balazs Varga).
 
 Version 5.1.9
 8 March 2022

@@ -283,22 +283,89 @@ int main(int argc, char** argv)
 
 	SAString s(_TSA("Vq3\]}WMp***(nX=m"));
 
+	SADateTime dt = SADateTime::currentDateTime();
+	dt.Fraction() = 555256000;
+
+	double dVal = dt;
+
+	SADateTime dt2(dVal);
+
+	unsigned int dt2f = dt2.Fraction();
 
 	try
 	{
 		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL");
+		con.setOption(_TSA("SSPROP_INIT_MARSCONNECTION")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("SSPROP_INIT_TRUST_SERVER_CERTIFICATE")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		con.setClient(SA_SQLServer_Client);
+		//con.setClient(SA_SQLServer_Client);
 		//.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
 				
 		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
-		con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
-		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-		long ver = con.ClientVersion();
-		
+		//con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
+		//con.Connect(_TSA("localhost,3307@msgkdb"), _TSA("root"), _TSA("msgkdb"), SA_MySQL_Client);
+		//long ver = con.ClientVersion();
+
+		SAConnection Conn;
+		Conn.Connect("d:\\TestDb.db", "", "", SA_SQLite_Client);
+		Conn.setOption("SQLiteDateValueType") = "DOUBLE";
+		Conn.setOption("SQLiteDateTypes") = "DATE,TIME,DATETIME,TIMESTAMP,DATETIME(3)";
+
+		SACommand Cmd(&Conn);
+		Cmd.setCommandText(
+			"SELECT ID,strftime('%Y-%m-%d %H:%M:%f',THEDATETIME),THEDATETIME "
+			"FROM DATA_AM75_ILS_PERFORMANCE_TIME "
+			"WHERE THEDATETIME>=julianday('2020-12-17 17:20:04.500') "
+			"LIMIT 10");
+		Cmd.Execute();
+
+		while (Cmd.FetchNext())
+		{
+			auto ID = Cmd.Field(1).asLong();
+			auto DateTimeString = Cmd.Field(2).asString();
+			SADateTime DateTime = Cmd.Field(3).asDateTime();
+
+			printf("%li %s ", ID, DateTimeString.GetMultiByteChars());
+			printf("%04u-%02u-%02uT%02u:%02u:%02u.%03u\n", 
+				DateTime.GetYear(),
+				DateTime.GetMonth(),
+				DateTime.GetDay(),
+				DateTime.GetHour(),
+				DateTime.GetMinute(),
+				DateTime.GetSecond(),
+				(unsigned int)round(DateTime.Fraction() / 1000000.0));
+		}
+
+		/*
+		SACommand cmd2(&con, "select contacts.ID,contacts.lastname, orders.order_id,orders.order_name from contacts left join orders on contacts.id = orders.ID order by contacts.lastname");
+
+		// with variant_false no error but with variant_true error        
+		//cmd2.setOption(L"DBPROP_OTHERINSERT") = "VARIANT_TRUE";
+		//cmd2.setOption(L"DBPROP_OTHERUPDATEDELETE") = "VARIANT_TRUE";
+		cmd2.setOption(L"Scrollable") = L"1"; // is needed because prefetch
+
+		cmd2.Execute();
+
+		int count2 = -1;
+		while (cmd2.FetchNext())
+		{
+			printf("ID: %s, Benutzer: %s %d \n", cmd2.Field(_TSA("ID")).asString().GetMultiByteChars(), cmd2.Field(_TSA("Lastname")).asString().GetMultiByteChars(), count2);
+			count2++;
+		}
+
+		cmd2.FetchLast();
+
+		while (cmd2.FetchPrior())
+		{
+			printf("XXXXXXXXXXXXXXXPREFETCHXXXXXXXXXXXXXXXXXXX");
+			printf("ID: %s, Benutzer: %s %d \n", cmd2.Field(_TSA("ID")).asString().GetMultiByteChars(), cmd2.Field(_TSA("Lastname")).asString().GetMultiByteChars(), count2);
+
+		}
+		*/
+
 		SACommand cmd(&con,
 			_TSA("create table t1(f1 integer, f2 image, f3 ntext)"));
 		//cmd.Execute();
