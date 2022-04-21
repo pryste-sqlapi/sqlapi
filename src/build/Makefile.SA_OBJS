@@ -105,12 +105,6 @@ oraAPI.obj:
 oraClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_ORACLE) $(SA_INCLUDES) oraClient.cpp
 
-sbAPI.obj:
-	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLBASE) $(SA_INCLUDES) sbAPI.cpp
-
-sbClient.obj:
-	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLBASE) $(SA_INCLUDES) sbClient.cpp
-
 odbcAPI.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_ODBC) $(SA_INCLUDES) odbcAPI.cpp
 
@@ -118,7 +112,7 @@ odbcClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_ODBC) $(SA_INCLUDES) odbcClient.cpp
 
 ssClient.obj:
-	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLBASE) $(SA_INCLUDES) ssClient.cpp
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MSSQL) $(SA_INCLUDES) ssClient.cpp
 
 ssOleDbClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MSSQL) $(SA_INCLUDES) ssOleDbClient.cpp

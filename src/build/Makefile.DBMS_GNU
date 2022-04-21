@@ -5,12 +5,6 @@ ifneq "$(SQLAPI_OS)" "SQLAPI_WINDOWS"
 SA_OBJS += utf16.obj 
 endif
 
-ifdef SA_CLIENT_SQLBASE
-SA_CLI_DEFS += -DSQLAPI_sbClient
-SA_INCLUDES_SQLBASE = -I../include/sqlbase
-SA_OBJS += sbAPI.obj sbClient.obj
-endif
-
 ifdef SA_CLIENT_IBASE
 SA_CLI_DEFS += -DSQLAPI_ibClient
 SA_INCLUDES_IBASE = -I../include/ibase

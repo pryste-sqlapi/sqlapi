@@ -21,9 +21,6 @@
 #ifdef SQLAPI_ibClient
 #include "ibClient.h"
 #endif
-#ifdef SQLAPI_sbClient
-#include "sbClient.h"
-#endif
 #ifdef SQLAPI_db2Client
 #include "db2Client.h"
 #endif
@@ -63,9 +60,6 @@ static IssClient ssClient;		// Microsoft SQL Server client
 #endif
 #ifdef SQLAPI_ibClient
 static IibClient ibClient;		// InterBase client
-#endif
-#ifdef SQLAPI_sbClient
-static IsbClient sbClient;		// Centura SqlBase client
 #endif
 #ifdef SQLAPI_db2Client
 static Idb2Client db2Client;	// DB2 client
@@ -115,11 +109,6 @@ static ISAClient* stat_SAClients[] =
 #endif
 #ifdef SQLAPI_ibClient
 	& ibClient,
-#else
-	NULL,
-#endif
-#ifdef SQLAPI_sbClient
-	& sbClient,
 #else
 	NULL,
 #endif
@@ -330,7 +319,6 @@ static struct SA_C2S {
 	{ SA_Oracle_Client, _TSA("Oracle") },
 	{ SA_SQLServer_Client, _TSA("SQLServer") },
 	{ SA_InterBase_Client, _TSA("InterBase") },
-	{ SA_SQLBase_Client, _TSA("SQLBase") },
 	{ SA_DB2_Client, _TSA("DB2") },
 	{ SA_Informix_Client, _TSA("Informix") },
 	{ SA_Sybase_Client, _TSA("Sybase") },

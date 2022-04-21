@@ -72,7 +72,6 @@ enum eSAClient
 	SA_Oracle_Client, //!< Oracle client
 	SA_SQLServer_Client, //!< Microsoft SQL Server client
 	SA_InterBase_Client, //!< InterBase/Firebird client
-	SA_SQLBase_Client, //!< SQLBase client
 	SA_DB2_Client, //!< IBM DB2 client
 	SA_Informix_Client, //!< Informix client
 	SA_Sybase_Client, //!< Sybase ASE client

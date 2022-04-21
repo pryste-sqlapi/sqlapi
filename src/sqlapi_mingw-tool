@@ -11,7 +11,6 @@
 # SA_CLIENT_ODBC	build ODBC support
 # SA_CLIENT_ORACLE	build Oracle support
 # SA_CLIENT_MSSQL	build MS SQLServer support
-# SA_CLIENT_SQLBASE	build SQLBase support
 # SA_CLIENT_INFORMIX	build Informix support
 # SA_CLIENT_DB2	        build DB2 support
 # SA_CLIENT_SYBASE	build Sybase support

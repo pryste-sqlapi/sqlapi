@@ -7,13 +7,6 @@ SA_OBJS = osdep.obj $(SA_OBJS)
 SA_OBJS_TLIB = +osdep.obj $(SA_OBJS_TLIB)
 !ENDIF
 
-!IFDEF SA_CLIENT_SQLBASE
-SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_sbClient
-SA_INCLUDES_SQLBASE = -I../include/sqlbase
-SA_OBJS = $(SA_OBJS) sbAPI.obj sbClient.obj
-SA_OBJS_TLIB = $(SA_OBJS_TLIB) +sbAPI.obj +sbClient.obj
-!ENDIF
-
 !IFDEF SA_CLIENT_IBASE
 SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_ibClient
 SA_INCLUDES_IBASE = -I../include/ibase
