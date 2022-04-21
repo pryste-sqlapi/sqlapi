@@ -36,7 +36,6 @@
 #include <types.h>
 #else
 #include <sys/types.h>
-#include <sys/timeb.h>
 #endif
 #include <time.h>
 #include <stdarg.h>
@@ -743,8 +742,6 @@ public:
 	//! Constructs new SADateTime object and parses a value from date/time string (ISO format or decimal number).
 	SADateTime(const SAChar* szValue);
 #ifndef UNDER_CE
-	//! Constructs new SADateTime object from standard C structure struct timeb.
-	SADateTime(const struct timeb& tmbValue);
 	//! Constructs new SADateTime object from standard C structure struct timeval.
 	SADateTime(const struct timeval& tmvValue);
 #endif
@@ -798,8 +795,6 @@ public:
 	const SAChar* Timezone() const;
 
 #ifndef UNDER_CE
-	//! Sets the standard C timeb structure to the value this SADateTime object represents.
-	void GetTimeValue(struct timeb& tmv);
 	//! Sets the standard C structure struct timeval to the value this SADateTime object represents.
 	void GetTimeValue(struct timeval& tmv);
 #endif
@@ -2036,8 +2031,8 @@ SQLAPI_API SABool_t sqlapi_datetime_has_time(const SADateTime* dt);
 #endif
 
 #define SQLAPI_VER_MAJOR	5
-#define SQLAPI_VER_MINOR	1
-#define SQLAPI_VER_BUILD	10
+#define SQLAPI_VER_MINOR	2
+#define SQLAPI_VER_BUILD	0
 
 #endif // !defined(__SQLAPI_H__)
 

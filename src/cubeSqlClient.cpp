@@ -672,13 +672,17 @@ void IcubeSqlCursor::Prepare(
 
 	if (nPlaceHolderCount > 0)
 	{
-		if (!(m_handles.pVm = DBAPI().cubesql_vmprepare(getConnection()->m_handles.pDb,
+		m_handles.pVm = DBAPI().cubesql_vmprepare(getConnection()->m_handles.pDb,
 #ifdef SA_UNICODE
-			sStmt.GetUTF8Chars())))
+			sStmt.GetUTF8Chars());
 #else
-			sStmt.GetMultiByteChars())))
+			sStmt.GetMultiByteChars());
 #endif
+
+		if (!m_handles.pVm)
+		{
 			Check(CUBESQL_ERR);
+		}
 	}
 }
 
@@ -702,13 +706,19 @@ void IcubeSqlCursor::Execute(
 	{
 		if (!bSelectCmd)
 			Check(DBAPI().cubesql_execute(getConnection()->m_handles.pDb, szQuery));
-		else if (!(m_handles.pC = DBAPI().cubesql_select(getConnection()->m_handles.pDb,
+		else
+		{
+			m_handles.pC = DBAPI().cubesql_select(getConnection()->m_handles.pDb,
 #ifdef SA_UNICODE
-			sStmt.GetUTF8Chars(), kServerCursor)))
+				sStmt.GetUTF8Chars(), kServerCursor);
 #else
-			sStmt.GetMultiByteChars(), kServerCursor)))
+				sStmt.GetMultiByteChars(), kServerCursor);
 #endif
-			Check(CUBESQL_ERR);
+			if (!m_handles.pC)
+			{
+				Check(CUBESQL_ERR);
+			}
+		}
 	}
 	else
 	{
@@ -808,8 +818,15 @@ void IcubeSqlCursor::Execute(
 
 		if (!bSelectCmd)
 			Check(DBAPI().cubesql_vmexecute(m_handles.pVm));
-		else if (!(m_handles.pC = DBAPI().cubesql_vmselect(m_handles.pVm)))
-			Check(CUBESQL_ERR);
+		else
+		{
+			m_handles.pC = DBAPI().cubesql_vmselect(m_handles.pVm);
+			
+			if (!m_handles.pC)
+			{
+				Check(CUBESQL_ERR);
+			}
+		}
 	}
 
 	if (bDownloadCmd)

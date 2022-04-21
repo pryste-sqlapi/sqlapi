@@ -4699,7 +4699,7 @@ void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 }
 
 /*virtual */
-void ssOleDbAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* pOptions)
+void ssOleDbAPI::UnInitializeClient(const SAPI* /* pSAPI*/, const SAOptions* pOptions)
 {
 	if (pOptions->Option(SACON_OPTION_OLEDB_INIT).CompareNoCase(_TSA("Skip")))
 	{

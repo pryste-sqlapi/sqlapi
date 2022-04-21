@@ -338,7 +338,7 @@ void IssNCliConnection::CnvtDateTimeToInternal(
 		int tzh, tzm;
 		if (2 == sa_stscanf(date_time.Timezone(), _TSA("%d:%d"), &tzh, &tzm))
 		{
-			Internal.timezone_hour = tzh;
+			Internal.timezone_hour = (short)tzh;
 			Internal.timezone_minute = tzm * (sTZ.GetAt(0) == _TSA('-') ? -1 : 1);
 		}
 	}
@@ -467,7 +467,7 @@ void IssNCliConnection::Check(SQLRETURN return_code, SQLSMALLINT HandleType, SQL
 
 void IssNCliConnection::Check(const SAString& sCommandText, SQLRETURN return_code, SQLSMALLINT HandleType, SQLHANDLE Handle)
 {
-	DBAPI().Check(SAString(), return_code, HandleType, Handle, m_handles.msgCallbackData.fHandler, m_handles.msgCallbackData.pAddInfo);
+	DBAPI().Check(sCommandText, return_code, HandleType, Handle, m_handles.msgCallbackData.fHandler, m_handles.msgCallbackData.pAddInfo);
 }
 
 /*virtual */
@@ -1116,7 +1116,7 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType, 
 		ValueType = SQL_C_NUMERIC;
 		break;
 	case SA_dtDateTime:
-		ValueType = nBuffLenght == sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) ? SQL_C_SS_TIMESTAMPOFFSET : SQL_C_TYPE_TIMESTAMP;
+		ValueType = nBuffLenght == (SQLLEN)(sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) ? SQL_C_SS_TIMESTAMPOFFSET : SQL_C_TYPE_TIMESTAMP);
 		break;
 	case SA_dtString:
 		ValueType = SQL_C_TCHAR;

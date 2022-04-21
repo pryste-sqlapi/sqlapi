@@ -1179,7 +1179,6 @@ size_t IoraCursor::InputBufferSize(const SAParam& Param) const
 			return sizeof(OCIDateTime*);
 		else
 			return sizeof(OraDATE_t); // Oracle internal date/time representation
-		break;
 #ifdef SA_UNICODE
 	case SA_dtString:
 		if (DBAPI().UseUCS2())
@@ -1213,7 +1212,6 @@ size_t IoraCursor::OutputBufferSize(SADataType_t eDataType,
 			return sizeof(OCIDateTime*);
 		else
 			return sizeof(OraDATE_t);
-		break;
 	case SA_dtBytes:
 		// Oracle can report nDataSize = 0 for output parameters
 		// under some conditions

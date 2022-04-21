@@ -28,7 +28,7 @@ mkdir %DSTDIR%\lib
 copy ..\lib\index.txt %DSTDIR%\lib\index.txt
 copy ..\bin\index.txt %DSTDIR%\bin\index.txt
 
-set SA_OPTIONS_BASE=SA_DEFINE=SA_TRIAL SA_CLIENT_ALL=1
+set SA_OPTIONS_BASE=SA_DEFINE=SA_TRIAL SA_CLIENT_ALL=1 SA_USE_PCH=1
 call install_build.cmd
 
 if exist %MDSTDIR%\src rmdir /s /q %MDSTDIR%\src

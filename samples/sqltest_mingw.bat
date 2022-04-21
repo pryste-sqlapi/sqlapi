@@ -1,12 +1,11 @@
 @echo off
-rem set path=D:\MinGW\4.9.2-tdm64\bin;%PATH%
-rem set path=d:\mingw\4.6.3\bin;%PATH%
-rem set path=d:\mingw\4.5.1\bin;%PATH%
-rem set path=d:\mingw\4.4.1\bin;%PATH%
-set path=d:\mingw\3.4.2\bin;%PATH%
-rem set PATH=c:\Dev-Cpp\bin;%PATH%
+rem set path=c:\Dev-Cpp\bin;%PATH%
 rem set PATH=C:\Program Files\CodeBlocks\MinGW\bin;%PATH%
-rem set PATH=c:\mingw\bin;%PATH%
+rem set path=C:\Program Files (x86)\CodeBlocks\MinGW\bin;%PATH%
+rem set path=c:\mingw\bin;%PATH%
+rem set PATH=D:\mingw-w64\i686-8.1.0-posix-dwarf-rt_v6-rev0\mingw32\bin;%PATH%
+rem set PATH=D:\mingw-w64\x86_64-8.1.0-posix-seh-rt_v6-rev0\mingw64\bin;%PATH%
+set path=d:\mingw\9.2\bin;%PATH%
 
 rem ***********************************
 rem Special build configuration defines

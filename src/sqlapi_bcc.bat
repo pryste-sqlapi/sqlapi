@@ -1,24 +1,13 @@
 @echo off
 
 rem Register Environment variables for Borland C++
-set BCCDIR=D:\Borland\BCC55
-rem set BCCDIR="C:\Program Files\Borland\BDS\4.0"
-rem set BCCDIR="C:\Program Files\CodeGear\RAD Studio\5.0"
-rem set BCCDIR="C:\Program Files\CodeGear\RAD Studio\6.0"
-rem set BCCDIR="C:\Program Files\Embarcadero\RAD Studio\8.0"
-rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\8.0"
-rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\9.0"
-rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\10.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\11.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\12.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\14.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
-rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
-rem set BCCDIR="C:\Program Files (x86)\Borland\CBuilder6"
-rem PATH=%BCCDIR%\Bin;%PATH%
-rem Borland C++ 5.0 tools can fail because of too long %PATH% variable
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
 PATH=%BCCDIR%\Bin
 
 rem ***********************************
@@ -36,7 +25,7 @@ rem SA_UNICODE		build UNICODE version
 rem ***********************************
 rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
-set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_USE_OLD_MYSQL_H=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
+set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
 
 echo ------------------------------------------
 echo --- Building SQLAPI++ release

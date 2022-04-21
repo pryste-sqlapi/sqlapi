@@ -429,7 +429,7 @@ void IodbcConnection::Check(SQLRETURN return_code, SQLSMALLINT HandleType, SQLHA
 
 void IodbcConnection::Check(const SAString& sCommandText, SQLRETURN return_code, SQLSMALLINT HandleType, SQLHANDLE Handle)
 {
-	DBAPI().Check(SAString(), return_code, HandleType, Handle, m_handles.msgCallbackData.fHandler, m_handles.msgCallbackData.pAddInfo);
+	DBAPI().Check(sCommandText, return_code, HandleType, Handle, m_handles.msgCallbackData.fHandler, m_handles.msgCallbackData.pAddInfo);
 }
 
 /*virtual */

@@ -307,28 +307,6 @@ SADateTime::SADateTime(const struct tm& tmValue/*!< A struct tm object represent
 }
 
 #ifndef UNDER_CE
-SADateTime::SADateTime(const struct timeb& tmbValue/*!< A struct timeb object represents date/time value in standard C structure used by ftime routine.*/)
-{
-#if defined(_REENTRANT) && !defined(SQLAPI_WINDOWS)
-	localtime_r(&tmbValue.time, &m_tm);	// Convert to local time
-#else
-#ifdef __STDC_LIB_EXT1__
-#ifdef _MSC_VER
-	localtime_s(&m_tm, (const time_t*)&tmbValue.time);	// Convert to local time
-#else
-	localtime_s((const time_t*)&tmbValue.time, &m_tm);	// Convert to local time
-#endif
-#else
-	m_tm = *localtime((const time_t*)&tmbValue.time);	// Convert to local time
-#endif
-#endif
-
-	m_tm.tm_isdst = -1;
-	m_nFraction = tmbValue.millitm * 1000000;
-
-	m_parts.hasDate = m_parts.hasTime = true;
-}
-
 SADateTime::SADateTime(const struct timeval& tmvValue/*!< A struct timeval object represents date/time value in standard C structure used by gettimeofday routine.*/)
 {
 #if defined(_REENTRANT) && !defined(SQLAPI_WINDOWS)
@@ -748,17 +726,6 @@ int SADateTime::GetDayOfYear() const
 \remarks
 SADateTime object supposes that the stored date/time value is a local time.
 */
-void SADateTime::GetTimeValue(struct timeb& tmv)
-{
-	ftime(&tmv); // setup tz fields
-	tmv.time = mktime(&m_tm);
-	tmv.millitm = (unsigned short)(m_nFraction != NoFraction ? (m_nFraction / 1000000) : 0);
-}
-
-/*!
-\remarks
-SADateTime object supposes that the stored date/time value is a local time.
-*/
 void SADateTime::GetTimeValue(struct timeval& tmv)
 {
 	tmv.tv_sec = (long)mktime(&m_tm);
@@ -813,13 +780,8 @@ SADateTime SQLAPI_CALLBACK SADateTime::currentDateTime()
 SADateTime SQLAPI_CALLBACK SADateTime::currentDateTimeWithFraction()
 {
 #ifdef SQLAPI_WINDOWS
-#ifdef UNDER_CE
 	SYSTEMTIME tmv;
 	::GetLocalTime(&tmv);
-#else
-	struct timeb tmv;
-	ftime(&tmv);
-#endif
 #else
 	struct timeval tmv;
 	gettimeofday(&tmv, NULL);

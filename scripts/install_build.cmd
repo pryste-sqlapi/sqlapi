@@ -3,7 +3,7 @@ set SAVE_PATH=%PATH%
 
 cd .\SQLAPI\src
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
 set SA_SAMPLE_OPTIONS=SA_64BIT=1
 
 echo -----------------------------------------------------------
@@ -53,42 +53,16 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
-
 set DSTDIR=..\bcc-cb103\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1 SA_64BIT=1 SA_USE_PCH=1
+set DSTDIR=..\bcc-cb103\x86_64
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
 
-echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2005 x86_64 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2005\x86_64
-set PATH=%SAVE_PATH%
-set INCLUDE=""
-set LIB=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat" x86_amd64
-call ..\..\install_build_msvc.cmd
-
-echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2008 x86_64 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2008\x86_64
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86_amd64
-call ..\..\install_build_msvc.cmd
-
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86_64 version ---
@@ -156,6 +130,19 @@ set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
 call ..\..\install_build_msvc.cmd
 
+echo -----------------------------------------------------------
+echo --- Compile Microsoft Visual Studio 2022 x86_64 version ---
+echo -----------------------------------------------------------
+set DSTDIR=..\vs2022\x86_64
+set PATH=%SAVE_PATH%
+set INCLUDE=
+set LIB=
+set WindowsSdkDir=
+set VSINSTALLDIR=
+set VCToolsVersion=
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+call ..\..\install_build_msvc.cmd
+
 set SA_OPTIONS=%SA_OPTIONS_BASE%
 set SA_SAMPLE_OPTIONS=
 
@@ -220,35 +207,12 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1
+set DSTDIR=..\bcc-cb104
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
 
-echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2005 x86 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2005
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat"
-call ..\..\install_build_msvc.cmd
-
-echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2008 x86 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2008
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86
-call ..\..\install_build_msvc.cmd
-
-set SA_OPTIONS=%SA_OPTIONS_BASE%
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86 version ---
@@ -315,37 +279,19 @@ set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_USE_OLD_MYSQL_H=1
-
 echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 6 version ---
+echo --- Compile Microsoft Visual Studio 2022 x86 version ---
 echo -----------------------------------------------------------
-set DSTDIR=..\vs6
+set DSTDIR=..\vs2022
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio\VC98\Bin\VCVARS32.BAT"
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
-echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 3.4 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\mingw-i686-3.4
-set PATH=D:\MinGW\3.4\bin;%SAVE_PATH%
-set INCLUDE=
-set LIB=
-call ..\..\install_build_mingw.cmd
-
-echo -----------------------------------------------------------
-echo --- Compile Borland C++ 5.5 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\bcc-55
-set BCCDIR=D:\Borland\BCC55
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
 
 set PATH=%SAVE_PATH%
 cd ..\..\

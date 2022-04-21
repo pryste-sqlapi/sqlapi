@@ -3042,7 +3042,7 @@ SACommand& SACommand::operator << (const SAPos& pos)
 If you want to assign null value to an input variable you have to include
 SANull object in the chain of bind operators in place of null value.
 */
-SACommand& SACommand::operator << (const SANull& null)
+SACommand& SACommand::operator << (const SANull& /*null*/)
 {
 	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
