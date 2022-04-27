@@ -70,6 +70,11 @@ install -m 0644 \
     $srcdir/include/sybase/*.h \
     $dstdir/include/sybase
 
+install -d $dstdir/include/sqlbase
+install -m 0644 \
+    $srcdir/include/sqlbase/*.h \
+    $dstdir/include/sqlbase
+
 install -d $dstdir/include/sqlite
 install -m 0644 \
     $srcdir/include/sqlite/*.h \

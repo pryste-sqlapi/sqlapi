@@ -44,6 +44,9 @@ copy %SRCDIR%\ora_linux\*.h %DSTDIR%\ora_linux\
 mkdir %DSTDIR%\pgsql
 copy %SRCDIR%\pgsql\*.h %DSTDIR%\pgsql\
 
+mkdir %DSTDIR%\sqlbase
+copy %SRCDIR%\sqlbase\*.h %DSTDIR%\sqlbase\
+
 mkdir %DSTDIR%\ss_win
 copy %SRCDIR%\ss_win\*.h %DSTDIR%\ss_win\
 

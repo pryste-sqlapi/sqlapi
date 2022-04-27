@@ -43,12 +43,13 @@ int main(int argc, char* argv[])
 	sa_tprintf(_TSA("4.\tInformix\n"));
 	sa_tprintf(_TSA("5.\tSybase\n"));
 	sa_tprintf(_TSA("6.\tInterBase\n"));
-	sa_tprintf(_TSA("7.\tMySQL\n"));
-	sa_tprintf(_TSA("8.\tPostrgeSQL\n"));
-	sa_tprintf(_TSA("9.\tODBC\n"));
-	sa_tprintf(_TSA("0.\tSQLite\n"));
-	sa_tprintf(_TSA("a.\tSQLAnywhere\n"));
-	sa_tprintf(_TSA("b.\tCubeSQL\n"));
+	sa_tprintf(_TSA("7.\tSQLBase\n"));
+	sa_tprintf(_TSA("8.\tMySQL\n"));
+	sa_tprintf(_TSA("9.\tPostrgeSQL\n"));
+	sa_tprintf(_TSA("0.\tODBC\n"));
+	sa_tprintf(_TSA("a.\tSQLite\n"));
+	sa_tprintf(_TSA("b.\tSQLAnywhere\n"));
+	sa_tprintf(_TSA("c.\tCubeSQL\n"));
 
 
 	SAChar ch = (SAChar)sa_gettchar();
@@ -75,21 +76,24 @@ int main(int argc, char* argv[])
 			con.setClient(SA_InterBase_Client);
 			break;
 		case _TSA('7'):
-			con.setClient(SA_MySQL_Client);
+			con.setClient(SA_SQLBase_Client);
 			break;
 		case _TSA('8'):
-			con.setClient(SA_PostgreSQL_Client);
+			con.setClient(SA_MySQL_Client);
 			break;
 		case _TSA('9'):
-			con.setClient(SA_ODBC_Client);
+			con.setClient(SA_PostgreSQL_Client);
 			break;
 		case _TSA('0'):
-			con.setClient(SA_SQLite_Client);
+			con.setClient(SA_ODBC_Client);
 			break;
 		case _TSA('a'):
-			con.setClient(SA_SQLAnywhere_Client);
+			con.setClient(SA_SQLite_Client);
 			break;
 		case _TSA('b'):
+			con.setClient(SA_SQLAnywhere_Client);
+			break;
+		case _TSA('c'):
 			con.setClient(SA_CubeSQL_Client);
 			break;
 		default:
