@@ -41,6 +41,8 @@
     <ClCompile Include="SQLAPI_C.cpp" />
     <ClCompile Include="duckdbClient.cpp" />
     <ClCompile Include="duckdbAPI.cpp" />
+    <ClCompile Include="mdbAPI.cpp" />
+    <ClCompile Include="mdbClient.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="asaClient.h" />
@@ -393,6 +395,49 @@
     <ClInclude Include="..\include\informix\sqltypes.h">
       <Filter>include\informix</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\mariadb\errmsg.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\ma_io.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\ma_list.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\ma_pvio.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\ma_tls.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mariadb_com.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mariadb_ctype.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mariadb_dyncol.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mariadb_rpl.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mariadb_stmt.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mariadb_version.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mysql.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\mariadb\mysqld_error.h">
+      <Filter>include\mariadb</Filter>
+    </ClInclude>
+    <ClInclude Include="mdbClient.h" />
+    <ClInclude Include="..\include\mdbAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SQLAPI.rc" />
@@ -564,6 +609,10 @@
     </Filter>
     <Filter Include="include\duckdb">
       <UniqueIdentifier>{30de9748-2123-40e6-aae9-7bd662c60f1d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\mariadb">
+      <UniqueIdentifier>{93714ca7-57b2-43b2-8b7e-2a46324ece73}</UniqueIdentifier>
+      <Extensions>..\include\mariadb\*.h</Extensions>
     </Filter>
   </ItemGroup>
   <ItemGroup>

@@ -21,6 +21,9 @@
 #ifdef SQLAPI_ibClient
 #include "ibClient.h"
 #endif
+#ifdef SQLAPI_sbClient
+#include "sbClient.h"
+#endif
 #ifdef SQLAPI_db2Client
 #include "db2Client.h"
 #endif
@@ -32,6 +35,9 @@
 #endif
 #ifdef SQLAPI_myClient
 #include "myClient.h"
+#endif
+#ifdef SQLAPI_mdbClient
+#include "mdbClient.h"
 #endif
 #ifdef SQLAPI_pgClient
 #include "pgClient.h"
@@ -61,6 +67,9 @@ static IssClient ssClient;		// Microsoft SQL Server client
 #ifdef SQLAPI_ibClient
 static IibClient ibClient;		// InterBase client
 #endif
+#ifdef SQLAPI_sbClient
+static IsbClient sbClient;		// Centura SqlBase client
+#endif
 #ifdef SQLAPI_db2Client
 static Idb2Client db2Client;	// DB2 client
 #endif
@@ -72,6 +81,9 @@ static IsybClient sybClient;	// Sybase client
 #endif
 #ifdef SQLAPI_myClient
 static ImyClient myClient;	// MySQL client
+#endif
+#ifdef SQLAPI_mdbClient
+static ImdbClient mdbClient;	// MariaDB client
 #endif
 #ifdef SQLAPI_pgClient
 static IpgClient pgClient;	// PostgreSQL client
@@ -112,6 +124,11 @@ static ISAClient* stat_SAClients[] =
 #else
 	NULL,
 #endif
+#ifdef SQLAPI_sbClient
+	& sbClient,
+#else
+	NULL,
+#endif
 #ifdef SQLAPI_db2Client
 	& db2Client,
 #else
@@ -129,6 +146,11 @@ static ISAClient* stat_SAClients[] =
 #endif
 #ifdef SQLAPI_myClient
 	& myClient,
+#else
+	NULL,
+#endif
+#ifdef SQLAPI_mdbClient
+	& mdbClient,
 #else
 	NULL,
 #endif
@@ -319,6 +341,7 @@ static struct SA_C2S {
 	{ SA_Oracle_Client, _TSA("Oracle") },
 	{ SA_SQLServer_Client, _TSA("SQLServer") },
 	{ SA_InterBase_Client, _TSA("InterBase") },
+	{ SA_SQLBase_Client, _TSA("SQLBase") },
 	{ SA_DB2_Client, _TSA("DB2") },
 	{ SA_Informix_Client, _TSA("Informix") },
 	{ SA_Sybase_Client, _TSA("Sybase") },
@@ -328,12 +351,13 @@ static struct SA_C2S {
 	{ SA_SQLAnywhere_Client, _TSA("SQLAnywhere") },
 	{ SA_CubeSQL_Client, _TSA("CubeSQL") },
 	{ SA_DuckDB_Client, _TSA("DuckDB") },
+	{ SA_MariaDB_Client, _TSA("MariaDB") },
 };
 
 /*static */
 const SAChar* SAGlobals::ClientToString(SAClient_t eSAClient)
 {
-	if (eSAClient >= SA_Client_NotSpecified && eSAClient <= SA_CubeSQL_Client)
+	if (eSAClient >= SA_Client_NotSpecified && eSAClient <= SA_MariaDB_Client)
 		return saC2S[eSAClient].szClientName;
 	return _TSA("Unknown");
 }
@@ -342,7 +366,7 @@ const SAChar* SAGlobals::ClientToString(SAClient_t eSAClient)
 SAClient_t SAGlobals::StringToClient(const SAChar* szClientName)
 {
 	SAString sClientName(szClientName);
-	for (int i = SA_Client_NotSpecified; i <= SA_CubeSQL_Client; ++i)
+	for (int i = SA_Client_NotSpecified; i <= SA_MariaDB_Client; ++i)
 	{
 		if (0 == sClientName.CompareNoCase(saC2S[i].szClientName))
 			return saC2S[i].eSAClient;

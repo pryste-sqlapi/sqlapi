@@ -13,7 +13,7 @@
 typedef struct st_mysql_bind_4_1
 {
 	unsigned long* length;          /* output length pointer */
-	my_bool* is_null;	  /* Pointer to null indicator */
+	bool* is_null;	  /* Pointer to null indicator */
 	void* buffer;	  /* buffer to get/put data */
 	enum enum_field_types buffer_type;	/* buffer type */
 	unsigned long buffer_length;    /* buffer length, must be set for str/binary */
@@ -24,9 +24,9 @@ typedef struct st_mysql_bind_4_1
 	unsigned long	internal_length;  /* Used if length is 0 */
 	unsigned int	param_number;	  /* For null count and error messages */
 	unsigned int  pack_length;	  /* Internal length for packed data */
-	my_bool       is_unsigned;      /* set if integer type is unsigned */
-	my_bool	long_data_used;	  /* If used with mysql_send_long_data */
-	my_bool	internal_is_null; /* Used if is_null is 0 */
+	bool       is_unsigned;      /* set if integer type is unsigned */
+	bool	long_data_used;	  /* If used with mysql_send_long_data */
+	bool	internal_is_null; /* Used if is_null is 0 */
 	void(*store_param_func)(NET* net, struct st_mysql_bind* param);
 	void(*fetch_result)(struct st_mysql_bind*, unsigned char** row);
 	void(*skip_result)(struct st_mysql_bind*, MYSQL_FIELD*,
@@ -37,10 +37,10 @@ typedef struct st_mysql_bind_4_1
 typedef struct st_mysql_bind_5_0
 {
 	unsigned long* length;          /* output length pointer */
-	my_bool* is_null;	  /* Pointer to null indicator */
+	bool* is_null;	  /* Pointer to null indicator */
 	void* buffer;	  /* buffer to get/put data */
 	/* set this if you want to track data truncations happened during fetch */
-	my_bool* error;
+	bool* error;
 	enum enum_field_types buffer_type;	/* buffer type */
 	/* output buffer length, must be set when fetching str/binary */
 	unsigned long buffer_length;
@@ -49,10 +49,10 @@ typedef struct st_mysql_bind_5_0
 	unsigned long	length_value;     /* Used if length is 0 */
 	unsigned int	param_number;	  /* For null count and error messages */
 	unsigned int  pack_length;	  /* Internal length for packed data */
-	my_bool       error_value;      /* used if error is 0 */
-	my_bool       is_unsigned;      /* set if integer type is unsigned */
-	my_bool	long_data_used;	  /* If used with mysql_send_long_data */
-	my_bool	is_null_value;    /* Used if is_null is 0 */
+	bool       error_value;      /* used if error is 0 */
+	bool       is_unsigned;      /* set if integer type is unsigned */
+	bool	long_data_used;	  /* If used with mysql_send_long_data */
+	bool	is_null_value;    /* Used if is_null is 0 */
 	void(*store_param_func)(NET* net, struct st_mysql_bind* param);
 	void(*fetch_result)(struct st_mysql_bind*, MYSQL_FIELD*,
 		unsigned char** row);
@@ -72,9 +72,9 @@ public:
 
 	virtual enum enum_field_types& buffer_type(int nCol) = 0;
 	virtual unsigned long*& length(int nCol) = 0;
-	virtual my_bool*& is_null(int nCol) = 0;
+	virtual bool*& is_null(int nCol) = 0;
 	virtual void*& buffer(int nCol) = 0;
-	virtual my_bool& is_unsigned(int nCol) = 0;
+	virtual bool& is_unsigned(int nCol) = 0;
 	virtual unsigned long& buffer_length(int nCol) = 0;
 	virtual MYSQL_BIND* get_bind() = 0;
 	virtual MYSQL_BIND* get_bind(int nCol) = 0;
@@ -93,9 +93,9 @@ public:
 
 	virtual enum enum_field_types& buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
 	virtual unsigned long*& length(int nCol) { return current[nCol - 1].length; };
-	virtual my_bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
+	virtual bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
 	virtual void*& buffer(int nCol) { return current[nCol - 1].buffer; };
-	virtual my_bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
+	virtual bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
 	virtual unsigned long& buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
 	virtual MYSQL_BIND* get_bind() { return (MYSQL_BIND*)current; };
 	virtual MYSQL_BIND* get_bind(int nCol) { return (MYSQL_BIND*)(&current[nCol - 1]); };
@@ -117,9 +117,9 @@ public:
 
 	virtual enum enum_field_types& buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
 	virtual unsigned long*& length(int nCol) { return current[nCol - 1].length; };
-	virtual my_bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
+	virtual bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
 	virtual void*& buffer(int nCol) { return current[nCol - 1].buffer; };
-	virtual my_bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
+	virtual bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
 	virtual unsigned long& buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
 	virtual MYSQL_BIND* get_bind() { return (MYSQL_BIND*)current; };
 	virtual MYSQL_BIND* get_bind(int nCol) { return (MYSQL_BIND*)(&current[nCol - 1]); };
@@ -141,9 +141,9 @@ public:
 
 	virtual enum enum_field_types& buffer_type(int nCol) { return current[nCol - 1].buffer_type; };
 	virtual unsigned long*& length(int nCol) { return current[nCol - 1].length; };
-	virtual my_bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
+	virtual bool*& is_null(int nCol) { return current[nCol - 1].is_null; };
 	virtual void*& buffer(int nCol) { return current[nCol - 1].buffer; };
-	virtual my_bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
+	virtual bool& is_unsigned(int nCol) { return current[nCol - 1].is_unsigned; };
 	virtual unsigned long& buffer_length(int nCol) { return current[nCol - 1].buffer_length; };
 	virtual MYSQL_BIND* get_bind() { return (MYSQL_BIND*)current; };
 	virtual MYSQL_BIND* get_bind(int nCol) { return (MYSQL_BIND*)(&current[nCol - 1]); };
@@ -537,8 +537,8 @@ class ImyCursor : public ISACursor
 	// private handles (statement API)
 	mysql_bind* m_bind;
 	mysql_bind* m_result;
-	static my_bool my_true;
-	static my_bool my_false;
+	static bool my_true;
+	static bool my_false;
 
 	// Old API
 	void ConvertMySQLRowToFields();
@@ -660,8 +660,8 @@ public:
 // ImyCursor Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-my_bool ImyCursor::my_true = 1;
-my_bool ImyCursor::my_false = 0;
+bool ImyCursor::my_true = 1;
+bool ImyCursor::my_false = 0;
 
 ImyCursor::ImyCursor(
 	ImyConnection* pImyConnection,
@@ -1187,7 +1187,7 @@ void ImyConnection::InternalConnect(
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_RECONNECT"));
 	if (!sOption.IsEmpty())
 	{
-		my_bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
+		bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
 		DBAPI().mysql_options(mysql,
 			MYSQL_OPT_RECONNECT, (const char*)&bVal);
 	}
@@ -1198,15 +1198,6 @@ void ImyConnection::InternalConnect(
 			MYSQL_SHARED_MEMORY_BASE_NAME, (const char*)sOption.GetMultiByteChars());
 	}
 	unsigned int sslMode = 0;
-#ifdef SA_USE_OLD_MYSQL_H
-	sOption = m_pSAConnection->Option(_TSA("MYSQL_SECURE_AUTH"));
-	if (!sOption.IsEmpty())
-	{
-		my_bool bVal = (0 == sOption.CompareNoCase(_TSA("TRUE")) || 0 == sOption.CompareNoCase(_TSA("1")));
-		DBAPI().mysql_options(mysql,
-			MYSQL_SECURE_AUTH, (const char*)&bVal);
-	}
-#else
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_SSL_MODE"));
 	if (!sOption.IsEmpty())
 	{
@@ -1229,7 +1220,6 @@ void ImyConnection::InternalConnect(
 		DBAPI().mysql_options(mysql,
 			MYSQL_OPT_TLS_VERSION, (const char*)sOption.GetMultiByteChars());
 	}
-#endif
 
 	if (NULL != DBAPI().mysql_ssl_set)
 	{
@@ -2286,7 +2276,7 @@ void ImyCursor::SetSelectBuffers()
 	if (NULL != m_handles.stmt) // Use statement API
 	{
 		// use default helpers
-		AllocSelectBuffer(sizeof(my_bool), sizeof(unsigned long), 1);
+		AllocSelectBuffer(sizeof(bool), sizeof(unsigned long), 1);
 
 		// bind the output buffers
 		if (NULL != m_result &&
@@ -3180,7 +3170,7 @@ void ImyCursor::Bind(
 		// alloc MySQL bind structures
 		m_bind = mysql_bind::getInstance(DBAPI().GetClientVersion(), nPlaceHolderCount);
 
-		AllocBindBuffer(sizeof(my_bool), sizeof(unsigned long));
+		AllocBindBuffer(sizeof(bool), sizeof(unsigned long));
 		bNeedBind = true;
 	}
 
@@ -3225,7 +3215,7 @@ void ImyCursor::Bind(
 			case SA_dtBool:
 				assert(*StrLen_or_IndPtr == sizeof(unsigned char));
 				*(unsigned char*)pValue = (unsigned char)Param.asBool();
-				m_bind->is_unsigned(i + 1) = 1;
+				m_bind->is_unsigned(i + 1) = &my_true;
 				break;
 			case SA_dtShort:
 				assert(*StrLen_or_IndPtr == sizeof(short));
@@ -3234,7 +3224,7 @@ void ImyCursor::Bind(
 			case SA_dtUShort:
 				assert(*StrLen_or_IndPtr == sizeof(unsigned short));
 				*(unsigned short*)pValue = Param.asUShort();
-				m_bind->is_unsigned(i + 1) = 1;
+				m_bind->is_unsigned(i + 1) = &my_true;
 				break;
 			case SA_dtLong:
 				assert(*StrLen_or_IndPtr == sizeof(long));
@@ -3243,7 +3233,7 @@ void ImyCursor::Bind(
 			case SA_dtULong:
 				assert(*StrLen_or_IndPtr == sizeof(unsigned long));
 				*(unsigned int*)pValue = (unsigned int)Param.asULong();
-				m_bind->is_unsigned(i + 1) = 1;
+				m_bind->is_unsigned(i + 1) = &my_true;
 				break;
 			case SA_dtInt64:
 				assert(*StrLen_or_IndPtr == sizeof(sa_int64_t));
@@ -3252,7 +3242,7 @@ void ImyCursor::Bind(
 			case SA_dtUInt64:
 				assert(*StrLen_or_IndPtr == sizeof(sa_uint64_t));
 				*(sa_uint64_t*)pValue = Param.asUInt64();
-				m_bind->is_unsigned(i + 1) = 1;
+				m_bind->is_unsigned(i + 1) = &my_true;
 				break;
 			case SA_dtDouble:
 				assert(*StrLen_or_IndPtr == sizeof(double));
@@ -3521,8 +3511,8 @@ bool ImyCursor::ConvertIndicator(
 	// Used with statement API only
 	assert(NULL != m_handles.stmt);
 
-	assert(nIndSize == sizeof(my_bool));
-	*vr.m_pbNull = ((my_bool*)pInd)[nBulkReadingBufPos] != 0;
+	assert(nIndSize == sizeof(bool));
+	*vr.m_pbNull = ((bool*)pInd)[nBulkReadingBufPos] != 0;
 
 	if (*vr.m_pbNull)
 		return true;	// converted, no need to convert size
@@ -3608,8 +3598,8 @@ void ImyCursor::SetFieldBuffer(
 {
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
-	assert(nIndSize == sizeof(my_bool));
-	if (nIndSize != sizeof(my_bool))
+	assert(nIndSize == sizeof(bool));
+	if (nIndSize != sizeof(bool))
 		return;
 
 	assert(nSizeSize == sizeof(unsigned long));
@@ -3623,7 +3613,7 @@ void ImyCursor::SetFieldBuffer(
 
 	m_result->buffer(nCol) = (char*)pValue;
 	m_result->length(nCol) = (unsigned long*)pSize;
-	m_result->is_null(nCol) = (my_bool*)pInd;
+	m_result->is_null(nCol) = (bool*)pInd;
 
 	switch (Field.FieldType())
 	{

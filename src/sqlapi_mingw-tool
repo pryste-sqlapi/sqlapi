@@ -15,6 +15,7 @@
 # SA_CLIENT_DB2	        build DB2 support
 # SA_CLIENT_SYBASE	build Sybase support
 # SA_CLIENT_MYSQL	build MySQL support
+# SA_CLIENT_MARIADB	build MariaDB support
 # SA_CLIENT_PGSQL	build PostgreSQL support
 # SA_CLIENT_SQLITE	build SQLite support
 # SA_CLIENT_ASA  	build SQL Anywhere support

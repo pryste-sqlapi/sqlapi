@@ -75,6 +75,12 @@ myAPI.obj:
 myClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MYSQL) $(SA_INCLUDES) myClient.cpp
 
+mdbAPI.obj:
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MARIADB) $(SA_INCLUDES) mdbAPI.cpp
+
+mdbClient.obj:
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MARIADB) $(SA_INCLUDES) mdbClient.cpp
+
 infAPI.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_INFORMIX) $(SA_INCLUDES) infAPI.cpp
 
@@ -86,6 +92,12 @@ db2API.obj:
 
 db2Client.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_DB2) $(SA_INCLUDES) db2Client.cpp
+
+sbAPI.obj:
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLBASE) $(SA_INCLUDES) sbAPI.cpp
+
+sbClient.obj:
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_SQLBASE) $(SA_INCLUDES) sbClient.cpp
 
 ib5API.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_IBASE) $(SA_INCLUDES) ib5API.cpp

@@ -14,6 +14,13 @@ SA_OBJS = $(SA_OBJS) ib5API.obj ibClient.obj
 SA_OBJS_TLIB = $(SA_OBJS_TLIB) +ib5API.obj +ibClient.obj
 !ENDIF
 
+!IFDEF SA_CLIENT_SQLBASE
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_sbClient
+SA_INCLUDES_SQLBASE = -I../include/sqlbase
+SA_OBJS = $(SA_OBJS) sbAPI.obj sbClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +sbAPI.obj +sbClient.obj
+!ENDIF
+
 !IFDEF SA_CLIENT_ODBC
 SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_odbcClient
 SA_INCLUDES_ODBC = -I../include/odbc$(SA_INCLUDE_SUFFIX)
@@ -92,18 +99,25 @@ LIBS=$(LIBS) libsybcs.lib libsybct.lib
 
 !IFDEF SA_CLIENT_MYSQL
 SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_myClient
-!IFDEF SA_USE_OLD_MYSQL_H
-SA_INCLUDES_MYSQL = -I../include/mysql.old
-SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_USE_OLD_MYSQL_H
-!ELSE
 SA_INCLUDES_MYSQL = -I../include/mysql
-!ENDIF
 SA_OBJS = $(SA_OBJS) myAPI.obj myClient.obj
 SA_OBJS_TLIB = $(SA_OBJS_TLIB) +myAPI.obj +myClient.obj
 !IFDEF SA_STATIC_MYSQL
 SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_MYSQL
 LIBS = $(LIBS) libmysql.lib
 #LIBS = /LIBPATH:"D:\\mysql\\5.1.48\\lib\\opt" $(LIBS) mysqlclient.lib WS2_32.Lib AdvAPI32.Lib
+!ENDIF
+!ENDIF
+
+!IFDEF SA_CLIENT_MARIADB
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_mdbClient
+SA_INCLUDES_MARIADB = -I../include/mariadb
+SA_OBJS = $(SA_OBJS) mdbAPI.obj mdbClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +mdbAPI.obj +mdbClient.obj
+!IFDEF SA_STATIC_MARIADB
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSA_STATIC_MARIADB
+LIBS = $(LIBS) libmariadb.lib
+#LIBS = /LIBPATH:"D:\\mariadb\\3.2.5\\lib\\opt" $(LIBS) mariadbclient.lib WS2_32.Lib AdvAPI32.Lib
 !ENDIF
 !ENDIF
 

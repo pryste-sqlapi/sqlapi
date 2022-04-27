@@ -11,6 +11,12 @@ SA_INCLUDES_IBASE = -I../include/ibase
 SA_OBJS += ib5API.obj ibClient.obj
 endif
 
+ifdef SA_CLIENT_SQLBASE
+SA_CLI_DEFS += -DSQLAPI_sbClient
+SA_INCLUDES_SQLBASE = -I../include/sqlbase
+SA_OBJS += sbAPI.obj sbClient.obj
+endif
+
 ifdef SA_CLIENT_ODBC
 SA_CLI_DEFS += -DSQLAPI_odbcClient
 SA_INCLUDES_ODBC += -I../include/odbc$(SA_INCLUDE_SUFFIX)
@@ -79,16 +85,21 @@ endif
 
 ifdef SA_CLIENT_MYSQL
 SA_CLI_DEFS += -DSQLAPI_myClient
-ifdef SA_USE_OLD_MYSQL_H
-SA_INCLUDES_MYSQL = -I../include/mysql.old
-SA_CLI_DEFS += -DSA_USE_OLD_MYSQL_H
-else
 SA_INCLUDES_MYSQL = -I../include/mysql
-endif
 SA_OBJS += myAPI.obj myClient.obj
 ifdef SA_STATIC_MYSQL
 SA_CLI_DEFS += -DSA_STATIC_MYSQL
-LIBS += -lbmysqlclient
+LIBS += -lmysqlclient
+endif
+endif
+
+ifdef SA_CLIENT_MARIADB
+SA_CLI_DEFS += -DSQLAPI_mdbClient
+SA_INCLUDES_MARIADB = -I../include/mariadb
+SA_OBJS += mdbAPI.obj mdbClient.obj
+ifdef SA_STATIC_MARIADB
+SA_CLI_DEFS += -DSA_STATIC_MARIADB
+LIBS += -lmariadbclient
 endif
 endif
 

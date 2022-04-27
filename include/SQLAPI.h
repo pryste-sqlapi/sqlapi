@@ -82,6 +82,7 @@ enum eSAClient
 	SA_SQLAnywhere_Client, //!< SQL Anywhere client
 	SA_CubeSQL_Client, //!< CubeSQL client
 	SA_DuckDB_Client, //!< DuckDB client
+	SA_MariaDB_Client, //!< MariaDB client
 	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
 
@@ -1034,6 +1035,7 @@ class SQLAPI_API SACommand : public SAOptions
 	friend class IssDBLibCursor;
 	friend class IsbCursor;
 	friend class ImyCursor;
+	friend class ImdbCursor;
 	friend class IpgCursor;
 	friend class IoraConnection;
 	friend class IoraCursor;
@@ -1255,6 +1257,7 @@ class SQLAPI_API SAValueRead
 	friend class Idb2Cursor;
 	friend class IinfCursor;
 	friend class IsybCursor;
+	friend class ImdbCursor;
 	friend class ImyCursor;
 	friend class IpgCursor;
 	friend class Isl3Cursor;
@@ -1424,6 +1427,7 @@ class SQLAPI_API SAValue : public SAValueRead
 	friend class IinfCursor;
 	friend class IsybCursor;
 	friend class ImyCursor;
+	friend class ImdbCursor;
 	friend class IpgCursor;
 	friend class Isl3Cursor;
 	friend class IssNCliCursor;

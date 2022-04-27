@@ -152,6 +152,20 @@
     <ClInclude Include="..\include\informix\sql.h" />
     <ClInclude Include="..\include\informix\sqlext.h" />
     <ClInclude Include="..\include\informix\sqltypes.h" />
+    <ClInclude Include="..\include\mariadb\errmsg.h" />
+    <ClInclude Include="..\include\mariadb\mariadb_com.h" />
+    <ClInclude Include="..\include\mariadb\mariadb_ctype.h" />
+    <ClInclude Include="..\include\mariadb\mariadb_dyncol.h" />
+    <ClInclude Include="..\include\mariadb\mariadb_rpl.h" />
+    <ClInclude Include="..\include\mariadb\mariadb_stmt.h" />
+    <ClInclude Include="..\include\mariadb\mariadb_version.h" />
+    <ClInclude Include="..\include\mariadb\ma_io.h" />
+    <ClInclude Include="..\include\mariadb\ma_list.h" />
+    <ClInclude Include="..\include\mariadb\ma_pvio.h" />
+    <ClInclude Include="..\include\mariadb\ma_tls.h" />
+    <ClInclude Include="..\include\mariadb\mysql.h" />
+    <ClInclude Include="..\include\mariadb\mysqld_error.h" />
+    <ClInclude Include="..\include\mdbAPI.h" />
     <ClInclude Include="..\include\mysql\errmsg.h" />
     <ClInclude Include="..\include\mysql\mysql.h" />
     <ClInclude Include="..\include\mysql\mysql_com.h" />
@@ -227,6 +241,7 @@
     <ClInclude Include="ibClient.h" />
     <ClInclude Include="infClient.h" />
     <ClInclude Include="ISAClient.h" />
+    <ClInclude Include="mdbClient.h" />
     <ClInclude Include="myClient.h" />
     <ClInclude Include="odbcClient.h" />
     <ClInclude Include="oraClient.h" />
@@ -295,6 +310,8 @@
     <ClCompile Include="cubeSqlClient.cpp" />
     <ClCompile Include="duckdbAPI.cpp" />
     <ClCompile Include="duckdbClient.cpp" />
+    <ClCompile Include="mdbAPI.cpp" />
+    <ClCompile Include="mdbClient.cpp" />
     <ClCompile Include="osdep.cpp" />
     <ClCompile Include="SADateTime.cpp" />
     <ClCompile Include="SANumeric.cpp" />
