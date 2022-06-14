@@ -446,7 +446,7 @@ void mdbAPI::CancelCommand(const SACommand* pCmd, MYSQL* mysql)
 
 void mdbAPI::LoadStaticAPI()
 {
-#ifdef SA_STATIC_MYSQL
+#ifdef SA_STATIC_MARIADB
 	this->mysql_num_rows = ::mysql_num_rows;
 	this->mysql_num_fields = ::mysql_num_fields;
 	this->mysql_eof = ::mysql_eof;
@@ -554,5 +554,5 @@ void mdbAPI::LoadStaticAPI()
 	this->mariadb_get_info = ::mariadb_get_info;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
-#endif // SA_STATIC_MYSQL
+#endif // SA_STATIC_MARIADB
 }

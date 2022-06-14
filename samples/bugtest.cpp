@@ -280,17 +280,7 @@ int main3(int argc, char* argv[]) {
 int main(int argc, char** argv)
 {
 	SAConnection con;
-
-	SAString s(_TSA("Vq3\]}WMp***(nX=m"));
-
-	SADateTime dt = SADateTime::currentDateTime();
-	dt.Fraction() = 555256000;
-
-	double dVal = dt;
-
-	SADateTime dt2(dVal);
-
-	unsigned int dt2f = dt2.Fraction();
+	con.setOption(_TSA("NLS_CHAR")) = _TSA("WE8ISO8859P1");
 
 	try
 	{
@@ -307,39 +297,15 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("localhost,3307@msgkdb"), _TSA("root"), _TSA("msgkdb"), SA_MySQL_Client);
+		
 		//long ver = con.ClientVersion();
-
-		SAConnection Conn;
-		Conn.Connect("d:\\TestDb.db", "", "", SA_SQLite_Client);
-		Conn.setOption("SQLiteDateValueType") = "DOUBLE";
-		Conn.setOption("SQLiteDateTypes") = "DATE,TIME,DATETIME,TIMESTAMP,DATETIME(3)";
-
-		SACommand Cmd(&Conn);
-		Cmd.setCommandText(
-			"SELECT ID,strftime('%Y-%m-%d %H:%M:%f',THEDATETIME),THEDATETIME "
-			"FROM DATA_AM75_ILS_PERFORMANCE_TIME "
-			"WHERE THEDATETIME>=julianday('2020-12-17 17:20:04.500') "
-			"LIMIT 10");
-		Cmd.Execute();
-
-		while (Cmd.FetchNext())
-		{
-			auto ID = Cmd.Field(1).asLong();
-			auto DateTimeString = Cmd.Field(2).asString();
-			SADateTime DateTime = Cmd.Field(3).asDateTime();
-
-			printf("%li %s ", ID, DateTimeString.GetMultiByteChars());
-			printf("%04u-%02u-%02uT%02u:%02u:%02u.%03u\n", 
-				DateTime.GetYear(),
-				DateTime.GetMonth(),
-				DateTime.GetDay(),
-				DateTime.GetHour(),
-				DateTime.GetMinute(),
-				DateTime.GetSecond(),
-				(unsigned int)round(DateTime.Fraction() / 1000000.0));
-		}
-
+		//con.Connect(_TSA("KDX"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
+		
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		printf("Connected to:\n%s\n", con.ServerVersionString().GetMultiByteChars());
+		
 		/*
+
 		SACommand cmd2(&con, "select contacts.ID,contacts.lastname, orders.order_id,orders.order_name from contacts left join orders on contacts.id = orders.ID order by contacts.lastname");
 
 		// with variant_false no error but with variant_true error        
@@ -367,8 +333,8 @@ int main(int argc, char** argv)
 		*/
 
 		SACommand cmd(&con,
-			_TSA("create table t1(f1 integer, f2 image, f3 ntext)"));
-		//cmd.Execute();
+			_TSA("create table if not exists t1(f1 integer, f2 blob, f3 text)"));
+		cmd.Execute();
 
 		cmd.setCommandText(_TSA("delete from t1"));
 		cmd.Execute();
@@ -385,6 +351,14 @@ int main(int argc, char** argv)
 ERROR: Requested conversion is not supported.[, , , , , ]
 		*/
 		cmd.Execute();
+
+		for (int i = 0; i < cmd.ParamCount(); ++i)
+		{
+			SAParam& p = cmd.ParamByIndex(i);
+			std::cout << i << ". " << p.Name().GetMultiByteChars() << std::endl;
+		}
+			
+		
 
 		cmd.setCommandText(_TSA("select f2, f3 from t1"));
 		cmd.Execute();

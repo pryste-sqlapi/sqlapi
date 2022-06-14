@@ -50,6 +50,7 @@ SA_STRING_EXT=1
 # SA_STATIC_DB2	with DB2 CLI
 # SA_STATIC_ORACLE	with Oracle OCI
 # SA_STATIC_MYSQL	with MySQL client library
+# SA_STATIC_MARIADB	with MariaDB client library
 # SA_STATIC_SQLITE	with SQLite client library
 # SA_STATIC_SYBASE	with Sybase Open Client library
 # SA_STATIC_PGSQL	with PostgreSQL libpq

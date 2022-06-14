@@ -1022,5 +1022,5 @@ void sybAPI::LoadStaticAPI()
 	//this->cs_conv_mult	= ::cs_conv_mult;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
-#endif // SA_STATIC_MYSQL
+#endif // SA_STATIC_SYBASE
 }

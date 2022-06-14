@@ -2733,7 +2733,7 @@ void IssOleDbCursor::Bind(
 				}
 			}
 			// We need this because NULL value bind cannot use DBTYPE_WSTR but only DBTYPE_STR
-			else if (eParamType == SA_dtUnknown && pBindIn->wType == DBTYPE_WSTR)
+			else if (eParamType == SA_dtUnknown && pBindIn->wType == DBTYPE_WSTR && !Connection().CompactEdition())
 				pBindIn->wType = DBTYPE_STR;
 		}
 	}

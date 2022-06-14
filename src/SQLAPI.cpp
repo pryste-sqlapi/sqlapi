@@ -11,94 +11,63 @@
 
 #ifdef SQLAPI_odbcClient
 #include "odbcClient.h"
-#endif
-#ifdef SQLAPI_oraClient
-#include "oraClient.h"
-#endif
-#ifdef SQLAPI_ssClient
-#include "ssClient.h"
-#endif
-#ifdef SQLAPI_ibClient
-#include "ibClient.h"
-#endif
-#ifdef SQLAPI_sbClient
-#include "sbClient.h"
-#endif
-#ifdef SQLAPI_db2Client
-#include "db2Client.h"
-#endif
-#ifdef SQLAPI_infClient
-#include "infClient.h"
-#endif
-#ifdef SQLAPI_sybClient
-#include "sybClient.h"
-#endif
-#ifdef SQLAPI_myClient
-#include "myClient.h"
-#endif
-#ifdef SQLAPI_mdbClient
-#include "mdbClient.h"
-#endif
-#ifdef SQLAPI_pgClient
-#include "pgClient.h"
-#endif
-#ifdef SQLAPI_slClient
-#include "sl3Client.h"
-#endif
-#ifdef SQLAPI_asaClient
-#include "asaClient.h"
-#endif
-#ifdef SQLAPI_cubeSqlClient
-#include "cubeSqlClient.h"
-#endif
-#ifdef SQLAPI_duckdbClient
-#include "duckdbClient.h"
-#endif
-
-#ifdef SQLAPI_odbcClient
 static IodbcClient odbcClient;	// ODBC client
 #endif
 #ifdef SQLAPI_oraClient
+#include "oraClient.h"
 static IoraClient oraClient;	// Oracle client
 #endif
 #ifdef SQLAPI_ssClient
+#include "ssClient.h"
 static IssClient ssClient;		// Microsoft SQL Server client
 #endif
 #ifdef SQLAPI_ibClient
+#include "ibClient.h"
 static IibClient ibClient;		// InterBase client
 #endif
 #ifdef SQLAPI_sbClient
+#include "sbClient.h"
 static IsbClient sbClient;		// Centura SqlBase client
 #endif
 #ifdef SQLAPI_db2Client
+#include "db2Client.h"
 static Idb2Client db2Client;	// DB2 client
 #endif
 #ifdef SQLAPI_infClient
+#include "infClient.h"
 static IinfClient infClient;	// Informix client
 #endif
 #ifdef SQLAPI_sybClient
+#include "sybClient.h"
 static IsybClient sybClient;	// Sybase client
 #endif
 #ifdef SQLAPI_myClient
+#include "myClient.h"
 static ImyClient myClient;	// MySQL client
 #endif
-#ifdef SQLAPI_mdbClient
-static ImdbClient mdbClient;	// MariaDB client
-#endif
 #ifdef SQLAPI_pgClient
+#include "pgClient.h"
 static IpgClient pgClient;	// PostgreSQL client
 #endif
 #ifdef SQLAPI_slClient
+#include "sl3Client.h"
 static Isl3Client slClient;	// SQLite client
 #endif
 #ifdef SQLAPI_asaClient
+#include "asaClient.h"
 static IasaClient asaClient;	// SQL Anywhere client
 #endif
 #ifdef SQLAPI_cubeSqlClient
+#include "cubeSqlClient.h"
 static IcubeSqlClient cubeSqlClient;	// CubeSQL client
 #endif
 #ifdef SQLAPI_duckdbClient
+#include "duckdbClient.h"
 static IduckdbClient duckdbClient;	// duckdb client
+#endif
+#ifdef SQLAPI_mdbClient
+#include "mdbClient.h"
+static ImdbClient mdbClient;	// MariaDB client
 #endif
 
 static ISAClient* stat_SAClients[] =
@@ -149,11 +118,6 @@ static ISAClient* stat_SAClients[] =
 #else
 	NULL,
 #endif
-#ifdef SQLAPI_mdbClient
-	& mdbClient,
-#else
-	NULL,
-#endif
 #ifdef SQLAPI_pgClient
 	& pgClient,
 #else
@@ -176,6 +140,11 @@ static ISAClient* stat_SAClients[] =
 #endif
 	#ifdef SQLAPI_duckdbClient
 	& duckdbClient,
+#else
+	NULL,
+#endif
+#ifdef SQLAPI_mdbClient
+	& mdbClient,
 #else
 	NULL,
 #endif
