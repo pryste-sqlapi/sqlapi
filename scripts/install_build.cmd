@@ -3,7 +3,7 @@ set SAVE_PATH=%PATH%
 
 cd .\SQLAPI\src
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
 set SA_SAMPLE_OPTIONS=SA_64BIT=1
 
 echo -----------------------------------------------------------
@@ -53,12 +53,13 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
 set DSTDIR=..\bcc-cb103\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set DSTDIR=..\bcc-cb103\x86_64
+set DSTDIR=..\bcc-cb104\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
@@ -67,6 +68,7 @@ call ..\..\install_build_bcc.cmd
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86_64 version ---
 echo -----------------------------------------------------------
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1
 set DSTDIR=..\vs2010\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
@@ -90,19 +92,6 @@ set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86_amd64
 call ..\..\install_build_msvc.cmd
 
-echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2013 x86_64 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2013\x86_64
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" x86_amd64
-call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2017 x86_64 version ---
@@ -240,18 +229,6 @@ set VCToolsVersion=
 call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
-echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2013 x86 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2013
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" x86
-call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2017 x86 version ---

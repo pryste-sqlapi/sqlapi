@@ -52,7 +52,6 @@
 #include <math.h>
 
 #ifdef SA_64BIT
-#define SS_64BIT_SERVER // for OCI7
 #define SYB_LP64 1 // for Sybase
 #endif
 

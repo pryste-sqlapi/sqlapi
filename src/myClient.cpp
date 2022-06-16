@@ -3215,7 +3215,7 @@ void ImyCursor::Bind(
 			case SA_dtBool:
 				assert(*StrLen_or_IndPtr == sizeof(unsigned char));
 				*(unsigned char*)pValue = (unsigned char)Param.asBool();
-				m_bind->is_unsigned(i + 1) = &my_true;
+				m_bind->is_unsigned(i + 1) = my_true;
 				break;
 			case SA_dtShort:
 				assert(*StrLen_or_IndPtr == sizeof(short));
@@ -3224,7 +3224,7 @@ void ImyCursor::Bind(
 			case SA_dtUShort:
 				assert(*StrLen_or_IndPtr == sizeof(unsigned short));
 				*(unsigned short*)pValue = Param.asUShort();
-				m_bind->is_unsigned(i + 1) = &my_true;
+				m_bind->is_unsigned(i + 1) = my_true;
 				break;
 			case SA_dtLong:
 				assert(*StrLen_or_IndPtr == sizeof(long));
@@ -3233,7 +3233,7 @@ void ImyCursor::Bind(
 			case SA_dtULong:
 				assert(*StrLen_or_IndPtr == sizeof(unsigned long));
 				*(unsigned int*)pValue = (unsigned int)Param.asULong();
-				m_bind->is_unsigned(i + 1) = &my_true;
+				m_bind->is_unsigned(i + 1) = my_true;
 				break;
 			case SA_dtInt64:
 				assert(*StrLen_or_IndPtr == sizeof(sa_int64_t));
@@ -3242,7 +3242,7 @@ void ImyCursor::Bind(
 			case SA_dtUInt64:
 				assert(*StrLen_or_IndPtr == sizeof(sa_uint64_t));
 				*(sa_uint64_t*)pValue = Param.asUInt64();
-				m_bind->is_unsigned(i + 1) = &my_true;
+				m_bind->is_unsigned(i + 1) = my_true;
 				break;
 			case SA_dtDouble:
 				assert(*StrLen_or_IndPtr == sizeof(double));

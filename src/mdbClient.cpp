@@ -1886,6 +1886,9 @@ bool ImdbCursor::ResultSetExists()
 class mdb_field
 {
 public:
+	virtual ~mdb_field() {};
+
+public:
 	mdb_field(void* fields)
 	{
 		this->current = (MYSQL_FIELD*)fields;

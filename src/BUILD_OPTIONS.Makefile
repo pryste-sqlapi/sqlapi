@@ -33,7 +33,7 @@ SA_CLIENT_ALL=1
 # SA_DISABLE_ATOMIC_HEADER	disable <atomic> using for SAString thread-safe
 # SA_USE_PTHREAD_FOR_ATOMIC	use SAMutex for SAString thread-safe (when atomic is disabled)
 
-SA_USE_PCH=1
+#SA_USE_PCH=1
 
 # ***********************************
 # Features

@@ -25,7 +25,7 @@ rem SA_UNICODE		build UNICODE version
 rem ***********************************
 rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
-set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
+set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
 
 echo ------------------------------------------
 echo --- Building SQLAPI++ release

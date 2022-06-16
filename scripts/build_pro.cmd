@@ -28,7 +28,7 @@ mkdir %DSTDIR%\lib
 copy ..\lib\index.txt %DSTDIR%\lib\index.txt
 copy ..\bin\index.txt %DSTDIR%\bin\index.txt
 
-set SA_OPTIONS_BASE=SA_DEFINE=SA_NO_TRIAL SA_CLIENT_ALL=1 SA_USE_PCH=1
+set SA_OPTIONS_BASE=SA_DEFINE=SA_NO_TRIAL SA_CLIENT_ALL=1
 call install_build.cmd
 
 set SUBVER=
