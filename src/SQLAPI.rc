@@ -1,5 +1,5 @@
-1 VERSIONINFO FILEVERSION 5,2,0,1
- PRODUCTVERSION 5,2,0,1
+1 VERSIONINFO FILEVERSION 5,2,1,1
+ PRODUCTVERSION 5,2,1,1
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x4L
@@ -11,12 +11,12 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "sqlapi.com"
    VALUE "FileDescription", "SQLAPI http://www.sqlapi.com/\0"
-   VALUE "FileVersion", "5.2.0.1\0"
+   VALUE "FileVersion", "5.2.1.1\0"
    VALUE "InternalName", "SQLAPI\0"
    VALUE "LegalCopyright", "(c) 2000-2022 Eugene Prystupa\0"
    VALUE "OriginalFilename", "sqlapi.dll\0"
    VALUE "ProductName", "SQLAPI\0"
-   VALUE "ProductVersion", "5.2.0.1\0"
+   VALUE "ProductVersion", "5.2.1.1\0"
   END
  END
  BLOCK "VarFileInfo"
