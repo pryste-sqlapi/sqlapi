@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.0
+-- General: Added a separate client for MariaDB connection.
 -- General: Removed absolute 'struct timeb' from SADateTime.
 -- General: Removed old compiler support (C99 and above required now).
 -- MySQL: Fixed pre-connection handler can deal with allocated DB handles (thanks Balazs Varga).
