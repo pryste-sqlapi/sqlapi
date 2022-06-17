@@ -33,6 +33,7 @@ install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 gmake=make
 satrial="SA_NO_TRIAL"
 saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
+barch=amd64
 
 #-------------------------------------------
 cd $dstdir
@@ -43,12 +44,6 @@ cppver="-4.1"
 #-------------------------------------------
 cd $dstdir
 cppver="-4.2"
-. $srcdir/scripts/install_build.sh
-#-------------------------------------------
-
-#-------------------------------------------
-cd $dstdir
-cppver="-4.3"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
 
@@ -108,6 +103,7 @@ cppver="-10"
 
 unset saoptions
 saoptions="SA_32BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
+barch=i386
 
 #-------------------------------------------
 cd $dstdir
@@ -118,12 +114,6 @@ cppver="-4.1"
 #-------------------------------------------
 cd $dstdir
 cppver="-4.2"
-. $srcdir/scripts/install_build.sh
-#-------------------------------------------
-
-#-------------------------------------------
-cd $dstdir
-cppver="-4.3"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
 
