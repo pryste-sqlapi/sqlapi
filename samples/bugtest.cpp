@@ -284,24 +284,24 @@ int main(int argc, char** argv)
 
 	try
 	{
-		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL");
-		con.setOption(_TSA("SSPROP_INIT_MARSCONNECTION")) = _TSA("VARIANT_TRUE");
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL");
+		//con.setOption(_TSA("SSPROP_INIT_MARSCONNECTION")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("SSPROP_INIT_TRUST_SERVER_CERTIFICATE")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		//con.setClient(SA_SQLServer_Client);
+		con.setClient(SA_SQLServer_Client);
 		//.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
 				
 		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
-		//con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
+		con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("localhost,3307@msgkdb"), _TSA("root"), _TSA("msgkdb"), SA_MySQL_Client);
 		
 		//long ver = con.ClientVersion();
 		//con.Connect(_TSA("KDX"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
 		
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		printf("Connected to:\n%s\n", con.ServerVersionString().GetMultiByteChars());
 		
 		/*
@@ -332,50 +332,20 @@ int main(int argc, char** argv)
 		}
 		*/
 
-		SACommand cmd(&con,
-			_TSA("create table if not exists t1(f1 integer, f2 blob, f3 text)"));
+
+		SACommand cmd(&con, 
+			_TSA("insert into t3(f2) values(:1)"));
+		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTimeWithFraction();
+		cmd.Execute();
+					
+		cmd.setCommandText(_TSA("select f1, f2 from t3"));
 		cmd.Execute();
 
-		cmd.setCommandText(_TSA("delete from t1"));
-		cmd.Execute();
-
-		cmd.setCommandText(
-			_TSA("insert into t1(f1, f2, f3) values(1, :1, :2)"));
-		//cmd.Param(1).setAsNull();
-		//cmd.Param(2).setAsNull();
-		cmd.Param(1).setAsBytes() = SAString(_TSA('A'), 5);		
-		cmd.Param(2).setAsString() = SAString(_TSA('B'), 5);
-		/*
-		cmd.Param(1).setAsLongBinary() = SAString(_TSA('A'), 5);
-		cmd.Param(2).setAsLongChar() = SAString(_TSA('B'), 5);
-ERROR: Requested conversion is not supported.[, , , , , ]
-		*/
-		cmd.Execute();
-
-		for (int i = 0; i < cmd.ParamCount(); ++i)
-		{
-			SAParam& p = cmd.ParamByIndex(i);
-			std::cout << i << ". " << p.Name().GetMultiByteChars() << std::endl;
-		}
-			
-		
-
-		cmd.setCommandText(_TSA("select f2, f3 from t1"));
-		cmd.Execute();
-		printf("image data type = %d, text data type = %d\n",
-			(int)cmd.Field(1).FieldType(), (int)cmd.Field(2).FieldType()); 
-/*
-image data type = 14, text data type = 15
-(SA_dtLongBinary == 14, SA_dtLongChar = 15)
-*/ 
 		while (cmd.FetchNext()) {
-			printf("f2 = %s, f3 = %s\n",
+			printf("f1 = %s, f2 = %s\n",
 				cmd.Field(1).asString().GetMultiByteChars(),
 				cmd.Field(2).asString().GetMultiByteChars());
 		}
-		/*
-f2 = 41004100410041004100, f3 = BBBBB
-		*/
 	}
 	catch (SAException& x)
 	{

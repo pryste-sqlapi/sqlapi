@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.1
+-- SQLServer (ODBC): Fixed date/time value processing bug (thanks Gilles Vollant).
 
 Version 5.2.0
 17 June 2022

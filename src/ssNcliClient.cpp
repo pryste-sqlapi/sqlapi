@@ -1116,7 +1116,7 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType, 
 		ValueType = SQL_C_NUMERIC;
 		break;
 	case SA_dtDateTime:
-		ValueType = nBuffLenght == (SQLLEN)(sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT) ? SQL_C_SS_TIMESTAMPOFFSET : SQL_C_TYPE_TIMESTAMP);
+		ValueType = (nBuffLenght == (SQLLEN)(sizeof(SQL_SS_TIMESTAMPOFFSET_STRUCT))) ? SQL_C_SS_TIMESTAMPOFFSET : SQL_C_TYPE_TIMESTAMP;
 		break;
 	case SA_dtString:
 		ValueType = SQL_C_TCHAR;
