@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.2
+-- Oracle: Fixed unknown oracle error status processing (thanks Christian Maurer).
 
 Version 5.2.1
 28 June 2022

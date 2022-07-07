@@ -1107,7 +1107,7 @@ void oraAPI::Check(const SAString& sCommandText, sword status, dvoid* hndlp, ub4
 			_TSA("OCI_INVALID_HANDLE"));
 
 	default:
-		throw SAException(SA_DBMS_API_Error, main_errcode, nErrPos, sCommandText,
-			_TSA("Unknow OCI result status %d"), status);
+		throw SAException(SA_DBMS_API_Error, main_errcode, sCommandText, nErrPos,
+			_TSA("Unknown OCI result status %d"), status);
 	}
 }
