@@ -115,6 +115,7 @@ enum eSALibraryErrorType
 	SA_Library_Error_UnknownColumnType, //!< Unknown result column type detected
 	SA_Library_Error_WrongConversion, //!< Wrong conversion direction requested
 	SA_Library_Error_WrongDatetime, //!< Wrong date/time data or format
+	SA_Library_Error_ConnectionRequired, //!< The function reqires the database connection established
 	_SA_Library_Error_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SALibraryErrorType_t;
 

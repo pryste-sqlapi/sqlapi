@@ -35,4 +35,6 @@
 
 #define IDS_DATETIME_WRONG_ERROR	_TSA("Invalid date time detected")
 
+#define IDS_CONNECTION_REQUIRED	_TSA("Success database connection required")
+
 #endif // !__SAERRMSG_H__

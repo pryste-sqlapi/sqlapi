@@ -1717,6 +1717,9 @@ void SAConnection::setIsolationLevel(
 	if (eIsolationLevel == SA_LevelUnknown)
 		return;
 
+	if (!isConnected())
+		throw SAException(SA_Library_Error, SA_Library_Error_ConnectionRequired, -1, IDS_CONNECTION_REQUIRED);
+
 	pISAConnection->setIsolationLevel(eIsolationLevel);
 	m_eIsolationLevel = eIsolationLevel;
 }
