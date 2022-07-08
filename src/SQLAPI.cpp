@@ -1712,13 +1712,13 @@ void SAConnection::setIsolationLevel(
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
+	if (!isConnected())
+		throw SAException(SA_Library_Error, SA_Library_Error_ConnectionRequired, -1, IDS_CONNECTION_REQUIRED);
+
 	if (eIsolationLevel == m_eIsolationLevel)
 		return;
 	if (eIsolationLevel == SA_LevelUnknown)
 		return;
-
-	if (!isConnected())
-		throw SAException(SA_Library_Error, SA_Library_Error_ConnectionRequired, -1, IDS_CONNECTION_REQUIRED);
 
 	pISAConnection->setIsolationLevel(eIsolationLevel);
 	m_eIsolationLevel = eIsolationLevel;
@@ -1749,6 +1749,8 @@ void SAConnection::setAutoCommit(SAAutoCommit_t eAutoCommit) SQLAPI_THROW(SAExce
 	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
+	if (!isConnected())
+		throw SAException(SA_Library_Error, SA_Library_Error_ConnectionRequired, -1, IDS_CONNECTION_REQUIRED);
 
 	if (eAutoCommit == m_eAutoCommit)
 		return;
