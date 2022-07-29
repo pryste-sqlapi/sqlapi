@@ -35,7 +35,7 @@ typedef const char * (STDCALL *mysql_character_set_name_t)(MYSQL *mysql);
 
 typedef MYSQL *		(STDCALL *mysql_init_t)(MYSQL *mysql);
 
-typedef my_bool (STDCALL *mysql_ssl_set_t)(MYSQL *mysql, const char *key,
+typedef int (STDCALL *mysql_ssl_set_t)(MYSQL *mysql, const char *key,
 				      const char *cert, const char *ca,
 				      const char *capath, const char *cipher);
 
@@ -67,11 +67,11 @@ typedef int		(STDCALL *mysql_refresh_t)(MYSQL *mysql,
 				     unsigned int refresh_options);
 typedef int		(STDCALL *mysql_kill_t)(MYSQL *mysql,unsigned long pid);
 typedef int		(STDCALL *mysql_ping_t)(MYSQL *mysql);
-typedef const char *		(STDCALL *mysql_stat_t)(MYSQL *mysql);
-typedef const char *		(STDCALL *mysql_get_server_info_t)(MYSQL *mysql);
+typedef char *		(STDCALL *mysql_stat_t)(MYSQL *mysql);
+typedef char *		(STDCALL *mysql_get_server_info_t)(MYSQL *mysql);
 typedef const char *		(STDCALL *mysql_get_client_info_t)(void);
 typedef unsigned long (STDCALL *mysql_get_client_version_t)(void);
-typedef const char *		(STDCALL *mysql_get_host_info_t)(MYSQL *mysql);
+typedef char *		(STDCALL *mysql_get_host_info_t)(MYSQL *mysql);
 typedef unsigned int	(STDCALL *mysql_get_proto_info_t)(MYSQL *mysql);
 typedef MYSQL_RES *	(STDCALL *mysql_list_dbs_t)(MYSQL *mysql,const char *wild);
 typedef MYSQL_RES *	(STDCALL *mysql_list_tables_t)(MYSQL *mysql,const char *wild);
