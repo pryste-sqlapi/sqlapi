@@ -65,8 +65,13 @@ endif
 # 64-bit version
 ifdef SA_64BIT
 CPPDEFS += -DSA_64BIT=1
+ifeq "$(SQLAPI_OS)" "SQLAPI_AIX"
+CPPFLAGS += -maix64 -fPIC
+LDFLAGS += -maix64
+else
 CPPFLAGS += -m64 -fPIC
 LDFLAGS += -m64
+endif
 else
 ifdef SA_32BIT
 CPPFLAGS += -m32
@@ -192,8 +197,13 @@ COMPILE_CPP=$(CPP) $(SA_CPPFLAGS) $(CPPFLAGS) -c -fPIC $(CPPDEFS) $(SA_CLI_DEFS)
 SA_TARGET_NAME=libsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX)
 SA_TARGET=$(SA_TARGET_NAME).$(SHARED_EXT)
 
+ifeq "$(SQLAPI_OS)" "SQLAPI_AIX"
+$(SA_TARGET): $(DEPS) $(SA_OBJS)
+	@$(CPP) $(LDFLAGS) -shared $(SA_OBJS) $(LIBS) -o $@
+else
 $(SA_TARGET): $(DEPS) $(SA_OBJS)
 	@$(CPP) $(LDFLAGS) -shared $(SA_OBJS) $(LIBS) $(LDFLAGS_SONAME)$@ -o $@
+endif
 
 else
 

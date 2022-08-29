@@ -288,6 +288,7 @@
     <ClCompile Include="Oracle_returning.cpp" />
     <ClCompile Include="Oracle_SP_RefCursor_CLOB.cpp" />
     <ClCompile Include="Scrollable_Cursor.cpp" />
+    <ClCompile Include="sqlite_see.cpp" />
     <ClCompile Include="SQLServer_CE.cpp" />
     <ClCompile Include="SQLServer_Identity.cpp" />
     <ClCompile Include="sqltest.cpp" />

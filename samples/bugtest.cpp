@@ -277,10 +277,38 @@ int main3(int argc, char* argv[]) {
 	return 1;
 }
 
-int main(int argc, char** argv)
+void test1()
 {
 	SAConnection con;
-	con.setOption(_TSA("NLS_CHAR")) = _TSA("WE8ISO8859P1");
+	try
+	{
+		con.Connect(_TSA("D:\\BullMT4PluginKeyManagerSimple.db"),
+			_TSA(""), _TSA(""), SA_SQLite_Client);
+		SACommand cmd(&con, _TSA("select * from MT4Plugins"));
+		cmd.Execute();
+
+		while (cmd.FetchNext()) {
+			for (int i = 1; i <= cmd.FieldCount(); ++i)
+			{
+				printf(i > 1 ? ", %s = %s" : "%s = %s",
+					cmd.Field(i).Name().GetMultiByteChars(),
+					cmd.Field(i).asString().GetMultiByteChars());
+			}
+			printf("\n");
+		}
+	}
+	catch (SAException& x)
+	{
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+}
+
+int main(int argc, char** argv)
+{
+	//test1();
+
+	SAConnection con;
+	//con.setOption(_TSA("NLS_CHAR")) = _TSA("WE8ISO8859P1");
 
 	try
 	{
@@ -290,25 +318,38 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("SSPROP_INIT_MARSCONNECTION")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("SSPROP_INIT_TRUST_SERVER_CERTIFICATE")) = _TSA("VARIANT_TRUE");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
-		con.setClient(SA_SQLServer_Client);
+		//con.setClient(SA_SQLServer_Client);
 		//.setOption(_TSA("CreateDatabase")) = _TSA("TRUE");
-				
+
 		//con.Connect(_TSA("D:\\test.sdf"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
-		con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
-		//con.Connect(_TSA("localhost,3307@msgkdb"), _TSA("root"), _TSA("msgkdb"), SA_MySQL_Client);
-		
+		//con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
+		//con.setOption(_TSA("MYSQL_OPT_SSL_MODE")) = _TSA("SSL_MODE_DISABLED");
+		con.Connect(_TSA("bedlam-m\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+
 		//long ver = con.ClientVersion();
 		//con.Connect(_TSA("KDX"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
-		
+
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		long nVersionClient = con.ClientVersion();
+		if (nVersionClient)
+		{
+			short minor = (short)(nVersionClient & 0xFFFF);
+			short major = (short)(nVersionClient >> 16);
+
+			sa_tprintf(_TSA("Client version: %hd.%hd\n"), major, minor);
+		}
+		else
+		{
+			sa_tprintf(_TSA("Client version: unknown after connection\n"));
+		}
 		printf("Connected to:\n%s\n", con.ServerVersionString().GetMultiByteChars());
-		
+
 		/*
 
 		SACommand cmd2(&con, "select contacts.ID,contacts.lastname, orders.order_id,orders.order_name from contacts left join orders on contacts.id = orders.ID order by contacts.lastname");
 
-		// with variant_false no error but with variant_true error        
+		// with variant_false no error but with variant_true error
 		//cmd2.setOption(L"DBPROP_OTHERINSERT") = "VARIANT_TRUE";
 		//cmd2.setOption(L"DBPROP_OTHERUPDATEDELETE") = "VARIANT_TRUE";
 		cmd2.setOption(L"Scrollable") = L"1"; // is needed because prefetch
@@ -333,18 +374,25 @@ int main(int argc, char** argv)
 		*/
 
 
-		SACommand cmd(&con, 
-			_TSA("insert into t3(f2) values(:1)"));
-		cmd.Param(1).setAsDateTime() = SADateTime::currentDateTimeWithFraction();
-		cmd.Execute();
-					
-		cmd.setCommandText(_TSA("select f1, f2 from t3"));
+		SACommand cmd(&con, _TSA("select 1; rollback; rollback; select 2;"));
+		cmd.setOption(_TSA("ExecDirect")) = _TSA("1");
 		cmd.Execute();
 
-		while (cmd.FetchNext()) {
-			printf("f1 = %s, f2 = %s\n",
-				cmd.Field(1).asString().GetMultiByteChars(),
-				cmd.Field(2).asString().GetMultiByteChars());
+		while (cmd.isResultSet())
+		{
+			try
+			{
+				while (cmd.FetchNext())
+				{
+					for (int i = 1; i <= cmd.FieldCount(); ++i)
+						printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
+					printf("\n\n");
+				}
+			}
+			catch (SAException& x)
+			{
+				printf("RS ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+			}
 		}
 	}
 	catch (SAException& x)

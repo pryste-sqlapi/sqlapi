@@ -1961,7 +1961,18 @@ void IssNCliCursor::ProcessBatchUntilEndOrResultSet()
 		}
 		else if (rcMoreResults != SQL_NO_DATA)
 		{
-			Check(rcMoreResults, SQL_HANDLE_STMT, m_handles.m_hstmt);
+			try
+			{
+				Check(rcMoreResults, SQL_HANDLE_STMT, m_handles.m_hstmt);
+			}
+			catch (SAException& x)
+			{
+				m_bResultSetCanBe = true;
+
+				ProcessBatchUntilEndOrResultSet();
+				
+				throw;
+			}
 
 			m_bResultSetCanBe = true;
 
