@@ -1240,6 +1240,7 @@ void IssOleDbConnection::Connect(
 	BSTR bsWorkstationId = NULL;
 	BSTR bsAuthMode = NULL;
 	BSTR bsAuthAccessToken = NULL;
+	BSTR bsInitEncrypt = NULL;
 
 	// set connection properties
 	// can be (SA_DBPROPSET_DBINIT):
@@ -1652,6 +1653,15 @@ void IssOleDbConnection::Connect(
 			SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_FALSE;
 			++nSQLServerProps;
 		}
+		else if (!sOption.IsEmpty())
+		{
+			bsInitEncrypt = SA_SysAllocString(sOption);
+
+			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_ENCRYPT;
+			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
+			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsInitEncrypt;
+			++nSQLServerProps;
+		}
 		sOption = m_pSAConnection->Option(_TSA("SSPROP_INIT_TRUST_SERVER_CERTIFICATE"));
 		if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
 		{
@@ -1761,6 +1771,7 @@ void IssOleDbConnection::Connect(
 		SysFreeString(bsWorkstationId);
 		SysFreeString(bsAuthMode);
 		SysFreeString(bsAuthAccessToken);
+		SysFreeString(bsInitEncrypt);
 	}
 	catch (SAException&)	// clean-up even on error
 	{
@@ -1776,6 +1787,7 @@ void IssOleDbConnection::Connect(
 		SysFreeString(bsWorkstationId);
 		SysFreeString(bsAuthMode);
 		SysFreeString(bsAuthAccessToken);
+		SysFreeString(bsInitEncrypt);
 		throw;
 	}
 
