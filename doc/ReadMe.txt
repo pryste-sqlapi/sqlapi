@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.2
+-- Oracle: Fixed ::Open(), ::IsOpened(), ::Close() methods for correct OCIStmtPrepare2 using (thanks Frank Hilliger).
 -- SQLServer (ODBC): Added ability to pass a string for "SSPROP_INIT_ENCRYPT" option (thanks Jan Peeters).
 -- General: AIX build by g++ changes (thanks Paul Caswell).
 -- SQLServer (ODBC): Fixed multiple result sets processing when an error raised in between.

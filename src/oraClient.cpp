@@ -1238,7 +1238,8 @@ size_t IoraCursor::OutputBufferSize(SADataType_t eDataType,
 /*virtual */
 bool IoraCursor::IsOpened()
 {
-	return m_handles.m_pOCIStmt != NULL;
+	return NULL != m_handles.m_pOCIError && (
+		NULL != DBAPI().OCIStmtPrepare2 || NULL != m_handles.m_pOCIStmt);
 }
 
 /*virtual */
@@ -1257,37 +1258,58 @@ void IoraCursor::Open()
 
 	if (NULL == DBAPI().OCIStmtPrepare2)
 	{
-		Check(
-			DBAPI().OCIHandleAlloc(
+		try
+		{
+			Check(
+				DBAPI().OCIHandleAlloc(
+					getOCIEnv(),
+					(dvoid**)&m_handles.m_pOCIStmt, OCI_HTYPE_STMT, 0, NULL),
 				getOCIEnv(),
-				(dvoid**)&m_handles.m_pOCIStmt, OCI_HTYPE_STMT, 0, NULL),
-			getOCIEnv(),
-			OCI_HTYPE_ENV);
+				OCI_HTYPE_ENV);
+		}
+		catch (SAException&)
+		{
+			// Reset the error handle
+			DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			m_handles.m_pOCIError = NULL;
+			throw;
+		}
 	}
 }
 
 /*virtual */
 void IoraCursor::Close()
 {
-	assert(m_handles.m_pOCIStmt != NULL);
 	assert(m_handles.m_pOCIError != NULL);
 
 	if (NULL == DBAPI().OCIStmtPrepare2)
 	{
+		assert(m_handles.m_pOCIStmt != NULL);
 		Check(
 			DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT),
 			m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
 	}
 	else
 	{
-		Check(
-			DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (const OraText*)NULL, (ub4)0, OCI_DEFAULT),
-			m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+		if (m_handles.m_pOCIStmt != NULL)
+		{
+
+			Check(
+				DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (const OraText*)NULL, (ub4)0, OCI_DEFAULT),
+				m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+		}
 	}
 
-	Check(
-		DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR),
-		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+	try
+	{
+		Check(
+			DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR),
+			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+	}
+	catch (SAException&)
+	{
+		// Do nothing!
+	}
 
 	m_handles.m_pOCIStmt = NULL;
 	m_handles.m_pOCIError = NULL;
@@ -1296,10 +1318,23 @@ void IoraCursor::Close()
 /*virtual */
 void IoraCursor::Destroy()
 {
-	assert(m_handles.m_pOCIStmt != NULL);
 	assert(m_handles.m_pOCIError != NULL);
 
-	DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+	if (NULL == DBAPI().OCIStmtPrepare2)
+	{
+		assert(m_handles.m_pOCIStmt != NULL);
+		DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+	}
+	else
+	{
+
+		if (m_handles.m_pOCIStmt != NULL)
+		{
+			DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (const OraText*)NULL, (ub4)0, OCI_DEFAULT);
+		}
+
+	}
+
 	DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 	m_handles.m_pOCIStmt = NULL;
@@ -2081,7 +2116,7 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 					getOCIEnv(),
 					OCI_HTYPE_ENV);
 
-				if (!Param.isNull())
+				if (!Param.isNull() && isInputParam(Param))
 					CreateTemporaryLob((OCILobLocator**)valuep, Param);
 
 #ifdef SA_UNICODE

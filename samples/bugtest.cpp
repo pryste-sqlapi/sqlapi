@@ -325,10 +325,11 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("(localDb)\\MSSQLLocalDB@;MultiSubnetFailover=Yes"), _TSA(""), _TSA(""));
 		//con.Connect(_TSA("BEDLAM-M\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""));
 		//con.setOption(_TSA("MYSQL_OPT_SSL_MODE")) = _TSA("SSL_MODE_DISABLED");
-		con.Connect(_TSA("bedlam-m\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		//con.Connect(_TSA("bedlam-m\\SQL2019@test;TrustServerCertificate=Yes;"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 
 		//long ver = con.ClientVersion();
-		//con.Connect(_TSA("KDX"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
+		//con.setOption(_TSA("ConnectAs")) = _TSA("SYSDBA");
+		con.Connect(_TSA("KDX"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		long nVersionClient = con.ClientVersion();
@@ -374,25 +375,44 @@ int main(int argc, char** argv)
 		*/
 
 
-		SACommand cmd(&con, _TSA("select 1; rollback; rollback; select 2;"));
-		cmd.setOption(_TSA("ExecDirect")) = _TSA("1");
-		cmd.Execute();
+		SACommand cmd(&con, _TSA("TESTCLOB"));
 
-		while (cmd.isResultSet())
+		for (int n = 0; n < 2; ++n)
 		{
 			try
 			{
-				while (cmd.FetchNext())
+				for (unsigned int i = 0; i < cmd.ParamCount(); ++i)
 				{
-					for (int i = 1; i <= cmd.FieldCount(); ++i)
-						printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
-					printf("\n\n");
+					SAParam& param = cmd.ParamByIndex(i);
+					if (param.ParamDirType() == SA_ParamInputOutput || param.ParamDirType() == SA_ParamInput)
+					{
+						cmd.Param(param.Name()).setAsString() = "foo";
+					}
 				}
+				
+				cmd.Close();
+
+				cmd.Execute();
+
+				for (int i = 0; i < cmd.ParamCount(); i++)
+				{
+					// take only outputs
+					if (cmd.ParamByIndex(i).ParamDirType() != SA_ParamInputOutput &&
+						cmd.ParamByIndex(i).ParamDirType() != SA_ParamOutput)
+						continue;
+
+					SAParam& param = cmd.ParamByIndex(i);
+					std::string buf = param.asString().GetMultiByteChars();
+					std::cout << i << ": " << buf << std::endl;
+				}
+
+				cmd.Close();    
 			}
 			catch (SAException& x)
 			{
-				printf("RS ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-			}
+				std::cout << "command error: " << x.ErrText().GetMultiByteChars() << std::endl;
+				return 1;
+			};
 		}
 	}
 	catch (SAException& x)
