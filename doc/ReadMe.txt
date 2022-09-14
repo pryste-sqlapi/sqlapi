@@ -61,7 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.2
--- Oracle: Fixed bug with ref_cursor procesing (thanks Xiumin Wang).
+-- Oracle: Fixed bug with RefCursor processing (thanks Xiumin Wang).
 -- Oracle: Fixed ::Open(), ::IsOpened(), ::Close() methods for correct OCIStmtPrepare2 using (thanks Frank Hilliger).
 -- SQLServer (ODBC): Added ability to pass a string for "SSPROP_INIT_ENCRYPT" option (thanks Jan Peeters).
 -- General: AIX build by g++ changes (thanks Paul Caswell).
