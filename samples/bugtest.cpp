@@ -409,12 +409,12 @@ int main(int argc, char** argv)
 		{
 			//cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("5");
 			cmd.Execute();
-			Ora_Fetch_Cursor(cmd, 1);
+			//Ora_Fetch_Cursor(cmd, 1);
 
 			
-			//SACommand* pCur = cmd.Param(_TSA("p_routes")).asCursor();
-			//if( NULL != pCur )
-			//Ora_Fetch_Cursor(*pCur, 1);
+			SACommand* pCur = cmd.Param(_TSA("p_cur")).asCursor();
+			if( NULL != pCur )
+				Ora_Fetch_Cursor(*pCur, 1);
 			
 		}
 

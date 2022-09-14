@@ -750,5 +750,6 @@ public:
 
 #define SACMD_OPTION_LONG_PREFETCH_CACHE _TSA("UseLongPrefetchCache")
 #define SACMD_OPTION_LONG_PREFETCH_CACHE_PIECE_SIZE _TSA("LongPrefetchCachePieceSize")
+#define SACMD_OPTION_IGNORE_PREPARE2 _TSA("IgnoreOCIStmtPrepare2")
 
 #endif // !defined(__ORAAPI_H__)

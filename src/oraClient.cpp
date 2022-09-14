@@ -939,6 +939,7 @@ class IoraCursor : public ISACursor
 
 	ub2 m_nOraStmtType;
 	bool m_bResultSetCanBe;
+	bool m_bUsePrepare2;
 
 	ub4 implicitResultCount;
 
@@ -1077,6 +1078,8 @@ sb2 IoraCursor::stat_m_BLobReturningNullInd = OCI_IND_NULL;
 IoraCursor::IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand) :
 	ISACursor(pIora8Connection, pCommand)
 {
+	m_bUsePrepare2 = false;
+
 	m_pDTY = NULL;
 
 	m_ppLobReturnPlaceHolders = NULL;
@@ -1238,8 +1241,7 @@ size_t IoraCursor::OutputBufferSize(SADataType_t eDataType,
 /*virtual */
 bool IoraCursor::IsOpened()
 {
-	return NULL != m_handles.m_pOCIError && (
-		NULL != DBAPI().OCIStmtPrepare2 || NULL != m_handles.m_pOCIStmt);
+	return NULL != m_handles.m_pOCIError && (m_bUsePrepare2 || NULL != m_handles.m_pOCIStmt);
 }
 
 /*virtual */
@@ -1256,7 +1258,10 @@ void IoraCursor::Open()
 		getOCIEnv(),
 		OCI_HTYPE_ENV);
 
-	if (NULL == DBAPI().OCIStmtPrepare2)
+	m_bUsePrepare2 = NULL != DBAPI().OCIStmtPrepare2 &&
+		!getOptionValue(SACMD_OPTION_IGNORE_PREPARE2, false);
+
+	if (!m_bUsePrepare2)
 	{
 		try
 		{
@@ -1282,23 +1287,21 @@ void IoraCursor::Close()
 {
 	assert(m_handles.m_pOCIError != NULL);
 
-	if (NULL == DBAPI().OCIStmtPrepare2)
-	{
-		assert(m_handles.m_pOCIStmt != NULL);
-		Check(
-			DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT),
-			m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
-	}
-	else
+	if (m_bUsePrepare2)
 	{
 		if (m_handles.m_pOCIStmt != NULL)
 		{
-
-			Check(
-				DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (const OraText*)NULL, (ub4)0, OCI_DEFAULT),
-				m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+			Check(DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(const OraText*)NULL, (ub4)0, OCI_DEFAULT), m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
 		}
 	}
+	else
+	{
+		assert(m_handles.m_pOCIStmt != NULL);
+		Check(DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT),
+			m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+	}
+
 
 	try
 	{
@@ -1313,6 +1316,8 @@ void IoraCursor::Close()
 
 	m_handles.m_pOCIStmt = NULL;
 	m_handles.m_pOCIError = NULL;
+
+	m_bUsePrepare2 = false;
 }
 
 /*virtual */
@@ -1320,19 +1325,20 @@ void IoraCursor::Destroy()
 {
 	assert(m_handles.m_pOCIError != NULL);
 
-	if (NULL == DBAPI().OCIStmtPrepare2)
-	{
-		assert(m_handles.m_pOCIStmt != NULL);
-		DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
-	}
-	else
+	if (m_bUsePrepare2)
 	{
 
 		if (m_handles.m_pOCIStmt != NULL)
 		{
-			DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError, (const OraText*)NULL, (ub4)0, OCI_DEFAULT);
+			DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(const OraText*)NULL, (ub4)0, OCI_DEFAULT);
 		}
 
+	}
+	else
+	{
+		assert(m_handles.m_pOCIStmt != NULL);
+		DBAPI().OCIHandleFree(m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
 	}
 
 	DBAPI().OCIHandleFree(m_handles.m_pOCIError, OCI_HTYPE_ERROR);
@@ -1697,15 +1703,7 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 #ifdef SA_UNICODE
 	if (DBAPI().UseUCS2())
 	{
-		if (NULL == DBAPI().OCIStmtPrepare2)
-		{
-			Check(DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
-				(CONST text*)m_sInternalPrepareStmt.GetUTF16Chars(),
-				(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
-				OCI_NTV_SYNTAX, OCI_DEFAULT),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		}
-		else
+		if (m_bUsePrepare2)
 		{
 			Check(DBAPI().OCIStmtPrepare2(ConnectionHandles().m_pOCISvcCtx,
 				&m_handles.m_pOCIStmt, m_handles.m_pOCIError,
@@ -1715,19 +1713,19 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		}
+		else
+		{
+			Check(DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(CONST text*)m_sInternalPrepareStmt.GetUTF16Chars(),
+				(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
+				OCI_NTV_SYNTAX, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}		
 	}
 	else
 #endif
 	{
-		if (NULL == DBAPI().OCIStmtPrepare2)
-		{
-			Check(DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
-				(CONST text*) m_sInternalPrepareStmt.GetMultiByteChars(),
-				(ub4)m_sInternalPrepareStmt.GetMultiByteCharsLength(),
-				OCI_NTV_SYNTAX, OCI_DEFAULT),
-				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		}
-		else
+		if (m_bUsePrepare2)
 		{
 			Check(DBAPI().OCIStmtPrepare2(ConnectionHandles().m_pOCISvcCtx,
 				&m_handles.m_pOCIStmt, m_handles.m_pOCIError,
@@ -1736,6 +1734,14 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 				(const OraText*)NULL, (ub4)0, OCI_NTV_SYNTAX, OCI_DEFAULT),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
+		}
+		else
+		{
+			Check(DBAPI().OCIStmtPrepare(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+				(CONST text*) m_sInternalPrepareStmt.GetMultiByteChars(),
+				(ub4)m_sInternalPrepareStmt.GetMultiByteCharsLength(),
+				OCI_NTV_SYNTAX, OCI_DEFAULT),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 		}
 	}
 
@@ -1899,9 +1905,9 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 			*indp = OCI_IND_NOTNULL; // field is not null
 
 			assert(nDataBufSize == sizeof(OCIStmt*));
-			Param.setAsCursor()->setConnection(m_pCommand->Connection());
-			*((OCIStmt**)valuep) =
-				((oraCommandHandles*)Param.asCursor()->NativeHandles())->m_pOCIStmt;
+			Param.setAsCursor()->setOption(SACMD_OPTION_IGNORE_PREPARE2) = SAOPT_TRUE;
+			Param.asCursor()->setConnection(m_pCommand->Connection());
+			*((OCIStmt**)valuep) = ((oraCommandHandles*)Param.asCursor()->NativeHandles())->m_pOCIStmt;
 		}
 		else
 		{
@@ -2673,6 +2679,21 @@ bool IoraCursor::ResultSetExists()
 			}
 			return true;
 		}
+		/*
+		else
+		{
+			Check(DBAPI().OCIStmtExecute(Connection().m_handles.m_pOCISvcCtx,
+				m_handles.getStmtForFetch(), m_handles.m_pOCIError, 0, 0, (OCISnapshot*)NULL,
+				(OCISnapshot*)NULL, OCI_DESCRIBE_ONLY),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR, m_handles.getStmtForFetch());
+			ub4 cFields;
+			Check(
+				DBAPI().OCIAttrGet(m_handles.getStmtForFetch(), OCI_HTYPE_STMT, &cFields,
+					NULL, OCI_ATTR_PARAM_COUNT, m_handles.m_pOCIError),
+				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			return cFields > 0;
+		}
+		*/
 		return false;
 	}
 
