@@ -1965,7 +1965,7 @@ void IssNCliCursor::ProcessBatchUntilEndOrResultSet()
 			{
 				Check(rcMoreResults, SQL_HANDLE_STMT, m_handles.m_hstmt);
 			}
-			catch (SAException& x)
+			catch (SAException&)
 			{
 				m_bResultSetCanBe = true;
 
