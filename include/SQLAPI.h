@@ -291,6 +291,7 @@ class SAOptions;
 
 class saParams;
 class SAParam;
+class saFields;
 class SAField;
 
 class SAException;
@@ -1032,7 +1033,6 @@ class SQLAPI_API SACommand : public SAOptions
 	friend class SAConnection;
 	friend class IasaCursor;
 	friend class IibCursor;
-	friend class IsybCursor;
 	friend class IssDBLibCursor;
 	friend class IsbCursor;
 	friend class ImyCursor;
@@ -1042,6 +1042,7 @@ class SQLAPI_API SACommand : public SAOptions
 	friend class IoraCursor;
 
 	friend class saParams;
+	friend class saFields;
 
 private:
 	// disable copy constructor
@@ -1065,8 +1066,7 @@ private:
 	int				m_nCurParamID;
 	SAString		m_sCurParamName;
 
-	int				m_nFieldCount;
-	SAField** m_ppFields;
+	saFields* m_pFields;
 
 	int	nReserved;
 
@@ -1663,6 +1663,7 @@ public:
 class SQLAPI_API SAField : public SAValueRead, public SAOptions
 {
 	friend class SACommand;
+	friend class saFields;
 
 	SACommand* m_pCommand;
 

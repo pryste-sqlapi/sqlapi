@@ -17,3 +17,11 @@ services:
     command: bash ./build.sh
     volumes:
       - ../../../sqlapi:/repo/sqlapi
+
+ centos8:
+    container_name: centos8
+    image: sqlapi-build-centos8
+    build: ./centos8
+    command: bash ./build.sh
+    volumes:
+      - ../../../sqlapi:/repo/sqlapi

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.3
+-- General: Use std::map for searching the SAField by name (SA_USE_STL=1 build option required).
 
 Version 5.2.2
 15 September 2022

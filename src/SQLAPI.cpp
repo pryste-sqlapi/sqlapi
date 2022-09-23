@@ -843,6 +843,151 @@ SAParam* saParams::Param(int nParamByID) const
 }
 
 //////////////////////////////////////////////////////////////////////
+// saFields Class
+//////////////////////////////////////////////////////////////////////
+class saFields
+{
+#ifdef SA_USE_STL	
+#ifdef SA_UNICODE
+	SA_STL_MAP<std::wstring, int>
+#else // !SA_UNICODE
+	SA_STL_MAP<std::string, int>
+#endif
+		* m_pNames;
+#endif
+	int m_nFieldCount;
+	SAField** m_ppFields;
+
+private:
+	// disable copy constructor
+	saFields(const saFields&);
+	// disable assignment operator
+	saFields& operator = (const saFields&);
+
+public:
+	saFields();
+	virtual ~saFields();
+
+	SAField* ByName(const SAString& sName) const;
+	SAField* ByIndex(int nIndex) const;
+
+	int size() const;
+
+	void clear();
+	
+	void add(SAField* pField, int nTotalFieldCount);
+};
+
+saFields::saFields()
+{
+#ifdef SA_USE_STL
+#ifdef SA_UNICODE
+	m_pNames = new SA_STL_MAP<std::wstring, int>();
+#else
+	m_pNames = new SA_STL_MAP<std::string, int>();
+#endif
+#endif
+	m_nFieldCount = 0;
+	m_ppFields = NULL;
+}
+
+/*virtual */
+saFields::~saFields()
+{
+	clear();
+}
+
+void saFields::clear()
+{
+#ifdef SA_USE_STL	
+	m_pNames->clear();
+#endif
+	while (m_nFieldCount)
+		delete m_ppFields[--m_nFieldCount];
+	if (m_ppFields)
+	{
+		::free(m_ppFields);
+		m_ppFields = NULL;
+	}
+}
+
+void saFields::add(SAField* pField, int nTotalFieldCount)
+{
+#ifdef SA_USE_STL
+#ifdef SA_UNICODE
+	std::wstring
+#else
+	std::string
+#endif
+		key = (const SAChar*)pField->Name();
+	std::transform(key.begin(), key.end(), key.begin(), ::toupper);	
+	(*m_pNames)[key] = m_nFieldCount;
+#endif
+	pField->m_nPos = m_nFieldCount + 1;
+	if (nTotalFieldCount < 0 || m_nFieldCount + 1 > nTotalFieldCount)
+	{
+		sa_realloc((void**)&m_ppFields, (m_nFieldCount + 1) * sizeof(SAField*));
+	}
+	else if (NULL == m_ppFields)
+	{
+		sa_realloc((void**)&m_ppFields, nTotalFieldCount * sizeof(SAField*));
+	}
+	m_ppFields[m_nFieldCount] = pField;
+	++m_nFieldCount;
+}
+
+SAField* saFields::ByIndex(int nIndex) const
+{
+	assert(nIndex >= 0 && nIndex < m_nFieldCount);
+	return m_ppFields[nIndex];
+}
+
+SAField* saFields::ByName(const SAString& sName) const
+{
+#ifdef	SA_USE_STL
+#ifdef SA_UNICODE
+		std::wstring
+#else
+		std::string
+#endif
+		key = (const SAChar*)sName;
+	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
+
+#ifdef SA_UNICODE
+	SA_STL_MAP<std::wstring, int>::iterator
+#else
+	SA_STL_MAP<std::string, int>::iterator
+#endif
+		iter = m_pNames->find(key);
+	if (iter != m_pNames->end())
+		return ByIndex(iter->second);
+#else	
+	for (int i = 0; i < FieldCount(); i++)
+	{
+		if (CompareIdentifier(m_ppFields[i]->Name(), sField) == 0)
+			return *m_ppFields[i];
+	}
+#endif
+	
+	for (int i = 0; i < m_nFieldCount; i++)
+	{
+		size_t nPos = m_ppFields[i]->Name().Find(_TSA('.'));
+		if (nPos != SIZE_MAX)
+		{
+			if (SACommand::CompareIdentifier(m_ppFields[i]->Name().Mid(nPos + 1), sName) == 0)
+				return ByIndex(i);
+		}
+	}
+
+	return NULL;
+}
+
+int saFields::size() const
+{
+	return m_nFieldCount;
+}
+
+//////////////////////////////////////////////////////////////////////
 // SAPos Class
 //////////////////////////////////////////////////////////////////////
 
@@ -1909,8 +2054,7 @@ void SACommand::Init()
 	m_pParams = new saParams();
 	m_nCurParamID = 0;
 
-	m_nFieldCount = 0;
-	m_ppFields = NULL;
+	m_pFields = new saFields();
 }
 
 /*!
@@ -2005,18 +2149,9 @@ void SACommand::CreateField(
 	bool bFieldRequired,
 	int nTotalFieldCount)
 {
-	SAField* pField = new SAField(this, m_nFieldCount + 1, sName,
+	SAField* pField = new SAField(this, m_pFields->size() + 1, sName,
 		eFieldType, nNativeType, nFieldSize, nFieldPrecision, nFieldScale, bFieldRequired);
-	if (nTotalFieldCount < 0 || m_nFieldCount + 1 > nTotalFieldCount)
-	{
-		sa_realloc((void**)&m_ppFields, (m_nFieldCount + 1) * sizeof(SAField*));
-	}
-	else if (NULL == m_ppFields)
-	{
-		sa_realloc((void**)&m_ppFields, nTotalFieldCount * sizeof(SAField*));
-	}
-	m_ppFields[m_nFieldCount] = pField;
-	++m_nFieldCount;
+	m_pFields->add(pField, nTotalFieldCount);
 }
 
 void SACommand::UnDescribeParams()
@@ -2049,13 +2184,7 @@ void SACommand::DestroyParams()
 
 void SACommand::DestroyFields()
 {
-	while (m_nFieldCount)
-		delete m_ppFields[--m_nFieldCount];
-	if (m_ppFields)
-	{
-		::free(m_ppFields);
-		m_ppFields = NULL;
-	}
+	m_pFields->clear();
 
 	m_bFieldsDescribed = false;
 	m_bSelectBuffersSet = false;
@@ -3329,7 +3458,7 @@ int SACommand::FieldCount() SQLAPI_THROW(SAException)
 	if (!m_bFieldsDescribed)
 		DescribeFields();
 
-	return m_nFieldCount;
+	return m_pFields->size();
 }
 
 /*!
@@ -3359,7 +3488,7 @@ SAField& SACommand::Field(int nField) SQLAPI_THROW(SAException) // 1-based field
 	if (nField < 1 || nField > FieldCount())
 		throw SAException(SA_Library_Error, SA_Library_Error_FieldNotFound, m_sCmd, -1, IDS_FIELD_WRONG_NUMBER, nField);
 
-	return *m_ppFields[nField - 1];
+	return *m_pFields->ByIndex(nField - 1);
 }
 
 /*!
@@ -3382,31 +3511,14 @@ name, type, size, value. SAField object can also be gotten by operator [ ] .
 */
 SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 {
-	SAField* noField = NULL;
+	SAField* pField = m_pFields->ByName(sField);
 
-	int i;
-	for (i = 0; i < FieldCount(); i++)
-	{
-		if (CompareIdentifier(m_ppFields[i]->Name(), sField) == 0)
-			return *m_ppFields[i];
-	}
-
-	for (i = 0; i < FieldCount(); i++)
-	{
-		size_t nPos = m_ppFields[i]->Name().Find(_TSA('.'));
-		if (nPos != SIZE_MAX)
-		{
-			if (CompareIdentifier(m_ppFields[i]->Name().Mid(nPos + 1), sField) == 0)
-				return *m_ppFields[i];
-		}
-	}
-
-	if (i >= FieldCount())
+	if (NULL == pField)
 	{
 		throw SAException(SA_Library_Error, SA_Library_Error_FieldNotFound, m_sCmd, -1, IDS_FIELD_NOT_FOUND, (const SAChar*)sField);
 	}
 
-	return *noField;
+	return *pField;
 }
 
 bool SACommand::FieldExists(const SAString& sField)
