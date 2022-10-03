@@ -396,7 +396,7 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("server=demo12"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
-		//con.Connect(_TSA("ol_informix1210"), _TSA("yas"), _TSA("Cthdthjr"), SA_Informix_Client);
+		con.Connect(_TSA("ol_ids_1410"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
 		//con.Connect(_TSA("bedlam-wx\\sql2017,49805@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);		
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
@@ -448,7 +448,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 
 		//con.setOption(_TSA("OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE")) = _TSA("2000");
 		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH")) = _TSA("1");
@@ -467,7 +467,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
-		SACommand cmd(&con, _TSA("select * from t1"));
+		SACommand cmd(&con, _TSA("select count(*) from sysusers"));
 		cmd.Execute();
 		while (cmd.isResultSet())
 		{

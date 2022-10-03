@@ -1645,11 +1645,20 @@ void IinfCursor::DescribeFields(
 			&Nullable), SQL_HANDLE_STMT, m_handles.m_hstmt);
 
 		SAString sColName;
+		if (0 == nColLen)
+		{
+			// Ifx ODBC can't set a name e.g. if count/max/... is used
+			// Create automatic name
+			sColName.Format(_TSA("_ac%d"), nField);
+		}
+		else
+		{
 #if defined(SA_UNICODE) && defined(SQLAPI_INFORMIX_UTF16)
-		sColName.SetUTF16Chars(szColName, nColLen);
+			sColName.SetUTF16Chars(szColName, nColLen);
 #else
-		sColName = SAString((const SAChar*)szColName, nColLen);
+			sColName = SAString((const SAChar*)szColName, nColLen);
 #endif
+		}
 		SQLLEN unused = 0;
 		nColLen = 0;
 		DBAPI().SQLColAttribute(m_handles.m_hstmt, nField,
