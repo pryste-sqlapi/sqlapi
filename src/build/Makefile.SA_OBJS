@@ -134,7 +134,7 @@ ssNcliAPI.obj:
 
 ssNcliClient.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_MSSQL) $(SA_INCLUDES) ssNcliClient.cpp
- 
+
 .cpp.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES) $<
 

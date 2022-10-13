@@ -1037,6 +1037,32 @@ int sqlapi_field_count(SACommand* cmd, SAException* err)
 	return 0;
 }
 
+/*! Checks if the field exists in the result set.
+
+\param cmd The command handle
+\param szField The field name
+\param err The error handle for the detailed diagnostic or 0
+
+\see SACommand::FieldExists
+*/
+SABool_t sqlapi_field_exists(SACommand* cmd, const SAChar* szField, SAException* err)
+{
+	assert(cmd);
+
+	try
+	{
+		return cmd->FieldExists(szField) ? SA_True : SA_False;
+	}
+	catch (SAException& x)
+	{
+		if (NULL != err)
+		{
+			*err = x;
+		}
+		return SA_ReturnError;
+	}
+}
+
 /*! Returns the result set field handle.
 
 \param cmd The command handle

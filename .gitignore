@@ -45,3 +45,4 @@ node_modules/
 **/sqltests
 /samples/Unicode.txt
 /bin/Unicode.txt
+bin

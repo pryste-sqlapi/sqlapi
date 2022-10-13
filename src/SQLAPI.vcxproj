@@ -51,11 +51,13 @@
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
+    <CLRSupport>true</CLRSupport>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
+    <CLRSupport>true</CLRSupport>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
@@ -317,6 +319,7 @@
     <ClCompile Include="SANumeric.cpp" />
     <ClCompile Include="SAString.cpp" />
     <ClCompile Include="SQLAPI_C.cpp" />
+    <ClCompile Include="SQLAPI_CLR.cpp" />
     <ClCompile Include="utf16.c" />
     <ClCompile Include="utf8.c" />
     <ClCompile Include="db2API.cpp" />

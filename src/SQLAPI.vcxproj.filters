@@ -43,6 +43,7 @@
     <ClCompile Include="duckdbAPI.cpp" />
     <ClCompile Include="mdbAPI.cpp" />
     <ClCompile Include="mdbClient.cpp" />
+    <ClCompile Include="SQLAPI_CLR.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="asaClient.h" />

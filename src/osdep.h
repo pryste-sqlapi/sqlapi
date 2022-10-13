@@ -9,6 +9,8 @@
 #endif
 #if (defined(_MSC_VER) && _MSC_VER >= 1400)
 
+//#pragma warning (disable : 4793)
+
 #define __STDC_LIB_EXT1__ 1
 #endif
 #if defined(__BORLANDC__) && (__BORLANDC__ > 0x520)

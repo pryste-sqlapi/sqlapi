@@ -1953,6 +1953,7 @@ SQLAPI_API void sqlapi_param_set_double(SAParam* par, double val);
 SQLAPI_API void sqlapi_param_set_bytes(SAParam* par, const SAString* val);
 
 SQLAPI_API int sqlapi_field_count(SACommand* cmd, SAException* err);
+SQLAPI_API SABool_t sqlapi_field_exists(SACommand* cmd, const SAChar* szField, SAException* err);
 SQLAPI_API const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err);
 SQLAPI_API const SAValueRead* sqlapi_field_value(SACommand* cmd, int nField, SAException* err);
 SQLAPI_API const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAException* err);

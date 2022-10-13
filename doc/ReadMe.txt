@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.3
+-- General: Added EXPERIMENTAL .NET wrapper (written with C++/CLI, only MSVS supported, requires new SA_USE_CLR=1 build option).
+-- Sybase: Added CS_SEC_SERVERPRINCIPAL option, network authentication is used when an username is empty.
 -- General: Use std::map for searching the SAField by name (SA_USE_STL=1 build option required).
 -- Informix: Create an aitomatic field name when Informix driver cannot do this (thanks Dirk Hellmann).
 

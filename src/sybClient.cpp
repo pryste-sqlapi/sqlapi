@@ -493,12 +493,27 @@ void IsybConnection::Connect(
 			NULL, connection, CS_SET, CS_SERVERMSG_CB,
 			(CS_VOID*)sybAPI::DefaultServerMsg_cb);
 
+		if (sUserID.IsEmpty())
+		{
+			CS_BOOL bulk_flag = CS_TRUE;
+			Check(DBAPI().ct_con_props(
+				connection, CS_SET,
+				CS_SEC_NETWORKAUTH, (CS_VOID*)&bulk_flag, CS_UNUSED, NULL), connection);
+		}
+		else
+		{
+			Check(DBAPI().ct_con_props(
+				connection, CS_SET,
+				CS_USERNAME, (CS_VOID*)sUserID.GetMultiByteChars(), CS_NULLTERM, NULL), connection);
+			Check(DBAPI().ct_con_props(
+				connection, CS_SET,
+				CS_PASSWORD, (CS_VOID*)sPassword.GetMultiByteChars(), CS_NULLTERM, NULL), connection);
+		}
+
+		SAString sServerPrincipal = m_pSAConnection->Option(_TSA("CS_SEC_SERVERPRINCIPAL"));
 		Check(DBAPI().ct_con_props(
 			connection, CS_SET,
-			CS_USERNAME, (CS_VOID*)sUserID.GetMultiByteChars(), CS_NULLTERM, NULL), connection);
-		Check(DBAPI().ct_con_props(
-			connection, CS_SET,
-			CS_PASSWORD, (CS_VOID*)sPassword.GetMultiByteChars(), CS_NULLTERM, NULL), connection);
+			CS_SEC_SERVERPRINCIPAL, (CS_VOID*)sServerPrincipal.GetMultiByteChars(), CS_NULLTERM, NULL), connection);
 
 		// set connection locale if defined
 		if (DBAPI().m_locale)
