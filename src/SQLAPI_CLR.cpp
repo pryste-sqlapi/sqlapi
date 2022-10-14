@@ -4,17 +4,47 @@
 #using <System.dll>
 
 using namespace System;
+using namespace System::IO;
 using namespace System::Reflection;
 using namespace System::Runtime::CompilerServices;
 using namespace System::Runtime::InteropServices;
 using namespace System::Security::Permissions;
+
+static void IntoBinaryWriterReader(
+	SAPieceType_t ePieceType,
+	void* pBuf,
+	size_t nLen,
+	size_t nBlobSize,
+	void* pAddlData) {
+	GCHandle h = GCHandle::FromIntPtr(IntPtr(pAddlData));
+	BinaryWriter^ writer = (BinaryWriter^)h.Target;
+	unsigned char* buffer = (unsigned char*)pBuf;
+	for (int i = 0; i < nLen; ++i)
+		writer->Write(buffer[i]);
+}
+
+static size_t  FromBinaryReaderWriter(
+	SAPieceType_t& ePieceType,
+	void* pBuf,
+	size_t nLen,
+	void* pAddlData) {
+	GCHandle h = GCHandle::FromIntPtr(IntPtr(pAddlData));
+	BinaryReader^ reader = (BinaryReader^)h.Target;		
+	unsigned char* buffer = (unsigned char*)pBuf;
+	int i = 0;
+	for (; i < nLen && reader->BaseStream->Position < reader->BaseStream->Length; ++i)
+		buffer[i] = reader->ReadByte();
+	if (reader->BaseStream->Position >= reader->BaseStream->Length)
+		ePieceType = SA_LastPiece;
+	return i;
+}
 
 namespace SQLAPI {
 	public enum class Client { NotSpecified, ODBC, Oracle, SQLServer, InterBase, SQLBase, DB2, Informix, Sybase, MySQL, PostgreSQL, SQLite, SQLAnywhere, CubeSQL, DuckDB, MariaDB };
 	public enum class ErrorClass { NoError, UserGenerated, Library, DBMS };
 	public enum class IsolationLevel { Unknown, Snapshot, ReadUncommitted, ReadCommitted, RepeatableRead, Serializable };
 	public enum class AutoCommit { Unknown, Off, On };
-	public enum class ParamDirType { Input,  InputOutput,  Output, Return };
+	public enum class ParamDirType { Input, InputOutput, Output, Return };
 
 	SAClient_t ClientToInt(Client t) {
 		switch (t)
@@ -348,7 +378,9 @@ namespace SQLAPI {
 		}
 		array<unsigned char>^ asBytes() {
 			SAString sData = val.asBytes();
-			array<unsigned char>^ data = gcnew array<unsigned char>(sData.GetBinaryLength());
+			if (sData.GetBinaryLength() > Int32::MaxValue)
+				SAException::throwUserException(-1, _TSA("Data too long"));
+			array<unsigned char>^ data = gcnew array<unsigned char>(Int32(sData.GetBinaryLength()));
 			for (int i = 0; i < sData.GetBinaryLength(); ++i)
 				data[i] = ((unsigned char*)(sData.GetBinaryData()))[i];
 			return data;
@@ -361,9 +393,8 @@ namespace SQLAPI {
 			return val.DataType() == SA_dtDateTime && val.asDateTime().hasTime();
 		}
 		DateTime^ asDateTime() {
-			DateTime^ v = gcnew DateTime();
-			DateTime::TryParse(asString(), *v);
-			return v;
+			SADateTime x = val.asDateTime();
+			return gcnew DateTime(x.GetYear(), x.GetMonth(), x.GetDay(), x.GetHour(), x.GetMinute(), x.GetSecond(), x.Fraction() / 1000000);
 		}
 		DateTimeOffset^ asDateTimeOffset() {
 			DateTimeOffset^ v = gcnew DateTimeOffset();
@@ -494,7 +525,7 @@ namespace SQLAPI {
 		}
 		Int16% setAsShort() {
 			return value.setAsShort();
-		}		
+		}
 		UInt16% setAsUShort() {
 			return value.setAsUShort();
 		}
@@ -503,10 +534,10 @@ namespace SQLAPI {
 		}
 		ULONG% setAsULong() {
 			return value.setAsULong();
-		}		
+		}
 		Int64% setAsInt64() {
 			return value.setAsInt64();
-		}		
+		}
 		UInt64% setAsUInt64() {
 			return value.setAsUInt64();
 		}
@@ -632,6 +663,22 @@ namespace SQLAPI {
 			pin_ptr<const wchar_t> wVal = PtrToStringChars(val);
 			m_Impl.setOption((const wchar_t*)wOpt) = (const wchar_t*)wVal;
 		}
+		void setAsBLob(BinaryReader^ reader, size_t nWriteSize) {
+			void* voidPtr = GCHandle::ToIntPtr(GCHandle::Alloc(reader)).ToPointer();
+			m_Impl.setAsBLob(FromBinaryReaderWriter, nWriteSize, voidPtr);
+		}
+		void setAsCLob(BinaryReader^ reader, size_t nWriteSize) {
+			void* voidPtr = GCHandle::ToIntPtr(GCHandle::Alloc(reader)).ToPointer();
+			m_Impl.setAsCLob(FromBinaryReaderWriter, nWriteSize, voidPtr);
+		}
+		void setAsLongBinary(BinaryReader^ reader, size_t nWriteSize) {
+			void* voidPtr = GCHandle::ToIntPtr(GCHandle::Alloc(reader)).ToPointer();
+			m_Impl.setAsLongBinary(FromBinaryReaderWriter, nWriteSize, voidPtr);
+		}
+		void setAsLongChar(BinaryReader^ reader, size_t nWriteSize) {
+			void* voidPtr = GCHandle::ToIntPtr(GCHandle::Alloc(reader)).ToPointer();
+			m_Impl.setAsLongChar(FromBinaryReaderWriter, nWriteSize, voidPtr);
+		}
 	private:
 		SAParam& m_Impl;
 	};
@@ -662,7 +709,7 @@ namespace SQLAPI {
 				return m_Impl.FieldSize();
 			}
 			void set(size_t v) {
-				m_Impl.setFieldSize(v);
+				m_Impl.setFieldSize(Int32(v));
 			}
 		}
 		property SQLAPI::DataType DataType {
@@ -677,6 +724,15 @@ namespace SQLAPI {
 			pin_ptr<const wchar_t> wOpt = PtrToStringChars(opt);
 			pin_ptr<const wchar_t> wVal = PtrToStringChars(val);
 			m_Impl.setOption((const wchar_t*)wOpt) = (const wchar_t*)wVal;
+		}
+		void setManualReader() {
+			m_Impl.setLongOrLobReaderMode(SALongOrLobReaderModes_t::SA_LongOrLobReaderManual);
+		}
+		void ReadLongOrLob(BinaryWriter^ writer, size_t nReaderWantedSize) {			 
+			void* voidPtr = GCHandle::ToIntPtr(GCHandle::Alloc(writer)).ToPointer();
+			m_Impl.ReadLongOrLob(IntoBinaryWriterReader, nReaderWantedSize, voidPtr);
+			GCHandle h = GCHandle::FromIntPtr(IntPtr(voidPtr));
+			h.Free();
 		}
 	private:
 		SAField& m_Impl;
@@ -845,7 +901,7 @@ namespace SQLAPI {
 		void setOption(String^ opt, String^ val) {
 			pin_ptr<const wchar_t> wOpt = PtrToStringChars(opt);
 			pin_ptr<const wchar_t> wVal = PtrToStringChars(val);
-			m_Impl->setOption((const wchar_t*)wOpt) = (const wchar_t*)wVal;
+			m_Impl->setOption((const wchar_t*)wOpt) = (const wchar_t*)wVal;			
 		}
 	protected:
 		!Command() {
