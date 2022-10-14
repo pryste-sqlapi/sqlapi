@@ -962,10 +962,10 @@ SAField* saFields::ByName(const SAString& sName) const
 	if (iter != m_pNames->end())
 		return ByIndex(iter->second);
 #else	
-	for (int i = 0; i < FieldCount(); i++)
+	for (int i = 0; i < m_nFieldCount; i++)
 	{
-		if (CompareIdentifier(m_ppFields[i]->Name(), sField) == 0)
-			return *m_ppFields[i];
+		if (SACommand::CompareIdentifier(m_ppFields[i]->Name(), sName) == 0)
+			return m_ppFields[i];
 	}
 #endif
 	

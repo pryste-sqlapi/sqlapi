@@ -4,7 +4,7 @@ rem Register Environment variables for MSVC
 rem call "C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\vcvarsall.bat" x86
 rem call "C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\vcvarsall.bat" x86_amd64
 rem call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86
-call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86_amd64
+rem call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86_amd64
 rem call "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" x86
 rem call "C:\Program Files (x86)\Microsoft Visual Studio 12.0\VC\vcvarsall.bat" x86_amd64
 rem call "c:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat" x86
@@ -13,7 +13,7 @@ rem call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxil
 rem call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvarsall.bat" x86_X64
 rem call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 rem call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
-rem call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 rem call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
 
 rem ***************************************
@@ -31,9 +31,9 @@ rem SA_UNICODE		build UNICODE version
 rem ***************************************
 rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
-set CPPDEFS=-DSQLAPI_EXCEPTION_DELIVERED_FROM=std::exception -DSQLAPI_EXCEPTION_HAS_CUSTOM_MEMBERS="inline virtual const char* what() const { return ErrText().GetMultiByteChars(); };"
+rem set CPPDEFS=-DSQLAPI_EXCEPTION_DELIVERED_FROM=std::exception -DSQLAPI_EXCEPTION_HAS_CUSTOM_MEMBERS="inline virtual const char* what() const { return ErrText().GetMultiByteChars(); };"
 
-set SA_OPTIONS=SA_USE_STL=1 SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
+set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
 
 echo ---------------------------------
 echo --- Building SQLAPI++ release ---

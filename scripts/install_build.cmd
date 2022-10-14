@@ -23,21 +23,6 @@ call ..\..\install_build_mingw.cmd
 echo -----------------------------------------------------------
 echo --- Compile Borland C++ (C++Builder) XE versions x86_64 ---
 echo -----------------------------------------------------------
-set DSTDIR=..\bcc-cbxe4\x86_64
-set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\11.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set DSTDIR=..\bcc-cbxe5\x86_64
-set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\12.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set DSTDIR=..\bcc-cbxe6\x86_64
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\14.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
 set DSTDIR=..\bcc-cbxe7\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
@@ -161,21 +146,6 @@ call ..\..\install_build_mingw.cmd
 echo -----------------------------------------------------------
 echo --- Compile Borland C++ (C++Builder) XE versions ---
 echo -----------------------------------------------------------
-set DSTDIR=..\bcc-cbxe4
-set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\11.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set DSTDIR=..\bcc-cbxe5
-set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\12.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set DSTDIR=..\bcc-cbxe6
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\14.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
 set DSTDIR=..\bcc-cbxe7
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%

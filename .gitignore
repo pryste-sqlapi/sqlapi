@@ -46,3 +46,4 @@ node_modules/
 /samples/Unicode.txt
 /bin/Unicode.txt
 bin
+/src/osdep.#00

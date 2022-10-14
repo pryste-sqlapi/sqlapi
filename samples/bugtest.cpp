@@ -370,7 +370,6 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
-
 	SAConnection con;
 
 	try
@@ -473,6 +472,11 @@ int main(int argc, char** argv)
 		{
 			while (cmd.FetchNext())
 			{
+
+				SAString sCol0(cmd.Field(1));
+
+				SAString sCol1 = cmd.Field(1);
+
 				for (int i = 1; i <= cmd.FieldCount(); ++i)
 					printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
 				printf("\n\n");
