@@ -47,3 +47,4 @@ node_modules/
 /bin/Unicode.txt
 bin
 /src/osdep.#00
+/scripts/databases/ora21ex/oradata
