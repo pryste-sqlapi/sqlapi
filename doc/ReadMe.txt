@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.3
+-- Oracle: Fixed bug with scrollable result set prefetching and LOB fields (thanks Michael Klein).
 -- General: Added EXPERIMENTAL .NET wrapper (C++/CLI, MSVS only, requires new SA_USE_CLR=1 build option).
 -- Sybase: Added CS_SEC_SERVERPRINCIPAL option, network authentication is used when an username is empty.
 -- General: Use std::map for searching the SAField by name (SA_USE_STL=1 build option required).

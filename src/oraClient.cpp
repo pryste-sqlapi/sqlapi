@@ -3353,8 +3353,16 @@ bool IoraCursor::FetchPrior()
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		// use default helpers
+		m_cRowCurrent = 1;
+		m_cRowsObtained = 1;
+
 		ConvertSelectBufferToFields(0);
 		return true;
+	}
+	else
+	{
+		m_cRowCurrent = 0;
+		m_cRowsObtained = 0;
 	}
 
 	return false;
@@ -3375,8 +3383,16 @@ bool IoraCursor::FetchFirst()
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		// use default helpers
+		m_cRowCurrent = 1;
+		m_cRowsObtained = 1;
+
 		ConvertSelectBufferToFields(0);
 		return true;
+	}
+	else
+	{
+		m_cRowCurrent = 0;
+		m_cRowsObtained = 0;
 	}
 
 	return false;
@@ -3397,8 +3413,16 @@ bool IoraCursor::FetchLast()
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		// use default helpers
+		m_cRowCurrent = 1;
+		m_cRowsObtained = 1;
+
 		ConvertSelectBufferToFields(0);
 		return true;
+	}
+	else
+	{
+		m_cRowCurrent = 0;
+		m_cRowsObtained = 0;
 	}
 
 	return false;
@@ -3418,8 +3442,16 @@ bool IoraCursor::FetchPos(int offset, bool Relative/* = false*/)
 			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
 		// use default helpers
+		m_cRowCurrent = 1;
+		m_cRowsObtained = 1;
+
 		ConvertSelectBufferToFields(0);
 		return true;
+	}
+	else
+	{
+		m_cRowCurrent = 0;
+		m_cRowsObtained = 0;
 	}
 
 	return false;

@@ -447,12 +447,12 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("localhost@license"), _TSA("LICENSE_USER"), _TSA("LICENSE_USER"), SA_MySQL_Client);
+		//con.Connect(_TSA("localhost@license"), _TSA("LICENSE_USER"), _TSA("LICENSE_USER"), SA_MySQL_Client);
 
 		//con.setOption(_TSA("OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE")) = _TSA("2000");
 		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH")) = _TSA("1");
 		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_SIZE")) = _TSA("4000");
-		//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		con.Connect(_TSA("localhost/kdx"), _TSA("PCODEFR_OWNER"), _TSA("pcodefreaov"), SA_Oracle_Client);
 
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -466,28 +466,17 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
-		SACommand cmd(&con, _TSA("select count(*) from sysusers"));
+		SACommand cmd(&con, _TSA("select * from MD_FORMULA "));
+		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("1000");
+		cmd.setOption(SACMD_SCROLLABLE) = "True";
 		cmd.Execute();
-		while (cmd.isResultSet())
+		if (cmd.FetchFirst())
 		{
-			while (cmd.FetchNext())
-			{
-
-				SAString sCol0(cmd.Field(1));
-
-				SAString sCol1 = cmd.Field(1);
-
-				for (int i = 1; i <= cmd.FieldCount(); ++i)
-					printf("%s = %s\n", cmd[i].Name().GetMultiByteChars(), cmd[i].asString().GetMultiByteChars());
-				printf("\n\n");
-
-
-				printf("\n\ntest!\nf2 = %s\n", cmd.Field(_TSA("f2")).asString().GetMultiByteChars());
-				printf("f1 = %s\n", cmd.Field(_TSA("f1")).asString().GetMultiByteChars());
-				printf("f3 = %s\n", cmd.Field(_TSA("f3")).asString().GetMultiByteChars());
-				printf("f5 = %s\n", cmd.Field(_TSA("f5")).asString().GetMultiByteChars());
-				printf("f4 = %s\n", cmd.Field(_TSA("f4")).asString().GetMultiByteChars());
-			}
+			printf("FORMULA_TEXT=%s\n", cmd.Field(_TSA("FORMULA_TEXT")).asString().GetMultiByteChars());
+		}
+		while (cmd.FetchNext())
+		{
+			printf("FORMULA_TEXT=%s\n", cmd.Field(_TSA("FORMULA_TEXT")).asString().GetMultiByteChars());
 		}
 	}
 	catch (SAException& x)

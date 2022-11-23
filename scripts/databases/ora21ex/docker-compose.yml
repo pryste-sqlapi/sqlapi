@@ -1,0 +1,14 @@
+version: '3'
+services:
+  sqlapi-ora21c:
+    image: container-registry.oracle.com/database/express:21.3.0-xe
+    container_name: ora21c_ex
+    ports:
+      - 127.0.0.1:1521:1521
+    environment:
+      - ORACLE_SID=XE
+      - ORACLE_PWD=java
+    volumes:
+      - type: bind
+        source: ./oradata
+        target: /opt/oracle/oradata
