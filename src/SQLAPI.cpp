@@ -235,7 +235,7 @@ SAGlobals::UnInitialize method should be called then.
 */
 void SAGlobals::Initialize()
 {
-	for (int i = SA_Client_NotSpecified; i <= SA_CubeSQL_Client; ++i)
+	for (int i = SA_Client_NotSpecified; i <= SA_MariaDB_Client; ++i)
 	{
 		ISAClient* pClient = stat_SAClients[i];
 		if (NULL != pClient)
@@ -260,7 +260,7 @@ The typical situation - when the application uses exit() syscall.
 */
 void SAGlobals::UnInitialize()
 {
-	for (int i = SA_Client_NotSpecified; i <= SA_CubeSQL_Client; ++i)
+	for (int i = SA_Client_NotSpecified; i <= SA_MariaDB_Client; ++i)
 	{
 		ISAClient* pClient = stat_SAClients[i];
 		if (NULL != pClient)
