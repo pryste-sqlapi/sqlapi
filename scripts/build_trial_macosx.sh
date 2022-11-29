@@ -33,7 +33,16 @@ install -m 0644 $srcdir/lib/index.txt $dstdir
 gmake=make
 satrial="SA_TRIAL"
 
-saoptions="SA_64BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
+saoptions="SA_CPPFLAGS=--target=arm64-apple-macos11 SA_CFLAGS=--target=arm64-apple-macos11 SA_LDFLAGS=--target=arm64-apple-macos11 SA_64BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
+barch=arm64-apple-macos11
+
+#-------------------------------------------
+cd $dstdir
+. $srcdir/scripts/install_build_clang.sh
+#-------------------------------------------
+
+saoptions="SA_CPPFLAGS=--target=x86_64-apple-macos10.12 SA_CFLAGS=--target=x86_64-apple-macos10.12 SA_LDFLAGS=--target=x86_64-apple-macos10.12 SA_64BIT=1 SQLAPI_OS=SQLAPI_OSX SA_USE_PCH=1"
+barch=x86_64-apple-macos10.12
 
 #-------------------------------------------
 cd $dstdir
