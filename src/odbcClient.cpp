@@ -2744,7 +2744,8 @@ void IodbcCursor::DescribeParamSP()
 	cmd.Open();
 	odbcCommandHandles *pHandles = (odbcCommandHandles *)cmd.NativeHandles();
 
-	if (((IodbcConnection*)m_pISAConnection)->HasSchemaSupport())
+	bool hasSchemas = Connection().HasSchemaSupport();
+	if (hasSchemas)
 	{
 		if (sSchemaName.IsEmpty())
 			sSchemaName = SQL_ALL_SCHEMAS;
@@ -2760,12 +2761,13 @@ void IodbcCursor::DescribeParamSP()
 		(SQLTCHAR *)(const SAChar*)sCatalogName,
 #endif
 		(SQLSMALLINT)(sCatalogName.IsEmpty() ? 0 : SQL_NTS),
+		!hasSchemas && sSchemaName.IsEmpty() ? NULL :
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 		(SQLTCHAR *)sSchemaName.GetUTF16Chars(),
 #else
 		(SQLTCHAR *)(const SAChar*)sSchemaName,
 #endif
-		(SQLSMALLINT)SQL_NTS,
+		(SQLSMALLINT)(!hasSchemas && sSchemaName.IsEmpty() ? 0 : SQL_NTS),
 #if defined(SA_UNICODE) && (SA_ODBC_SQL_WCHART_CONVERT <= 0)
 		(SQLTCHAR *)sProcName.GetUTF16Chars(),
 #else

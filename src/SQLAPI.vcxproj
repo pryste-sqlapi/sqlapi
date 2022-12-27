@@ -295,7 +295,6 @@
     <None Include="Makefile.ss" />
     <None Include="Makefile.xlc" />
     <None Include="sqlapi_bcc.bat" />
-    <None Include="sqlapi_bccosx.cmd" />
     <None Include="sqlapi_clang" />
     <None Include="sqlapi_gcc" />
     <None Include="sqlapi_icl.bat" />

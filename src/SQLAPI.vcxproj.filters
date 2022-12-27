@@ -498,9 +498,6 @@
     <None Include="sqlapi_bcc.bat">
       <Filter>scripts</Filter>
     </None>
-    <None Include="sqlapi_bccosx.cmd">
-      <Filter>scripts</Filter>
-    </None>
     <None Include="sqlapi_gcc">
       <Filter>scripts</Filter>
     </None>

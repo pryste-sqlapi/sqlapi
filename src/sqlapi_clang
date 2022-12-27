@@ -19,7 +19,9 @@
 GMAKE=make
 
 # Build options
-SA_OPTIONS="SQLAPI_OS=SQLAPI_OSX SA_CPPFLAGS=--target=arm64-apple-macos11 SA_CFLAGS=--target=arm64-apple-macos11 SA_LDFLAGS=--target=arm64-apple-macos11 SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile"
+# Sample MacOS ARM64
+#SA_OPTIONS="SQLAPI_OS=SQLAPI_OSX SA_CPPFLAGS=--target=arm64-apple-macos11 SA_CFLAGS=--target=arm64-apple-macos11 SA_LDFLAGS=--target=arm64-apple-macos11 SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile"
+SA_OPTIONS="SQLAPI_OS=SQLAPI_OSX SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile"
 
 echo ------------------------
 echo --- Building release ---

@@ -32,6 +32,7 @@ rem SA_UNICODE		build UNICODE version
 rem ***************************************
 rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
+rem Sample SAException delivered from std::exception
 rem set CPPDEFS=-DSQLAPI_EXCEPTION_DELIVERED_FROM=std::exception -DSQLAPI_EXCEPTION_HAS_CUSTOM_MEMBERS="inline virtual const char* what() const { return ErrText().GetMultiByteChars(); };"
 
 set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_USE_PCH=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
