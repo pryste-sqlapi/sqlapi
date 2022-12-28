@@ -6,7 +6,7 @@ ifndef OBJS
 OBJS = sqltest.obj
 endif
 
-CPPDEFS = 
+CPPDEFS = $(SA_CPPDEFS)
 CPPFLAGS = -Wall $(SA_CPPFLAGS)
 INCLUDES = -I../include
 LDFLAGS = -L../lib $(SA_LDFLAGS)

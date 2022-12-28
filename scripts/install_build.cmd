@@ -10,14 +10,14 @@ echo -----------------------------------------------------------
 echo --- Compile mingw-w64-x86_64-4.8.5-posix-seh-rt_v4-rev0 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\mingw-w64-x86_64-4.8.5-posix-seh-rt_v4-rev0
-set PATH=d:\mingw-w64\x86_64-4.8.5-posix-seh-rt_v4-rev0\mingw64\bin;%SAVE_PATH%
+set PATH=C:\mingw-w64\x86_64-4.8.5-posix-seh-rt_v4-rev0\mingw64\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
 echo --- Compile mingw-w64-x86_64-8.1.0-posix-seh-rt_v6-rev0 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\mingw-w64-x86_64-8.1.0-posix-seh-rt_v6-rev0
-set PATH=D:\mingw-w64\x86_64-8.1.0-posix-seh-rt_v6-rev0\mingw64\bin;%SAVE_PATH%
+set PATH=C:\mingw-w64\x86_64-8.1.0-posix-seh-rt_v6-rev0\mingw64\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
@@ -58,6 +58,8 @@ set DSTDIR=..\vs2010\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -71,6 +73,8 @@ set DSTDIR=..\vs2012\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -85,6 +89,8 @@ set DSTDIR=..\vs2017\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -98,6 +104,8 @@ set DSTDIR=..\vs2019\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -111,6 +119,24 @@ set DSTDIR=..\vs2022\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
+set WindowsSdkDir=
+set VSINSTALLDIR=
+set VCToolsVersion=
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+call ..\..\install_build_msvc.cmd
+
+echo -----------------------------------------------------------
+echo --- Compile Microsoft Visual Studio 2022 x86_64 version ---
+echo -----------------------------------------------------------
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1 SA_USE_CLR=1
+set DSTDIR=..\vs2022clr\x86_64
+set PATH=%SAVE_PATH%
+set INCLUDE=
+set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -124,7 +150,7 @@ echo -----------------------------------------------------------
 echo --- Compile mingw-w64-i686-4.8.5-posix-dwarf-rt_v4-rev0 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\mingw-w64-i686-4.8.5-posix-dwarf-rt_v4-rev0
-set PATH=D:\mingw-w64\i686-4.8.5-posix-dwarf-rt_v4-rev0\mingw32\bin;%SAVE_PATH%
+set PATH=C:\mingw-w64\i686-4.8.5-posix-dwarf-rt_v4-rev0\mingw32\bin;%SAVE_PATH%
 set INCLUDE=
 set LIB=
 call ..\..\install_build_mingw.cmd
@@ -133,14 +159,14 @@ echo -----------------------------------------------------------
 echo --- Compile mingw-w64-i686-8.1.0-posix-dwarf-rt_v6-rev0 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\mingw-w64-i686-8.1.0-posix-dwarf-rt_v6-rev0
-set PATH=D:\mingw-w64\i686-8.1.0-posix-dwarf-rt_v6-rev0\mingw32\bin;%SAVE_PATH%
+set PATH=C:\mingw-w64\i686-8.1.0-posix-dwarf-rt_v6-rev0\mingw32\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
 echo --- Compile MinGW g++ 9.2.0 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\mingw-i686-9.2.0
-set PATH=D:\MinGW\9.2\bin;%SAVE_PATH%
+set PATH=C:\MinGW\9.2\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
@@ -193,6 +219,8 @@ set DSTDIR=..\vs2012
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -207,6 +235,8 @@ set DSTDIR=..\vs2017
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -220,6 +250,8 @@ set DSTDIR=..\vs2019
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
@@ -233,6 +265,24 @@ set DSTDIR=..\vs2022
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
+set WindowsSdkDir=
+set VSINSTALLDIR=
+set VCToolsVersion=
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
+call ..\..\install_build_msvc.cmd
+
+echo -----------------------------------------------------------
+echo --- Compile Microsoft Visual Studio 2022 x86 version ---
+echo -----------------------------------------------------------
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1 SA_USE_CLR=1
+set DSTDIR=..\vs2022clr
+set PATH=%SAVE_PATH%
+set INCLUDE=
+set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=

@@ -5,10 +5,10 @@
 OBJS = sqltest.obj
 !ENDIF
 
-CPPDEFS = /DWIN32 /D_WINDOWS
-CPPFLAGS = /nologo /W3 /EHsc
+CPPDEFS = /DWIN32 /D_WINDOWS $(SA_CPPDEFS) 
+CPPFLAGS = /nologo /W3 $(SA_CPPFLAGS)
 INCLUDES = $(INCLUDES) -I../include
-LDFLAGS = /nologo /LIBPATH:../lib
+LDFLAGS = /nologo /LIBPATH:../lib $(SA_LDFLAGS)
 SA_LIBC =
 
 !IF "$(CFG)" != "release" && "$(CFG)" != "debug"
@@ -23,20 +23,26 @@ CFG_LINK=dynamic
 !MESSAGE
 !ENDIF 
 
-!IF "$(CFG_LINK)" == "static"
+!IF "$(CFG_LINK)" == "static" && "$(SA_USE_CLR)" == "" 
 SA_LIBC=/MT
 !ELSE
 SA_LIBC=/MD
 !ENDIF
 
 !IFDEF SA_RUNTIME
-!IF "$(SA_RUNTIME)" == "static"
+!IF "$(SA_RUNTIME)" == "static" && "$(SA_USE_CLR)" == "" 
 SA_LIBC=/MT
 !MESSAGE SQLAPI: Use "static" runtime
 !ELSE
 SA_LIBC=/MD
 !MESSAGE SQLAPI: Use "dynamic" runtime
 !ENDIF
+!ENDIF
+
+!IFDEF SA_USE_CLR
+CPPFLAGS  = $(CPPFLAGS) /clr
+!ELSE
+CPPFLAGS = $(CPPFLAGS) /EHsc
 !ENDIF
 
 !IF "$(CFG)" == "release"
