@@ -62,7 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.2.3
 -- ODBC: Fixed the procedure parameters describing for drivers without schema support (thanks Ruedi Gloor).
--- General: Fixed SAGlobals::Initialize()/SAGlobals::UnInitialize() for a new DBMS client (thanks Maureen Lim​).
+-- General: Fixed SAGlobals::Initialize() and SAGlobals::UnInitialize() for a new DBMS client (thanks Maureen Lim​).
 -- Oracle: Fixed bug with scrollable result set prefetching and LOB fields (thanks Michael Klein).
 -- General: Added EXPERIMENTAL .NET wrapper (C++/CLI, MSVS only, requires new SA_USE_CLR=1 build option).
 -- Sybase: Added CS_SEC_SERVERPRINCIPAL option, network authentication is used when an username is empty.
