@@ -61,13 +61,14 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.3
+29 December 2022
 -- ODBC: Fixed the procedure parameters describing for drivers without schema support (thanks Ruedi Gloor).
 -- General: Fixed SAGlobals::Initialize() and SAGlobals::UnInitialize() for a new DBMS client (thanks Maureen Lim​).
 -- Oracle: Fixed bug with scrollable result set prefetching and LOB fields (thanks Michael Klein).
 -- General: Added EXPERIMENTAL .NET wrapper (C++/CLI, MSVS only, requires new SA_USE_CLR=1 build option).
 -- Sybase: Added CS_SEC_SERVERPRINCIPAL option, network authentication is used when an username is empty.
 -- General: Use std::map for searching the SAField by name (SA_USE_STL=1 build option required).
--- Informix: Create an aitomatic field name when Informix driver cannot do this (thanks Dirk Hellmann).
+-- Informix: Create an automatic field name when Informix driver cannot do this (thanks Dirk Hellmann).
 
 Version 5.2.2
 15 September 2022
