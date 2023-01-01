@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+-- General: Fixed memory leak related to SACommand fields map (thanks Gilles Vollant).
+-- General: Added SA_Client_Last, code cleanups (thanks Christian Schmitz).
 
 Version 5.2.3
 29 December 2022

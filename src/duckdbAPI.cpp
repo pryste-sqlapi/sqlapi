@@ -29,7 +29,6 @@ duckdbConnectionHandles::duckdbConnectionHandles()
 duckdbCommandHandles::duckdbCommandHandles()
 {
 	stmt = NULL;
-	result.column_count = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -73,6 +72,8 @@ void duckdbAPI::LoadAPI()
 	this->duckdb_bind_blob = (duckdb_bind_blob_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_blob"); SALibraryFunctionAssert(this->duckdb_bind_blob != NULL, _TSA("duckdb_bind_blob"));
 	this->duckdb_execute_prepared = (duckdb_execute_prepared_t)SALoadLibraryFunction(m_hLibrary, "duckdb_execute_prepared"); SALibraryFunctionAssert(this->duckdb_execute_prepared!= NULL, _TSA("duckdb_execute_prepared"));
 	this->duckdb_destroy_prepare = (duckdb_destroy_prepare_t)SALoadLibraryFunction(m_hLibrary, "duckdb_destroy_prepare"); SALibraryFunctionAssert(this->duckdb_destroy_prepare!= NULL, _TSA("duckdb_destroy_prepare"));
+
+	this->duckdb_column_count = (duckdb_column_count_t)SALoadLibraryFunction(m_hLibrary, "duckdb_column_count"); SALibraryFunctionAssert(this->duckdb_column_count != NULL, _TSA("duckdb_column_counta"));
 }
 
 /*virtual */

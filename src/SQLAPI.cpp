@@ -235,7 +235,7 @@ SAGlobals::UnInitialize method should be called then.
 */
 void SAGlobals::Initialize()
 {
-	for (int i = SA_Client_NotSpecified; i <= SA_MariaDB_Client; ++i)
+	for (int i = SA_Client_NotSpecified; i <= SA_Client_Last; ++i)
 	{
 		ISAClient* pClient = stat_SAClients[i];
 		if (NULL != pClient)
@@ -260,7 +260,7 @@ The typical situation - when the application uses exit() syscall.
 */
 void SAGlobals::UnInitialize()
 {
-	for (int i = SA_Client_NotSpecified; i <= SA_MariaDB_Client; ++i)
+	for (int i = SA_Client_NotSpecified; i <= SA_Client_Last; ++i)
 	{
 		ISAClient* pClient = stat_SAClients[i];
 		if (NULL != pClient)
@@ -326,7 +326,7 @@ static struct SA_C2S {
 /*static */
 const SAChar* SAGlobals::ClientToString(SAClient_t eSAClient)
 {
-	if (eSAClient >= SA_Client_NotSpecified && eSAClient <= SA_MariaDB_Client)
+	if (eSAClient >= SA_Client_NotSpecified && eSAClient <= SA_Client_Last)
 		return saC2S[eSAClient].szClientName;
 	return _TSA("Unknown");
 }
@@ -2232,6 +2232,7 @@ SACommand::~SACommand()
 	DestroyFields();
 
 	delete m_pParams;
+	delete m_pFields;
 }
 
 /*!

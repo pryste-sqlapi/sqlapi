@@ -83,6 +83,7 @@ enum eSAClient
 	SA_CubeSQL_Client, //!< CubeSQL client
 	SA_DuckDB_Client, //!< DuckDB client
 	SA_MariaDB_Client, //!< MariaDB client
+	SA_Client_Last = SA_MariaDB_Client, //!< Special value for enumerations
 	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
 

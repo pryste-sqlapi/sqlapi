@@ -11,12 +11,33 @@
 #include <duckdb.h>
 
 typedef duckdb_state (*duckdb_open_t)(const char* path, duckdb_database* out_database);
+
+typedef duckdb_state (*duckdb_open_ext_t)(const char* path, duckdb_database* out_database, duckdb_config config, char** out_error);
+
 typedef void (*duckdb_close_t)(duckdb_database* database);
 typedef duckdb_state (*duckdb_connect_t)(duckdb_database database, duckdb_connection* out_connection);
 typedef void (*duckdb_disconnect_t)(duckdb_connection* connection);
+
+typedef const char* (*duckdb_library_version_t)();
+
+typedef duckdb_state (*duckdb_create_config_t)(duckdb_config* out_config);
+typedef size_t (*duckdb_config_count_t)();
+typedef duckdb_state (*duckdb_get_config_flag_t)(size_t index, const char** out_name, const char** out_description);
+typedef duckdb_state (*duckdb_set_config_t)(duckdb_config config, const char* name, const char* option);
+typedef void (*duckdb_destroy_config_t)(duckdb_config* config);
+
 typedef duckdb_state (*duckdb_query_t)(duckdb_connection connection, const char* query, duckdb_result* out_result);
 typedef void (*duckdb_destroy_result_t)(duckdb_result* result);
 typedef const char* (*duckdb_column_name_t)(duckdb_result* result, idx_t col);
+
+typedef duckdb_type (*duckdb_column_type_t)(duckdb_result* result, idx_t col);
+typedef duckdb_logical_type (*duckdb_column_logical_type_t)(duckdb_result* result, idx_t col);
+typedef idx_t (*duckdb_column_count_t)(duckdb_result* result);
+typedef idx_t (*duckdb_row_count_t)(duckdb_result* result);
+typedef idx_t (*duckdb_rows_changed_t)(duckdb_result* result);
+
+typedef const char* (*duckdb_result_error_t)(duckdb_result* result);
+
 typedef bool (*duckdb_value_boolean_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef int8_t (*duckdb_value_int8_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef int16_t (*duckdb_value_int16_t)(duckdb_result* result, idx_t col, idx_t row);
@@ -30,6 +51,16 @@ typedef float (*duckdb_value_float_t)(duckdb_result* result, idx_t col, idx_t ro
 typedef double (*duckdb_value_double_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef char* (*duckdb_value_varchar_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef duckdb_blob (*duckdb_value_blob_t)(duckdb_result* result, idx_t col, idx_t row);
+
+typedef duckdb_hugeint (*duckdb_value_hugeint_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef duckdb_decimal (*duckdb_value_decimal_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef duckdb_date (*duckdb_value_date_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef duckdb_time (*duckdb_value_time_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef duckdb_timestamp (*duckdb_value_timestamp_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef duckdb_interval(*duckdb_value_interval_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef duckdb_string (*duckdb_value_string_t)(duckdb_result* result, idx_t col, idx_t row);
+typedef bool (*duckdb_value_is_null_t)(duckdb_result* result, idx_t col, idx_t row);
+
 typedef duckdb_state (*duckdb_prepare_t)(duckdb_connection connection, const char* query,
 	duckdb_prepared_statement* out_prepared_statement);
 typedef duckdb_state (*duckdb_nparams_t)(duckdb_prepared_statement prepared_statement, idx_t* nparams_out);
@@ -48,6 +79,8 @@ typedef duckdb_state (*duckdb_bind_blob_t)(duckdb_prepared_statement prepared_st
 typedef duckdb_state (*duckdb_execute_prepared_t)(duckdb_prepared_statement prepared_statement,
 	duckdb_result* out_result);
 typedef void (*duckdb_destroy_prepare_t)(duckdb_prepared_statement* prepared_statement);
+
+typedef idx_t (*duckdb_column_count_t)(duckdb_result* result);
 
 // API declarations
 class SQLAPI_API duckdbAPI : public IsaAPI
@@ -90,6 +123,8 @@ public:
 	duckdb_bind_blob_t duckdb_bind_blob;
 	duckdb_execute_prepared_t duckdb_execute_prepared;
 	duckdb_destroy_prepare_t duckdb_destroy_prepare;
+
+	duckdb_column_count_t duckdb_column_count;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);

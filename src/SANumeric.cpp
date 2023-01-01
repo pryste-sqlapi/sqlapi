@@ -272,7 +272,7 @@ SANumeric &SANumeric::operator=(sa_int64_t iVal)
 	s.Format(_TSA("%I64d"), iVal);
 #else
 	char szBuf[24];
-	sprintf(szBuf, "%lld", (long long int)iVal);
+	snprintf(szBuf, sizeof(szBuf), "%lld", (long long int)iVal);
 	SAString s(szBuf);
 #endif
 
@@ -290,7 +290,7 @@ SANumeric &SANumeric::operator=(sa_uint64_t iVal)
 	s.Format(_TSA("%I64u"), iVal);
 #else
 	char szBuf[24];
-	sprintf(szBuf, "%llu", (long long unsigned int)iVal);
+	snprintf(szBuf, sizeof(szBuf), "%llu", (long long unsigned int)iVal);
 	SAString s(szBuf);
 #endif
 

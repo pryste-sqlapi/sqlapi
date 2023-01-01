@@ -72,7 +72,7 @@ public:
 		const void* pInternal);
 
 protected:
-	SADataType_t CnvtNativeToStd(duckdb_column* col);
+	SADataType_t CnvtNativeToStd(duckdb_type type);
 	static bool CnvtInternalToDateTime(SADateTime& dt, SAString& sVal);
 };
 
@@ -452,9 +452,9 @@ bool IduckdbConnection::CnvtInternalToDateTime(SADateTime& dt, SAString& sVal)
 	return true;
 }
 
-SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_column* col)
+SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 {
-	switch (col->type)
+	switch (type)
 	{
 		// bool
 	case DUCKDB_TYPE_BOOLEAN:
@@ -591,10 +591,9 @@ void IduckdbCursor::Close()
 /*virtual */
 void IduckdbCursor::Destroy()
 {
-	if (m_handles.result.column_count > 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) > 0)
 	{
 		DBAPI().duckdb_destroy_result(&m_handles.result);
-		m_handles.result.column_count = 0;
 	}
 
 	if (NULL != m_handles.stmt)
@@ -612,8 +611,7 @@ void IduckdbCursor::Reset()
 	m_bFetched = false;
 	m_nCurrentRow = 0;
 
-	m_handles.result.column_count = 0;
-
+	m_handles.result = NULL;
 	m_handles.stmt = NULL;
 }
 
@@ -694,7 +692,7 @@ void IduckdbCursor::Execute(
 #else
 			sNativeQuery.GetMultiByteChars()
 #endif
-			, &m_handles.result));
+			, m_handles.result));
 	}
 	else
 	{
@@ -1106,7 +1104,7 @@ void IduckdbCursor::ConvertRowToFields()
 			}
 			else
 			{
-				*f.m_pString = SAString((const void*)blob.data, blob.size);
+				*f.m_pString = SAString((const void*)blob.data, (size_t)blob.size);
 			}
 		}
 		break;
@@ -1149,6 +1147,7 @@ void IduckdbCursor::ConvertRowToFields()
 long IduckdbCursor::GetRowsAffected()
 {
 	// return saved value
+	if( m_handles.result)
 	return -1;
 }
 
