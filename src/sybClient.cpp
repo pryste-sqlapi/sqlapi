@@ -2101,18 +2101,18 @@ void IsybCursor::DescribeFields(
 
 	// We can use ct_get_data with last fields only
 	bool bChangeType = false;
-	for (int i = m_pCommand->FieldCount(); i > 0; --i)
+	for (int i = m_pCommand->m_pFields->size() - 1; i >= 0; --i)
 	{
-		SAField& field = m_pCommand->Field(i);
-		SADataType_t eDataType = field.FieldType();
+		SAField* field = m_pCommand->m_pFields->ByIndex(i);
+		SADataType_t eDataType = field->FieldType();
 		bChangeType |= !isLongOrLob(eDataType);
 		if (bChangeType && isLongOrLob(eDataType))
 		{
-			field.setFieldSize(DBAPI().DefaultLongMaxLength());
+			field->setFieldSize(DBAPI().DefaultLongMaxLength());
 			if (SA_dtLongChar == eDataType)
-				field.setFieldType(SA_dtString);
+				field->setFieldType(SA_dtString);
 			else if (SA_dtLongBinary == eDataType)
-				field.setFieldType(SA_dtBytes);
+				field->setFieldType(SA_dtBytes);
 		}
 	}
 }

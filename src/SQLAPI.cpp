@@ -2,13 +2,6 @@
 #include "ISAClient.h"
 #include <locale.h>
 
-#ifdef SA_USE_STL
-#include <algorithm>
-#include <string>
-#include <map>
-#define SA_STL_MAP std::map
-#endif
-
 #ifdef SQLAPI_odbcClient
 #include "odbcClient.h"
 static IodbcClient odbcClient;	// ODBC client
@@ -604,50 +597,7 @@ SAString SAOptions::getOptionValue(const SAString& sOption, const SAChar* szDefa
 }
 
 //////////////////////////////////////////////////////////////////////
-// saParams Class
-//////////////////////////////////////////////////////////////////////
-class saParams
-{
-#ifdef SA_USE_STL
-	SA_STL_MAP<int, SAParam*>* m_pParamIndex;
-#ifdef SA_UNICODE
-	SA_STL_MAP<std::wstring, SAParam*>
-#else // !SA_UNICODE
-	SA_STL_MAP<std::string, SAParam*>
-#endif
-		* m_pParams;
-#else
-	int				m_nParamCount;
-	SAParam** m_ppParams;
-#endif
-	int				m_nMaxParamID;
-	SAParam** m_ppParamsID;
-	SAParam* m_pReturnParam;
-
-private:
-	// disable copy constructor
-	saParams(const saParams&);
-	// disable assignment operator
-	saParams& operator = (const saParams&);
-
-public:
-	saParams();
-	virtual ~saParams();
-
-	SAParam* Param(const SAString& sParamByName) const;
-	SAParam* Param(int nParamByID) const;
-
-	int size() const;
-	SAParam* ParamByIndex(int nIndex) const;
-
-	void clear();
-
-	SAParam* find(const SAString& sName) const;
-	void add(const SAString& sName, SAParam* pParam);
-};
-
-//////////////////////////////////////////////////////////////////////
-// Construction/Destruction
+// saParams / saFields
 //////////////////////////////////////////////////////////////////////
 
 saParams::saParams()
@@ -841,42 +791,6 @@ SAParam* saParams::Param(int nParamByID) const
 
 	return pParam;
 }
-
-//////////////////////////////////////////////////////////////////////
-// saFields Class
-//////////////////////////////////////////////////////////////////////
-class saFields
-{
-#ifdef SA_USE_STL	
-#ifdef SA_UNICODE
-	SA_STL_MAP<std::wstring, int>
-#else // !SA_UNICODE
-	SA_STL_MAP<std::string, int>
-#endif
-		* m_pNames;
-#endif
-	int m_nFieldCount;
-	SAField** m_ppFields;
-
-private:
-	// disable copy constructor
-	saFields(const saFields&);
-	// disable assignment operator
-	saFields& operator = (const saFields&);
-
-public:
-	saFields();
-	virtual ~saFields();
-
-	SAField* ByName(const SAString& sName) const;
-	SAField* ByIndex(int nIndex) const;
-
-	int size() const;
-
-	void clear();
-	
-	void add(SAField* pField, int nTotalFieldCount);
-};
 
 saFields::saFields()
 {

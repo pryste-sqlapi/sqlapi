@@ -19,6 +19,7 @@ class IduckdbConnection : public ISAConnection
 
 	void Check(duckdb_state nError);
 	void Check(const SAString& sCommandText, duckdb_state nError);
+	void Check(const SAString& sCommandText, const SAString& sResultError, duckdb_state nError);
 
 public:
 	duckdbAPI& DBAPI() const;
@@ -74,6 +75,7 @@ public:
 protected:
 	SADataType_t CnvtNativeToStd(duckdb_type type);
 	static bool CnvtInternalToDateTime(SADateTime& dt, SAString& sVal);
+	static bool CnvtInternalToInterval(SAInterval& dt, duckdb_interval& val);
 };
 
 class IduckdbCursor : public ISACursor
@@ -194,6 +196,17 @@ void IduckdbConnection::Check(const SAString& sCommandText, duckdb_state nError)
 	throw SAException(SA_DBMS_API_Error, nError, sCommandText, -1, _TSA("Command error"));
 }
 
+void IduckdbConnection::Check(const SAString& sCommandText, const SAString& sResultError, duckdb_state nError)
+{
+	SACriticalSectionScope scope(&m_execMutex);
+
+	if (DuckDBSuccess == nError)
+		return;
+
+	throw SAException(SA_DBMS_API_Error, nError, sCommandText, -1, sResultError.IsEmpty() ?
+		SAString(_TSA("Command error")) : sResultError);
+}
+
 IduckdbConnection* IduckdbCursor::getConnection()
 {
 	assert(m_pISAConnection);
@@ -202,7 +215,20 @@ IduckdbConnection* IduckdbCursor::getConnection()
 
 void IduckdbCursor::Check(duckdb_state nError)
 {
-	getConnection()->Check(m_pCommand->CommandText(), nError);
+	if (DuckDBError == nError)
+	{
+		SAString sResultError;
+#ifdef SA_UNICODE
+		sResultError.SetUTF8Chars(
+#else
+		sResultError = SAString(
+#endif
+			DBAPI().duckdb_result_error(&m_handles.result));
+
+		getConnection()->Check(m_pCommand->CommandText(), sResultError, nError);
+	}
+	else
+			getConnection()->Check(m_pCommand->CommandText(), nError);
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -233,7 +259,7 @@ long IduckdbConnection::GetServerVersion() const
 /*virtual*/
 SAString IduckdbConnection::GetServerVersionString() const
 {
-	return SAString();
+	return SAString(DBAPI().duckdb_library_version());
 }
 
 /*virtual*/
@@ -289,7 +315,7 @@ void IduckdbConnection::Disconnect()
 {
 	assert(NULL != m_handles.db);
 	assert(NULL != m_handles.conn);
-	
+
 	Destroy();
 }
 
@@ -421,6 +447,15 @@ void IduckdbConnection::CnvtInternalToCursor(
 }
 
 /*static */
+bool IduckdbConnection::CnvtInternalToInterval(SAInterval& dt, duckdb_interval& val)
+{
+	// TODO: Where is duckdb_interval description?
+	assert(false);
+	//dt.SetInterval(val.days, ...)
+	return true;
+}
+
+/*static */
 bool IduckdbConnection::CnvtInternalToDateTime(SADateTime& dt, SAString& sVal)
 {
 	const char* szVal = sVal.GetMultiByteChars();
@@ -466,28 +501,42 @@ SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 	case DUCKDB_TYPE_SMALLINT:
 		return SA_dtShort;
 
+		// uint8_t
+	case DUCKDB_TYPE_UTINYINT:
+		// uint16_t
+	case DUCKDB_TYPE_USMALLINT:
+		return SA_dtUShort;
+
 		// int32_t
-	case	DUCKDB_TYPE_INTEGER:
+	case DUCKDB_TYPE_INTEGER:
 		return SA_dtLong;
 
+		// uint32_t
+	case DUCKDB_TYPE_UINTEGER:
+		return SA_dtULong;
+
 		// int64_t
-	case	DUCKDB_TYPE_BIGINT:
+	case DUCKDB_TYPE_BIGINT:
 		return SA_dtInt64;
+
+		// uint64_t
+	case DUCKDB_TYPE_UBIGINT:
+		return SA_dtUInt64;
 
 		// float
 	case DUCKDB_TYPE_FLOAT:
 		// double
-	case	DUCKDB_TYPE_DOUBLE:
+	case DUCKDB_TYPE_DOUBLE:
 		return SA_dtDouble;
 
 		// duckdb_timestamp
 	case DUCKDB_TYPE_TIMESTAMP:
-
 		// duckdb_date
 	case DUCKDB_TYPE_DATE:
 		// duckdb_time
 	case DUCKDB_TYPE_TIME:
 		return SA_dtDateTime;
+
 		// duckdb_interval
 	case DUCKDB_TYPE_INTERVAL:
 		return SA_dtInterval;
@@ -503,6 +552,34 @@ SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 		// duckdb_blob
 	case DUCKDB_TYPE_BLOB:
 		return SA_dtBLob;
+
+		// decimal
+	case DUCKDB_TYPE_DECIMAL:
+		return SA_dtNumeric;
+
+		// duckdb_timestamp, in seconds
+	case DUCKDB_TYPE_TIMESTAMP_S:
+		// duckdb_timestamp, in milliseconds
+	case DUCKDB_TYPE_TIMESTAMP_MS:
+		// duckdb_timestamp, in nanoseconds
+	case DUCKDB_TYPE_TIMESTAMP_NS:
+		return SA_dtDateTime;
+
+		// enum type, only useful as logical type
+	case DUCKDB_TYPE_ENUM:
+		// list type, only useful as logical type
+	case DUCKDB_TYPE_LIST:
+		// struct type, only useful as logical type
+	case DUCKDB_TYPE_STRUCT:
+		// map type, only useful as logical type
+	case DUCKDB_TYPE_MAP:
+		// duckdb_hugeint
+	case DUCKDB_TYPE_UUID:
+		// const char*
+	case DUCKDB_TYPE_JSON:
+		// union type, only useful as logical type
+	case DUCKDB_TYPE_UNION:
+		return SA_dtString;
 
 	case DUCKDB_TYPE_INVALID:
 	default:
@@ -611,7 +688,6 @@ void IduckdbCursor::Reset()
 	m_bFetched = false;
 	m_nCurrentRow = 0;
 
-	m_handles.result = NULL;
 	m_handles.stmt = NULL;
 }
 
@@ -692,7 +768,7 @@ void IduckdbCursor::Execute(
 #else
 			sNativeQuery.GetMultiByteChars()
 #endif
-			, m_handles.result));
+			, &m_handles.result));
 	}
 	else
 	{
@@ -714,7 +790,7 @@ void IduckdbCursor::Execute(
 				break;
 
 			case SA_dtUShort:
-				Check(DBAPI().duckdb_bind_int32(m_handles.stmt, i + 1, p.asUShort()));
+				Check(DBAPI().duckdb_bind_uint16(m_handles.stmt, i + 1, p.asUShort()));
 				break;
 
 			case SA_dtBool:
@@ -726,7 +802,7 @@ void IduckdbCursor::Execute(
 				break;
 
 			case SA_dtULong:
-				Check(DBAPI().duckdb_bind_int64(m_handles.stmt, i + 1, p.asULong()));
+				Check(DBAPI().duckdb_bind_uint64(m_handles.stmt, i + 1, p.asULong()));
 				break;
 
 			case SA_dtInt64:
@@ -734,7 +810,7 @@ void IduckdbCursor::Execute(
 				break;
 
 			case SA_dtUInt64:
-				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt, i + 1, p.asString().GetMultiByteChars()));
+				Check(DBAPI().duckdb_bind_uint64(m_handles.stmt, i + 1, p.asUInt64()));
 				break;
 
 			case SA_dtLongBinary:
@@ -747,7 +823,42 @@ void IduckdbCursor::Execute(
 				break;
 
 			case SA_dtDateTime:
-				Check(DBAPI().duckdb_bind_varchar(m_handles.stmt, i + 1, p.asString().GetMultiByteChars()));
+			{
+				SADateTime val = p.asDateTime();
+				if (val.hasDate() && val.hasTime())
+				{
+					duckdb_timestamp_struct ts;
+					ts.date.year = val.GetYear();
+					ts.date.month = val.GetMonth();
+					ts.date.day = val.GetDay();
+					ts.time.hour = val.GetHour();
+					ts.time.min = val.GetMinute();
+					ts.time.sec = val.GetSecond();
+					ts.time.micros = val.Fraction() / 1000;
+					Check(DBAPI().duckdb_bind_timestamp(m_handles.stmt, i + 1, DBAPI().duckdb_to_timestamp(ts)));
+				}
+				else if (val.hasTime())
+				{
+					duckdb_time_struct time;
+					time.hour = val.GetHour();
+					time.min = val.GetMinute();
+					time.sec = val.GetSecond();
+					time.micros = val.Fraction() / 1000;
+					Check(DBAPI().duckdb_bind_time(m_handles.stmt, i + 1, DBAPI().duckdb_to_time(time)));
+				}
+				else
+				{
+					duckdb_date_struct date;
+					date.year = val.GetYear();
+					date.month = val.GetMonth();
+					date.day = val.GetDay();
+					Check(DBAPI().duckdb_bind_date(m_handles.stmt, i + 1, DBAPI().duckdb_to_date(date)));
+				}
+				
+			}
+			break;
+
+			case SA_dtInterval:
 				break;
 
 			case SA_dtDouble:
@@ -772,7 +883,6 @@ void IduckdbCursor::Execute(
 				break;
 
 			case SA_dtCursor:
-			case SA_dtInterval:
 			case SA_dtSpecificToDBMS:
 			case SA_dtUnknown:
 			default:
@@ -841,17 +951,17 @@ void IduckdbCursor::UnExecute()
 	m_bFetched = false;
 	m_nCurrentRow = 0;
 
-	if (m_handles.result.column_count > 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) > 0)
 	{
 		DBAPI().duckdb_destroy_result(&m_handles.result);
-		m_handles.result.column_count = 0;
 	}
 
 	if (NULL != m_handles.stmt)
 	{
 		DBAPI().duckdb_destroy_prepare(&m_handles.stmt);
-		m_handles.stmt = NULL;
 	}
+
+	m_handles.reset();
 }
 
 /*virtual */
@@ -864,22 +974,21 @@ void IduckdbCursor::Cancel()
 /*virtual */
 bool IduckdbCursor::ResultSetExists()
 {
-	return (m_handles.result.column_count > 0);
+	return (DBAPI().duckdb_column_count(&m_handles.result) > 0);
 }
 
 /*virtual */
 void IduckdbCursor::DescribeFields(
 	DescribeFields_cb_t fn)
 {
-	if (m_handles.result.column_count <= 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) <= 0)
 	{
 		return;
 	}
 
-	idx_t iCol = m_handles.result.column_count;
-	duckdb_column* columns = m_handles.result.columns;
+	idx_t iCol = DBAPI().duckdb_column_count(&m_handles.result);
 
-	for (idx_t i = 0; i < iCol && columns; ++i)
+	for (idx_t i = 0; i < iCol; ++i)
 	{
 		const char* szName = DBAPI().duckdb_column_name(&m_handles.result, i);
 		SAString sName;
@@ -888,11 +997,10 @@ void IduckdbCursor::DescribeFields(
 #else
 		sName = SAString(szName);
 #endif
-		SADataType_t eDataType = getConnection()->CnvtNativeToStd(columns);
-		(m_pCommand->*fn)(sName, eDataType, columns->type, SIZE_MAX, 0, 0, false, (int)iCol);
-
-		++columns;
-	}
+		duckdb_type dbType = DBAPI().duckdb_column_type(&m_handles.result, i);
+		SADataType_t eDataType = getConnection()->CnvtNativeToStd(dbType);
+		(m_pCommand->*fn)(sName, eDataType, dbType, SIZE_MAX, 0, 0, false, (int)iCol);
+}
 
 }
 
@@ -918,14 +1026,14 @@ void IduckdbCursor::SetFieldBuffer(
 /*virtual */
 bool IduckdbCursor::FetchNext()
 {
-	if (m_handles.result.column_count <= 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) <= 0)
 	{
 		return false;
 	}
 
 	if (m_bFetched)
 	{
-		if (m_nCurrentRow < (m_handles.result.row_count + 1))
+		if (m_nCurrentRow < (DBAPI().duckdb_row_count(&m_handles.result) + 1))
 			m_nCurrentRow += 1;
 		else
 			return false;
@@ -933,7 +1041,7 @@ bool IduckdbCursor::FetchNext()
 
 	m_bFetched = true;
 
-	if (m_nCurrentRow >= m_handles.result.row_count)
+	if (m_nCurrentRow >= DBAPI().duckdb_row_count(&m_handles.result))
 	{
 		return false;
 	}
@@ -945,7 +1053,7 @@ bool IduckdbCursor::FetchNext()
 /*virtual */
 bool IduckdbCursor::FetchPrior()
 {
-	if (m_handles.result.column_count <= 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) <= 0)
 	{
 		return false;
 	}
@@ -960,7 +1068,7 @@ bool IduckdbCursor::FetchPrior()
 
 	m_bFetched = true;
 
-	if (m_nCurrentRow >= m_handles.result.row_count)
+	if (m_nCurrentRow >= DBAPI().duckdb_row_count(&m_handles.result))
 	{
 		return false;
 	}
@@ -972,7 +1080,7 @@ bool IduckdbCursor::FetchPrior()
 /*virtual */
 bool IduckdbCursor::FetchFirst()
 {
-	if (m_handles.result.column_count <= 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) <= 0)
 	{
 		return false;
 	}
@@ -981,7 +1089,7 @@ bool IduckdbCursor::FetchFirst()
 
 	m_bFetched = true;
 
-	if (m_nCurrentRow >= m_handles.result.row_count)
+	if (m_nCurrentRow >= DBAPI().duckdb_row_count(&m_handles.result))
 	{
 		return false;
 	}
@@ -993,7 +1101,7 @@ bool IduckdbCursor::FetchFirst()
 /*virtual */
 bool IduckdbCursor::FetchLast()
 {
-	if (m_handles.result.column_count <= 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) <= 0)
 	{
 		return false;
 	}
@@ -1002,7 +1110,7 @@ bool IduckdbCursor::FetchLast()
 
 	m_bFetched = true;
 
-	if (m_nCurrentRow >= m_handles.result.row_count)
+	if (m_nCurrentRow >= DBAPI().duckdb_row_count(&m_handles.result))
 	{
 		return false;
 	}
@@ -1014,17 +1122,17 @@ bool IduckdbCursor::FetchLast()
 /*virtual */
 bool IduckdbCursor::FetchPos(int offset, bool Relative/* = false*/)
 {
-	if (m_handles.result.column_count <= 0)
+	if (DBAPI().duckdb_column_count(&m_handles.result) <= 0)
 	{
 		return false;
 	}
 
-	idx_t nRow = Relative? (m_nCurrentRow + offset) : 
-		(offset >= 0 ? offset : (m_handles.result.column_count + offset));
-	
+	idx_t nRow = Relative ? (m_nCurrentRow + offset) :
+		(offset >= 0 ? offset : (DBAPI().duckdb_row_count(&m_handles.result) + offset));
+
 	m_bFetched = true;
 
-	if (nRow < 0 || nRow >= m_handles.result.row_count)
+	if (nRow < 0 || nRow >= DBAPI().duckdb_row_count(&m_handles.result))
 	{
 		return false;
 	}
@@ -1040,15 +1148,13 @@ void IduckdbCursor::ConvertRowToFields()
 	for (int i = 0; i < m_pCommand->FieldCount(); ++i)
 	{
 		SAField& f = m_pCommand->Field(i + 1);
-		*f.m_pbNull = false;
 
-		// Any way to detect the value is NULL?
-		char* szVal = DBAPI().duckdb_value_varchar(&m_handles.result, i, m_nCurrentRow);
-		if (NULL == szVal || (f.FieldType() != SA_dtString && 0 == SAString(szVal).CompareNoCase(_TSA("NULL"))))
+		if (DBAPI().duckdb_value_is_null(&m_handles.result, i, m_nCurrentRow))
 		{
 			*f.m_pbNull = true;
 			continue;
 		}
+		*f.m_pbNull = false;
 
 		switch (f.FieldType())
 		{
@@ -1105,20 +1211,82 @@ void IduckdbCursor::ConvertRowToFields()
 			else
 			{
 				*f.m_pString = SAString((const void*)blob.data, (size_t)blob.size);
+				DBAPI().duckdb_free(blob.data);
 			}
 		}
 		break;
 
 		case SA_dtNumeric:
+		{
 			f.m_eDataType = SA_dtNumeric;
-			*f.m_pNumeric = SAString((const char*)szVal);
-			break;
+			duckdb_string str = DBAPI().duckdb_value_string(&m_handles.result, i, m_nCurrentRow);
+			if (str.size <= 0 || NULL == str.data)
+			{
+				*f.m_pbNull = true;
+			}
+			else
+			{
+				*f.m_pNumeric = SAString((const char*)str.data, str.size);
+				DBAPI().duckdb_free(str.data);
+			}
+		}
+		break;
 
 		case SA_dtDateTime:
 		{
 			f.m_eDataType = SA_dtDateTime;
-			SAString sDateVal((const char*)szVal);
-			IduckdbConnection::CnvtInternalToDateTime(*f.m_pDateTime, sDateVal);
+			duckdb_type type = (duckdb_type)f.FieldNativeType();
+			switch (type)
+			{
+			case DUCKDB_TYPE_DATE:
+			{
+				duckdb_date_struct val = DBAPI().duckdb_from_date(
+					DBAPI().duckdb_value_date(&m_handles.result, i, m_nCurrentRow));
+				*f.m_pDateTime = SADateTime(val.year, val.month, val.day);
+			}
+			break;
+			case DUCKDB_TYPE_TIME:
+			{
+				duckdb_time_struct val = DBAPI().duckdb_from_time(
+					DBAPI().duckdb_value_time(&m_handles.result, i, m_nCurrentRow));
+				*f.m_pDateTime = SADateTime(val.hour, val.min, val.sec, val.micros * 1000);
+			}
+			break;
+			case DUCKDB_TYPE_TIMESTAMP:
+			case DUCKDB_TYPE_TIMESTAMP_S:
+			case DUCKDB_TYPE_TIMESTAMP_MS:
+			case DUCKDB_TYPE_TIMESTAMP_NS:
+			{
+				duckdb_timestamp_struct val = DBAPI().duckdb_from_timestamp(
+					DBAPI().duckdb_value_timestamp(&m_handles.result, i, m_nCurrentRow));
+				*f.m_pDateTime = SADateTime(val.date.year, val.date.month, val.date.day,
+					val.time.hour, val.time.min, val.time.sec, val.time.micros * 1000);
+			}
+			break;
+			default:
+			{
+				duckdb_string str = DBAPI().duckdb_value_string(&m_handles.result, i, m_nCurrentRow);
+				if (str.size <= 0 || NULL == str.data)
+				{
+					*f.m_pbNull = true;
+				}
+				else
+				{
+					SAString sDateVal((const char*)str.data, str.size);
+					IduckdbConnection::CnvtInternalToDateTime(*f.m_pDateTime, sDateVal);
+					DBAPI().duckdb_free(str.data);
+				}
+			}
+			break;
+			}
+		}
+		break;
+
+		case SA_dtInterval:
+		{
+			f.m_eDataType = SA_dtInterval;
+			duckdb_interval val = DBAPI().duckdb_value_interval(&m_handles.result, i, m_nCurrentRow);
+			IduckdbConnection::CnvtInternalToInterval(*f.m_pInterval, val);
 		}
 		break;
 
@@ -1126,29 +1294,37 @@ void IduckdbCursor::ConvertRowToFields()
 		case SA_dtCLob:
 		case SA_dtLongChar:
 		default:
-			f.m_eDataType = SA_dtString;
-#ifdef SA_UNICODE
-			f.m_pString->SetUTF8Chars((const char*)szVal);
-#else
-			* f.m_pString = SAString((const char*)szVal);
-#endif		
-			break;
-		}
-
-		if (NULL != szVal)
 		{
-			// Craches! Even the doc says it should be freed
-			// free(szVal);
+			f.m_eDataType = SA_dtString;
+			duckdb_string str = DBAPI().duckdb_value_string(&m_handles.result, i, m_nCurrentRow);
+			if (str.size <= 0 || NULL == str.data)
+			{
+				*f.m_pbNull = true;
+			}
+			else
+			{
+
+#ifdef SA_UNICODE
+				f.m_pString->SetUTF8Chars((const char*)str.data, str.size);
+#else
+				* f.m_pString = SAString((const char*)str.data, str.size);
+#endif		
+				DBAPI().duckdb_free(str.data);
 		}
+		}
+		break;
+
 	}
+}
 }
 
 /*virtual */
 long IduckdbCursor::GetRowsAffected()
 {
-	// return saved value
-	if( m_handles.result)
-	return -1;
+	idx_t res = (DBAPI().duckdb_column_count(&m_handles.result) > 0) ?
+		DBAPI().duckdb_row_count(&m_handles.result) :
+		DBAPI().duckdb_rows_changed(&m_handles.result);
+	return long(res);
 }
 
 /*virtual */
@@ -1162,7 +1338,7 @@ void IduckdbCursor::ReadLongOrLOB(
 	void* pAddlData)
 {
 	// we already read the data so we only pass it from the value string into reader
-	assert(m_nCurrentRow < m_handles.result.row_count);
+	assert(m_nCurrentRow < DBAPI().duckdb_row_count(&m_handles.result));
 
 	// is it default reader?
 	if (NULL == fnReader)

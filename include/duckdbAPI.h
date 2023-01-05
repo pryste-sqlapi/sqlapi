@@ -49,7 +49,6 @@ typedef uint32_t(*duckdb_value_uint32_t)(duckdb_result* result, idx_t col, idx_t
 typedef uint64_t(*duckdb_value_uint64_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef float (*duckdb_value_float_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef double (*duckdb_value_double_t)(duckdb_result* result, idx_t col, idx_t row);
-typedef char* (*duckdb_value_varchar_t)(duckdb_result* result, idx_t col, idx_t row);
 typedef duckdb_blob (*duckdb_value_blob_t)(duckdb_result* result, idx_t col, idx_t row);
 
 typedef duckdb_hugeint (*duckdb_value_hugeint_t)(duckdb_result* result, idx_t col, idx_t row);
@@ -71,16 +70,31 @@ typedef duckdb_state (*duckdb_bind_int32_t)(duckdb_prepared_statement prepared_s
 typedef duckdb_state (*duckdb_bind_int64_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, int64_t val);
 typedef duckdb_state (*duckdb_bind_float_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, float val);
 typedef duckdb_state (*duckdb_bind_double_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, double val);
-typedef duckdb_state (*duckdb_bind_varchar_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx,
-	const char* val);
+typedef duckdb_state (*duckdb_bind_varchar_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, const char* val);
 typedef duckdb_state (*duckdb_bind_null_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx);
-typedef duckdb_state (*duckdb_bind_blob_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx,
-	const void* data, idx_t length);
-typedef duckdb_state (*duckdb_execute_prepared_t)(duckdb_prepared_statement prepared_statement,
-	duckdb_result* out_result);
+typedef duckdb_state (*duckdb_bind_blob_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, const void* data, idx_t length);
+
+typedef duckdb_state (*duckdb_bind_uint16_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, uint16_t val);
+typedef duckdb_state (*duckdb_bind_uint32_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, uint32_t val);
+typedef duckdb_state (*duckdb_bind_uint64_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, uint64_t val);
+typedef duckdb_state (*duckdb_bind_date_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, duckdb_date val);
+typedef duckdb_state (*duckdb_bind_time_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, duckdb_time val);
+typedef duckdb_state (*duckdb_bind_timestamp_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, duckdb_timestamp val);
+typedef duckdb_state (*duckdb_bind_interval_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, duckdb_interval val);
+
+typedef duckdb_state (*duckdb_execute_prepared_t)(duckdb_prepared_statement prepared_statement, duckdb_result* out_result);
 typedef void (*duckdb_destroy_prepare_t)(duckdb_prepared_statement* prepared_statement);
 
 typedef idx_t (*duckdb_column_count_t)(duckdb_result* result);
+
+typedef void (*duckdb_free_t)(void* ptr);
+
+typedef duckdb_date_struct (*duckdb_from_date_t)(duckdb_date date);
+typedef duckdb_date (*duckdb_to_date_t)(duckdb_date_struct date);
+typedef duckdb_time_struct (*duckdb_from_time_t)(duckdb_time time);
+typedef duckdb_time (*duckdb_to_time_t)(duckdb_time_struct time);
+typedef duckdb_timestamp_struct (*duckdb_from_timestamp_t)(duckdb_timestamp ts);
+typedef duckdb_timestamp (*duckdb_to_timestamp_t)(duckdb_timestamp_struct ts);
 
 // API declarations
 class SQLAPI_API duckdbAPI : public IsaAPI
@@ -107,7 +121,6 @@ public:
 	duckdb_value_uint64_t duckdb_value_uint64;
 	duckdb_value_float_t duckdb_value_float;
 	duckdb_value_double_t duckdb_value_double;
-	duckdb_value_varchar_t duckdb_value_varchar;
 	duckdb_value_blob_t duckdb_value_blob;
 	duckdb_prepare_t duckdb_prepare;
 	duckdb_nparams_t duckdb_nparams;
@@ -125,6 +138,31 @@ public:
 	duckdb_destroy_prepare_t duckdb_destroy_prepare;
 
 	duckdb_column_count_t duckdb_column_count;
+	duckdb_column_type_t duckdb_column_type;
+	duckdb_row_count_t duckdb_row_count;
+	duckdb_rows_changed_t duckdb_rows_changed;
+	duckdb_library_version_t duckdb_library_version;
+	duckdb_value_is_null_t duckdb_value_is_null;
+	duckdb_free_t duckdb_free;
+	duckdb_value_string_t duckdb_value_string;
+	duckdb_value_interval_t duckdb_value_interval;
+	duckdb_value_date_t duckdb_value_date;
+	duckdb_value_time_t duckdb_value_time;
+	duckdb_value_timestamp_t duckdb_value_timestamp;
+	duckdb_from_date_t duckdb_from_date;
+	duckdb_to_date_t duckdb_to_date;
+	duckdb_from_time_t duckdb_from_time;
+	duckdb_to_time_t duckdb_to_time;
+	duckdb_from_timestamp_t duckdb_from_timestamp;
+	duckdb_to_timestamp_t duckdb_to_timestamp;
+	duckdb_result_error_t duckdb_result_error;
+	duckdb_bind_uint16_t duckdb_bind_uint16;
+	duckdb_bind_uint32_t duckdb_bind_uint32;
+	duckdb_bind_uint64_t duckdb_bind_uint64;
+	duckdb_bind_date_t duckdb_bind_date;
+	duckdb_bind_time_t duckdb_bind_time;
+	duckdb_bind_timestamp_t duckdb_bind_timestamp;
+	duckdb_bind_interval_t duckdb_bind_interval;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);
@@ -157,6 +195,8 @@ public:
 	
 	duckdb_result result;
 	duckdb_prepared_statement stmt;
+
+	void reset();
 };
 
 #endif //__DUCKDB_API_H__

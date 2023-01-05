@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+-- DuckDB: The latest API version supported now.
+-- Sybase: Fixed an infinite loop bug when fields described (thanks Maureen Lim​).
 -- General: Fixed memory leak related to SACommand fields map (thanks Gilles Vollant).
 -- General: Added SA_Client_Last, code cleanups (thanks Christian Schmitz).
 

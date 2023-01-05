@@ -1033,14 +1033,13 @@ class SQLAPI_API SACommand : public SAOptions
 {
 	friend class SAConnection;
 	friend class IasaCursor;
-	friend class IibCursor;
-	friend class IssDBLibCursor;
 	friend class IsbCursor;
 	friend class ImyCursor;
 	friend class ImdbCursor;
 	friend class IpgCursor;
 	friend class IoraConnection;
 	friend class IoraCursor;
+	friend class IsybCursor;
 
 	friend class saParams;
 	friend class saFields;
