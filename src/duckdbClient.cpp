@@ -6,6 +6,20 @@
 #include <duckdbAPI.h>
 #include "duckdbClient.h"
 
+static const int64_t DAYS_PER_MONTH = 30;
+
+static const int64_t MSECS_PER_SEC = 1000;
+static const int32_t SECS_PER_MINUTE = 60;
+static const int32_t MINS_PER_HOUR = 60;
+static const int32_t HOURS_PER_DAY = 24;
+static const int32_t SECS_PER_HOUR = SECS_PER_MINUTE * MINS_PER_HOUR;
+static const int32_t SECS_PER_DAY = SECS_PER_HOUR * HOURS_PER_DAY;
+
+static const int64_t MICROS_PER_MSEC = 1000;
+static const int64_t MICROS_PER_SEC = MICROS_PER_MSEC * MSECS_PER_SEC;
+static const int64_t MICROS_PER_MINUTE = MICROS_PER_SEC * SECS_PER_MINUTE;
+static const int64_t MICROS_PER_HOUR = MICROS_PER_MINUTE * MINS_PER_HOUR;
+
 class IduckdbConnection : public ISAConnection
 {
 	friend class IduckdbCursor;
@@ -449,9 +463,29 @@ void IduckdbConnection::CnvtInternalToCursor(
 /*static */
 bool IduckdbConnection::CnvtInternalToInterval(SAInterval& dt, duckdb_interval& val)
 {
-	// TODO: Where is duckdb_interval description?
-	assert(false);
-	//dt.SetInterval(val.days, ...)
+	long nDays = 0l;
+	int nHours = 0, nMins = 0, nSecs = 0;
+	unsigned int nNanoSeconds = 0;
+	if (0 != val.months)
+	{
+		nDays += val.months * 30;
+	}
+	if (0 != val.days)
+	{
+		nDays += val.days;
+	}
+	if (0 != val.micros)
+	{
+		nHours = int(val.micros / MICROS_PER_HOUR);
+		val.micros -= nHours * MICROS_PER_HOUR;
+		nMins = int(val.micros / MICROS_PER_MINUTE);
+		val.micros -= nMins * MICROS_PER_MINUTE;
+		nSecs = int(val.micros / MICROS_PER_SEC);
+		val.micros -= nSecs * MICROS_PER_SEC;
+		nNanoSeconds = unsigned int(val.micros * 1000);
+	}
+
+	dt.SetInterval(nDays, nHours, nMins, nSecs, nNanoSeconds);
 	return true;
 }
 
@@ -854,12 +888,23 @@ void IduckdbCursor::Execute(
 					date.day = val.GetDay();
 					Check(DBAPI().duckdb_bind_date(m_handles.stmt, i + 1, DBAPI().duckdb_to_date(date)));
 				}
-				
 			}
 			break;
 
 			case SA_dtInterval:
-				break;
+			{
+				SAInterval val = p.asInterval();
+
+				duckdb_interval iVal;
+				iVal.months = val.GetDays() / DAYS_PER_MONTH;
+				iVal.days = val.GetDays() - (iVal.months * DAYS_PER_MONTH);
+				iVal.micros = val.GetHours() * MICROS_PER_HOUR;
+				iVal.micros += val.GetMinutes() * MICROS_PER_MINUTE;
+				iVal.micros += val.GetSeconds() * MICROS_PER_SEC;
+				iVal.micros += val.Fraction() / 1000;
+				Check(DBAPI().duckdb_bind_interval(m_handles.stmt, i + 1, iVal));
+			}
+			break;
 
 			case SA_dtDouble:
 				Check(DBAPI().duckdb_bind_double(m_handles.stmt, i + 1, p.asDouble()));
@@ -1000,7 +1045,7 @@ void IduckdbCursor::DescribeFields(
 		duckdb_type dbType = DBAPI().duckdb_column_type(&m_handles.result, i);
 		SADataType_t eDataType = getConnection()->CnvtNativeToStd(dbType);
 		(m_pCommand->*fn)(sName, eDataType, dbType, SIZE_MAX, 0, 0, false, (int)iCol);
-}
+	}
 
 }
 
@@ -1310,12 +1355,12 @@ void IduckdbCursor::ConvertRowToFields()
 				* f.m_pString = SAString((const char*)str.data, str.size);
 #endif		
 				DBAPI().duckdb_free(str.data);
-		}
+			}
 		}
 		break;
 
+		}
 	}
-}
 }
 
 /*virtual */
