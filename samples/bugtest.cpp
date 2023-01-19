@@ -360,7 +360,7 @@ void Ora_Fetch_Cursor(SACommand& cmd, int stage)
 	printf("END CURSOR #%d\n", stage);
 }
 
-
+using namespace std;
 
 int main(int argc, char** argv)
 {
@@ -452,7 +452,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE")) = _TSA("2000");
 		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH")) = _TSA("1");
 		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_SIZE")) = _TSA("4000");
-		con.Connect(_TSA("localhost/kdx"), _TSA("PCODEFR_OWNER"), _TSA("pcodefreaov"), SA_Oracle_Client);
+		//con.Connect(_TSA("localhost/kdx"), _TSA("PCODEFR_OWNER"), _TSA("pcodefreaov"), SA_Oracle_Client);
 
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
@@ -466,17 +466,26 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
-		SACommand cmd(&con, _TSA("select * from MD_FORMULA "));
-		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("1000");
-		cmd.setOption(SACMD_SCROLLABLE) = "True";
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
+		con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+
+		cout << "Connected." << endl;
+		long lClientVersion = con.ClientVersion();
+		cout << "ClientVersion = " << HIWORD(lClientVersion) << "." << LOWORD(lClientVersion) << endl;
+		long lServerVersion = con.ServerVersion();
+		cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
+
+/*
+create table t1(f1 timestamp with time zone, f2 timestamp)
+*/
+		SACommand cmd(&con, _TSA("insert into t1(f2) OUTPUT INSERTED.f1 values ('test')"));
 		cmd.Execute();
-		if (cmd.FetchFirst())
-		{
-			printf("FORMULA_TEXT=%s\n", cmd.Field(_TSA("FORMULA_TEXT")).asString().GetMultiByteChars());
-		}
 		while (cmd.FetchNext())
 		{
-			printf("FORMULA_TEXT=%s\n", cmd.Field(_TSA("FORMULA_TEXT")).asString().GetMultiByteChars());
+			cout << "Inserted F1 = " << cmd[1].asString().GetMultiByteChars() << endl;
 		}
 	}
 	catch (SAException& x)

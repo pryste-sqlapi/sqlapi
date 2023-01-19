@@ -1138,6 +1138,7 @@ void IssOleDbConnection::Connect(
 	assert(m_handles.pIDBInitialize == NULL);
 	assert(m_handles.pIDBCreateCommand == NULL);
 
+	bool drvVer19 = false;
 	{
 		CLSID clsid;
 		HRESULT hr;
@@ -1148,6 +1149,8 @@ void IssOleDbConnection::Connect(
 			hr = ::CLSIDFromProgID(L"MSOLEDBSQL19", &clsid);
 			if (NOERROR != hr)
 				hr = ::CLSIDFromProgID(L"MSOLEDBSQL", &clsid);
+			else
+				drvVer19 = true;
 			if (NOERROR != hr)
 				hr = ::CLSIDFromProgID(L"SQLNCLI11", &clsid);
 			if (NOERROR != hr)
@@ -1192,7 +1195,10 @@ void IssOleDbConnection::Connect(
 		}
 #endif
 		else
+		{
+			drvVer19 = 0 == sOption.CompareNoCase(_TSA("MSOLEDBSQL19"));
 			hr = ::CLSIDFromProgID(sOption.GetWideChars(), &clsid);
+		}
 		DBAPI().CheckHRESULT(hr);
 
 		// create an instance of SQLServer OLEDB provider
@@ -1639,22 +1645,30 @@ void IssOleDbConnection::Connect(
 			++nSQLServerProps;
 		}
 		sOption = m_pSAConnection->Option(_TSA("SSPROP_INIT_ENCRYPT"));
-		if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
+		if (!drvVer19)
 		{
-			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_ENCRYPT;
-			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BOOL;
-			SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_TRUE;
-			++nSQLServerProps;
-		}
-		else if (sOption.CompareNoCase(_TSA("VARIANT_FALSE")) == 0)
-		{
-			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_ENCRYPT;
-			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BOOL;
-			SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_FALSE;
-			++nSQLServerProps;
+			if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
+			{
+				SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_ENCRYPT;
+				SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BOOL;
+				SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_TRUE;
+				++nSQLServerProps;
+			}
+			else if (sOption.CompareNoCase(_TSA("VARIANT_FALSE")) == 0)
+			{
+				SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_ENCRYPT;
+				SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BOOL;
+				SQLServerInitProperties[nSQLServerProps].vValue.boolVal = VARIANT_FALSE;
+				++nSQLServerProps;
+			}
 		}
 		else if (!sOption.IsEmpty())
 		{
+			if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
+				sOption = _TSA("yes");
+			else if (sOption.CompareNoCase(_TSA("VARIANT_FALSE")) == 0)
+				sOption = _TSA("no");
+
 			bsInitEncrypt = SA_SysAllocString(sOption);
 
 			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_INIT_ENCRYPT;
@@ -2246,7 +2260,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true) ?
 					(LPOLESTR)L"NVARCHAR(MAX)" : (LPOLESTR)L"DBTYPE_WVARCHAR";
 			}
 			else
@@ -2260,7 +2274,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true) ?
 					(LPOLESTR)L"VARCHAR(MAX)" : (LPOLESTR)L"DBTYPE_VARCHAR";
 			}
 			else
@@ -2274,7 +2288,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true) ?
 					(LPOLESTR)L"VARBINARY(MAX)" : (LPOLESTR)L"DBTYPE_LONGVARBINARY";
 			}
 			else
@@ -2515,7 +2529,7 @@ void IssOleDbCursor::Bind(
 			// some type should be set for input (even if Unknown, to bind NULL)
 			wTypeIn = IssOleDbConnection::CnvtStdToNative(
 				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
-			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
 			{
 				wTypeIn = DBTYPE_IUNKNOWN; // use ISequentialStream
 			}
@@ -2599,7 +2613,7 @@ void IssOleDbCursor::Bind(
 					}
 					else if (isLongOrLob(eDataType))
 					{
-						if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+						if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
 						{
 							dbbinding.pObject = &dbobject;
 							dbbinding.dwPart = DBPART_VALUE | DBPART_STATUS;
@@ -2706,7 +2720,7 @@ void IssOleDbCursor::Bind(
 				case SA_dtLongBinary:
 				case SA_dtBLob:
 					assert(*pobLength == sizeof(void*));
-					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
 					{
 						IssOleDbSequentialStream* pStream = new IssOleDbSequentialStream(Param);
 						*(void**)pobValue = (void*)(const void*)pStream;
@@ -2723,7 +2737,7 @@ void IssOleDbCursor::Bind(
 				case SA_dtLongChar:
 				case SA_dtCLob:
 					assert(*pobLength == sizeof(void*));
-					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
+					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
 					{
 						IssOleDbSequentialStream* pStream = new IssOleDbSequentialStream(Param);
 						*(void**)pobValue = (void*)(const void*)pStream;
@@ -3341,7 +3355,9 @@ size_t IssOleDbCursor::OutputBufferSize(
 		return (nDataSize + 1) * sizeof(SAChar);
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
-		return 0;
+	case SA_dtBLob:
+	case SA_dtCLob:
+		return sizeof(void*); // for input and output
 	case SA_dtBool:
 		return sizeof(VARIANT_BOOL);
 	case SA_dtUnknown: // we have to ignore unknown data types
