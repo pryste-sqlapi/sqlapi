@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+-- General: Fixed bug with the fields describing (thanks Christian Schmitz).
 -- SQLServer (OLEDB): For MSOLEDBSQL19 translate option "SSPROP_INIT_ENCRYPT" values "VARIANT_TRUE"/"VARIANT_FALSE" into "yes"/"no" (thanks Georgiy Pakhutin).
 -- DuckDB: The latest API version supported now.
 -- Sybase: Fixed an infinite loop bug when fields described (thanks Maureen Lim​).

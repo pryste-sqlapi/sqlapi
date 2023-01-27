@@ -1057,6 +1057,8 @@ bool ImyConnection::IsConnected() const
 /*virtual */
 bool ImyConnection::IsAlive() const
 {
+	SACriticalSectionScope scope((SAMutex*) & m_myExecMutex);
+
 	if (DBAPI().mysql_ping(m_handles.mysql))
 	{
 		unsigned int err = DBAPI().mysql_errno(m_handles.mysql);
@@ -1621,7 +1623,7 @@ void ImyCursor::Prepare(
 			assert(false);
 		}
 
-		SACriticalSectionScope scope(&((ImyConnection*)m_pISAConnection)->m_myExecMutex);
+		SACriticalSectionScope scope(&Connection().m_myExecMutex);
 		SA_TRACE_CMD(sStmtMySQL);
 		if (DBAPI().mysql_stmt_prepare(m_handles.stmt,
 #ifdef SA_UNICODE_WITH_UTF8
@@ -1842,7 +1844,7 @@ void ImyCursor::Execute(
 
 	if (!sBoundStmt.IsEmpty()) // Can be empty when it's a function without parameters
 	{
-		SACriticalSectionScope scope(&((ImyConnection*)m_pISAConnection)->m_myExecMutex);
+		SACriticalSectionScope scope(&Connection().m_myExecMutex);
 		SA_TRACE_CMD(sBoundStmt);
 		if (DBAPI().mysql_real_query(pConH->mysql,
 #ifdef SA_UNICODE_WITH_UTF8
@@ -1859,7 +1861,7 @@ void ImyCursor::Execute(
 		sBoundStmt = (pReturn ? _TSA("SELECT ") : _TSA("CALL ")) + m_sOriginalStmst +
 			_TSA('(') + sProcParams + _TSA(")");
 		{
-			SACriticalSectionScope scope(&((ImyConnection*)m_pISAConnection)->m_myExecMutex);
+			SACriticalSectionScope scope(&Connection().m_myExecMutex);
 			SA_TRACE_CMD(sBoundStmt);
 			if (DBAPI().mysql_real_query(pConH->mysql,
 #ifdef SA_UNICODE_WITH_UTF8
@@ -2011,6 +2013,8 @@ void ImyCursor::Cancel()
 
 	MYSQL* mysql = NULL == pConH->mysqlKill ? pConH->mysql : pConH->mysqlKill;
 	DBAPI().CancelCommand(m_pCommand, mysql);
+	
+	Connection().IsAlive();
 }
 
 /*virtual */
@@ -2570,7 +2574,7 @@ void ImyCursor::NextResult()
 		{
 			sBoundStmt = _TSA("SELECT ") + sReturnParams;
 			{
-				SACriticalSectionScope scope(&((ImyConnection*)m_pISAConnection)->m_myExecMutex);
+				SACriticalSectionScope scope(& Connection().m_myExecMutex);
 				SA_TRACE_CMD(sBoundStmt);
 				if (DBAPI().mysql_query(pConH->mysql,
 #ifdef SA_UNICODE_WITH_UTF8

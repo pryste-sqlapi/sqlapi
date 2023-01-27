@@ -481,7 +481,7 @@ int main(int argc, char** argv)
 /*
 create table t1(f1 timestamp with time zone, f2 timestamp)
 */
-		SACommand cmd(&con, _TSA("insert into t1(f2) OUTPUT INSERTED.f1 values ('test')"));
+		SACommand cmd(&con, _TSA("select * from t1"));
 		cmd.Execute();
 		while (cmd.FetchNext())
 		{

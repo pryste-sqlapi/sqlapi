@@ -450,7 +450,7 @@ void myAPI::CancelCommand(const SACommand* pCmd, MYSQL* mysql)
 	}
 
 	// try to restore connection
-	this->mysql_ping(pConH->mysql);
+	//this->mysql_ping(pConH->mysql);
 }
 
 void myAPI::LoadStaticAPI()

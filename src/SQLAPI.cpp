@@ -3426,6 +3426,9 @@ name, type, size, value. SAField object can also be gotten by operator [ ] .
 */
 SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 {
+	if (m_bExecuted && !m_bFieldsDescribed)
+		DescribeFields();
+
 	SAField* pField = m_pFields->ByName(sField);
 
 	if (NULL == pField)
