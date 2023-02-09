@@ -368,3 +368,10 @@ SAString& ssNCliAPI::SQLWCHAR2String(SAString& dst, const SQLWCHAR* szSrc, size_
 #endif
 	return dst;
 }
+
+void ssNCliAPI::AllocConnectionHandle(SQLHDBC* hdbc)
+{
+	assert(m_hevn);
+	SACriticalSectionScope cs(&m_loaderMutex);
+	Check(this->SQLAllocHandle(SQL_HANDLE_DBC, m_hevn, hdbc), SQL_HANDLE_ENV, m_hevn);
+}

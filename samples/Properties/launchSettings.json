@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "sqltest_clr": {
+      "commandName": "Project",
+      "nativeDebugging": true
+    }
+  }
+}

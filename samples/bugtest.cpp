@@ -466,10 +466,12 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
-		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
 		con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
-		con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 		cout << "Connected." << endl;
@@ -478,14 +480,24 @@ int main(int argc, char** argv)
 		long lServerVersion = con.ServerVersion();
 		cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
 
-/*
-create table t1(f1 timestamp with time zone, f2 timestamp)
-*/
+		/*
+		create table t1(f1 timestamp with time zone, f2 timestamp)
+		*/
 		SACommand cmd(&con, _TSA("select * from t1"));
 		cmd.Execute();
+
+		SAField& f3 = cmd[3];
+		cmd[3].setFieldType(SA_dtDateTime);
+		cmd[3].setFieldSize(100);
+
 		while (cmd.FetchNext())
 		{
-			cout << "Inserted F1 = " << cmd[1].asString().GetMultiByteChars() << endl;
+			for (int i = 1; i <= cmd.FieldCount(); ++i)
+			{
+				SADataType_t dt = cmd[i].FieldType();
+				cout << cmd[i].Name().GetMultiByteChars() << "=" << cmd[i].asString().GetMultiByteChars() << " ";
+			}
+			cout << endl;
 		}
 	}
 	catch (SAException& x)

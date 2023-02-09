@@ -484,8 +484,10 @@ void IssNCliConnection::Connect(
 
 	try
 	{
-		Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn,
-			&hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+		DBAPI().AllocConnectionHandle(&hdbc);
+
+		if (NULL != fHandler)
+			fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
 		SAString sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_ODBC_CURSORS"));
 		if (!sOption.IsEmpty())
@@ -501,26 +503,6 @@ void IssNCliConnection::Connect(
 			// this option because some drivers can crash.
 			if (pVal != (SQLPOINTER)-1)
 				DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_ODBC_CURSORS, pVal, 0);
-		}
-
-		if (NULL != fHandler)
-			fHandler(*m_pSAConnection, SA_PreConnectHandler);
-
-		SQLUSMALLINT uDriverCompletion = SQL_DRIVER_NOPROMPT;
-		sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_PROMPT"));
-		if (!sOption.IsEmpty())
-			uDriverCompletion = SQL_DRIVER_PROMPT;
-		else
-		{
-			sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_COMPLETE"));
-			if (!sOption.IsEmpty())
-				uDriverCompletion = SQL_DRIVER_COMPLETE;
-			else
-			{
-				sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_COMPLETE_REQUIRED"));
-				if (!sOption.IsEmpty())
-					uDriverCompletion = SQL_DRIVER_COMPLETE_REQUIRED;
-			}
 		}
 
 		/* This doesn't work!
@@ -617,6 +599,23 @@ void IssNCliConnection::Connect(
 
 		if (iPosRest != SIZE_MAX)
 			sConnectString += sDBString.Mid(iPosRest);
+
+		SQLUSMALLINT uDriverCompletion = SQL_DRIVER_NOPROMPT;
+		sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_PROMPT"));
+		if (!sOption.IsEmpty())
+			uDriverCompletion = SQL_DRIVER_PROMPT;
+		else
+		{
+			sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_COMPLETE"));
+			if (!sOption.IsEmpty())
+				uDriverCompletion = SQL_DRIVER_COMPLETE;
+			else
+			{
+				sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_COMPLETE_REQUIRED"));
+				if (!sOption.IsEmpty())
+					uDriverCompletion = SQL_DRIVER_COMPLETE_REQUIRED;
+			}
+		}
 
 		SQLWCHAR OutConnectionString[1024];
 		SQLSMALLINT StringLength2 = 0;

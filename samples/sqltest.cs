@@ -10,49 +10,40 @@ namespace sqltest
         {
             Console.WriteLine("Start!");
 
+            /*
+            API api = new API();
             try
-            {            
-                Connection conn = new Connection();
-                conn.Connect("localhost@license", "LICENSE_USER", "LICENSE_USER", Client.MySQL);
-                Console.WriteLine("Connected to: " + conn.ServerVersionString());
-
-                Command cmd = new Command(conn, "update t1 set f2=:1, f3=:2");
-
-                FileStream fsBlobRead = new FileStream("d:\\todos.exe", FileMode.Open);
-                BinaryReader brBlob = new BinaryReader(fsBlobRead);
-
-                FileStream fsClobRead = new FileStream("d:\\regwizard.log", FileMode.Open);
-                BinaryReader brClob = new BinaryReader(fsClobRead);
-
-                cmd.Param(1).setAsBLob(brBlob, 2048 * 10000);
-                cmd.Param(2).setAsCLob(brClob, 2048 * 10000);
-
-                cmd.Execute();
-
-                cmd.setCommandText("select f2, f3 from t1");
-                cmd.Execute();
-                cmd.Field(1).setManualReader();
-                
-                while (cmd.FetchNext())
-                {
-                    FileStream fsBlobWrite = new FileStream("d:\\data.bin", FileMode.Create);
-                    BinaryWriter bw = new BinaryWriter(fsBlobWrite);
-                    cmd.Field(1).ReadLongOrLob(bw, 2048 * 10000);
-                    fsBlobWrite.Close();
-
-                    FileStream fsClobWrite = new FileStream("d:\\data.txt", FileMode.Create);
-                    BinaryWriter cw = new BinaryWriter(fsClobWrite);
-                    cmd.Field(2).ReadLongOrLob(cw, 2048 * 10000);
-                    fsClobWrite.Close();
-                }
-
-            } catch(System.Exception x) {
-                Console.WriteLine("ERROR: " + x.Message);
+            {
+                //api.setOption("UseAPI", "OLEDB");
+                api.setClient(Client.SQLServer);             
             }
+            catch (System.Exception x)
+            {
+                Console.WriteLine("CLIENT ERROR: " + x.Message);
+                return (-1);
+            }
+            */
+
+            Parallel.For(0, 500, index =>
+            {
+                try
+                {
+                    Console.WriteLine("Thread #" + index);
+                    Connection conn = new Connection();
+                    conn.Connect("localhost@test;Encrypt=Optional", "sa", "Java_1970", Client.SQLServer);
+                    //conn.Connect("MSSQL22", "sa", "Java_1970");
+                    //Console.WriteLine(" connected to: " + conn.ServerVersionString());
+
+                }
+                catch (System.Exception x)
+                {
+                    Console.WriteLine(" error: " + x.Message);
+                }
+            });
 
             Console.WriteLine("Done!");
 
-          return 0;
+            return 0;
         }
     }
 

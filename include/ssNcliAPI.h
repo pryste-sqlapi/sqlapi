@@ -612,6 +612,7 @@ public:
 		ssMsgHandler_t fMsgHandler = NULL,
 		void* pMsgAddInfo = NULL);
 	static SAString& SQLWCHAR2String(SAString& dst, const SQLWCHAR* szSrc, size_t nSrcLen = SIZE_MAX);
+	void AllocConnectionHandle(SQLHDBC*	hdbc);
 };
 
 class SQLAPI_API ssNCliConnectionHandles : public saConnectionHandles
