@@ -467,12 +467,14 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
-		con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
-		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 
 		cout << "Connected." << endl;
 		long lClientVersion = con.ClientVersion();
@@ -480,12 +482,21 @@ int main(int argc, char** argv)
 		long lServerVersion = con.ServerVersion();
 		cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
 
+
+		SACommand cmd(&con,
+			_TSA("INSERT INTO t1 (f2) values ('val x') returning f1"));
+
+		cmd.Execute();
+
+		if (cmd.FetchNext())
+			printf("F1 value: %d\n", cmd.Field(1).asLong());
+
 		/*
 		create table t1(f1 timestamp with time zone, f2 timestamp)
 		*/
-		SACommand cmd(&con, _TSA("select * from t1"));
+		//SACommand cmd(&con, _TSA("select * from t1"));
 		cmd.Execute();
-
+			
 		SAField& f3 = cmd[3];
 		cmd[3].setFieldType(SA_dtDateTime);
 		cmd[3].setFieldSize(100);
@@ -504,6 +515,38 @@ int main(int argc, char** argv)
 	{
 		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
+
+	try
+	{
+
+	  for (int i = 0; i < 350; ++i)
+	  {
+		SACommand cmd(&con, "SELECT 1 FROM DUAL");
+		cmd.Execute();
+
+		SAString id;
+		if (cmd.FetchNext())
+		{
+		  id = cmd.Field(1).asString();
+		}
+
+		// With this close() the cursor leak doesn't occur
+		// cmd.Close();
+
+		cmd.setCommandText("insert into t2(f1, f2) values(:1, :2)");
+		cmd.Param(1).setAsString() = id;
+		cmd.Param(2).setAsBLob() = SAString("<Msg></Msg>");
+		cmd.Execute();
+
+	  }
+	}
+	catch (SAException& x)
+	{
+		printf("ERROR2:\n%s\n", x.ErrText().GetMultiByteChars());
+		return 1;
+	}
+
+
 
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtDumpMemoryLeaks();

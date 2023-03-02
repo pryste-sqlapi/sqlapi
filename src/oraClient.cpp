@@ -1705,6 +1705,12 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 	{
 		if (m_bUsePrepare2)
 		{
+			if (m_handles.m_pOCIStmt != NULL)
+			{
+				Check(DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+					(const OraText*)NULL, (ub4)0, OCI_DEFAULT), m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+			}
+
 			Check(DBAPI().OCIStmtPrepare2(ConnectionHandles().m_pOCISvcCtx,
 				&m_handles.m_pOCIStmt, m_handles.m_pOCIError,
 				(const OraText*)m_sInternalPrepareStmt.GetUTF16Chars(),
@@ -1727,6 +1733,12 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 	{
 		if (m_bUsePrepare2)
 		{
+			if (m_handles.m_pOCIStmt != NULL)
+			{
+				Check(DBAPI().OCIStmtRelease(m_handles.m_pOCIStmt, m_handles.m_pOCIError,
+					(const OraText*)NULL, (ub4)0, OCI_DEFAULT), m_handles.m_pOCIStmt, OCI_HTYPE_STMT);
+			}
+
 			Check(DBAPI().OCIStmtPrepare2(ConnectionHandles().m_pOCISvcCtx,
 				&m_handles.m_pOCIStmt, m_handles.m_pOCIError,
 				(const OraText*)m_sInternalPrepareStmt.GetMultiByteChars(),

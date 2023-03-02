@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+-- Oracle: Fixed cursor leak (thanks Frank Hilliger and Thomas Oswald).
 -- SQL Server (ODBC): Fixed possible multi-thread issue with the connection handle allocation (thanks Kha Thach).
 -- General: Fixed bug with the fields describing (thanks Christian Schmitz).
 -- SQLServer (OLEDB): For MSOLEDBSQL19 translate option "SSPROP_INIT_ENCRYPT" values "VARIANT_TRUE"/"VARIANT_FALSE" into "yes"/"no" (thanks Georgiy Pakhutin).
