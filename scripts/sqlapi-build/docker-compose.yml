@@ -25,3 +25,11 @@ services:
     command: bash ./build.sh
     volumes:
       - ../../../sqlapi:/repo/sqlapi
+
+ oraclelinux8:
+    container_name: oraclelinux8
+    image: sqlapi-build-oralinux8
+    build: ./oraclelinux8
+    command: bash ./build.sh
+    volumes:
+      - ../../../sqlapi:/repo/sqlapi
