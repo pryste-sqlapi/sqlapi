@@ -37,7 +37,7 @@ install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 
 gmake=make
 satrial="SA_TRIAL"
-saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0 {$BUILD_OPTIONS}"
+saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0 $BUILD_OPTIONS"
 
 #-------------------------------------------
 cd $dstdir
