@@ -6,7 +6,6 @@ git pull
 cd scripts
 export GCC_VER=
 export PKGSFX=-oraclelinux8-amd64
-export BUILD_OPTIONS="SA_USE_PTHREAD=1"
 sh ./build_trial_gcc.sh
 ls  -al /usr/src/sqlapi/*.tar.gz
 cp -v /usr/src/sqlapi/*.tar.gz /repo/sqlapi
