@@ -1,6 +1,8 @@
 #!/bin/sh
 
-test -f build_trial_gcc.env && . build_trial_gcc.env
+if [ -f ./build_trial_gcc.env ]; then
+ . /build_trial_gcc.env
+fi
 
 cdir=`pwd`
 cd ..
