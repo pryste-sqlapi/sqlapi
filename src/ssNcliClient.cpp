@@ -481,6 +481,7 @@ void IssNCliConnection::Connect(
 	assert(!m_handles.m_hdbc);
 
 	SQLHDBC	hdbc = NULL;
+	ACCESSTOKEN* pAccToken = NULL;
 
 	try
 	{
@@ -587,7 +588,7 @@ void IssNCliConnection::Connect(
 			// like "eyJ0eXAiOi..." - in the format extracted from an OAuth JSON response
 			const char* accessToken = sAuthAccessToken.GetMultiByteChars();
 			int dataSize = 2 * (int)sAuthAccessToken.GetMultiByteCharsLength();
-			ACCESSTOKEN* pAccToken = (ACCESSTOKEN*)sa_malloc(sizeof(ACCESSTOKEN) + dataSize);
+			pAccToken = (ACCESSTOKEN*)sa_malloc(sizeof(ACCESSTOKEN) + dataSize);
 			pAccToken->dataSize = dataSize;
 			// Expand access token with padding bytes
 			for (int i = 0, j = 0; i < dataSize; i += 2, j++) {
@@ -656,6 +657,12 @@ void IssNCliConnection::Connect(
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
+
+		// clean up
+		if (pAccToken)
+		{
+			free(pAccToken);
+		}
 	}
 	catch (SAException&)
 	{
@@ -663,6 +670,11 @@ void IssNCliConnection::Connect(
 		if (hdbc)
 		{
 			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
+		}
+
+		if (pAccToken)
+		{
+			free(pAccToken);
 		}
 
 		throw;

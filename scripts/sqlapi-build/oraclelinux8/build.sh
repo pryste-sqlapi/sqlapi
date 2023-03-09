@@ -15,5 +15,6 @@ test -d test || mkdir test
 cd test
 tar -zxf /usr/src/sqlapi/*.tar.gz
 cd SQLAPI/bin
+ldd ./sqltest
 ./sqltests
 
