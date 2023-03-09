@@ -30,6 +30,8 @@ install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 # install samples
 . $srcdir/scripts/install_samples.sh
 
+echo Build options: ${BUILD_OPTIONS}
+
 gmake=make
 satrial="SA_TRIAL"
 saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0 ${BUILD_OPTIONS}"
