@@ -425,7 +425,7 @@ void mdbAPI::CancelCommand(const SACommand* pCmd, MYSQL* mysql)
 	assert(NULL != pCmd);
 
 	SAConnection* pCon = pCmd->Connection();
-	assert(NULL != pCon && pCon->Client() == SA_MySQL_Client);
+	assert(NULL != pCon && pCon->Client() == SA_MariaDB_Client);
 
 	mdbConnectionHandles* pConH = (mdbConnectionHandles*)pCon->NativeHandles();
 	assert(NULL != pConH->mysql);

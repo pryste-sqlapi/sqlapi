@@ -691,13 +691,13 @@ void oraAPI::InitEnv(const SAOptions* pOptions)
 {
 	assert(m_pOCIEnv == NULL);
 
-	SACriticalSectionScope scope(&m_loaderMutex);
-
-	// we have to mutex OCIEnvInit or OCIEnvCreate
-	// or OCI can die
 	if (this->OCIEnvCreate == NULL) // use 8.0.x method of initialization
 	{
-		this->OCIEnvInit(&m_pOCIEnv, OCI_DEFAULT, 0, (dvoid**)0);
+		if (OCI_SUCCESS != this->OCIEnvInit(&m_pOCIEnv, OCI_DEFAULT, 0, (dvoid**)0))
+		{
+			m_pOCIEnv = NULL;
+			throw SAException(SA_Library_Error, SA_Library_Error_ClientInitFails, -1, _TSA("OCIEnvInit != OCI_SUCCESS"));
+		}
 
 #ifdef SA_UNICODE
 		m_bUseUCS2 = false;
@@ -725,9 +725,13 @@ void oraAPI::InitEnv(const SAOptions* pOptions)
 			charset = GetCharsetId(s);
 		}
 
-		this->OCIEnvNlsCreate(&m_pOCIEnv,
+		if (OCI_SUCCESS != this->OCIEnvNlsCreate(&m_pOCIEnv,
 			OCI_THREADED | OCI_OBJECT, NULL, NULL, NULL, NULL, 0,
-			(dvoid**)0, charset, charset);
+			(dvoid**)0, charset, charset))
+		{
+			m_pOCIEnv = NULL;
+			throw SAException(SA_Library_Error, SA_Library_Error_ClientInitFails, -1, _TSA("OCIEnvNlsCreate != OCI_SUCCESS"));
+		}
 
 	}
 

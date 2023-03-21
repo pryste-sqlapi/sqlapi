@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+-- MariaDB: Fixed copy/paste issue (thanks Gilles Vollant).
 -- SQL Server (ODBC): Fixed memory leak with "SQL_COPT_SS_ACCESS_TOKEN" option (thanks Oscar Garcia).
 -- Oracle: Fixed cursor leak (thanks Frank Hilliger and Thomas Oswald).
 -- SQL Server (ODBC): Fixed possible multi-thread issue with the connection handle allocation (thanks Kha Thach).

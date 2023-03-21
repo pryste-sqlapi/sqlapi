@@ -609,8 +609,6 @@ SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 	case DUCKDB_TYPE_MAP:
 		// duckdb_hugeint
 	case DUCKDB_TYPE_UUID:
-		// const char*
-	case DUCKDB_TYPE_JSON:
 		// union type, only useful as logical type
 	case DUCKDB_TYPE_UNION:
 		return SA_dtString;
