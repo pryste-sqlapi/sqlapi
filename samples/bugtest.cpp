@@ -362,6 +362,21 @@ void Ora_Fetch_Cursor(SACommand& cmd, int stage)
 
 using namespace std;
 
+void test_connect(SAPI& api, int i)
+{
+	try
+	{
+		SAConnection con(&api);		
+		cout << "Connection " << i << "...";
+		con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"));
+		cout << "OK" << endl;
+	}
+	catch (SAException& x)
+	{
+		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
+	}
+}
+
 int main(int argc, char** argv)
 {
 #if defined(_DEBUG) && defined(WIN32)
@@ -374,6 +389,15 @@ int main(int argc, char** argv)
 
 	try
 	{
+		SAPI api(true);
+
+		api.setClient(SA_SQLServer_Client);
+
+		for (int i = 0; i < 1000; ++i)
+		{
+			test_connect(api, i);
+		}
+
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setClient(SA_SQLServer_Client);
@@ -512,7 +536,7 @@ int main(int argc, char** argv)
 		}
 	}
 	catch (SAException& x)
-	{
+	{		
 		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
