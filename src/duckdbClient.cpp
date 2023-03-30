@@ -11,9 +11,9 @@ static const int64_t DAYS_PER_MONTH = 30;
 static const int64_t MSECS_PER_SEC = 1000;
 static const int32_t SECS_PER_MINUTE = 60;
 static const int32_t MINS_PER_HOUR = 60;
-static const int32_t HOURS_PER_DAY = 24;
-static const int32_t SECS_PER_HOUR = SECS_PER_MINUTE * MINS_PER_HOUR;
-static const int32_t SECS_PER_DAY = SECS_PER_HOUR * HOURS_PER_DAY;
+//static const int32_t HOURS_PER_DAY = 24;
+//static const int32_t SECS_PER_HOUR = SECS_PER_MINUTE * MINS_PER_HOUR;
+//static const int32_t SECS_PER_DAY = SECS_PER_HOUR * HOURS_PER_DAY;
 
 static const int64_t MICROS_PER_MSEC = 1000;
 static const int64_t MICROS_PER_SEC = MICROS_PER_MSEC * MSECS_PER_SEC;
@@ -476,13 +476,13 @@ bool IduckdbConnection::CnvtInternalToInterval(SAInterval& dt, duckdb_interval& 
 	}
 	if (0 != val.micros)
 	{
-		nHours = int(val.micros / MICROS_PER_HOUR);
+		nHours = (int)(val.micros / MICROS_PER_HOUR);
 		val.micros -= nHours * MICROS_PER_HOUR;
-		nMins = int(val.micros / MICROS_PER_MINUTE);
+		nMins = (int)(val.micros / MICROS_PER_MINUTE);
 		val.micros -= nMins * MICROS_PER_MINUTE;
-		nSecs = int(val.micros / MICROS_PER_SEC);
+		nSecs = (int)(val.micros / MICROS_PER_SEC);
 		val.micros -= nSecs * MICROS_PER_SEC;
-		nNanoSeconds = unsigned int(val.micros * 1000);
+		nNanoSeconds = (unsigned int)(val.micros * 1000);
 	}
 
 	dt.SetInterval(nDays, nHours, nMins, nSecs, nNanoSeconds);
