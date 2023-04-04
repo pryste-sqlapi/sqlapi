@@ -809,6 +809,10 @@ saFields::saFields()
 saFields::~saFields()
 {
 	clear();
+
+#ifdef SA_USE_STL	
+	delete m_pNames;
+#endif
 }
 
 void saFields::clear()

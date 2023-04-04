@@ -69,7 +69,7 @@ Version 5.2.4
 -- SQLServer (OLEDB): For MSOLEDBSQL19 translate option "SSPROP_INIT_ENCRYPT" values "VARIANT_TRUE"/"VARIANT_FALSE" into "yes"/"no" (thanks Georgiy Pakhutin).
 -- DuckDB: The latest API version supported now.
 -- Sybase: Fixed an infinite loop bug when fields described (thanks Maureen Lim​).
--- General: Fixed memory leak related to SACommand fields map (thanks Gilles Vollant).
+-- General: Fixed memory leaks related to SACommand fields map (thanks Gilles Vollant and Jonathan Gonzalez).
 -- General: Added SA_Client_Last, code cleanups (thanks Christian Schmitz).
 
 Version 5.2.3
