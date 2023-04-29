@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.2.4
+               Welcome to SQLAPI++ Library 5.3.0
 ****************************************************************
 
 1. INTRODUCTION
@@ -59,6 +59,8 @@ src\sqlapi_ss		- batch file to compile SQLAPI++ Solaris Studio C++ compiler (rel
 We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
+
+Version 5.3.0
 
 Version 5.2.4
 29 April 2023
