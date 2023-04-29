@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+29 April 2023
 -- General: Fixed memory leaks related to SACommand fields map (thanks Gilles Vollant and Jonathan Gonzalez).
 -- MariaDB: Fixed copy/paste issue (thanks Gilles Vollant).
 -- SQL Server (ODBC): Fixed memory leak with "SQL_COPT_SS_ACCESS_TOKEN" option (thanks Oscar Garcia).
