@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4
+-- General: Fixed memory leaks related to SACommand fields map (thanks Gilles Vollant and Jonathan Gonzalez).
 -- MariaDB: Fixed copy/paste issue (thanks Gilles Vollant).
 -- SQL Server (ODBC): Fixed memory leak with "SQL_COPT_SS_ACCESS_TOKEN" option (thanks Oscar Garcia).
 -- Oracle: Fixed cursor leak (thanks Frank Hilliger and Thomas Oswald).
@@ -69,7 +70,6 @@ Version 5.2.4
 -- SQLServer (OLEDB): For MSOLEDBSQL19 translate option "SSPROP_INIT_ENCRYPT" values "VARIANT_TRUE"/"VARIANT_FALSE" into "yes"/"no" (thanks Georgiy Pakhutin).
 -- DuckDB: The latest API version supported now.
 -- Sybase: Fixed an infinite loop bug when fields described (thanks Maureen Lim​).
--- General: Fixed memory leaks related to SACommand fields map (thanks Gilles Vollant and Jonathan Gonzalez).
 -- General: Added SA_Client_Last, code cleanups (thanks Christian Schmitz).
 
 Version 5.2.3

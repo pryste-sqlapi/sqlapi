@@ -294,6 +294,12 @@ int SAGlobals::GetVersionBuild()
 	return SQLAPI_VER_BUILD;
 }
 
+/*static */
+int SAGlobals::GetVersionRevision()
+{
+	return SQLAPI_VER_REVISION;
+}
+
 static struct SA_C2S {
 	SAClient_t eSAClient;
 	const SAChar* szClientName;

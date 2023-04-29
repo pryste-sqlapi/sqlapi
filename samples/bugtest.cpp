@@ -528,6 +528,7 @@ int main(int argc, char** argv)
 		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
+	SAGlobals::UnInitialize();
 
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtDumpMemoryLeaks();

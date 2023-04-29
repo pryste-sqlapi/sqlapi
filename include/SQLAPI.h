@@ -1849,6 +1849,7 @@ public:
 	static int GetVersionMajor(); //!< Returns the Library major version number.
 	static int GetVersionMinor(); //!< Returns the Library minor version number.
 	static int GetVersionBuild(); //!< Returns the Library build version number.
+	static int GetVersionRevision(); //!< Returns the Library revision version number.
 
 	static const SAChar* ClientToString(SAClient_t eSAClient); //!< Returns a name of a specified DBMS client type.
 	static SAClient_t StringToClient(const SAChar* szClientName); //!< Returns a DBMS client type of a specified client name.
@@ -2040,6 +2041,7 @@ SQLAPI_API SABool_t sqlapi_datetime_has_time(const SADateTime* dt);
 #define SQLAPI_VER_MAJOR	5
 #define SQLAPI_VER_MINOR	2
 #define SQLAPI_VER_BUILD	4
+#define SQLAPI_VER_REVISION	0
 
 #endif // !defined(__SQLAPI_H__)
 
