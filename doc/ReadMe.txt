@@ -62,6 +62,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.3.0
 
+Version 5.2.4.1
+-- SQLServer (OLEDB): Fixed the memory leak because of IDBDataSourceAdmin interface is not released on a connection error (thanks Oscar Garcia​).
+
 Version 5.2.4
 29 April 2023
 -- General: Fixed memory leaks related to SACommand fields map (thanks Gilles Vollant and Jonathan Gonzalez).

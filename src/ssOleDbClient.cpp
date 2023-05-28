@@ -1702,7 +1702,7 @@ void IssOleDbConnection::Connect(
 			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
 			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsWorkstationId;
 			++nSQLServerProps;
-		}		
+		}
 		sOption = m_pSAConnection->Option(_TSA("SSPROP_INIT_MULTISUBNETFAILOVER"));
 		if (sOption.CompareNoCase(_TSA("VARIANT_TRUE")) == 0)
 		{
@@ -1789,6 +1789,12 @@ void IssOleDbConnection::Connect(
 	}
 	catch (SAException&)	// clean-up even on error
 	{
+		if (NULL != m_handles.pIDBDataSourceAdmin)
+		{
+			m_handles.pIDBDataSourceAdmin->Release();
+			m_handles.pIDBDataSourceAdmin = NULL;
+		}
+
 		pIDBProperties->Release();
 		SysFreeString(bsServerName);
 		SysFreeString(bsDatabase);
@@ -1840,6 +1846,12 @@ void IssOleDbConnection::Connect(
 	}
 	catch (SAException&)	// clean up on error
 	{
+		if (NULL != m_handles.pIDBDataSourceAdmin)
+		{
+			m_handles.pIDBDataSourceAdmin->Release();
+			m_handles.pIDBDataSourceAdmin = NULL;
+		}
+
 		m_handles.pIDBInitialize->Uninitialize();
 		m_handles.pIDBInitialize->Release();
 		m_handles.pIDBInitialize = NULL;
