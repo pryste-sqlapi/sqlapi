@@ -380,10 +380,10 @@ size_t ISACursor::InputBufferSize(const SAParam& Param) const
 		return sizeof(short);
 	case SA_dtUShort:
 		return sizeof(unsigned short);
-	case SA_dtLong:
-		return sizeof(long);
-	case SA_dtULong:
-		return sizeof(unsigned long);
+	case SA_dtInt32:
+		return sizeof(sa_int32_t);
+	case SA_dtUInt32:
+		return sizeof(sa_uint32_t);
 	case SA_dtInt64:
 		return sizeof(sa_int64_t);
 	case SA_dtUInt64:
@@ -576,16 +576,10 @@ size_t ISACursor::OutputBufferSize(SADataType_t eDataType, size_t nDataSize) con
 		return sizeof(short);
 	case SA_dtUShort:
 		return sizeof(unsigned short);
-	case SA_dtLong:
-		if (sizeof(int) == nDataSize)
-			return nDataSize;
-		else
-			return sizeof(long);
-	case SA_dtULong:
-		if (sizeof(unsigned int) == nDataSize)
-			return nDataSize;
-		else
-			return sizeof(unsigned long);
+	case SA_dtInt32:
+		return sizeof(sa_int32_t);
+	case SA_dtUInt32:
+		return sizeof(sa_uint32_t);
 	case SA_dtInt64:
 		return sizeof(sa_int64_t);
 	case SA_dtUInt64:
@@ -886,23 +880,23 @@ bool ISACursor::ConvertValue(
 		vr.m_eDataType = SA_dtUShort;
 		*(short*)vr.m_pScalar = *(short*)pData;
 		break;
-	case SA_dtLong:
-		vr.m_eDataType = SA_dtLong;
-		if (nRealSize == sizeof(long))
-			*(long*)vr.m_pScalar = *(long*)pData;
-		else if (nRealSize == sizeof(int))
-			*(long*)vr.m_pScalar = (long)*(int*)pData;
+	case SA_dtInt32:
+		vr.m_eDataType = SA_dtInt32;
+		if (nRealSize == sizeof(sa_int32_t))
+			*(sa_int32_t*)vr.m_pScalar = *(sa_int32_t*)pData;
+		else if (nRealSize == sizeof(sa_int64_t))
+			*(sa_int32_t*)vr.m_pScalar = (sa_int32_t)*(sa_int64_t*)pData;
 		else if (nRealSize == sizeof(unsigned char))
-			*(long*)vr.m_pScalar = (long)*(unsigned char*)pData;
+			*(sa_int32_t*)vr.m_pScalar = (sa_int32_t)*(unsigned char*)pData;
 		else
 			assert(false);
 		break;
-	case SA_dtULong:
-		vr.m_eDataType = SA_dtULong;
-		if (nRealSize == sizeof(unsigned int))
+	case SA_dtUInt32:
+		vr.m_eDataType = SA_dtUInt32;
+		if (nRealSize == sizeof(sa_uint32_t))
 			*(unsigned long*)vr.m_pScalar = (unsigned long)*(unsigned int*)pData;
 		else if (nRealSize == sizeof(unsigned long))
-			*(unsigned long*)vr.m_pScalar = *(unsigned long*)pData;
+			*(unsigned long*)vr.m_pScalar = *(sa_uint32_t*)pData;
 		else if (nRealSize == sizeof(sa_uint64_t))
 			*(unsigned long*)vr.m_pScalar = (unsigned long)*(sa_uint64_t*)pData;
 		else

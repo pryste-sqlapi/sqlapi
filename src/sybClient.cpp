@@ -1264,7 +1264,7 @@ SADataType_t IsybCursor::CnvtNativeToStd(
 		eDataType = SA_dtShort;
 		break;
 	case CS_INT_TYPE:
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case CS_REAL_TYPE:
 		eDataType = SA_dtDouble;
@@ -1298,7 +1298,7 @@ SADataType_t IsybCursor::CnvtNativeToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else
 				eDataType = SA_dtNumeric;
 		}
@@ -1335,7 +1335,7 @@ SADataType_t IsybCursor::CnvtNativeToStd(
 		eDataType = SA_dtUShort;
 		break;
 	case CS_UINT_TYPE:
-		eDataType = SA_dtULong;
+		eDataType = SA_dtUInt32;
 		break;
 	case CS_BIGINT_TYPE:
 		eDataType = SA_dtInt64;
@@ -1380,12 +1380,12 @@ int IsybCursor::CnvtStdToNative(SADataType_t eDataType) const
 	case SA_dtShort:
 		type = CS_SMALLINT_TYPE;	// 2-byte unsigned integer type
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 #ifdef CS_VERSION_150
 		type = CS_UINT_TYPE;	// 4-byte unsigned integer type
 		break;
 #endif
-	case SA_dtLong:
+	case SA_dtInt32:
 		type = CS_INT_TYPE;	// 4-byte integer type
 		break;
 	case SA_dtUInt64:
@@ -1797,11 +1797,11 @@ void IsybCursor::Bind(
 				case SA_dtUShort:
 					sBoundValue = DBAPI().ConvertToString(CS_USMALLINT_TYPE, (CS_BYTE*)&Param.setAsUShort(), (CS_INT)sizeof(unsigned short));
 					break;
-				case SA_dtLong:
-					sBoundValue = DBAPI().ConvertToString(CS_INT_TYPE, (CS_BYTE*)&Param.setAsLong(), (CS_INT)sizeof(long));
+				case SA_dtInt32:
+					sBoundValue = DBAPI().ConvertToString(CS_INT_TYPE, (CS_BYTE*)&Param.setAsInt32(), (CS_INT)sizeof(sa_int32_t));
 					break;
-				case SA_dtULong:
-					sBoundValue = DBAPI().ConvertToString(CS_UINT_TYPE, (CS_BYTE*)&Param.setAsULong(), (CS_INT)sizeof(unsigned long));
+				case SA_dtUInt32:
+					sBoundValue = DBAPI().ConvertToString(CS_UINT_TYPE, (CS_BYTE*)&Param.setAsUInt32(), (CS_INT)sizeof(sa_uint32_t));
 					break;
 				case SA_dtInt64:
 					sBoundValue = DBAPI().ConvertToString(CS_BIGINT_TYPE, (CS_BYTE*)&Param.setAsInt64(), (CS_INT)sizeof(sa_int64_t));
@@ -1940,13 +1940,13 @@ void IsybCursor::Bind(
 						assert(nInputBufSize == sizeof(unsigned short));
 						*(unsigned short*)data = Param.asUShort();
 						break;
-					case SA_dtLong:
-						assert(nInputBufSize == sizeof(long));
-						*(long*)data = Param.asLong();
+					case SA_dtInt32:
+						assert(nInputBufSize == sizeof(sa_int32_t));
+						*(sa_int32_t*)data = Param.asInt32();
 						break;
-					case SA_dtULong:
-						assert(nInputBufSize == sizeof(unsigned long));
-						*(unsigned long*)data = Param.asULong();
+					case SA_dtUInt32:
+						assert(nInputBufSize == sizeof(sa_uint32_t));
+						*(sa_uint32_t*)data = Param.asUInt32();
 						break;
 					case SA_dtDouble:
 						assert(nInputBufSize == sizeof(double));

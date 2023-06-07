@@ -50,6 +50,9 @@
 #endif
 
 #ifdef SQLAPI_WINDOWS
+// 32-bit integer
+typedef __int32 sa_int32_t;
+typedef unsigned __int32 sa_uint32_t;
 // 64-bit integer
 typedef __int64 sa_int64_t;
 typedef unsigned __int64 sa_uint64_t;
@@ -57,6 +60,8 @@ typedef unsigned __int64 sa_uint64_t;
 #define SQLAPI_CALLBACK __cdecl
 #else
 // 64-bit integer
+typedef int sa_int32_t;
+typedef unsigned int sa_uint32_t;
 typedef long long int sa_int64_t;
 typedef unsigned long long int sa_uint64_t;
 // SQLAPI callback naming
@@ -156,10 +161,12 @@ enum eSADataType
 	SA_dtBool, //!< data type is C bool
 	SA_dtShort, //!< data type is C short
 	SA_dtUShort, //!< data type is C unsigned short
-	SA_dtLong, //!< data type is C long
-	SA_dtULong, //!< data type is C unsigned long
-	SA_dtInt64, //!< data type is 8-bit integer
-	SA_dtUInt64, //!< data type is 8-bit unsigned integer
+	SA_dtInt32, //!< data type is 4-bytes integer
+	SA_dtUInt32, //!< data type is 4-bytes integer
+//	SA_dtLong = SA_dtInt32, //!< data type is C long (deprecated)
+//	SA_dtULong = SA_dtUInt32, //!< data type is C unsigned long (deprecated)
+	SA_dtInt64, //!< data type is 8-bytes integer
+	SA_dtUInt64, //!< data type is 8-bytes unsigned integer
 	SA_dtDouble, //!< data type is C double
 	SA_dtNumeric, //!< data type is SANumeric
 	SA_dtDateTime, //!< data type is SADateTime
@@ -1207,6 +1214,8 @@ public:
 	SACommand& operator << (bool Value);
 	SACommand& operator << (short Value);
 	SACommand& operator << (unsigned short Value);
+	SACommand& operator << (int Value);
+	SACommand& operator << (unsigned int Value);
 	SACommand& operator << (long Value);
 	SACommand& operator << (unsigned long Value);
 	SACommand& operator << (double Value);
@@ -1321,8 +1330,8 @@ private:
 		bool m_Bool;
 		short m_Short;
 		unsigned short m_uShort;
-		long m_Long;
-		unsigned long m_uLong;
+		sa_int32_t m_Int4;
+		sa_uint64_t m_uInt4;
 		sa_int64_t m_Int8;
 		sa_uint64_t m_uInt8;
 		double m_Double;
@@ -1358,8 +1367,10 @@ public:
 	bool asBool() const;
 	short asShort() const;
 	unsigned short asUShort() const;
-	long asLong() const;
-	unsigned long asULong() const;
+	sa_int32_t asInt32() const;
+	sa_uint32_t asUInt32() const;
+	sa_int32_t asLong() const;
+	sa_uint32_t asULong() const;
 	sa_int64_t asInt64() const;
 	sa_uint64_t asUInt64() const;
 	double asDouble() const;
@@ -1481,10 +1492,14 @@ public:
 	short& setAsShort();
 	//! Sets the value as unsigned short integer data.
 	unsigned short& setAsUShort();
-	//! Sets the value as long integer data.
-	long& setAsLong();
-	//! Sets the value as unsigned long integer data.
-	unsigned long& setAsULong();
+	//! Sets the value as 32-bit integer data.
+	sa_int32_t& setAsInt32();
+	//! Sets the value as unsigned 32-bit integer data.
+	sa_uint32_t& setAsUInt32();
+	//! Sets the value as long integer data (deprecated).
+	sa_int32_t& setAsLong();
+	//! Sets the value as unsigned long integer data (deprecated).
+	sa_uint32_t& setAsULong();
 	//! Sets the value as 64-bit integer data.
 	sa_int64_t& setAsInt64();
 	//! Sets the value as unsigned 64-bit integer data.

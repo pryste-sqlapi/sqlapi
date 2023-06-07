@@ -4024,7 +4024,7 @@ void SAValue::setAsUnknown()
 	m_eDataType = SA_dtUnknown;
 }
 
-#define SAValueConvertScalar(targetType) case SA_dtBool: return (targetType)*(bool*)m_pScalar; case SA_dtShort: return (targetType)*(short*)m_pScalar; case SA_dtUShort: return (targetType)*(unsigned short*)m_pScalar; case SA_dtLong: return (targetType)*(long*)m_pScalar; case SA_dtULong: return (targetType)*(unsigned long*)m_pScalar; case SA_dtInt64: return (targetType)*(sa_int64_t*)m_pScalar; case SA_dtUInt64: return (targetType)*(sa_int64_t*)m_pScalar; case SA_dtDouble: return (targetType)*(double*)m_pScalar;
+#define SAValueConvertScalar(targetType) case SA_dtBool: return (targetType)*(bool*)m_pScalar; case SA_dtShort: return (targetType)*(short*)m_pScalar; case SA_dtUShort: return (targetType)*(unsigned short*)m_pScalar; case SA_dtInt32: return (targetType)*(sa_int32_t*)m_pScalar; case SA_dtUInt32: return (targetType)*(sa_uint32_t*)m_pScalar; case SA_dtInt64: return (targetType)*(sa_int64_t*)m_pScalar; case SA_dtUInt64: return (targetType)*(sa_int64_t*)m_pScalar; case SA_dtDouble: return (targetType)*(double*)m_pScalar;
 
 signed short SAValueRead::asShort() const
 {
@@ -4134,7 +4134,12 @@ unsigned short& SAValue::setAsUShort()
 	return *(unsigned short*)m_pScalar;
 }
 
-signed long SAValueRead::asLong() const
+sa_int32_t SAValueRead::asLong() const
+{
+	return asInt32();
+}
+
+sa_int32_t SAValueRead::asInt32() const
 {
 	if (isNull())
 		return 0;
@@ -4180,21 +4185,26 @@ signed long SAValueRead::asLong() const
 	return 0;
 }
 
-unsigned long SAValueRead::asULong() const
+sa_uint32_t SAValueRead::asULong() const
+{
+	return asUInt32();
+}
+
+sa_uint32_t SAValueRead::asUInt32() const
 {
 	if (isNull())
 		return 0;
 
 	switch (m_eDataType)
 	{
-		SAValueConvertScalar(unsigned long)
+		SAValueConvertScalar(sa_uint32_t)
 
 	case SA_dtNumeric:
-		return (unsigned long)(double)(*m_pNumeric);
+		return (sa_uint32_t)(double)(*m_pNumeric);
 	case SA_dtDateTime:
-		return (unsigned long)(double)(*m_pDateTime);
+		return (sa_uint32_t)(double)(*m_pDateTime);
 	case SA_dtInterval:
-		return (unsigned long)(double)(*m_pInterval);
+		return (sa_uint32_t)(double)(*m_pInterval);
 	case SA_dtString:
 		// try to convert
 	{
@@ -4202,7 +4212,7 @@ unsigned long SAValueRead::asULong() const
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_LONG_ERROR, (const SAChar*)*m_pString);
-		return (unsigned long)d;
+		return (sa_uint32_t)d;
 	}
 	case SA_dtBytes:
 		assert(false);	// do not convert to long from bytes
@@ -4226,20 +4236,30 @@ unsigned long SAValueRead::asULong() const
 	return 0;
 }
 
-long& SAValue::setAsLong()
+sa_int32_t& SAValue::setAsInt32()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
-	m_eDataType = SA_dtLong;
-	return *(long*)m_pScalar;
+	m_eDataType = SA_dtInt32;
+	return *(sa_int32_t*)m_pScalar;
 }
 
-unsigned long& SAValue::setAsULong()
+sa_uint32_t& SAValue::setAsUInt32()
 {
 	*m_pbUseDefault = false;
 	*m_pbNull = false;
-	m_eDataType = SA_dtULong;
-	return *(unsigned long*)m_pScalar;
+	m_eDataType = SA_dtUInt32;
+	return *(sa_uint32_t*)m_pScalar;
+}
+
+sa_int32_t& SAValue::setAsLong()
+{
+	return setAsInt32();
+}
+
+sa_uint32_t& SAValue::setAsULong()
+{
+	return setAsUInt32();
 }
 
 sa_int64_t SAValueRead::asInt64() const
@@ -4485,10 +4505,10 @@ bool SAValueRead::asBool() const
 		return *(short*)m_pScalar != 0;
 	case SA_dtUShort:
 		return *(short*)m_pScalar != 0;
-	case SA_dtLong:
-		return *(long*)m_pScalar != 0;
-	case SA_dtULong:
-		return *(long*)m_pScalar != 0;
+	case SA_dtInt32:
+		return *(sa_int32_t*)m_pScalar != 0;
+	case SA_dtUInt32:
+		return *(sa_uint32_t*)m_pScalar != 0;
 	case SA_dtInt64:
 		return *(sa_int64_t*)m_pScalar != 0;
 	case SA_dtUInt64:
@@ -4550,8 +4570,8 @@ SADateTime SAValueRead::asDateTime() const
 	case SA_dtBool:
 	case SA_dtShort:
 	case SA_dtUShort:
-	case SA_dtLong:
-	case SA_dtULong:
+	case SA_dtInt32:
+	case SA_dtUInt32:
 	case SA_dtInt64:
 	case SA_dtUInt64:
 	case SA_dtDouble:
@@ -4604,8 +4624,8 @@ SAInterval SAValueRead::asInterval() const
 	case SA_dtBool:
 	case SA_dtShort:
 	case SA_dtUShort:
-	case SA_dtLong:
-	case SA_dtULong:
+	case SA_dtInt32:
+	case SA_dtUInt32:
 	case SA_dtInt64:
 	case SA_dtUInt64:
 	case SA_dtDouble:
@@ -4664,11 +4684,11 @@ SAString SAValueRead::asString() const
 	case SA_dtUShort:
 		s.Format(_TSA("%hu"), *(unsigned short*)m_pScalar);
 		return s;
-	case SA_dtLong:
-		s.Format(_TSA("%ld"), *(long*)m_pScalar);
+	case SA_dtInt32:
+		s.Format(_TSA("%ld"), *(sa_int32_t*)m_pScalar);
 		return s;
-	case SA_dtULong:
-		s.Format(_TSA("%lu"), *(unsigned long*)m_pScalar);
+	case SA_dtUInt32:
+		s.Format(_TSA("%lu"), *(sa_uint32_t*)m_pScalar);
 		return s;
 	case SA_dtInt64:
 		s.Format(
@@ -4748,10 +4768,10 @@ SAString SAValueRead::asBytes() const
 		return SAString((const void*)m_pScalar, (int)sizeof(short));
 	case SA_dtUShort:
 		return SAString((const void*)m_pScalar, (int)sizeof(unsigned short));
-	case SA_dtLong:
-		return SAString((const void*)m_pScalar, (int)sizeof(long));
-	case SA_dtULong:
-		return SAString((const void*)m_pScalar, (int)sizeof(unsigned long));
+	case SA_dtInt32:
+		return SAString((const void*)m_pScalar, (int)sizeof(sa_int32_t));
+	case SA_dtUInt32:
+		return SAString((const void*)m_pScalar, (int)sizeof(sa_uint32_t));
 	case SA_dtInt64:
 		return SAString((const void*)m_pScalar, (int)sizeof(sa_int64_t));
 	case SA_dtUInt64:
@@ -4803,8 +4823,8 @@ SAString SAValueRead::asLongOrLob() const
 	case SA_dtBool:
 	case SA_dtShort:
 	case SA_dtUShort:
-	case SA_dtLong:
-	case SA_dtULong:
+	case SA_dtInt32:
+	case SA_dtUInt32:
 	case SA_dtInt64:
 	case SA_dtUInt64:
 	case SA_dtDouble:
