@@ -1,3 +1,3 @@
 echo --- Setup build env ---
 
-SQLAPI_VERSION="5.2.4"
+SQLAPI_VERSION="5.2.4.2"
