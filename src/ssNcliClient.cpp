@@ -1033,7 +1033,7 @@ SADataType_t IssNCliConnection::CnvtNativeToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else if (prec < 20)
 				eDataType = SA_dtInt64;
 			else
@@ -1046,7 +1046,7 @@ SADataType_t IssNCliConnection::CnvtNativeToStd(
 		eDataType = SA_dtShort;
 		break;
 	case SQL_INTEGER:
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case SQL_REAL:
 		eDataType = SA_dtDouble;
@@ -1108,10 +1108,10 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNativeValueType(SADataType_t eDataType, 
 	case SA_dtUShort:
 		ValueType = SQL_C_USHORT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		ValueType = SQL_C_SLONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		ValueType = SQL_C_ULONG;
 		break;
 	case SA_dtInt64:
@@ -1168,10 +1168,10 @@ SQLSMALLINT IssNCliConnection::CnvtStdToNative(SADataType_t eDataType, int nativ
 	case SA_dtUShort:
 		dbtype = SQL_INTEGER; // ??? SQL_INTEGER;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dbtype = SQL_INTEGER;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dbtype = SQL_BIGINT; // ??? SQL_BIGINT;
 		break;
 	case SA_dtInt64:
@@ -1696,13 +1696,13 @@ void IssNCliCursor::Bind(
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned short));
 					*(unsigned short*)ParameterValuePtr = Param.asUShort();
 					break;
-				case SA_dtLong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(long));
-					*(long*)ParameterValuePtr = Param.asLong();
+				case SA_dtInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int32_t));
+					*(sa_int32_t*)ParameterValuePtr = Param.asUInt32();
 					break;
-				case SA_dtULong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned long));
-					*(unsigned long*)ParameterValuePtr = Param.asULong();
+				case SA_dtUInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_uint32_t));
+					*(sa_uint32_t*)ParameterValuePtr = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int64_t));
@@ -1910,8 +1910,8 @@ void IssNCliCursor::Bind(
 				case SA_dtBool:
 				case SA_dtShort:
 				case SA_dtUShort:
-				case SA_dtLong:
-				case SA_dtULong:
+				case SA_dtInt32:
+				case SA_dtUInt32:
 				case SA_dtInt64:
 				case SA_dtUInt64:
 					DecimalDigits = 0;
@@ -2151,9 +2151,6 @@ size_t IssNCliCursor::OutputBufferSize(
 {
 	switch (eDataType)
 	{
-	case SA_dtLong:
-	case SA_dtULong:
-		return sizeof(int);
 	case SA_dtBool:
 		return sizeof(unsigned char);	// SQL_C_BIT
 	case SA_dtNumeric:
@@ -2212,9 +2209,11 @@ void IssNCliCursor::SetFieldBuffer(
 	case SA_dtUShort:
 		assert(nBufSize == sizeof(unsigned short));
 		break;
-	case SA_dtLong:
-	case SA_dtULong:
-		assert(nBufSize == sizeof(int));
+	case SA_dtInt32:
+		assert(nBufSize == sizeof(sa_int32_t));
+		break;
+	case SA_dtUInt32:
+		assert(nBufSize == sizeof(sa_uint32_t));
 		break;
 	case SA_dtInt64:
 	case SA_dtUInt64:

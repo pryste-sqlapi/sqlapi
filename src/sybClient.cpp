@@ -1052,10 +1052,6 @@ size_t IsybCursor::OutputBufferSize(
 {
 	switch (eDataType)
 	{
-		// fix INT type size for 64-bit platform
-	case SA_dtLong:
-	case SA_dtULong:
-		return sizeof(CS_INT);
 	case SA_dtBool:
 		return sizeof(CS_BIT);
 	case SA_dtNumeric:
@@ -1101,10 +1097,10 @@ SADataType_t IsybCursor::CnvtNativeTypeFromASADomainIDToStd(
 		eDataType = SA_dtBool;
 		break;
 	case 2:		//integer
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case 21:	//unsigned int
-		eDataType = SA_dtULong;
+		eDataType = SA_dtUInt32;
 		break;
 	case 4:		//float
 	case 5:		//double
@@ -1121,7 +1117,7 @@ SADataType_t IsybCursor::CnvtNativeTypeFromASADomainIDToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else
 				eDataType = SA_dtNumeric;
 		}
@@ -1173,7 +1169,7 @@ SADataType_t IsybCursor::CnvtNativeTypeFromASESysColumnsToStd(
 		eDataType = SA_dtShort;
 		break;
 	case 0x38:	//SQLINT4:	// int
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case 0x3b:	//SQLFLT4:	// real
 		eDataType = SA_dtDouble;
@@ -1194,7 +1190,7 @@ SADataType_t IsybCursor::CnvtNativeTypeFromASESysColumnsToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else
 				eDataType = SA_dtNumeric;
 		}
@@ -2167,19 +2163,11 @@ void IsybCursor::ct_bind_Buffer(
 	case SA_dtUShort:
 		assert(datafmt.maxlength >= (CS_INT)sizeof(unsigned short));
 		break;
-	case SA_dtLong:
-#ifdef SA_64BIT
-		assert(datafmt.maxlength >= (CS_INT)sizeof(int));
-#else
-		assert(datafmt.maxlength >= (CS_INT)sizeof(long));
-#endif
+	case SA_dtInt32:
+		assert(datafmt.maxlength >= (CS_INT)sizeof(sa_uint32_t));
 		break;
-	case SA_dtULong:
-#ifdef SA_64BIT
-		assert(datafmt.maxlength >= (CS_INT)sizeof(unsigned int));
-#else
-		assert(datafmt.maxlength >= (CS_INT)sizeof(unsigned long));
-#endif
+	case SA_dtUInt32:
+		assert(datafmt.maxlength >= (CS_INT)sizeof(sa_uint32_t));
 		break;
 	case SA_dtInt64:
 		assert(datafmt.maxlength >= (CS_INT)sizeof(sa_int64_t));
@@ -2737,8 +2725,8 @@ void IsybCursor::DescribeParamSP()
 	// if not (currently true for Sybase ASE and ASA) add it manually
 	m_pCommand->CreateParam(
 		_TSA("RETURN_VALUE"),
-		SA_dtLong,
-		IsybCursor::CnvtStdToNative(SA_dtLong),
+		SA_dtInt32,
+		IsybCursor::CnvtStdToNative(SA_dtInt32),
 		sizeof(long), 0, 0,	// precision and scale as reported by native API
 		SA_ParamReturn);
 }

@@ -169,9 +169,9 @@ SADataType_t ImdbConnection::CnvtNativeToStd(
 	case FIELD_TYPE_LONG:	// INTEGER field
 	case FIELD_TYPE_INT24:	// MEDIUMINT field
 		if (flags & UNSIGNED_FLAG)
-			eDataType = SA_dtULong;
+			eDataType = SA_dtUInt32;
 		else
-			eDataType = SA_dtLong;
+			eDataType = SA_dtInt32;
 		break;
 	case FIELD_TYPE_LONGLONG:	// BIGINT field
 		if (flags & UNSIGNED_FLAG)
@@ -193,9 +193,9 @@ SADataType_t ImdbConnection::CnvtNativeToStd(
 					eDataType = SA_dtShort;
 			else if (Prec < 10)
 				if (flags & UNSIGNED_FLAG)
-					eDataType = SA_dtULong;
+					eDataType = SA_dtUInt32;
 				else
-					eDataType = SA_dtLong;
+					eDataType = SA_dtInt32;
 			else
 				eDataType = SA_dtNumeric;
 		}
@@ -279,17 +279,17 @@ enum_field_types ImdbConnection::CnvtStdToNative(SADataType_t eDataType)
 	case SA_dtUShort:
 		dbtype = MYSQL_TYPE_SHORT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dbtype = MYSQL_TYPE_LONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dbtype = MYSQL_TYPE_LONGLONG;
 		break;
 	case SA_dtInt64:
 		dbtype = MYSQL_TYPE_LONGLONG;
 		break;
 	case SA_dtUInt64:
-		dbtype = MYSQL_TYPE_LONG;
+		dbtype = MYSQL_TYPE_LONGLONG;
 		break;
 	case SA_dtDouble:
 		dbtype = MYSQL_TYPE_DOUBLE;
@@ -1620,11 +1620,11 @@ void ImdbCursor::Execute(
 			case SA_dtUShort:
 				sBoundValue.Format(_TSA("%hu"), Param.asUShort());
 				break;
-			case SA_dtLong:
-				sBoundValue.Format(_TSA("%ld"), Param.asLong());
+			case SA_dtInt32:
+				sBoundValue.Format(_TSA("%ld"), Param.asInt32());
 				break;
-			case SA_dtULong:
-				sBoundValue.Format(_TSA("%lu"), Param.asULong());
+			case SA_dtUInt32:
+				sBoundValue.Format(_TSA("%lu"), Param.asUInt32());
 				break;
 			case SA_dtInt64:
 				sBoundValue.Format(_TSA("%lld"), Param.asInt64());
@@ -2020,11 +2020,11 @@ void ImdbCursor::ConvertMySQLFieldToParam(int iField, SAParam& value)
 	case SA_dtUShort:
 		*(unsigned short*)value.m_pScalar = (unsigned short)strtoul(sValue, NULL, 10);
 		break;
-	case SA_dtLong:
-		*(long*)value.m_pScalar = atol(sValue);
+	case SA_dtInt32:
+		*(sa_int32_t*)value.m_pScalar = (sa_int32_t)atol(sValue);
 		break;
-	case SA_dtULong:
-		*(unsigned long*)value.m_pScalar = strtoul(sValue, NULL, 10);
+	case SA_dtUInt32:
+		*(sa_uint32_t*)value.m_pScalar = (sa_uint32_t)strtoul(sValue, NULL, 10);
 		break;
 	case SA_dtInt64:
 		*(sa_int64_t*)value.m_pScalar = sa_atoi64(sValue);
@@ -2123,13 +2123,13 @@ void ImdbCursor::ConvertMySQLRowToFields()
 			Field.m_eDataType = SA_dtUShort;
 			*(short*)Field.m_pScalar = (unsigned short)strtoul(sValue, NULL, 10);
 			break;
-		case SA_dtLong:
-			Field.m_eDataType = SA_dtLong;
-			*(long*)Field.m_pScalar = atol(sValue);
+		case SA_dtInt32:
+			Field.m_eDataType = SA_dtInt32;
+			*(sa_int32_t*)Field.m_pScalar = (sa_int32_t)atol(sValue);
 			break;
-		case SA_dtULong:
-			Field.m_eDataType = SA_dtULong;
-			*(unsigned long*)Field.m_pScalar = strtoul(sValue, NULL, 10);
+		case SA_dtUInt32:
+			Field.m_eDataType = SA_dtUInt32;
+			*(sa_uint32_t*)Field.m_pScalar = (sa_uint32_t)strtoul(sValue, NULL, 10);
 			break;
 		case SA_dtInt64:
 			Field.m_eDataType = SA_dtInt64;
@@ -2929,13 +2929,13 @@ void ImdbCursor::Bind(
 				*(unsigned short*)pValue = Param.asUShort();
 				m_bind->is_unsigned(i + 1) = my_true;
 				break;
-			case SA_dtLong:
-				assert(*StrLen_or_IndPtr == sizeof(long));
-				*(int*)pValue = (int)Param.asLong();
+			case SA_dtInt32:
+				assert(*StrLen_or_IndPtr == sizeof(sa_int32_t));
+				*(sa_int32_t*)pValue = Param.asInt32();
 				break;
-			case SA_dtULong:
-				assert(*StrLen_or_IndPtr == sizeof(unsigned long));
-				*(unsigned int*)pValue = (unsigned int)Param.asULong();
+			case SA_dtUInt32:
+				assert(*StrLen_or_IndPtr == sizeof(sa_uint32_t));
+				*(sa_uint32_t*)pValue = Param.asUInt32();
 				m_bind->is_unsigned(i + 1) = my_true;
 				break;
 			case SA_dtInt64:
@@ -3334,21 +3334,21 @@ void ImdbCursor::SetFieldBuffer(
 		m_result->buffer_type(nCol) = MYSQL_TYPE_SHORT;
 		m_result->is_unsigned(nCol) = my_true;
 		break;
-	case SA_dtLong:
-		assert(nValueSize == sizeof(long));
+	case SA_dtInt32:
+		assert(nValueSize == sizeof(sa_int32_t));
 		m_result->buffer_type(nCol) = MYSQL_TYPE_LONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
+		assert(nValueSize == sizeof(sa_uint32_t));
 		m_result->buffer_type(nCol) = MYSQL_TYPE_LONG;
 		m_result->is_unsigned(nCol) = my_true;
-		assert(nValueSize == sizeof(unsigned long));
 		break;
 	case SA_dtInt64:
 		assert(nValueSize == sizeof(sa_int64_t));
 		m_result->buffer_type(nCol) = MYSQL_TYPE_LONGLONG;
 		break;
 	case SA_dtUInt64:
-		m_result->buffer_type(nCol) = MYSQL_TYPE_LONG;
+		m_result->buffer_type(nCol) = MYSQL_TYPE_LONGLONG;
 		m_result->is_unsigned(nCol) = my_true;
 		assert(nValueSize == sizeof(sa_uint64_t));
 		break;

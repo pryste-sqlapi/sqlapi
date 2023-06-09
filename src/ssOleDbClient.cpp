@@ -359,12 +359,12 @@ SADataType_t IssOleDbConnection::CnvtNativeToStd(
 		eDataType = SA_dtUShort;
 		break;
 	case DBTYPE_I4:	// int
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case DBTYPE_UI4:
 		// PROCEDURE_PARAMETERS::CHARACTER_MAXIMUM_LENGTH
 		// PROCEDURE_PARAMETERS::CHARACTER_OCTET_LENGTH
-		eDataType = SA_dtULong;
+		eDataType = SA_dtUInt32;
 		break;
 	case DBTYPE_R4:	// float(1<=p<=24), real
 		eDataType = SA_dtDouble;
@@ -458,7 +458,7 @@ SADataType_t IssOleDbConnection::CnvtNativeToStd(
 			if (bPrecision < 5)
 				eDataType = SA_dtShort;
 			else if (bPrecision < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else
 				eDataType = SA_dtNumeric;
 		}
@@ -516,10 +516,10 @@ DBTYPE IssOleDbConnection::CnvtStdToNative(
 	case SA_dtUShort:
 		wType = DBTYPE_UI2;	// 2-byte unsigned integer
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		wType = DBTYPE_I4;	// 4-byte signed integer
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		wType = DBTYPE_UI4;	// 4-byte unsigned integer
 		break;
 	case SA_dtInt64:
@@ -2687,13 +2687,13 @@ void IssOleDbCursor::Bind(
 					assert(*pobLength == sizeof(unsigned short));
 					*(unsigned short*)pobValue = Param.asShort();
 					break;
-				case SA_dtLong:
-					assert(*pobLength == sizeof(long));
-					*(long*)pobValue = Param.asLong();
+				case SA_dtInt32:
+					assert(*pobLength == sizeof(sa_int32_t));
+					*(sa_int32_t*)pobValue = Param.asInt32();
 					break;
-				case SA_dtULong:
-					assert(*pobLength == sizeof(sa_int64_t));
-					*(sa_int64_t*)pobValue = Param.asULong();
+				case SA_dtUInt32:
+					assert(*pobLength == sizeof(sa_uint64_t));
+					*(sa_uint64_t*)pobValue = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					assert(*pobLength == sizeof(sa_int64_t));
@@ -3220,7 +3220,7 @@ void IssOleDbCursor::DescribeFields(
 			if (Connection().CompactEdition())
 			{
 				if (SA_dtUShort == eDataType)
-					eDataType = SA_dtLong;
+					eDataType = SA_dtInt32;
 				else if (SA_dtNumeric == eDataType)
 				{
 					eDataType = SA_dtString;
@@ -3320,8 +3320,8 @@ size_t IssOleDbCursor::InputBufferSize(
 	{
 		switch (Param.DataType())
 		{
-		case SA_dtULong:
-			return sizeof(sa_int64_t);
+		case SA_dtUInt32:
+			return sizeof(sa_uint64_t);
 		case SA_dtBool:
 			return sizeof(VARIANT_BOOL);
 		case SA_dtNumeric:

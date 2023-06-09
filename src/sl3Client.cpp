@@ -738,14 +738,14 @@ void Isl3Cursor::Execute(
 		case SA_dtShort:
 		case SA_dtUShort:
 		case SA_dtBool:
-		case SA_dtLong:
+		case SA_dtInt32:
 			Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, (sqlite3_int64)p.asLong()));
+				m_handles.pStmt, nIdx, (sqlite3_int64)p.asInt32()));
 			break;
 
-		case SA_dtULong:
+		case SA_dtUInt32:
 			Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, (sqlite3_int64)p.asULong()));
+				m_handles.pStmt, nIdx, (sqlite3_int64)p.asUInt32()));
 			break;
 
 		case SA_dtInt64:
@@ -1035,14 +1035,14 @@ bool Isl3Cursor::FetchNext()
 						if ((value < 0x7FFFFFF) && (value > -0x7FFFFFF))
 						{
 							// just an integer 
-							f.m_eDataType = SA_dtLong;
-							*(long*)f.m_pScalar = (long)value;
+							f.m_eDataType = SA_dtInt32;
+							*(sa_int32_t*)f.m_pScalar = (sa_int32_t)value;
 						}
 						else if ((value <= 0xFFFFFFFF) && (value >= 0))
 						{
 							// just an integer 
-							f.m_eDataType = SA_dtULong;
-							*(unsigned long*)f.m_pScalar = (unsigned long)value;
+							f.m_eDataType = SA_dtUInt32;
+							*(sa_uint32_t*)f.m_pScalar = (sa_uint32_t)value;
 						}
 						else
 						{

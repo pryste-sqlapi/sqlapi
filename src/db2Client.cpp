@@ -717,7 +717,7 @@ SADataType_t Idb2Connection::CnvtNativeToStd(
 		eDataType = SA_dtShort;
 		break;
 	case SQL_INTEGER:
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case SQL_REAL:
 		eDataType = SA_dtDouble;
@@ -785,10 +785,10 @@ SQLSMALLINT Idb2Connection::CnvtStdToNativeValueType(SADataType_t eDataType)
 	case SA_dtUShort:
 		ValueType = SQL_C_USHORT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		ValueType = SQL_C_SLONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		ValueType = SQL_C_ULONG;
 		break;
 	case SA_dtInt64:
@@ -850,10 +850,10 @@ SQLSMALLINT Idb2Connection::CnvtStdToNative(SADataType_t eDataType, int nativeTy
 	case SA_dtUShort:
 		dbtype = SQL_SMALLINT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dbtype = SQL_INTEGER;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dbtype = SQL_INTEGER;
 		break;
 	case SA_dtInt64:
@@ -1296,13 +1296,13 @@ void Idb2Cursor::Bind(
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned short));
 					*(unsigned short*)ParameterValuePtr = Param.asUShort();
 					break;
-				case SA_dtLong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(long));
-					*(int*)ParameterValuePtr = (int)Param.asLong();
+				case SA_dtInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int32_t));
+					*(sa_int32_t*)ParameterValuePtr = Param.asInt32();
 					break;
-				case SA_dtULong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned long));
-					*(unsigned int*)ParameterValuePtr = (unsigned int)Param.asULong();
+				case SA_dtUInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_uint32_t));
+					*(sa_uint32_t*)ParameterValuePtr = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int64_t));
@@ -1591,9 +1591,6 @@ size_t Idb2Cursor::OutputBufferSize(
 {
 	switch(eDataType)
 	{
-	case SA_dtLong:
-	case SA_dtULong:
-		return sizeof(int);
 	case SA_dtBool:
 		return sizeof(unsigned char);	// SQL_C_BIT
 	case SA_dtNumeric:
@@ -1650,9 +1647,11 @@ void Idb2Cursor::SetFieldBuffer(
 	case SA_dtUShort:
 		assert(nBufSize == sizeof(short));
 		break;
-	case SA_dtLong:
-	case SA_dtULong:
-		assert(nBufSize == sizeof(int));
+	case SA_dtInt32:
+		assert(nBufSize == sizeof(sa_int32_t));
+		break;
+	case SA_dtUInt32:
+		assert(nBufSize == sizeof(sa_uint32_t));
 		break;
 	case SA_dtInt64:
 	case SA_dtUInt64:
@@ -2234,7 +2233,7 @@ void Idb2Cursor::DescribeParamSP()
 		{
 			if(eDirType != SA_ParamReturn)
 				m_pCommand->CreateParam(_TSA("RETURN_VALUE"),
-				SA_dtLong, SQL_INTEGER, 10, 10, 0, SA_ParamReturn);
+					SA_dtInt32, SQL_INTEGER, 10, 10, 0, SA_ParamReturn);
 			bReturnStatus = true;
 		}
 
@@ -2245,7 +2244,7 @@ void Idb2Cursor::DescribeParamSP()
 	// If it hasn't been described by SQLProcedureColumns we will add it (as first parameter)
 	if(!bReturnStatus)	// there's been no parameters at all
 		m_pCommand->CreateParam(_TSA("RETURN_VALUE"),
-		SA_dtLong, SQL_INTEGER, 10, 10, 0, SA_ParamReturn);
+			SA_dtInt32, SQL_INTEGER, 10, 10, 0, SA_ParamReturn);
 }
 
 /*virtual */

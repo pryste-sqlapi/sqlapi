@@ -850,7 +850,7 @@ SADataType_t IinfCursor::CnvtNativeToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else if (prec < 20)
 				eDataType = SA_dtInt64;
 			else
@@ -863,7 +863,7 @@ SADataType_t IinfCursor::CnvtNativeToStd(
 		eDataType = SA_dtShort;
 		break;
 	case SQL_INTEGER:
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case SQL_BIGINT:
 	case SQL_INFX_BIGINT:
@@ -934,10 +934,10 @@ SQLSMALLINT IinfCursor::CnvtStdToNativeValueType(SADataType_t eDataType) const
 	case SA_dtUShort:
 		ValueType = SQL_C_USHORT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		ValueType = SQL_C_SLONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		ValueType = SQL_C_ULONG;
 		break;
 	case SA_dtInt64:
@@ -1008,10 +1008,10 @@ SQLSMALLINT IinfCursor::CnvtStdToNative(SADataType_t eDataType, int nativeType)
 	case SA_dtUShort:
 		dbtype = SQL_SMALLINT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dbtype = SQL_INTEGER;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dbtype = SQL_INTEGER;
 		break;
 	case SA_dtInt64:
@@ -1408,13 +1408,13 @@ void IinfCursor::Bind(
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned short));
 					*(unsigned short*)ParameterValuePtr = Param.asUShort();
 					break;
-				case SA_dtLong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(long));
-					*(int*)ParameterValuePtr = (int)Param.asLong();
+				case SA_dtInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int32_t));
+					*(sa_int32_t*)ParameterValuePtr = (int)Param.asInt32();
 					break;
-				case SA_dtULong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned long));
-					*(unsigned int*)ParameterValuePtr = (unsigned int)Param.asULong();
+				case SA_dtUInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_uint32_t));
+					*(sa_uint32_t*)ParameterValuePtr = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int64_t));
@@ -1718,9 +1718,6 @@ size_t IinfCursor::OutputBufferSize(
 {
 	switch (eDataType)
 	{
-	case SA_dtLong:
-	case SA_dtULong:
-		return sizeof(int);
 	case SA_dtBool:
 		return sizeof(unsigned char);	// SQL_C_BIT
 	case SA_dtNumeric:
@@ -1779,9 +1776,11 @@ void IinfCursor::SetFieldBuffer(
 	case SA_dtUShort:
 		assert(nBufSize == sizeof(short));
 		break;
-	case SA_dtLong:
-	case SA_dtULong:
-		assert(nBufSize == sizeof(int));
+	case SA_dtInt32:
+		assert(nBufSize == sizeof(sa_int32_t));
+		break;
+	case SA_dtUInt32:
+		assert(nBufSize == sizeof(sa_uint32_t));
 		break;
 	case SA_dtInt64:
 	case SA_dtUInt64:

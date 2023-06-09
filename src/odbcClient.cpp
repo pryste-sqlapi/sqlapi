@@ -959,7 +959,7 @@ SADataType_t IodbcConnection::CnvtNativeToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else if (prec < 20)
 				eDataType = SA_dtInt64;
 			else
@@ -974,7 +974,7 @@ SADataType_t IodbcConnection::CnvtNativeToStd(
 		eDataType = SA_dtShort;
 		break;
 	case SQL_INTEGER:
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case SQL_REAL:
 		eDataType = SA_dtDouble;
@@ -1033,10 +1033,10 @@ SQLSMALLINT IodbcConnection::CnvtStdToNativeValueType(SADataType_t eDataType)
 	case SA_dtUShort:
 		ValueType = SQL_C_USHORT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		ValueType = SQL_C_SLONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		ValueType = SQL_C_ULONG;
 		break;
 	case SA_dtInt64:
@@ -1094,10 +1094,10 @@ SQLSMALLINT IodbcConnection::CnvtStdToNative(SADataType_t eDataType, int nativeT
 	case SA_dtUShort:
 		dbtype = SQL_SMALLINT; // ??? SQL_INTEGER;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dbtype = SQL_INTEGER; // ??? SQL_BIGINT;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dbtype = SQL_INTEGER;
 		break;
 	case SA_dtInt64:
@@ -1560,13 +1560,13 @@ void IodbcCursor::Bind(
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned short));
 					*(unsigned short*)ParameterValuePtr = Param.asUShort();
 					break;
-				case SA_dtLong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(long));
-					*(long*)ParameterValuePtr = Param.asLong();
+				case SA_dtInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int32_t));
+					*(sa_int32_t*)ParameterValuePtr = Param.asLong();
 					break;
-				case SA_dtULong:
-					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(unsigned long));
-					*(unsigned long*)ParameterValuePtr = Param.asULong();
+				case SA_dtUInt32:
+					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_uint32_t));
+					*(sa_uint32_t*)ParameterValuePtr = Param.asULong();
 					break;
 				case SA_dtInt64:
 					if (Connection().m_bUseBigint)
@@ -1805,8 +1805,8 @@ void IodbcCursor::Bind(
 				case SA_dtBool:
 				case SA_dtShort:
 				case SA_dtUShort:
-				case SA_dtLong:
-				case SA_dtULong:
+				case SA_dtInt32:
+				case SA_dtUInt32:
 				case SA_dtInt64:
 				case SA_dtUInt64:
 					DecimalDigits = 0;
@@ -2048,9 +2048,6 @@ size_t IodbcCursor::OutputBufferSize(
 {
 	switch (eDataType)
 	{
-	case SA_dtLong:
-	case SA_dtULong:
-		return sizeof(int);
 	case SA_dtInt64:
 	case SA_dtUInt64:
 		return Connection().m_bUseBigint ?
@@ -2113,9 +2110,9 @@ void IodbcCursor::SetFieldBuffer(
 	case SA_dtUShort:
 		assert(nBufSize == sizeof(short));
 		break;
-	case SA_dtLong:
-	case SA_dtULong:
-		assert(nBufSize == sizeof(int));
+	case SA_dtInt32:
+	case SA_dtUInt32:
+		assert(nBufSize == sizeof(sa_int32_t));
 		break;
 	case SA_dtInt64:
 	case SA_dtUInt64:

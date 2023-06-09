@@ -543,11 +543,11 @@ SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 
 		// int32_t
 	case DUCKDB_TYPE_INTEGER:
-		return SA_dtLong;
+		return SA_dtInt32;
 
 		// uint32_t
 	case DUCKDB_TYPE_UINTEGER:
-		return SA_dtULong;
+		return SA_dtUInt32;
 
 		// int64_t
 	case DUCKDB_TYPE_BIGINT:
@@ -829,12 +829,12 @@ void IduckdbCursor::Execute(
 				Check(DBAPI().duckdb_bind_boolean(m_handles.stmt, i + 1, p.asBool()));
 				break;
 
-			case SA_dtLong:
-				Check(DBAPI().duckdb_bind_int32(m_handles.stmt, i + 1, p.asLong()));
+			case SA_dtInt32:
+				Check(DBAPI().duckdb_bind_int32(m_handles.stmt, i + 1, p.asInt32()));
 				break;
 
-			case SA_dtULong:
-				Check(DBAPI().duckdb_bind_uint64(m_handles.stmt, i + 1, p.asULong()));
+			case SA_dtUInt32:
+				Check(DBAPI().duckdb_bind_uint64(m_handles.stmt, i + 1, p.asUInt32()));
 				break;
 
 			case SA_dtInt64:
@@ -1201,14 +1201,14 @@ void IduckdbCursor::ConvertRowToFields()
 
 		switch (f.FieldType())
 		{
-		case SA_dtLong:
-			f.m_eDataType = SA_dtLong;
-			*(long*)f.m_pScalar = DBAPI().duckdb_value_int32(&m_handles.result, i, m_nCurrentRow);
+		case SA_dtInt32:
+			f.m_eDataType = SA_dtInt32;
+			*(sa_int32_t*)f.m_pScalar = DBAPI().duckdb_value_int32(&m_handles.result, i, m_nCurrentRow);
 			break;
 
-		case SA_dtULong:
-			f.m_eDataType = SA_dtULong;
-			*(unsigned long*)f.m_pScalar = DBAPI().duckdb_value_uint32(&m_handles.result, i, m_nCurrentRow);
+		case SA_dtUInt32:
+			f.m_eDataType = SA_dtUInt32;
+			*(sa_uint32_t*)f.m_pScalar = DBAPI().duckdb_value_uint32(&m_handles.result, i, m_nCurrentRow);
 			break;
 
 		case SA_dtShort:

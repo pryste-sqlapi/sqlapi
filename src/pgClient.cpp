@@ -217,11 +217,11 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 	case INT4OID: // INT4|INTEGER - -2 billion to 2 billion integer, 4-byte storage
 	case XIDOID: // transaction id
 	case CIDOID: // command identifier type, sequence in transaction id
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 
 	case OIDOID: // OID - object identifier(oid), maximum 4 billion
-		eDataType = bOidAsBlob ? SA_dtBLob : SA_dtLong;
+		eDataType = bOidAsBlob ? SA_dtBLob : SA_dtUInt32;
 		break;
 
 	case ABSTIMEOID: // ABSTIME - absolute, limited-range date and time (Unix system time)
@@ -1289,11 +1289,11 @@ SAString& IpgCursor::GetParamTextString(SAParam& Param, SAString& sBoundValue, b
 	case SA_dtUShort:
 		sBoundValue.Format(_TSA("%hu"), Param.asUShort());
 		break;
-	case SA_dtLong:
-		sBoundValue.Format(_TSA("%ld"), Param.asLong());
+	case SA_dtInt32:
+		sBoundValue.Format(_TSA("%ld"), Param.asInt32());
 		break;
-	case SA_dtULong:
-		sBoundValue.Format(_TSA("%lu"), Param.asULong());
+	case SA_dtUInt32:
+		sBoundValue.Format(_TSA("%lu"), Param.asUInt32());
 		break;
 	case SA_dtInt64:
 		sBoundValue.Format(_TSA("%lld"), Param.asInt64());
@@ -1908,13 +1908,13 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 		value.m_eDataType = SA_dtUShort;
 		*(unsigned short*)value.m_pScalar = (unsigned short)strtoul(sValue, NULL, 10);
 		break;
-	case SA_dtLong:
-		value.m_eDataType = SA_dtLong;
-		*(long*)value.m_pScalar = atol(sValue);
+	case SA_dtInt32:
+		value.m_eDataType = SA_dtInt32;
+		*(sa_int32_t*)value.m_pScalar = (sa_int32_t)atol(sValue);
 		break;
-	case SA_dtULong:
-		value.m_eDataType = SA_dtULong;
-		*(unsigned long*)value.m_pScalar = strtoul(sValue, NULL, 10);
+	case SA_dtUInt32:
+		value.m_eDataType = SA_dtUInt32;
+		*(sa_uint32_t*)value.m_pScalar = (sa_uint32_t)strtoul(sValue, NULL, 10);
 		break;
 	case SA_dtInt64:
 		value.m_eDataType = SA_dtInt64;

@@ -738,12 +738,12 @@ void IcubeSqlCursor::Execute(
 			case SA_dtShort:
 			case SA_dtUShort:
 			case SA_dtBool:
-			case SA_dtLong:
-				Check(DBAPI().cubesql_vmbind_int(m_handles.pVm, i, p.asLong()));
+			case SA_dtInt32:
+				Check(DBAPI().cubesql_vmbind_int(m_handles.pVm, i, p.asInt32()));
 				break;
 
-			case SA_dtULong:
-				Check(DBAPI().cubesql_vmbind_int64(m_handles.pVm, i, p.asULong()));
+			case SA_dtUInt32:
+				Check(DBAPI().cubesql_vmbind_int64(m_handles.pVm, i, p.asUInt32()));
 				break;
 
 			case SA_dtInt64:
@@ -1120,8 +1120,8 @@ void IcubeSqlCursor::ConvertRowToFields()
 
 		switch (f.FieldType())
 		{
-		case SA_dtLong:
-		case SA_dtULong:
+		case SA_dtInt32:
+		case SA_dtUInt32:
 		case SA_dtShort:
 		case SA_dtUShort:
 		case SA_dtInt64:
@@ -1131,14 +1131,14 @@ void IcubeSqlCursor::ConvertRowToFields()
 			if ((value < 0x7FFFFFF) && (value > -0x7FFFFFF))
 			{
 				// just an integer 
-				f.m_eDataType = SA_dtLong;
-				*(long*)f.m_pScalar = (long)value;
+				f.m_eDataType = SA_dtInt32;
+				*(sa_int32_t*)f.m_pScalar = (sa_int32_t)value;
 			}
 			else if ((value <= 0xFFFFFFFF) && (value >= 0))
 			{
 				// just an integer 
-				f.m_eDataType = SA_dtULong;
-				*(unsigned long*)f.m_pScalar = (unsigned long)value;
+				f.m_eDataType = SA_dtUInt32;
+				*(sa_uint32_t*)f.m_pScalar = (sa_uint32_t)value;
 			}
 			else
 			{

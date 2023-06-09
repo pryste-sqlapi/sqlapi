@@ -163,8 +163,8 @@ enum eSADataType
 	SA_dtUShort, //!< data type is C unsigned short
 	SA_dtInt32, //!< data type is 4-bytes integer
 	SA_dtUInt32, //!< data type is 4-bytes integer
-//	SA_dtLong = SA_dtInt32, //!< data type is C long (deprecated)
-//	SA_dtULong = SA_dtUInt32, //!< data type is C unsigned long (deprecated)
+	SA_dtLong = SA_dtInt32, //!< data type is C long (deprecated)
+	SA_dtULong = SA_dtUInt32, //!< data type is C unsigned long (deprecated)
 	SA_dtInt64, //!< data type is 8-bytes integer
 	SA_dtUInt64, //!< data type is 8-bytes unsigned integer
 	SA_dtDouble, //!< data type is C double

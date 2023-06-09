@@ -586,8 +586,7 @@ size_t ISACursor::OutputBufferSize(SADataType_t eDataType, size_t nDataSize) con
 		return sizeof(sa_uint64_t);
 	case SA_dtDouble:
 		return sizeof(double);
-	case SA_dtNumeric:
-		assert(false); // sould be overloaded
+	case SA_dtNumeric:		
 	case SA_dtDateTime:
 		assert(false); // sould be overloaded
 		return 0;

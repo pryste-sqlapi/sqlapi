@@ -536,10 +536,10 @@ a_sqlany_data_type IasaConnection::CnvtStdToNative(SADataType_t eDataType)
 	case SA_dtUShort:
 		dbtype = A_UVAL16;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dbtype = A_VAL32;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dbtype = A_UVAL32;
 	case SA_dtInt64:
 		dbtype = A_VAL64;
@@ -616,10 +616,10 @@ SADataType_t IasaConnection::CnvtNativeToStd(
 		return SA_dtUInt64;
 
 	case A_VAL32: // 32-bit integer.
-		return SA_dtLong;
+		return SA_dtInt32;
 
 	case A_UVAL32: // 32-bit unsigned integer.
-		return SA_dtULong;
+		return SA_dtUInt32;
 
 	case A_VAL16: // 16-bit integer.
 		return SA_dtShort;
@@ -990,13 +990,13 @@ void IasaCursor::Bind(
 				assert(nDataBufSize == sizeof(unsigned short));
 				*(unsigned short*)pValue = Param.asUShort();
 				break;
-			case SA_dtLong:
-				assert(nDataBufSize == sizeof(long));
-				*(long*)pValue = Param.asLong();
+			case SA_dtInt32:
+				assert(nDataBufSize == sizeof(sa_int32_t));
+				*(sa_int32_t*)pValue = Param.asInt32();
 				break;
-			case SA_dtULong:
-				assert(nDataBufSize == sizeof(unsigned long));
-				*(unsigned long*)pValue = Param.asLong();
+			case SA_dtUInt32:
+				assert(nDataBufSize == sizeof(sa_uint32_t));
+				*(sa_uint32_t*)pValue = Param.asUInt32();
 				break;
 			case SA_dtInt64:
 				assert(nDataBufSize == sizeof(sa_int64_t));
@@ -1337,14 +1337,14 @@ void IasaCursor::ConvertRowToField()
 			*(unsigned short*)f.m_pScalar = A_UVAL8 == val.type ? *(unsigned char*)val.buffer : *(unsigned short*)val.buffer;
 			break;
 
-		case SA_dtLong:
+		case SA_dtInt32:
 			assert(*val.length == 4);
-			*(long*)f.m_pScalar = *(int*)val.buffer;
+			*(sa_int32_t*)f.m_pScalar = *(sa_int32_t*)val.buffer;
 			break;
 
-		case SA_dtULong:
+		case SA_dtUInt32:
 			assert(*val.length == 4);
-			*(unsigned long*)f.m_pScalar = *(unsigned int*)val.buffer;
+			*(sa_uint32_t*)f.m_pScalar = *(sa_uint32_t*)val.buffer;
 			break;
 
 		case SA_dtInt64:
@@ -1673,10 +1673,10 @@ SADataType_t IasaCursor::CnvtDomainIdToStd(
 		eDataType = SA_dtBool;
 		break;
 	case 2:		//integer
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case 21:	//unsigned int
-		eDataType = SA_dtULong;
+		eDataType = SA_dtUInt32;
 		break;
 	case 4:		//float
 	case 5:		//double
@@ -1693,7 +1693,7 @@ SADataType_t IasaCursor::CnvtDomainIdToStd(
 			if (prec < 5)
 				eDataType = SA_dtShort;
 			else if (prec < 10)
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			else
 				eDataType = SA_dtNumeric;
 		}

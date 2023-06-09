@@ -886,7 +886,7 @@ SADataType_t IsbCursor::CnvtNativeToStd(
 				if(pre < 5)
 					eDataType = SA_dtShort;
 				else if(pre < 10)
-					eDataType = SA_dtLong;
+					eDataType = SA_dtInt32;
 				else if (pre <= 19)
 					eDataType = SA_dtInt64;
 				else
@@ -903,7 +903,7 @@ SADataType_t IsbCursor::CnvtNativeToStd(
 			eDataType = SA_dtBytes;
 			break;
 		case SQLEINT:	// INTEGER
-			eDataType = SA_dtLong;
+			eDataType = SA_dtInt32;
 			break;
 		case SQLELBI:	// LONG BINARY
 			eDataType = SA_dtLongBinary;
@@ -973,11 +973,11 @@ SQLTPDT IsbCursor::CnvtStdToNative(SADataType_t eDataType) const
 	case SA_dtUShort:
 		pdt = SQLPUSH;	// Unsigned short
 		break;
-	case SA_dtLong:
-		pdt = SQLPSLO;	// Long
+	case SA_dtInt32:
+		pdt = SQLPSIN;	// Int
 		break;
-	case SA_dtULong:
-		pdt = SQLPULO;	// Unsigned long
+	case SA_dtUInt32:
+		pdt = SQLPUIN;	// Unsigned int
 		break;
 	case SA_dtInt64:
 		pdt = SQLPSLL;	// Long long
@@ -1351,12 +1351,12 @@ void IsbCursor::Bind(
 					assert(dal == sizeof(unsigned short));
 					*(short*)dap = Param.asUShort();
 					break;
-				case SA_dtLong:
-					assert(dal == sizeof(long));
+				case SA_dtInt32:
+					assert(dal == sizeof(sa_int32_t));
 					*(long*)dap = Param.asLong();
 					break;
-				case SA_dtULong:
-					assert(dal == sizeof(unsigned long));
+				case SA_dtUInt32:
+					assert(dal == sizeof(sa_uint32_t));
 					*(unsigned long*)dap = Param.asULong();
 					break;
 				case SA_dtInt64:

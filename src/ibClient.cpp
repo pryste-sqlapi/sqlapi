@@ -1358,15 +1358,15 @@ void IibCursor::Bind(
 					assert((size_t)sqllen == sizeof(unsigned short));
 					*(unsigned short*)sqldata = Param.asUShort();
 					break;
-				case SA_dtLong:
+				case SA_dtInt32:
 					sqltype = SQL_LONG;
 					assert((size_t)sqllen == sizeof(long));
-					*(long*)sqldata = Param.asLong();
+					*(long*)sqldata = Param.asInt32();
 					break;
-				case SA_dtULong:
+				case SA_dtUInt32:
 					sqltype = SQL_LONG;
 					assert((size_t)sqllen == sizeof(unsigned long));
-					*(unsigned long*)sqldata = Param.asULong();
+					*(unsigned long*)sqldata = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					sqltype = SQL_INT64;
@@ -1579,7 +1579,7 @@ SADataType_t IibConnection::CnvtNativeToStd(
 	case SQL_LONG:
 		*pnPrec = 9;
 		if (sqlscale == 0)
-			return SA_dtLong;
+			return SA_dtInt32;
 		return SA_dtNumeric;
 	case SQL_DOUBLE:
 		*pnPrec = 15;	// IEEE double precision: 15 digits
@@ -1631,10 +1631,10 @@ void IibConnection::CnvtStdToNative(
 	case SA_dtUShort:
 		sqltype = SQL_SHORT;
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		sqltype = SQL_LONG;
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		sqltype = SQL_LONG;
 		break;
 	case SA_dtInt64:

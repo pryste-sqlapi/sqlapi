@@ -1956,13 +1956,13 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 						assert(*alenp == sizeof(unsigned short));
 						*(unsigned short*)valuep = Param.asUShort();
 						break;
-					case SA_dtLong:
-						assert(*alenp == sizeof(long));
-						*(long*)valuep = Param.asLong();
+					case SA_dtInt32:
+						assert(*alenp == sizeof(sa_int32_t));
+						*(sa_int32_t*)valuep = Param.asInt32();
 						break;
-					case SA_dtULong:
-						assert(*alenp == sizeof(unsigned long));
-						*(unsigned long*)valuep = Param.asULong();
+					case SA_dtUInt32:
+						assert(*alenp == sizeof(sa_uint32_t));
+						*(sa_uint32_t*)valuep = Param.asUInt32();
 						break;
 					case SA_dtDouble:
 						assert(*alenp == sizeof(double));
@@ -2732,10 +2732,10 @@ int IoraCursor::CnvtStdToNative(SADataType_t eDataType, int/* nativeType*/) cons
 	case SA_dtUShort:
 		dty = SQLT_UIN; // 16-bit usigned integer
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dty = SQLT_INT; // 32-bit signed integer
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dty = SQLT_UIN; // 32-bit unsigned integer
 		break;
 	case SA_dtDouble:
@@ -2816,7 +2816,7 @@ SADataType_t IoraCursor::CnvtNativeToStd(int dbtype, int /*dbsubtype*/, int /*db
 			if (ShiftedPrec < 5) // -9,999 : 9,999
 				eDataType = SA_dtShort;
 			else if (ShiftedPrec < 10) // -999,999,999 : 999,999,999
-				eDataType = SA_dtLong;
+				eDataType = SA_dtInt32;
 			/*
 			else if (ShiftedPrec <= 19)
 				eDataType = SA_dtInt64;
@@ -2826,10 +2826,10 @@ SADataType_t IoraCursor::CnvtNativeToStd(int dbtype, int /*dbsubtype*/, int /*db
 		}
 		break;
 	case SQLT_INT: // pls_integer, binary_integer
-		eDataType = SA_dtLong;
+		eDataType = SA_dtInt32;
 		break;
 	case SQLT_UIN:
-		eDataType = SA_dtULong;
+		eDataType = SA_dtUInt32;
 		break;
 	case SQLT_LNG: // LONG		2^31-1 bytes
 		eDataType = SA_dtLongChar;
@@ -3071,10 +3071,10 @@ void IoraCursor::SetFieldBuffer(
 	case SA_dtUShort:
 		dty = SQLT_UIN; // 16-bit unsigned INTEGER
 		break;
-	case SA_dtLong:
+	case SA_dtInt32:
 		dty = SQLT_INT; // 32-bit signed INTEGER
 		break;
-	case SA_dtULong:
+	case SA_dtUInt32:
 		dty = SQLT_UIN; // 32-bit unsigned INTEGER
 		break;
 	case SA_dtDouble:
