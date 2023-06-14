@@ -2832,7 +2832,7 @@ void IssNCliCursor::DescribeParamSP()
 		SAString sCol = cmd.Field(4);		// "COLUMN_NAME"
 		short nColType = cmd.Field(5);		// "COLUMN_TYPE"
 		short nDataType = cmd.Field(6);		// "DATA_TYPE"
-		long nColSize = cmd.Field(8).isNull() ? 0 : (long)cmd.Field(8);		// "COLUMN_SIZE"
+		int nColSize = cmd.Field(8).isNull() ? 0 : cmd.Field(8).asInt32();		// "COLUMN_SIZE"
 		short nDecDigits = cmd.Field(10).isNull() ? (short)0 : (short)cmd.Field(10);	// "DECIMAL_DIGITS"
 		SAString sDefault = cmd.Field(13);	// "COLUMN_DEF"
 

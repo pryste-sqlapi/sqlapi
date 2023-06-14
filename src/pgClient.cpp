@@ -2624,7 +2624,7 @@ where upper(routine_name) = upper(:1) and upper(routine_schema) = upper(:2)"));
 
 		if (!cmd[4].isNull())
 		{
-			Oid nNativeType = cmd[4].asULong();
+			Oid nNativeType = cmd[4].asUInt32();
 			int len = 0, prec = 0, scale = 0;
 
 			m_pCommand->CreateParam(_TSA("RETURN_VALUE"),
@@ -2646,7 +2646,7 @@ order by ordinal_position"));
 	{
 		SAString sParamMode = cmd[1].asString();
 		SAString sParamName = cmd[2].asString();
-		Oid oidType = cmd[3].asULong();
+		Oid oidType = cmd[3].asUInt32();
 
 		int len = 0, prec = 0, scale = 0;
 		SAParamDirType_t paramDirType = 0 == sParamMode.CompareNoCase(_TSA("IN")) ? SA_ParamInput :

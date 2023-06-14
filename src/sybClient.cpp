@@ -153,7 +153,7 @@ select 0"));
 	{
 		cmd.Execute();
 		if (cmd.FetchNext())
-			type = (ServerType)cmd[1].asLong();
+			type = (ServerType)cmd[1].asInt32();
 	}
 	catch (SAException&)
 	{

@@ -1216,8 +1216,6 @@ public:
 	SACommand& operator << (unsigned short Value);
 	SACommand& operator << (int Value);
 	SACommand& operator << (unsigned int Value);
-	SACommand& operator << (long Value);
-	SACommand& operator << (unsigned long Value);
 	SACommand& operator << (double Value);
 	SACommand& operator << (const SANumeric& Value);
 	SACommand& operator << (sa_int64_t Value);
@@ -1408,8 +1406,8 @@ public:
 	operator bool() const;
 	operator short() const;
 	operator unsigned short() const;
-	operator long() const;
-	operator unsigned long() const;
+	operator sa_int32_t() const;
+	operator sa_uint32_t() const;
 	operator sa_int64_t() const;
 	operator sa_uint64_t() const;
 	operator double() const;
@@ -1496,9 +1494,9 @@ public:
 	sa_int32_t& setAsInt32();
 	//! Sets the value as unsigned 32-bit integer data.
 	sa_uint32_t& setAsUInt32();
-	//! Sets the value as long integer data (deprecated).
+	//! Sets the value as 32-bit integer data (deprecated).
 	sa_int32_t& setAsLong();
-	//! Sets the value as unsigned long integer data (deprecated).
+	//! Sets the value as unsigned 32-bit integer data (deprecated).
 	sa_uint32_t& setAsULong();
 	//! Sets the value as 64-bit integer data.
 	sa_int64_t& setAsInt64();
@@ -1958,8 +1956,8 @@ SQLAPI_API const SAValueRead* sqlapi_param_value(SACommand* cmd, int nParamByID,
 SQLAPI_API const SAValueRead* sqlapi_param_value_by_name(SACommand* cmd, const SAChar* szParamByName, SAException* err);
 SQLAPI_API void sqlapi_param_set_short(SAParam* par, short val);
 SQLAPI_API void sqlapi_param_set_ushort(SAParam* par, unsigned short val);
-SQLAPI_API void sqlapi_param_set_int32(SAParam* par, long val);
-SQLAPI_API void sqlapi_param_set_uint32(SAParam* par, unsigned long val);
+SQLAPI_API void sqlapi_param_set_int32(SAParam* par, sa_int32_t val);
+SQLAPI_API void sqlapi_param_set_uint32(SAParam* par, sa_uint32_t val);
 SQLAPI_API void sqlapi_param_set_int64(SAParam* par, sa_int64_t val);
 SQLAPI_API void sqlapi_param_set_uint64(SAParam* par, sa_uint64_t val);
 SQLAPI_API void sqlapi_param_set_string(SAParam* par, const SAString* val);
@@ -1984,8 +1982,8 @@ SQLAPI_API int sqlapi_field_scale(const SAField* field);
 
 SQLAPI_API short sqlapi_value_as_short(const SAValueRead* val);
 SQLAPI_API unsigned short sqlapi_value_as_ushort(const SAValueRead* val);
-SQLAPI_API long sqlapi_value_as_int32(const SAValueRead* val);
-SQLAPI_API unsigned long sqlapi_value_as_uint32(const SAValueRead* val);
+SQLAPI_API sa_int32_t sqlapi_value_as_int32(const SAValueRead* val);
+SQLAPI_API sa_uint32_t sqlapi_value_as_uint32(const SAValueRead* val);
 SQLAPI_API sa_int64_t sqlapi_value_as_int64(const SAValueRead* val);
 SQLAPI_API sa_uint64_t sqlapi_value_as_uint64(const SAValueRead* val);
 SQLAPI_API SAString* sqlapi_value_as_string(const SAValueRead* val);

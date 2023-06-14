@@ -1562,11 +1562,11 @@ void IodbcCursor::Bind(
 					break;
 				case SA_dtInt32:
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_int32_t));
-					*(sa_int32_t*)ParameterValuePtr = Param.asLong();
+					*(sa_int32_t*)ParameterValuePtr = Param.asInt32();
 					break;
 				case SA_dtUInt32:
 					assert(*StrLen_or_IndPtr == (SQLLEN)sizeof(sa_uint32_t));
-					*(sa_uint32_t*)ParameterValuePtr = Param.asULong();
+					*(sa_uint32_t*)ParameterValuePtr = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					if (Connection().m_bUseBigint)
@@ -2782,7 +2782,7 @@ void IodbcCursor::DescribeParamSP()
 		short nColType = cmd.Field(5);		// "COLUMN_TYPE"
 		short nDataType = cmd.Field(6);		// "DATA_TYPE"
 		//		SAString sType = cmd.Field(7);		// "TYPE_NAME"
-		int nColSize = cmd.Field(8).isNull() ? 0 : (int)cmd.Field(8).asLong();		// "COLUMN_SIZE"
+		int nColSize = cmd.Field(8).isNull() ? 0 : (int)cmd.Field(8).asInt32();		// "COLUMN_SIZE"
 		//		long nBufferLength = cmd.Field(9).isNull()? 0 : (long)cmd.Field(9);	// "BUFFER_LENGTH"
 		short nDecDigits = cmd.Field(10).isNull() ? (short)0 : (short)cmd.Field(10);	// "DECIMAL_DIGITS"
 		//		short nNumPrecPadix = cmd.Field(11).isNull()? 0 : (short)cmd.Field(11);// "NUM_PREC_RADIX"

@@ -2909,9 +2909,9 @@ void ImyCursor::DescribeParamSP()
 			SAString sParamDesc = cmd[3].asString();
 
 			enum enum_field_types type = FIELD_TYPE_STRING;
-			size_t length = cmd[4].isNull() ? SIZE_MAX : cmd[4].asULong();
-			int Prec = cmd[5].asULong();
-			unsigned int decimals = cmd[6].asULong();
+			size_t length = cmd[4].isNull() ? SIZE_MAX : cmd[4].asUInt32();
+			int Prec = cmd[5].asUInt32();
+			unsigned int decimals = cmd[6].asUInt32();
 			unsigned int flags = 0;
 
 			sParamDesc.MakeUpper();

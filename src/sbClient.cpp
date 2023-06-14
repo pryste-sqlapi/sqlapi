@@ -1353,11 +1353,11 @@ void IsbCursor::Bind(
 					break;
 				case SA_dtInt32:
 					assert(dal == sizeof(sa_int32_t));
-					*(long*)dap = Param.asLong();
+					*(sa_int32_t*)dap = Param.asInt32();
 					break;
 				case SA_dtUInt32:
 					assert(dal == sizeof(sa_uint32_t));
-					*(unsigned long*)dap = Param.asULong();
+					*(sa_uint32_t*)dap = Param.asUInt32();
 					break;
 				case SA_dtInt64:
 					assert(dal == sizeof(sa_int64_t));

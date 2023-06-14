@@ -3138,13 +3138,13 @@ SACommand& SACommand::operator << (unsigned short Value)
 \param Value
 A value of an input variable.
 */
-SACommand& SACommand::operator << (long Value)
+SACommand& SACommand::operator << (sa_int32_t Value)
 {
 	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
-	param.setAsLong() = Value;
+	param.setAsInt32() = Value;
 	return *this;
 }
 
@@ -3152,13 +3152,13 @@ SACommand& SACommand::operator << (long Value)
 \param Value
 A value of an input variable.
 */
-SACommand& SACommand::operator << (unsigned long Value)
+SACommand& SACommand::operator << (sa_uint32_t Value)
 {
 	SAParam& param =
 		m_nCurParamID >= 1 ? Param(m_nCurParamID) : Param(m_sCurParamName);
 	m_nCurParamID++;
 
-	param.setAsULong() = Value;
+	param.setAsUInt32() = Value;
 	return *this;
 }
 
@@ -4139,6 +4139,11 @@ sa_int32_t SAValueRead::asLong() const
 	return asInt32();
 }
 
+sa_uint32_t SAValueRead::asULong() const
+{
+	return asUInt32();
+}
+
 sa_int32_t SAValueRead::asInt32() const
 {
 	if (isNull())
@@ -4183,11 +4188,6 @@ sa_int32_t SAValueRead::asInt32() const
 	}
 
 	return 0;
-}
-
-sa_uint32_t SAValueRead::asULong() const
-{
-	return asUInt32();
 }
 
 sa_uint32_t SAValueRead::asUInt32() const
@@ -4894,14 +4894,14 @@ SAValueRead::operator unsigned short() const
 	return asUShort();
 }
 
-SAValueRead::operator long() const
+SAValueRead::operator sa_int32_t() const
 {
-	return asLong();
+	return asInt32();
 }
 
-SAValueRead::operator unsigned long() const
+SAValueRead::operator sa_uint32_t() const
 {
-	return asULong();
+	return asUInt32();
 }
 
 SAValueRead::operator sa_int64_t() const

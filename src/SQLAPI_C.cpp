@@ -887,26 +887,26 @@ void sqlapi_param_set_ushort(SAParam* par, unsigned short val)
 	par->setAsUShort() = val;
 }
 
-/*! Sets the parameter value as long integer.
+/*! Sets the parameter value as integer.
 
 \param par The parameter handle
 \param val The parameter value
 */
-void sqlapi_param_set_int32(SAParam* par, long val)
+void sqlapi_param_set_int32(SAParam* par, sa_int32_t val)
 {
 	assert(par);
-	par->setAsLong() = val;
+	par->setAsInt32() = val;
 }
 
-/*! Sets the parameter value as unsigned long integer.
+/*! Sets the parameter value as unsigned integer.
 
 \param par The parameter handle
 \param val The parameter value
 */
-void sqlapi_param_set_uint32(SAParam* par, unsigned long val)
+void sqlapi_param_set_uint32(SAParam* par, sa_uint32_t val)
 {
 	assert(par);
-	par->setAsULong() = val;
+	par->setAsUInt32() = val;
 }
 
 /*! Sets the parameter value as 64-bit integer.
@@ -1299,20 +1299,20 @@ unsigned short sqlapi_value_as_ushort(const SAValueRead* val)
 
 \param val The value handle
 */
-long sqlapi_value_as_int32(const SAValueRead* val)
+sa_int32_t sqlapi_value_as_int32(const SAValueRead* val)
 {
 	assert(val);
-	return val->asLong();
+	return val->asInt32();
 }
 
 /*! Returns the unsigned 32-bit integer value.
 
 \param val The value handle
 */
-unsigned long sqlapi_value_as_uint32(const SAValueRead* val)
+sa_uint32_t sqlapi_value_as_uint32(const SAValueRead* val)
 {
 	assert(val);
-	return val->asULong();
+	return val->asUInt32();
 }
 
 /*! Returns the 64-bit integer value.
