@@ -1829,11 +1829,15 @@ public:
 	virtual ~SAUserException();
 };
 
-//! The Library trace information type.
+/*!
+The Library trace information type.
+
+\see SAGlobals::SetTraceFunction
+*/
 typedef	enum eSATraceInfo
 {
-	SA_Trace_None = 0,
-	SA_Trace_QueryText = 1 //! trace real DBMS API query text SQLAPI++ sends
+	SA_Trace_None = 0, //!< no info
+	SA_Trace_QueryText = 1 //!< trace the real DBMS API query text SQLAPI++ sends
 } SATraceInfo_t;
 
 /*!
