@@ -844,8 +844,12 @@ void saFields::add(SAField* pField, int nTotalFieldCount)
 	std::string
 #endif
 		key = (const SAChar*)pField->Name();
-	std::transform(key.begin(), key.end(), key.begin(), ::toupper);	
-	(*m_pNames)[key] = m_nFieldCount;
+	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
+	if (!m_pNames->insert(std::make_pair(key, m_nFieldCount)).second)
+	{
+		SAString sMsg; sMsg.Format(_TSA("DUPLICATED RESULT SET FIELD NAME %") SA_FMT_STR, key);
+		SATrace(SA_Trace_None, NULL, pField->m_pCommand, sMsg);
+	}
 #endif
 	pField->m_nPos = m_nFieldCount + 1;
 	if (nTotalFieldCount < 0 || m_nFieldCount + 1 > nTotalFieldCount)
