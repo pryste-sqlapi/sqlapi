@@ -212,6 +212,8 @@ bool SANumeric::setFromExpString(const SAString &sVal)
 		p = sVal.Find(_TSA(','));
 	if (p == SIZE_MAX)
 		p = e;
+	if (p > e)
+		return false;
 
 	SAString sSign;
 	SAString sInt;
