@@ -62,7 +62,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.3.0
 
-Version 5.2.4.1
+Version 5.2.4.2
+-- General: Added C binding functions sqlapi_rows_affected and sqlapi_close_command.
+-- General: Fixed the field "by name" order for he SA_USE_STL=1 build option (thanks Santiago Núñez).
 -- SQLServer (OLEDB): Fixed the memory leak because of IDBDataSourceAdmin interface is not released on a connection error (thanks Oscar Garcia​).
 
 Version 5.2.4
