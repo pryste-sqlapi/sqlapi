@@ -61,7 +61,7 @@ cd ..\..\
 
 rem if exist %MDSTDIR%\src rmdir /s /q %MDSTDIR%\src
 
-set SUBVER=_trial_vs2015
+set SUBVER=_vs2017
 set SRCDIR=.\SQLAPI
 set DSTDIR=..\
 call create_archive.cmd

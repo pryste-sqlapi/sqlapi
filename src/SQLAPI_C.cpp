@@ -527,6 +527,58 @@ SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException
 	return SA_No_Error;
 }
 
+/*! Closes the specified SACommand object.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+*/
+SAErrorClass_t sqlapi_close_command(SACommand* cmd, SAException* err)
+{
+	assert(cmd);
+
+	try
+	{
+		cmd->Close();
+	}
+	catch (SAException& x)
+	{
+		if (NULL != err)
+		{
+			*err = x;
+		}
+		return x.ErrClass();
+	}
+
+	return SA_No_Error;
+}
+
+/*! Returns number of rows affected by last DML operation.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+*/
+long sqlapi_rows_affected(SACommand* cmd, SAException* err)
+{
+	assert(cmd);
+
+	try
+	{
+		return cmd->RowsAffected();
+	}
+	catch (SAException& x)
+	{
+		if (NULL != err)
+		{
+			*err = x;
+		}
+		return x.ErrClass();
+	}
+
+	return 0l;
+}
+
 /*! Resets SACommand handle.
 
 \param cmd The command handle

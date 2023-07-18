@@ -1938,6 +1938,8 @@ SQLAPI_API SACommand* sqlapi_alloc_command(SAConnection* con);
 SQLAPI_API void sqlapi_free_command(SACommand** pcmd);
 SQLAPI_API void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException* err);
+SQLAPI_API long sqlapi_rows_affected(SACommand* cmd, SAException* err);
+SQLAPI_API SAErrorClass_t sqlapi_close_command(SACommand* cmd, SAException* err);
 SQLAPI_API void sqlapi_reset_command(SACommand* cmd);
 SQLAPI_API SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err);
 SQLAPI_API SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err);
