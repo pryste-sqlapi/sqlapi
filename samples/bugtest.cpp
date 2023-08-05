@@ -469,7 +469,7 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
@@ -503,6 +503,8 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+
+		con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
 
 		cout << "Connected." << endl;
 		long lClientVersion = con.ClientVersion();

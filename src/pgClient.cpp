@@ -894,19 +894,11 @@ void IpgConnection::Connect(
 
 	if (DBAPI().PQstatus(m_handles.conn) == CONNECTION_BAD)
 	{
-		// It seems the message is always sql_ascii
-		/*
 #ifdef SA_UNICODE_WITH_UTF8
-		int encoding = -1;
-		if( NULL != DBAPI().PQclientEncoding )
-		encoding = DBAPI().PQclientEncoding(m_handles.conn);
-		SAString sEncoding(NULL != DBAPI()pg_encoding_to_char ? DBAPI()pg_encoding_to_char(encoding):"");
-		if(  0 == sEncoding.CompareNoCase(_TSA("utf8")) || 0 == sEncoding.CompareNoCase(_TSA("unicode")) || 0 == sEncoding.CompareNoCase(_TSA("utf-8")) )
 		sMsg.SetUTF8Chars(DBAPI().PQerrorMessage(m_handles.conn));
-		else
-		#endif
-		*/
+#else
 		sMsg = SAString(DBAPI().PQerrorMessage(m_handles.conn));
+#endif
 		throw SAException(SA_DBMS_API_Error, CONNECTION_BAD, -1, sMsg);
 	}
 
