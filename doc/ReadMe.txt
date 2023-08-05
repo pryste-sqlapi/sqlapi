@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4.2
+-- PostgreSQL: Fixed the server login error message encoding (thanks Björn Eggstein).
 -- General: Fixed the crash when a wrong exponential string used wtih SANumeric (thanks Christian Schmitz).
 -- General: Added C binding functions sqlapi_rows_affected and sqlapi_close_command.
 -- General: Fixed the field "by name" order for he SA_USE_STL=1 build option (thanks Santiago Núñez).
