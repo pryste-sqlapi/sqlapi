@@ -63,6 +63,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 Version 5.3.0
 
 Version 5.2.4.2
+-- General: Fixed possible exception thrown in SAConenction destructor (thanks Ralph Dagdag).
 -- PostgreSQL: Fixed the server login error message encoding (thanks Björn Eggstein).
 -- General: Fixed the crash when a wrong exponential string used wtih SANumeric (thanks Christian Schmitz).
 -- General: Added C binding functions sqlapi_rows_affected and sqlapi_close_command.

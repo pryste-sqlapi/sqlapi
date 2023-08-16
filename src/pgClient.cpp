@@ -899,7 +899,7 @@ void IpgConnection::Connect(
 #else
 		sMsg = SAString(DBAPI().PQerrorMessage(m_handles.conn));
 #endif
-		throw SAException(SA_DBMS_API_Error, CONNECTION_BAD, -1, sMsg);
+	throw SAException(SA_DBMS_API_Error, CONNECTION_BAD, -1, sMsg);
 	}
 
 	if (NULL != DBAPI().PQserverVersion)

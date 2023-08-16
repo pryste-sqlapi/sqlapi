@@ -1323,11 +1323,19 @@ SAConnection::~SAConnection()
 	catch (SAException&)
 	{
 		Destroy();
+	}
 
+	try
+	{
+		// UnRegisterConnection can throw SAException too!
 		if (m_pSAPI)
 			m_pSAPI->UnRegisterConnection(this);
 	}
-
+	catch (SAException&)
+	{
+		// DO NOTHING
+	}
+		
 	delete m_pCommandsMutex;
 }
 
