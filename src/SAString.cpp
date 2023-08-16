@@ -559,7 +559,7 @@ SAString::SAString(const SAString &stringSrc)
 	{
 		assert(stringSrc.GetData() != _saDataNil);
 		m_pchData = stringSrc.m_pchData;
-		sa_atomic_increment(GetData()->nRefs);
+		(void)sa_atomic_increment(GetData()->nRefs);
 	}
 	else
 	{
@@ -865,7 +865,7 @@ const SAString &SAString::operator=(const SAString &stringSrc)
 			Release();
 			assert(stringSrc.GetData() != _saDataNil);
 			m_pchData = stringSrc.m_pchData;
-			sa_atomic_increment(GetData()->nRefs);
+			(void)sa_atomic_increment(GetData()->nRefs);
 		}
 	}
 	return *this;
