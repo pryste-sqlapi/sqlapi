@@ -469,7 +469,7 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
 		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
@@ -503,6 +503,8 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
+		con.Connect(_TSA("localhost/KDX"), _TSA("STRATEGIE_OWNER"), _TSA("strategieeaov"), SA_Oracle_Client);
 
 		cout << "Connected." << endl;
 		long lClientVersion = con.ClientVersion();
@@ -511,17 +513,16 @@ int main(int argc, char** argv)
 		cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
 
 
-		for (int i = 0; i <= 1000; ++i)
-		{
-			SACommand cmd(&con, _TSA("select * from t1"));
-			cmd.Execute();
-			while (cmd.FetchNext())
-			{
-				printf(".");
-			}
-			if(0 == (i % 100))
-				printf("%d\n", i);
-		}
+		char test[11] = { 0 };
+		strcpy(test, "2014-09-15");
+		SACommand cmd(&con, _TSA("PKG_ToBackend.up_setMKTSendrlag"));
+		cmd.Param("i_chOperatorid").setAsString() = "system";
+		cmd.Param("i_chTradingDay").setAsString() = test;
+		cmd.Param("i_chTradingDay").setParamSize(10);
+		printf("aa%saa\n", test);
+		cmd.Execute();
+
+		printf("OK\n");
 	}
 	catch (SAException& x)
 	{		

@@ -1455,7 +1455,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 		SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType())
 			sSQL += _TSA("bool") + Param.Name() + _TSA(" boolean;\n");
-		if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
+		if (Param.isOutput() && SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
 		{
 			SAString s; s.Format(_TSA("afc") + Param.Name() + _TSA(" CHAR(%d);\n"), Param.ParamSize() > 0 ? Param.ParamSize() : 2000);
 			sSQL += s;
@@ -1476,7 +1476,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 				+ Param.Name() + _TSA(":=true; else bool")
 				+ Param.Name() + _TSA(":=false; end if;\n");
 		}
-		else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType() && Param.isInput())
+		else if (Param.isOutput() && SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType() && Param.isInput())
 		{
 			sSQL += _TSA("afc") + Param.Name() + _TSA(" := :") + Param.Name() + _TSA(";\n");
 		}
@@ -1510,7 +1510,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 		sParams += Param.Name() + _TSA("=>");
 		if (SA_dtBool == Param.ParamType())
 			sParams += _TSA("bool");
-		else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
+		else if (Param.isOutput() && SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
 			sParams += _TSA("afc");
 		else
 			sParams += _TSA(":");
@@ -1531,7 +1531,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 					+ Param.Name() + _TSA(":=1; else :")
 					+ Param.Name() + _TSA(":=0; end if;\n");
 			}
-			else if (SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
+			else if (Param.isOutput() && SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
 			{
 				sSQL += _TSA(":") + Param.Name() + _TSA(" := afc") + Param.Name() + _TSA(";\n");
 			}
@@ -4584,6 +4584,7 @@ void IoraCursor::DescribeParamSP()
 					sParamName = SAString(szName, nLen);
 			}
 
+			/*
 			if (SA_dtString == eParamType)
 			{
 #ifdef SA_UNICODE
@@ -4591,6 +4592,7 @@ void IoraCursor::DescribeParamSP()
 #endif
 					dsize = (ub2)(Connection().mb_cur_max() * (dsize ? dsize : 4000));
 			}
+			*/
 
 			SAParam& param = m_pCommand->CreateParam(sParamName, eParamType,
 				nNativeType, dsize, prec, scale, eDirType);
