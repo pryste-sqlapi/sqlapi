@@ -1047,6 +1047,7 @@ class SQLAPI_API SACommand : public SAOptions
 	friend class IoraConnection;
 	friend class IoraCursor;
 	friend class IsybCursor;
+	friend class IibCursor;
 
 	friend class saParams;
 	friend class saFields;
