@@ -22,7 +22,7 @@ class IibConnection : public ISAConnection
 	ibConnectionHandles m_handles;
 
 	ISC_STATUS		m_StatusVector[20];		// Error status vector
-	char			*m_DPB_buffer;			// Address of the DPB
+	char* m_DPB_buffer;			// Address of the DPB
 	short			m_DPB_buffer_length;	// Number of bytes in the database parameter buffer (DPB)
 	char			m_TPB_buffer[1024];		// Address of the TPB
 	short			m_TPB_buffer_length;	// Number of bytes in the transaction parameter buffer (TPB)
@@ -33,30 +33,30 @@ class IibConnection : public ISAConnection
 
 	static SAString FormatIdentifierValue(
 		unsigned short nSQLDialect,
-		const SAString &sValue);
+		const SAString& sValue);
 
 	SADataType_t CnvtNativeToStd(
 		short sqltype, short sqlsubtype, short sqlscale,
-		int *pnPrec);
+		int* pnPrec);
 	void CnvtStdToNative(
 		SADataType_t eDataType,
-		short &sqltype,
-		short &sqlsubtype);
+		short& sqltype,
+		short& sqlsubtype);
 
 	static void CnvtNumericToInternal(
-		const SANumeric &numeric,
-		INTERBASE_SQL_NUMERIC_STRUCT &Internal,
-		short &sqllen);
+		const SANumeric& numeric,
+		INTERBASE_SQL_NUMERIC_STRUCT& Internal,
+		short& sqllen);
 	void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const ISC_QUAD &Internal,
+		SADateTime& date_time,
+		const ISC_QUAD& Internal,
 		int nNativeDataType);
 	void CnvtDateTimeToInternal(
-		const SADateTime &date_time,
-		ISC_QUAD &Internal);
+		const SADateTime& date_time,
+		ISC_QUAD& Internal);
 
-	static void ExtractServerVersionCallback(long *pnVersion, char *sStr);
-	static void ExtractServerVersionStringCallback(SAString *psVersion, char *sStr);
+	static void ExtractServerVersionCallback(long* pnVersion, char* sStr);
+	static void ExtractServerVersionStringCallback(SAString* psVersion, char* sStr);
 
 	// transaction management helpers
 	void StartTransaction(
@@ -72,11 +72,11 @@ class IibConnection : public ISAConnection
 
 public:
 	void Check(
-		const ISC_STATUS &,
+		const ISC_STATUS&,
 		ISC_STATUS* pSV);
 	void Check(
 		const SAString& sCommandText,
-		const ISC_STATUS &,
+		const ISC_STATUS&,
 		ISC_STATUS* pSV);
 	ibAPI& DBAPI() const;
 
@@ -84,7 +84,7 @@ protected:
 	virtual ~IibConnection();
 
 public:
-	IibConnection(SAConnection *pSAConnection);
+	IibConnection(SAConnection* pSAConnection);
 
 	virtual long GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
@@ -92,9 +92,9 @@ public:
 	virtual bool IsConnected() const;
 	virtual bool IsAlive() const;
 	virtual void Connect(
-		const SAString &sDBString,
-		const SAString &sUserID,
-		const SAString &sPassword,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
 		saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
@@ -107,29 +107,29 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *m_pCommand);
+	virtual ISACursor* NewCursor(SACommand* m_pCommand);
 
 	virtual void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const void *pInternal,
+		SANumeric& numeric,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const void *pInternal,
+		SADateTime& date_time,
+		const void* pInternal,
 		int nInternalSize,
 		int nNativeDataType);
 
 	virtual void CnvtInternalToInterval(
-		SAInterval &interval,
-		const void *pInternal,
+		SAInterval& interval,
+		const void* pInternal,
 		int nInternalSize);
 
 	virtual void CnvtInternalToCursor(
-		SACommand *pCursor,
-		const void *pInternal);
+		SACommand* pCursor,
+		const void* pInternal);
 };
 
 //////////////////////////////////////////////////////////////////////
@@ -137,7 +137,7 @@ public:
 //////////////////////////////////////////////////////////////////////
 
 IibConnection::IibConnection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
 	m_DPB_buffer = NULL;
 
@@ -157,8 +157,8 @@ ibAPI& IibConnection::DBAPI() const
 
 /*virtual */
 void IibConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const void *pInternal,
+	SADateTime& date_time,
+	const void* pInternal,
 	int nInternalSize,
 	int nNativeDataType)
 {
@@ -173,8 +173,8 @@ void IibConnection::CnvtInternalToDateTime(
 #define SQLAPI_FRACTION (SQLAPI_FRACTION_PRECISION / ISC_TIME_SECONDS_PRECISION ) 
 
 void IibConnection::CnvtInternalToDateTime(
-	SADateTime &date_time,
-	const ISC_QUAD &Internal,
+	SADateTime& date_time,
+	const ISC_QUAD& Internal,
 	int nNativeDataType)
 {
 	SADateTime dt;
@@ -206,18 +206,18 @@ void IibConnection::CnvtInternalToDateTime(
 }
 
 void IibConnection::CnvtDateTimeToInternal(
-	const SADateTime &date_time,
-	ISC_QUAD &time)
+	const SADateTime& date_time,
+	ISC_QUAD& time)
 {
 	SADateTime now = SADateTime::currentDateTime();
-	
+
 	SADateTime dt(
 		date_time.hasDate() ? date_time.GetYear() : now.GetYear(),
 		date_time.hasDate() ? date_time.GetMonth() : now.GetMonth(),
 		date_time.hasDate() ? date_time.GetDay() : now.GetDay(),
 		date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(), date_time.Fraction());
-		
-	const struct tm &_tm = (const struct tm &)dt;
+
+	const struct tm& _tm = (const struct tm&)dt;
 
 	DBAPI().isc_encode_date((void*)&_tm, &time);
 
@@ -226,8 +226,8 @@ void IibConnection::CnvtDateTimeToInternal(
 
 /*virtual */
 void IibConnection::CnvtInternalToInterval(
-	SAInterval & /*interval*/,
-	const void * /*pInternal*/,
+	SAInterval& /*interval*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/)
 {
 	assert(false);
@@ -235,26 +235,26 @@ void IibConnection::CnvtInternalToInterval(
 
 /*virtual */
 void IibConnection::CnvtInternalToCursor(
-	SACommand * /*pCursor*/,
-	const void * /*pInternal*/)
+	SACommand* /*pCursor*/,
+	const void* /*pInternal*/)
 {
 	assert(false);
 }
 
 /*static */
 void IibConnection::ExtractServerVersionCallback(
-	long *pnVersion, char *sStr)
+	long* pnVersion, char* sStr)
 {
-	char *p = strstr(sStr, "(access method)");
+	char* p = strstr(sStr, "(access method)");
 	if (p)
 		*pnVersion = SAExtractVersionFromString(p);
 }
 
 /*static */
 void IibConnection::ExtractServerVersionStringCallback(
-	SAString *psVersion, char *sStr)
+	SAString* psVersion, char* sStr)
 {
-	char *p = strstr(sStr, "(access method)");
+	char* p = strstr(sStr, "(access method)");
 	if (p)
 		*psVersion = sStr;
 }
@@ -286,24 +286,24 @@ SAString IibConnection::GetServerVersionString() const
 }
 
 void IibConnection::Check(
-	const ISC_STATUS &error_code,
-	ISC_STATUS *pSV)
+	const ISC_STATUS& error_code,
+	ISC_STATUS* pSV)
 {
 	Check(SAString(), error_code, pSV);
 }
 
 void IibConnection::Check(
-	const SAString &sCommandText,
-	const ISC_STATUS &error_code,
-	ISC_STATUS *pSV)
+	const SAString& sCommandText,
+	const ISC_STATUS& error_code,
+	ISC_STATUS* pSV)
 {
 	if (error_code)
 	{
 		SAString sErr;
 		char szMsg[1024];
 		int nativeError = 0;
-        ISC_LONG nLen;
-		ISC_STATUS *pvector; /* Pointer to pointer to status vector. */
+		ISC_LONG nLen;
+		ISC_STATUS* pvector; /* Pointer to pointer to status vector. */
 
 		SAException* pNested = NULL;
 
@@ -311,21 +311,21 @@ void IibConnection::Check(
 		pvector = pSV; /* (Re)set to start of status vector. */
 		while (pvector[0] == 1 && pvector[1] > 0)
 		{
-            nativeError = (int)pvector[1];
+			nativeError = (int)pvector[1];
 
-            //ISC_LONG sqlCode = DBAPI().isc_sqlcode(pvector);
+			//ISC_LONG sqlCode = DBAPI().isc_sqlcode(pvector);
 
 			// use safe string API if its available
-            if ((nLen = (ISC_LONG)(NULL != DBAPI().fb_interpret ?
-                DBAPI().fb_interpret(szMsg, (unsigned int)sizeof(szMsg), &pvector)
-                :
-                DBAPI().isc_interprete(szMsg, &pvector))) > 1)
-            {
-                if (!sErr.IsEmpty())
-                    pNested = new SAException(pNested, SA_DBMS_API_Error, nativeError, sCommandText, -1, sErr);
+			if ((nLen = (ISC_LONG)(NULL != DBAPI().fb_interpret ?
+				DBAPI().fb_interpret(szMsg, (unsigned int)sizeof(szMsg), &pvector)
+				:
+				DBAPI().isc_interprete(szMsg, &pvector))) > 1)
+			{
+				if (!sErr.IsEmpty())
+					pNested = new SAException(pNested, SA_DBMS_API_Error, nativeError, sCommandText, -1, sErr);
 
-                sErr = SAString(szMsg, size_t(nLen));
-            }
+				sErr = SAString(szMsg, size_t(nLen));
+			}
 		}
 
 		if (sErr.IsEmpty())
@@ -356,9 +356,9 @@ bool IibConnection::IsAlive() const
 
 /*virtual */
 void IibConnection::Connect(
-	const SAString &sDBString,
-	const SAString &sUserID,
-	const SAString &sPassword,
+	const SAString& sDBString,
+	const SAString& sUserID,
+	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
 	assert(m_handles.m_db_handle == ISC_NULL_HANDLE);
@@ -368,8 +368,8 @@ void IibConnection::Connect(
 
 	// Construct the database parameter buffer.
 	sa_realloc((void**)&m_DPB_buffer, 1024);
-	char *dpb = m_DPB_buffer;
-	const char *p;
+	char* dpb = m_DPB_buffer;
+	const char* p;
 	*dpb++ = isc_dpb_version1;
 	*dpb++ = isc_dpb_user_name;
 	*dpb++ = (char)sUserID.GetMultiByteCharsLength();
@@ -381,9 +381,9 @@ void IibConnection::Connect(
 		*dpb++ = *p++;
 	// additional entries to DPB that can be specified
 	typedef
-	struct
+		struct
 	{
-		const char *sKey;
+		const char* sKey;
 		char cValue;
 	} DPB_Stuff_t;
 	// string values
@@ -398,7 +398,7 @@ void IibConnection::Connect(
 	{
 		SAString sOption = m_pSAConnection->Option(DPB_Strings[i].sKey);
 #ifdef SA_UNICODE_WITH_UTF8
-		if( 0 == strcmp(DPB_Strings[i].sKey, "isc_dpb_lc_ctype") )
+		if (0 == strcmp(DPB_Strings[i].sKey, "isc_dpb_lc_ctype"))
 			sOption = _TSA("UTF8");
 #endif
 		if (sOption.IsEmpty())
@@ -545,9 +545,7 @@ void IibConnection::Commit()
 	// start transaction only when first query executed
 
 	// use isc_commit_retaining() only if user explicitly asks for it
-	SAString sCommitRetaining = m_pSAConnection->Option(_TSA("CommitRetaining"));
-	if (0 == sCommitRetaining.CompareNoCase(_TSA("TRUE")) ||
-		0 == sCommitRetaining.CompareNoCase(_TSA("1")))
+	if (m_pSAConnection->getOptionValue(_TSA("CommitRetaining"), false))
 		CommitRetaining();		// commit but leave the transaction open
 	else
 	{
@@ -574,7 +572,7 @@ void IibConnection::ConstructTPB(
 	SAAutoCommit_t eAutoCommit)
 {
 	// Construct the transaction parameter buffer
-	char *tpb = m_TPB_buffer;
+	char* tpb = m_TPB_buffer;
 	*tpb++ = isc_tpb_version3;
 
 	SAString sAccessMode = m_pSAConnection->Option(_TSA("TPB_AccessMode"));
@@ -656,7 +654,7 @@ void IibConnection::StartTransactionIndirectly()
 {
 	if (ISC_NULL_HANDLE == m_handles.m_tr_handle)
 		StartTransaction(m_pSAConnection->IsolationLevel(),
-		m_pSAConnection->AutoCommit());
+			m_pSAConnection->AutoCommit());
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -678,7 +676,7 @@ IibClient::~IibClient()
 }
 
 /*virtual */
-IsaAPI *IibClient::QueryAPIInterface(SAOptions * /*pOptions*/)
+IsaAPI* IibClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new ibAPI();
 }
@@ -692,48 +690,48 @@ class IibCursor : public ISACursor
 	ibCommandHandles	m_handles;
 
 	ISC_STATUS		m_StatusVector[20];		// Error status vector
-	XSQLDA			*m_pInXSQLDA;
-	XSQLDA			*m_pOutXSQLDA;
+	XSQLDA* m_pInXSQLDA;
+	XSQLDA* m_pOutXSQLDA;
 
 	bool m_bResultSet;
 	ISC_LONG readStmtType();
 	void closeResultSet();
 
-	XSQLDA *AllocXSQLDA(short nVars);
-	void DestroyXSQLDA(XSQLDA *&pXSQLDA);
+	XSQLDA* AllocXSQLDA(short nVars);
+	void DestroyXSQLDA(XSQLDA*& pXSQLDA);
 
-	void BindBlob(ISC_QUAD &BlobID, SAParam &Param);
-	void BindClob(ISC_QUAD &BlobID, SAParam &Param);
+	void BindBlob(ISC_QUAD& BlobID, SAParam& Param);
+	void BindClob(ISC_QUAD& BlobID, SAParam& Param);
 
 	unsigned short SQLDialect() const;
 	bool UseXSQLDA_V1() const;
 
 	IibConnection& Connection() const;
 	ibAPI& DBAPI() const;
-	void Check(const ISC_STATUS &error_code, ISC_STATUS* pSV) const;
+	void Check(const ISC_STATUS& error_code, ISC_STATUS* pSV) const;
 
 protected:
 	virtual size_t InputBufferSize(
-		const SAParam &Param) const;
+		const SAParam& Param) const;
 	virtual size_t OutputBufferSize(
 		SADataType_t eDataType,
 		size_t nDataSize) const;
 	virtual void SetFieldBuffer(
 		int nCol,	// 1-based
-		void *pInd,
+		void* pInd,
 		size_t nIndSize,
-		void *pSize,
+		void* pSize,
 		size_t nSizeSize,
-		void *pValue,
+		void* pValue,
 		size_t nValueSize);
 	virtual bool ConvertIndicator(
 		int nPos,	// 1-based
 		int nNotConverted,
-		SAValueRead &vr,
+		SAValueRead& vr,
 		ValueType_t eValueType,
-		void *pInd, size_t nIndSize,
-		void *pSize, size_t nSizeSize,
-		size_t &nRealSize,
+		void* pInd, size_t nIndSize,
+		void* pSize, size_t nSizeSize,
+		size_t& nRealSize,
 		size_t nBulkReadingBufPos) const;
 	// should return false if client binds output/return parameters
 	// according to value type (coersing)
@@ -744,17 +742,17 @@ protected:
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 public:
 	IibCursor(
-		IibConnection *pIibConnection,
-		SACommand *pCommand);
+		IibConnection* pIibConnection,
+		SACommand* pCommand);
 	virtual ~IibCursor();
 
 	virtual bool IsOpened();
@@ -764,18 +762,18 @@ public:
 	virtual void Reset();
 
 	virtual void Prepare(
-		const SAString &sStmt,
+		const SAString& sStmt,
 		SACommandType_t eCmdType,
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// binds parameters
 	void Bind(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// executes statement
 	virtual void Execute(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -790,14 +788,14 @@ public:
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 
-	void OnTransactionClosed(void * /*pAddlData*/);
+	void OnTransactionClosed(void* /*pAddlData*/);
 
 #ifdef SA_UNICODE_WITH_UTF8
 	virtual void ConvertString(
-		SAString &String,
-		const void *pData,
+		SAString& String,
+		const void* pData,
 		size_t nRealSize);
 #endif
 };
@@ -808,8 +806,8 @@ public:
 //////////////////////////////////////////////////////////////////////
 
 IibCursor::IibCursor(
-	IibConnection *pIibConnection,
-	SACommand *pCommand) :
+	IibConnection* pIibConnection,
+	SACommand* pCommand) :
 	ISACursor(pIibConnection, pCommand)
 {
 	m_pInXSQLDA = NULL;
@@ -835,7 +833,7 @@ ibAPI& IibCursor::DBAPI() const
 	return Connection().DBAPI();
 }
 
-void IibCursor::Check(const ISC_STATUS &error_code, ISC_STATUS* pSV) const
+void IibCursor::Check(const ISC_STATUS& error_code, ISC_STATUS* pSV) const
 {
 	Connection().Check(m_pCommand->CommandText(), error_code, pSV);
 }
@@ -843,17 +841,17 @@ void IibCursor::Check(const ISC_STATUS &error_code, ISC_STATUS* pSV) const
 /*virtual */
 void IibCursor::ReadLongOrLOB(
 	ValueType_t /*eValueType*/,
-	SAValueRead &vr,
-	void *pValue,
+	SAValueRead& vr,
+	void* pValue,
 	size_t nBufSize,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void *pAddlData)
+	void* pAddlData)
 {
 	assert(nBufSize == sizeof(ISC_QUAD));
 	if (nBufSize != sizeof(ISC_QUAD))
 		return;
-	ISC_QUAD *pBlobID = (ISC_QUAD*)pValue;
+	ISC_QUAD* pBlobID = (ISC_QUAD*)pValue;
 
 	isc_blob_handle blob_handle = ISC_NULL_HANDLE;   // set handle to NULL before using it
 	Check(DBAPI().isc_open_blob(
@@ -892,19 +890,19 @@ void IibCursor::ReadLongOrLOB(
 		// (even if it is not end-of-file),
 		// so we might need buffering
 		SABufferConverter BufferConverter;
-		ISADataConverter *pIConverter = &BufferConverter;
+		ISADataConverter* pIConverter = &BufferConverter;
 		unsigned int nCnvtBlobSizeMax = nBlobSize;
 #ifdef SA_UNICODE
 		SAMultibyte2UnicodeConverter Multibyte2UnicodeConverter;
-		if( SA_dtLongChar == vr.DataType() || SA_dtCLob == vr.DataType() )
+		if (SA_dtLongChar == vr.DataType() || SA_dtCLob == vr.DataType())
 		{
 			pIConverter = &Multibyte2UnicodeConverter;
 #ifdef SA_UNICODE_WITH_UTF8
 			Multibyte2UnicodeConverter.SetUseUTF8();
 #endif
 			// in the worst case each byte can represent a Unicode character
-			nCnvtBlobSizeMax = nBlobSize*sizeof(wchar_t);
-	}
+			nCnvtBlobSizeMax = nBlobSize * sizeof(wchar_t);
+		}
 #endif
 
 		// Read and process nReaderWantedPieceSize bytes at a time.
@@ -987,8 +985,8 @@ void IibCursor::ReadLongOrLOB(
 				ePieceType = SA_NextPiece;
 		} while (ePieceType != SA_OnePiece && ePieceType != SA_LastPiece);
 		assert(pIConverter->IsEmpty());
-}
-	catch (SAException &)	// try to clean-up
+	}
+	catch (SAException&)	// try to clean-up
 	{
 		DBAPI().isc_close_blob(m_StatusVector, &blob_handle);
 		throw;
@@ -997,11 +995,11 @@ void IibCursor::ReadLongOrLOB(
 	// close the Blob
 	Check(DBAPI().isc_close_blob(
 		m_StatusVector, &blob_handle), m_StatusVector);
-	}
+}
 
 /*virtual */
 size_t IibCursor::InputBufferSize(
-	const SAParam &Param) const
+	const SAParam& Param) const
 {
 	if (!Param.isNull())
 	{
@@ -1032,10 +1030,10 @@ size_t IibCursor::InputBufferSize(
 	return ISACursor::InputBufferSize(Param);
 }
 
-XSQLDA *IibCursor::AllocXSQLDA(short nVars)
+XSQLDA* IibCursor::AllocXSQLDA(short nVars)
 {
 	size_t nSize = UseXSQLDA_V1() ? (sizeof(XSQLDA) + (nVars - 1) * sizeof(XSQLVAR_V1)) : XSQLDA_LENGTH(nVars);
-	XSQLDA *pXSQLDA = (XSQLDA *)sa_malloc(nSize);
+	XSQLDA* pXSQLDA = (XSQLDA*)sa_malloc(nSize);
 	memset(pXSQLDA, 0, nSize);
 	pXSQLDA->version = UseXSQLDA_V1() ? SQLDA_VERSION1 : SQLDA_VERSION2;
 	pXSQLDA->sqln = nVars;
@@ -1044,7 +1042,7 @@ XSQLDA *IibCursor::AllocXSQLDA(short nVars)
 	return pXSQLDA;
 }
 
-void IibCursor::DestroyXSQLDA(XSQLDA *&pXSQLDA)
+void IibCursor::DestroyXSQLDA(XSQLDA*& pXSQLDA)
 {
 	if (pXSQLDA == NULL)
 		return;
@@ -1105,17 +1103,17 @@ void IibCursor::Reset()
 }
 
 /*virtual */
-ISACursor *IibConnection::NewCursor(SACommand *m_pCommand)
+ISACursor* IibConnection::NewCursor(SACommand* m_pCommand)
 {
 	return new IibCursor(this, m_pCommand);
 }
 
 /*virtual */
 void IibCursor::Prepare(
-	const SAString &sCmd,
+	const SAString& sCmd,
 	SACommandType_t eCmdType,
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	// replace bind variables with '?' place holder
 	SAString sStmtIB;
@@ -1145,7 +1143,7 @@ void IibCursor::Prepare(
 		sStmtIB += sCmd;
 		for (i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam &Param = m_pCommand->ParamByIndex(i);
+			SAParam& Param = m_pCommand->ParamByIndex(i);
 			if (Param.ParamDirType() == SA_ParamInput
 				|| Param.ParamDirType() == SA_ParamInputOutput)
 			{
@@ -1185,7 +1183,7 @@ void IibCursor::UnExecute()
 		closeResultSet();
 }
 
-void IibCursor::BindBlob(ISC_QUAD &BlobID, SAParam &Param)
+void IibCursor::BindBlob(ISC_QUAD& BlobID, SAParam& Param)
 {
 	BlobID.gds_quad_high = 0;
 	BlobID.gds_quad_low = 0;
@@ -1199,7 +1197,7 @@ void IibCursor::BindBlob(ISC_QUAD &BlobID, SAParam &Param)
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType,
 		IibConnection::MaxBlobPiece, pBuf)) != 0)
@@ -1219,7 +1217,7 @@ void IibCursor::BindBlob(ISC_QUAD &BlobID, SAParam &Param)
 	assert(blob_handle == ISC_NULL_HANDLE);
 }
 
-void IibCursor::BindClob(ISC_QUAD &BlobID, SAParam &Param)
+void IibCursor::BindClob(ISC_QUAD& BlobID, SAParam& Param)
 {
 	BlobID.gds_quad_high = 0;
 	BlobID.gds_quad_low = 0;
@@ -1241,7 +1239,7 @@ void IibCursor::BindClob(ISC_QUAD &BlobID, SAParam &Param)
 
 	size_t nActualWrite;
 	SAPieceType_t ePieceType = SA_FirstPiece;
-	void *pBuf;
+	void* pBuf;
 	while ((nActualWrite = Param.InvokeWriter(
 		ePieceType,
 		IibConnection::MaxBlobPiece, pBuf)) != 0)
@@ -1267,21 +1265,21 @@ void IibCursor::BindClob(ISC_QUAD &BlobID, SAParam &Param)
 
 		if (ePieceType == SA_LastPiece)
 			break;
-}
+	}
 
 	// Close the Blob
 	Check(DBAPI().isc_close_blob(
 		m_StatusVector,
 		&blob_handle), m_StatusVector);
 	assert(blob_handle == ISC_NULL_HANDLE);
-	}
+}
 
 #define XSQLVAR_V1_FIELD(pXSQLDA, n)  ((XSQLVAR_V1*)pXSQLDA->sqlvar)[n]
 #define XSQLVAR_V2_FIELD(pXSQLDA, n)  ((XSQLVAR*)pXSQLDA->sqlvar)[n]
 
 void IibCursor::Bind(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	// we should bind for every place holder ('?')
 	// associated with an input or output param
@@ -1294,7 +1292,7 @@ void IibCursor::Bind(
 	assert(nInputCount + nOutputCount == nPlaceHolderCount);
 
 	AllocBindBuffer(nPlaceHolderCount, ppPlaceHolders, sizeof(short), sizeof(short));
-	void *pBuf = m_pParamBuffer;
+	void* pBuf = m_pParamBuffer;
 
 	DestroyXSQLDA(m_pInXSQLDA);
 	m_pInXSQLDA = AllocXSQLDA(nInputCount);
@@ -1305,23 +1303,23 @@ void IibCursor::Bind(
 	int nOutput = 0;
 	for (int i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam &Param = *ppPlaceHolders[i]->getParam();
+		SAParam& Param = *ppPlaceHolders[i]->getParam();
 
-		void *pNullInd;
-		void *pSize;
+		void* pNullInd;
+		void* pSize;
 		size_t nDataBufSize;
-		void *pValue;
+		void* pValue;
 		IncParamBuffer(pBuf, pNullInd, pSize, nDataBufSize, pValue);
 
 		if (isInputParam(Param))
 		{
 			assert(Param.ParamDirType() == SA_ParamInput);
 
-			short &sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqltype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqltype;
-			short &sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlsubtype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlsubtype;
-			short *&sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlind : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlind;
-			short &sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqllen : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqllen;
-			char *&sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqldata : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqldata;
+			short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqltype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqltype;
+			short& sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlsubtype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlsubtype;
+			short*& sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlind : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlind;
+			short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqllen : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqllen;
+			char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqldata : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqldata;
 
 			assert(sqlind == NULL);
 			assert(sqldata == NULL);
@@ -1434,11 +1432,11 @@ void IibCursor::Bind(
 		{
 			assert(Param.ParamDirType() == SA_ParamOutput);
 
-			short &sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqltype;
-			short &sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqlsubtype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqlsubtype;
-			short *&sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqlind;
-			short &sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqllen;
-			char *&sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqldata;
+			short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqltype;
+			short& sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqlsubtype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqlsubtype;
+			short*& sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqlind;
+			short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqllen;
+			char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nOutput).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nOutput).sqldata;
 
 			Connection().CnvtStdToNative(Param.ParamType(), sqltype, sqlsubtype);
 			sqllen = (short)nDataBufSize;
@@ -1465,29 +1463,59 @@ void IibCursor::Bind(
 /*virtual */
 void IibCursor::Execute(
 	int nPlaceHolderCount,
-	saPlaceHolder **ppPlaceHolders)
+	saPlaceHolder** ppPlaceHolders)
 {
 	Connection().StartTransactionIndirectly();
 
 	if (nPlaceHolderCount)
 		Bind(nPlaceHolderCount, ppPlaceHolders);
 
-	XSQLDA *pOutXSQLDA =
+	ISC_LONG stmtType = readStmtType();
+	if (isc_info_sql_stmt_exec_procedure == stmtType && 
+		m_pCommand->CommandType() != SA_CmdStoredProc)
+	{
+		// It's 'insert ... returning ...' query, process the output data like a result set
+		m_pCommand->DescribeFields();
+		SetSelectBuffers();
+		m_pCommand->m_bSelectBuffersSet = true;
+	}
+
+	XSQLDA* pOutXSQLDA = isc_info_sql_stmt_exec_procedure == stmtType ||
 		m_pCommand->CommandType() == SA_CmdStoredProc ? m_pOutXSQLDA : NULL;
+	if (NULL != pOutXSQLDA)
+	{
+		Check(DBAPI().isc_dsql_execute2(
+			m_StatusVector,
+			&Connection().m_handles.m_tr_handle,
+			&m_handles.m_stmt_handle,
+			1,
+			m_pInXSQLDA,
+			pOutXSQLDA), m_StatusVector);
+	}
+	else
+	{
+		Check(DBAPI().isc_dsql_execute(
+			m_StatusVector,
+			&Connection().m_handles.m_tr_handle,
+			&m_handles.m_stmt_handle,
+			1,
+			m_pInXSQLDA), m_StatusVector);
+	}
 
-	Check(DBAPI().isc_dsql_execute2(
-		m_StatusVector,
-		&Connection().m_handles.m_tr_handle,
-		&m_handles.m_stmt_handle,
-		1,
-		m_pInXSQLDA,
-		pOutXSQLDA), m_StatusVector);
+	if (stmtType == isc_info_sql_stmt_exec_procedure &&
+		m_pCommand->CommandType() == SA_CmdStoredProc && m_pOutXSQLDA)
+	{
+		ConvertOutputParams();
+	}
 
-	switch (readStmtType())
+	switch (stmtType)
 	{
 	case isc_info_sql_stmt_select:
 	case isc_info_sql_stmt_select_for_upd:
 		m_bResultSet = true;
+		break;
+	case isc_info_sql_stmt_exec_procedure:
+		m_bResultSet = m_pCommand->CommandType() != SA_CmdStoredProc && m_pOutXSQLDA;
 		break;
 	case isc_info_sql_stmt_insert:
 	case isc_info_sql_stmt_update:
@@ -1495,7 +1523,6 @@ void IibCursor::Execute(
 	case isc_info_sql_stmt_ddl:
 	case isc_info_sql_stmt_get_segment:
 	case isc_info_sql_stmt_put_segment:
-	case isc_info_sql_stmt_exec_procedure:
 	case isc_info_sql_stmt_start_trans:
 	case isc_info_sql_stmt_commit:
 	case isc_info_sql_stmt_rollback:
@@ -1504,9 +1531,6 @@ void IibCursor::Execute(
 		m_bResultSet = false;
 		break;
 	}
-
-	if (readStmtType() == isc_info_sql_stmt_exec_procedure && m_pOutXSQLDA)
-		ConvertOutputParams();
 }
 
 /*virtual */
@@ -1555,7 +1579,7 @@ bool IibCursor::ResultSetExists()
 
 SADataType_t IibConnection::CnvtNativeToStd(
 	short sqltype, short sqlsubtype, short sqlscale,
-	int *pnPrec)
+	int* pnPrec)
 {
 	assert(pnPrec);
 	*pnPrec = 0;	// we will only set it for numeric types
@@ -1614,8 +1638,8 @@ SADataType_t IibConnection::CnvtNativeToStd(
 
 void IibConnection::CnvtStdToNative(
 	SADataType_t eDataType,
-	short &sqltype,
-	short &sqlsubtype)
+	short& sqltype,
+	short& sqlsubtype)
 {
 	switch (eDataType)
 	{
@@ -1679,7 +1703,7 @@ void IibCursor::DescribeFields(
 {
 	short cFields = 1;
 
-	XSQLDA *pOutXSQLDA = AllocXSQLDA(cFields);
+	XSQLDA* pOutXSQLDA = AllocXSQLDA(cFields);
 	try
 	{
 		Check(DBAPI().isc_dsql_describe(
@@ -1700,13 +1724,13 @@ void IibCursor::DescribeFields(
 
 		for (int iField = 0; iField < cFields; ++iField)
 		{
-			short &sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqltype : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqltype;
-			short &sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqlsubtype : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqlsubtype;
-			short &sqlscale = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqlscale : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqlscale;
-			short &sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqllen : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqllen;
+			short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqltype : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqltype;
+			short& sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqlsubtype : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqlsubtype;
+			short& sqlscale = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqlscale : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqlscale;
+			short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqllen : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqllen;
 			// char *&sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).sqldata : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).sqldata;
-			short &aliasname_length = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).aliasname_length : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).aliasname_length;
-			char *aliasname = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).aliasname : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).aliasname;
+			short& aliasname_length = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).aliasname_length : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).aliasname_length;
+			char* aliasname = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(pOutXSQLDA, iField).aliasname : XSQLVAR_V2_FIELD(pOutXSQLDA, iField).aliasname;
 
 			int nPrec;	// calculated by CnvtNativeToStd
 			SADataType_t eDataType = Connection().CnvtNativeToStd(sqltype, sqlsubtype, sqlscale, &nPrec);
@@ -1718,12 +1742,12 @@ void IibCursor::DescribeFields(
 				nPrec,
 				-sqlscale,
 				!(sqltype & 1),
-                (int)cFields);
+				(int)cFields);
 		}
 
 		DestroyXSQLDA(pOutXSQLDA);
 	}
-	catch (SAException &)	// clean-up
+	catch (SAException&)	// clean-up
 	{
 		DestroyXSQLDA(pOutXSQLDA);
 		throw;
@@ -1785,11 +1809,11 @@ size_t IibCursor::OutputBufferSize(
 /*virtual */
 void IibCursor::SetFieldBuffer(
 	int nCol,	// 1-based
-	void *pInd,
+	void* pInd,
 	size_t nIndSize,
-	void * /*pSize*/,
+	void* /*pSize*/,
 	size_t nSizeSize,
-	void *pValue,
+	void* pValue,
 	size_t nValueSize)
 {
 	assert(m_pOutXSQLDA != NULL);	// SetSelectBuffers should allocate it
@@ -1800,14 +1824,14 @@ void IibCursor::SetFieldBuffer(
 	if (nSizeSize != sizeof(short))
 		return;
 
-	short &sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqltype;
-	short &sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqlsubtype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqlsubtype;
-	short &sqlscale = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqlscale : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqlscale;
-	short *&sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqlind;
-	short &sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqllen;
-	char *&sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqldata;
+	short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqltype;
+	short& sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqlsubtype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqlsubtype;
+	short& sqlscale = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqlscale : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqlscale;
+	short*& sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqlind;
+	short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqllen;
+	char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nCol - 1).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nCol - 1).sqldata;
 
-	SAField &Field = m_pCommand->Field(nCol);
+	SAField& Field = m_pCommand->Field(nCol);
 
 	Connection().CnvtStdToNative(Field.FieldType(), sqltype, sqlsubtype);
 	sqlscale = 0;
@@ -1832,13 +1856,13 @@ void IibCursor::SetFieldBuffer(
 bool IibCursor::ConvertIndicator(
 	int nPos,	// 1-based
 	int/* nNotConverted*/,
-	SAValueRead &vr,
+	SAValueRead& vr,
 	ValueType_t/* eValueType*/,
-	void * /*pInd*/,
+	void* /*pInd*/,
 	size_t nIndSize,
-	void * /*pSize*/,
+	void* /*pSize*/,
 	size_t nSizeSize,
-	size_t &nRealSize,
+	size_t& nRealSize,
 	size_t/* nBulkReadingBufPos*/) const
 {
 	assert(m_pOutXSQLDA != NULL);	// should always be called after DescribeFields
@@ -1849,10 +1873,10 @@ bool IibCursor::ConvertIndicator(
 	if (nSizeSize != sizeof(short))
 		return false;	// not converted
 
-	short &sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqltype;
-	short *&sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqlind;
-	short &sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqllen;
-	char *&sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqldata;
+	short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqltype;
+	short*& sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqlind;
+	short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqllen;
+	char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqldata;
 
 
 	// no indicator, field can not be NULL, or it is not null
@@ -1897,29 +1921,48 @@ void IibCursor::SetSelectBuffers()
 /*virtual */
 bool IibCursor::FetchNext()
 {
-	ISC_STATUS Status;
-	Status = DBAPI().isc_dsql_fetch(
-		m_StatusVector,
-		&m_handles.m_stmt_handle,
-		1, m_pOutXSQLDA);
-	if (Status != 100)
+	ISC_LONG stmtType = readStmtType();
+	if (isc_info_sql_stmt_exec_procedure == stmtType)
 	{
-		Check(Status, m_StatusVector);
+		if (m_pOutXSQLDA)
+		{
+			// use default helpers
+			ConvertSelectBufferToFields(0);
+			
+			m_bResultSet = false;
+			DestroyXSQLDA(m_pOutXSQLDA);
+			
+			return true;
+		}
 
-		// use default helpers
-		ConvertSelectBufferToFields(0);
+		return false;
 	}
 	else
-		//m_bResultSet = false;
-		closeResultSet();
+	{
+		ISC_STATUS Status;
+		Status = DBAPI().isc_dsql_fetch(
+			m_StatusVector,
+			&m_handles.m_stmt_handle,
+			1, m_pOutXSQLDA);
+		if (Status != 100)
+		{
+			Check(Status, m_StatusVector);
 
-	return Status != 100;
+			// use default helpers
+			ConvertSelectBufferToFields(0);
+		}
+		else
+			//m_bResultSet = false;
+			closeResultSet();
+
+		return Status != 100;
+	}
 }
 
 /*static */
 SAString IibConnection::FormatIdentifierValue(
 	unsigned short nSQLDialect,
-	const SAString &sValue)
+	const SAString& sValue)
 {
 	if (nSQLDialect == 1)
 	{
@@ -1984,7 +2027,7 @@ void IibCursor::DescribeParamSP()
 		assert(nTotal == nInputs + nOutputs);
 		for (int i = 1; i <= nOutputs; ++i)
 		{
-			SAField &Field = cmd.Field(i);
+			SAField& Field = cmd.Field(i);
 			m_pCommand->CreateParam(
 				Field.Name(),
 				Field.FieldType(), Field.FieldNativeType(),
@@ -1998,13 +2041,13 @@ void IibCursor::DescribeParamSP()
 }
 
 /*virtual */
-saConnectionHandles *IibConnection::NativeHandles()
+saConnectionHandles* IibConnection::NativeHandles()
 {
 	return &m_handles;
 }
 
 /*virtual */
-saCommandHandles *IibCursor::NativeHandles()
+saCommandHandles* IibCursor::NativeHandles()
 {
 	return &m_handles;
 }
@@ -2042,26 +2085,26 @@ unsigned short IibCursor::SQLDialect() const
 
 bool IibCursor::UseXSQLDA_V1() const
 {
-	return (NULL != m_pISAConnection && 
+	return (NULL != m_pISAConnection &&
 		(Connection().firebirdServer || Connection().serverVersionMajor <= 7));
 }
 
-static void SQLAPI_CALLBACK TransactionClosed(ISACursor *pCursor, void *pAddlData)
+static void SQLAPI_CALLBACK TransactionClosed(ISACursor* pCursor, void* pAddlData)
 {
 	((IibCursor*)pCursor)->OnTransactionClosed(pAddlData);
 }
 
-void IibCursor::OnTransactionClosed(void * /*pAddlData*/)
+void IibCursor::OnTransactionClosed(void* /*pAddlData*/)
 {
 	m_bResultSet = false;
 }
 
 #ifdef SA_UNICODE_WITH_UTF8
 /*virtual */
-void IibCursor::ConvertString(SAString &String, const void *pData, size_t nRealSize)
+void IibCursor::ConvertString(SAString& String, const void* pData, size_t nRealSize)
 {
 	String.SetUTF8Chars((const char*)pData, nRealSize);
-	}
+}
 #endif
 
 void IibConnection::CommitTransaction()
@@ -2103,8 +2146,8 @@ void IibConnection::RollbackTransaction()
 
 /*virtual */
 void IibConnection::CnvtInternalToNumeric(
-	SANumeric &numeric,
-	const void *pInternal,
+	SANumeric& numeric,
+	const void* pInternal,
 	int nInternalSize)
 {
 	numeric = SAString((const char*)pInternal, nInternalSize);
@@ -2112,9 +2155,9 @@ void IibConnection::CnvtInternalToNumeric(
 
 /*static */
 void IibConnection::CnvtNumericToInternal(
-	const SANumeric &numeric,
-	INTERBASE_SQL_NUMERIC_STRUCT &Internal,
-	short &sqllen)
+	const SANumeric& numeric,
+	INTERBASE_SQL_NUMERIC_STRUCT& Internal,
+	short& sqllen)
 {
 	SAString sNum = numeric.operator SAString();
 	sqllen = (short)sNum.GetMultiByteCharsLength();

@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.2.4.2
+-- InterBase: Fixed 'INSERT INTO ... RETURNING ...' output data reading for Firebird 3/4 (thanks Brian Harper).
 -- Oracle: Fixed CHAR procedure input only parameters processing (thanks {iumin Wang).
 -- General: Fixed possible exception thrown in SAConenction destructor (thanks Ralph Dagdag).
 -- PostgreSQL: Fixed the server login error message encoding (thanks Björn Eggstein).
