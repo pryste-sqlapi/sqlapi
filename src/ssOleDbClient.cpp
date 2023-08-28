@@ -158,91 +158,112 @@ private:
 	ULONG m_ulBufSize;
 
 public:
+	IssOleDbSequentialStream(SAParam& param);
+	virtual ~IssOleDbSequentialStream();
 
-	IssOleDbSequentialStream(SAParam& param) : param(param) {
-		m_ulRefCount = 1;
-		ePieceType = SA_FirstPiece;
-
-		if (param.m_fnWriter != NULL)
-		{
-			m_ulBytesLeft = 0l;
-			m_ulBufSize = 0l;
-			m_pReadPtr = NULL;
-		}
-		else
-		{
-			m_ulBytesLeft = (ULONG)param.m_pString->GetBinaryLength();
-			m_pReadPtr = (BYTE*)(const void*)(*param.m_pString);
-			m_ulBufSize = (ULONG)param.m_pString->GetBinaryLength();
-		}
-	}
-
-	virtual ~IssOleDbSequentialStream() {}
-
-	virtual ULONG STDMETHODCALLTYPE AddRef() {
-		return ++m_ulRefCount;
-	}
-
-	virtual ULONG STDMETHODCALLTYPE Release() {
-		--m_ulRefCount;
-		if (m_ulRefCount == 0) {
-			delete this;
-			return 0;
-		}
-		return m_ulRefCount;
-	}
-
-	virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj) {
-		if (!ppvObj)
-			return E_INVALIDARG;
-		else
-			*ppvObj = NULL;
-
-		if (riid != IID_ISequentialStream && riid != IID_IUnknown)
-			return E_NOINTERFACE;
-
-		AddRef();
-		*ppvObj = this;
-		return S_OK;
-	}
-
-	// Can't write data to SQL Server providers (SQLOLEDB/SQLNCLI/MSOLEDBSQL).  Instead, they read from our object.  
-	virtual HRESULT STDMETHODCALLTYPE Write(const void*, ULONG, ULONG*) {
-		return E_NOTIMPL;
-	}
-
-	virtual HRESULT STDMETHODCALLTYPE Read(void* pv, ULONG cb, ULONG* pcbRead) {
-		ULONG ulBytesWritten = 0;
-		ULONG ulCBToWrite = cb;
-		ULONG ulCBToCopy;
-		BYTE* pvb = (BYTE*)pv;
-
-		while (ulBytesWritten < ulCBToWrite)
-		{
-			if (NULL != param.m_fnWriter && m_ulBytesLeft <= 0 && ePieceType != SA_LastPiece && ePieceType != SA_OnePiece)
-			{
-				m_ulBytesLeft = (ULONG)param.InvokeWriter(ePieceType, param.m_nWriterSize, (void*&)m_pReadPtr);
-				m_ulBufSize = m_ulBytesLeft;
-			}
-
-			// Make sure we don't write more than our max read size or the size they asked for  
-			ulCBToCopy = sa_min(m_ulBytesLeft, cb);
-			if (ulCBToCopy <= 0)
-				break;
-
-			memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
-			pvb += ulCBToCopy;
-			ulBytesWritten += ulCBToCopy;
-			m_ulBytesLeft -= ulCBToCopy;
-			cb -= ulCBToCopy;
-		}
-
-		if (pcbRead)
-			*pcbRead = ulBytesWritten;
-
-		return S_OK;
-	}
+public:
+	virtual ULONG STDMETHODCALLTYPE AddRef();
+	virtual ULONG STDMETHODCALLTYPE Release();
+	virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObj);
+	virtual HRESULT STDMETHODCALLTYPE Write(const void*, ULONG, ULONG*);
+	virtual HRESULT STDMETHODCALLTYPE Read(void* pv, ULONG cb, ULONG* pcbRead);
 };
+
+IssOleDbSequentialStream::IssOleDbSequentialStream(SAParam& param) : param(param)
+{
+	m_ulRefCount = 1;
+	ePieceType = SA_FirstPiece;
+
+	if (param.m_fnWriter != NULL)
+	{
+		m_ulBytesLeft = 0l;
+		m_ulBufSize = 0l;
+		m_pReadPtr = NULL;
+	}
+	else
+	{
+		m_ulBytesLeft = (ULONG)param.m_pString->GetBinaryLength();
+		m_pReadPtr = (BYTE*)(const void*)(*param.m_pString);
+		m_ulBufSize = (ULONG)param.m_pString->GetBinaryLength();
+	}
+}
+
+IssOleDbSequentialStream::~IssOleDbSequentialStream()
+{
+}
+
+/*virtual */
+ULONG STDMETHODCALLTYPE IssOleDbSequentialStream::AddRef()
+{
+	return ++m_ulRefCount;
+}
+
+/*virtual */
+ULONG STDMETHODCALLTYPE IssOleDbSequentialStream::Release()
+{
+	--m_ulRefCount;
+	if (m_ulRefCount == 0) {
+		delete this;
+		return 0;
+	}
+	return m_ulRefCount;
+}
+
+/*virtual */
+HRESULT STDMETHODCALLTYPE IssOleDbSequentialStream::QueryInterface(REFIID riid, void** ppvObj) {
+	if (!ppvObj)
+		return E_INVALIDARG;
+	else
+		*ppvObj = NULL;
+
+	if (riid != IID_ISequentialStream && riid != IID_IUnknown)
+		return E_NOINTERFACE;
+
+	AddRef();
+	*ppvObj = this;
+	return S_OK;
+}
+
+// Can't write data to SQL Server providers (SQLOLEDB/SQLNCLI/MSOLEDBSQL).  Instead, they read from our object.  
+/*virtual */
+HRESULT STDMETHODCALLTYPE IssOleDbSequentialStream::Write(const void*, ULONG, ULONG*)
+{
+	return E_NOTIMPL;
+}
+
+/*virtual */
+HRESULT STDMETHODCALLTYPE IssOleDbSequentialStream::Read(void* pv, ULONG cb, ULONG* pcbRead)
+{
+	ULONG ulBytesWritten = 0;
+	ULONG ulCBToWrite = cb;
+	ULONG ulCBToCopy;
+	BYTE* pvb = (BYTE*)pv;
+
+	while (ulBytesWritten < ulCBToWrite)
+	{
+		if (NULL != param.m_fnWriter && m_ulBytesLeft <= 0 && ePieceType != SA_LastPiece && ePieceType != SA_OnePiece)
+		{
+			m_ulBytesLeft = (ULONG)param.InvokeWriter(ePieceType, param.m_nWriterSize, (void*&)m_pReadPtr);
+			m_ulBufSize = m_ulBytesLeft;
+		}
+
+		// Make sure we don't write more than our max read size or the size they asked for  
+		ulCBToCopy = sa_min(m_ulBytesLeft, cb);
+		if (ulCBToCopy <= 0)
+			break;
+
+		memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
+		pvb += ulCBToCopy;
+		ulBytesWritten += ulCBToCopy;
+		m_ulBytesLeft -= ulCBToCopy;
+		cb -= ulCBToCopy;
+	}
+
+	if (pcbRead)
+		*pcbRead = ulBytesWritten;
+
+	return S_OK;
+}
 
 //////////////////////////////////////////////////////////////////////
 // IssOleDbConnection Class
