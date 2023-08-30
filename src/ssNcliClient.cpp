@@ -1781,7 +1781,13 @@ void IssNCliCursor::Bind(
 						if (Param.m_fnWriter)	// callback will be used, so we don't know total size now
 							*StrLen_or_IndPtr = SQL_LEN_DATA_AT_EXEC(0);
 						else	// data from the internal buffer will be used
-							*StrLen_or_IndPtr = SQL_LEN_DATA_AT_EXEC((SQLLEN)(Param.m_pString->GetLength() * sizeof(TSAChar)));
+							*StrLen_or_IndPtr = SQL_LEN_DATA_AT_EXEC((SQLLEN)(
+#ifdef SA_UNICODE
+									Param.m_pString->GetUTF16CharsLength()
+#else
+									Param.m_pString->GetLength()
+#endif
+									* sizeof(TSAChar)));
 					}
 					else
 						*StrLen_or_IndPtr = SQL_LEN_DATA_AT_EXEC(0);

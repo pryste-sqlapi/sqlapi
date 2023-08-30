@@ -62,6 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.2.4.2
 31 August 2023
+-- SQLServer (ODBC): Fixed ::setAsCLob data binding on Linux/Unix (thanks Peter Klotz).
 -- InterBase: Fixed 'INSERT INTO ... RETURNING ...' output data reading for Firebird 3/4 (thanks Brian Harper).
 -- Oracle: Fixed CHAR procedure input only parameters processing (thanks {iumin Wang).
 -- General: Fixed possible exception thrown in SAConenction destructor (thanks Ralph Dagdag).
