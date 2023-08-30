@@ -573,7 +573,6 @@ long sqlapi_rows_affected(SACommand* cmd, SAException* err)
 		{
 			*err = x;
 		}
-		return x.ErrClass();
 	}
 
 	return 0l;
