@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.2.4
+               Welcome to SQLAPI++ Library 5.2.5
 ****************************************************************
 
 1. INTRODUCTION
@@ -60,14 +60,14 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
-Version 5.2.4.2
-31 August 2023
+Version 5.2.5
+1 September 2023
 -- SQLServer (ODBC): Fixed ::setAsCLob data binding on Linux/Unix (thanks Peter Klotz).
 -- InterBase: Fixed 'INSERT INTO ... RETURNING ...' output data reading for Firebird 3/4 (thanks Brian Harper).
--- Oracle: Fixed CHAR procedure input only parameters processing (thanks {iumin Wang).
+-- Oracle: Fixed CHAR procedure input only parameters processing (thanks Xiumin Wang).
 -- General: Fixed possible exception thrown in SAConenction destructor (thanks Ralph Dagdag).
 -- PostgreSQL: Fixed the server login error message encoding (thanks Björn Eggstein).
--- General: Fixed the crash when a wrong exponential string used wtih SANumeric (thanks Christian Schmitz).
+-- General: Fixed the crash when a wrong exponential string used with SANumeric (thanks Christian Schmitz).
 -- General: Added C binding functions sqlapi_rows_affected and sqlapi_close_command.
 -- General: Fixed the field "by name" order for he SA_USE_STL=1 build option (thanks Santiago Núñez).
 -- SQLServer (OLEDB): Fixed the memory leak because of IDBDataSourceAdmin interface is not released on a connection error (thanks Oscar Garcia​).
