@@ -5059,9 +5059,9 @@ size_t SAValueRead::PrepareReader(
 	}
 
 	// prepare buffer for user supplied handler
-	if (m_nReaderAlloc < m_nPieceSize + (bAddSpaceForNull ? 1 : 0))
+	if (m_nReaderAlloc < m_nPieceSize + (bAddSpaceForNull ? sizeof(SAChar) : 0))
 	{
-		size_t n = m_nPieceSize + (bAddSpaceForNull ? 1 : 0);
+		size_t n = m_nPieceSize + (bAddSpaceForNull ? sizeof(SAChar) : 0);
 		sa_realloc((void**)&m_pReaderBuf, n);
 		m_nReaderAlloc = n;
 	}
