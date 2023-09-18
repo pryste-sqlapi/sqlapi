@@ -960,7 +960,7 @@ SADataType_t IodbcConnection::CnvtNativeToStd(
 				eDataType = SA_dtShort;
 			else if (prec < 10)
 				eDataType = SA_dtInt32;
-			else if (prec < 20)
+			else if (prec < 19)
 				eDataType = SA_dtInt64;
 			else
 				//eDataType = SA_dtDouble;	//SA_dtNumeric;

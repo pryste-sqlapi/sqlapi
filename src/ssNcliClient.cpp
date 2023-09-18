@@ -1034,7 +1034,7 @@ SADataType_t IssNCliConnection::CnvtNativeToStd(
 				eDataType = SA_dtShort;
 			else if (prec < 10)
 				eDataType = SA_dtInt32;
-			else if (prec < 20)
+			else if (prec < 19)
 				eDataType = SA_dtInt64;
 			else
 				eDataType = SA_dtNumeric;
@@ -2406,7 +2406,7 @@ bool IssNCliCursor::ConvertIndicator(
 		SQLLEN StrLen_or_IndPtr = 0l;
 		SQLRETURN rc = DBAPI().SQLGetData(
 			m_handles.m_hstmt, (SQLUSMALLINT)nPos,
-			TargetType, Buf, bAddSpaceForNull ? sizeof(TCHAR) : 0,
+			TargetType, Buf, bAddSpaceForNull ? sizeof(TSAChar) : 0,
 			&StrLen_or_IndPtr);
 
 		if (SQL_NO_DATA != rc)

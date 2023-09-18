@@ -480,6 +480,8 @@ SADataType_t IssOleDbConnection::CnvtNativeToStd(
 				eDataType = SA_dtShort;
 			else if (bPrecision < 10)
 				eDataType = SA_dtInt32;
+			else if (bPrecision < 19)
+				eDataType = SA_dtInt64;
 			else
 				eDataType = SA_dtNumeric;
 		}

@@ -63,6 +63,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 Version 5.3.0
 
 Version 5.2.6
+-- General: Fixed NUMERIC(X) data mapping into SA_dtInt64 (thanks Peter Klotz).
 -- SQLServer (ODBC): Fixed CLOB data reading on Linux/Unix (thanks Peter Klotz).
 
 Version 5.2.5
