@@ -830,7 +830,7 @@ void Isl3Cursor::Execute(
 			Check(DBAPI().sqlite3_bind_text(
 				m_handles.pStmt, nIdx,
 #ifdef SA_UNICODE
-				p.asString().GetUTF16Chars(),  -1, // SQLite needs the size in bytes
+				p.asString().GetUTF16Chars(), (int)p.asString().GetUTF16CharsLength() * 2, // SQLite needs the size in bytes
 #else
 				p.asString().GetMultiByteChars(), (int)p.asString().GetMultiByteCharsLength(), // SQLite needs the size in bytes
 #endif
@@ -1080,15 +1080,16 @@ bool Isl3Cursor::FetchNext()
 
 				case SQLITE_TEXT:
 #ifdef SA_UNICODE
-					f.m_pString->SetUTF16Chars(DBAPI().sqlite3_column_text(m_handles.pStmt, i));
+					f.m_pString->SetUTF16Chars(DBAPI().sqlite3_column_text(m_handles.pStmt, i),
+						DBAPI().sqlite3_column_bytes(m_handles.pStmt, i) / 2);
 #else
-					*f.m_pString = SAString((const char*)
+					* f.m_pString = SAString((const char*)
 						DBAPI().sqlite3_column_text(m_handles.pStmt, i),
 						DBAPI().sqlite3_column_bytes(m_handles.pStmt, i));
 #endif
 					if (f.FieldType() == SA_dtDateTime &&
 						Isl3Connection::CnvtInternalToDateTime(*f.m_pDateTime,
-						(const SAChar*)*f.m_pString, (int)f.m_pString->GetLength()))
+							(const SAChar*)*f.m_pString, (int)f.m_pString->GetLength()))
 						f.m_eDataType = SA_dtDateTime;
 					else
 						f.m_eDataType = SA_dtString;
@@ -1097,12 +1098,13 @@ bool Isl3Cursor::FetchNext()
 				default:
 					f.m_eDataType = SA_dtString;
 #ifdef SA_UNICODE
-					f.m_pString->SetUTF16Chars(DBAPI().sqlite3_column_text(m_handles.pStmt, i));
+					f.m_pString->SetUTF16Chars(DBAPI().sqlite3_column_text(m_handles.pStmt, i),
+						DBAPI().sqlite3_column_bytes(m_handles.pStmt, i) / 2);
 #else
-					*f.m_pString = SAString((const char*)
+					* f.m_pString = SAString((const char*)
 						DBAPI().sqlite3_column_text(m_handles.pStmt, i),
 						DBAPI().sqlite3_column_bytes(m_handles.pStmt, i));
-#endif						
+#endif			
 					break;
 				}
 			}
