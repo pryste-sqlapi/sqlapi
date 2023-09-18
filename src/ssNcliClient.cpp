@@ -2743,7 +2743,7 @@ void IssNCliCursor::ReadLongOrLOB(
 		rc = DBAPI().SQLGetData(
 			m_handles.m_hstmt, nPos,
 			TargetType, pBuf,
-			nPortionSize + (bAddSpaceForNull ? (sizeof(SAChar)) : 0),
+			nPortionSize + (bAddSpaceForNull ? (sizeof(TSAChar)) : 0),
 			&StrLen_or_IndPtr);
 
 		if (rc != SQL_NO_DATA)
