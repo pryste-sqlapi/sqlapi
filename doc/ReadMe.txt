@@ -62,6 +62,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.3.0
 
+Version 5.2.6
+-- SQLServer (ODBC): Fixed CLOB data reading on Linux/Unix (thanks Peter Klotz).
+
 Version 5.2.5
 1 September 2023
 -- SQLServer (ODBC): Fixed ::setAsCLob data binding on Linux/Unix (thanks Peter Klotz).
