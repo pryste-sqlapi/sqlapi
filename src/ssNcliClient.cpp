@@ -35,15 +35,7 @@
 #define SQL_C_SS_TIMESTAMPOFFSET               (SQL_C_TYPES_EXTENDED+1)
 #endif
 
-class CLILongBindInfo
-{
-public:
-	CLILongBindInfo(int i, SAParam* p) { paramIndex = i; pParam = p; }
-
-public:
-	int paramIndex;
-	SAParam* pParam;
-};
+#define PARAM_INDEX _TSA("paramIndex")
 
 //////////////////////////////////////////////////////////////////////
 // IssNCliConnection Class
@@ -1491,9 +1483,7 @@ SQLRETURN IssNCliCursor::BindLongs()
 		while ((rc = DBAPI().SQLParamData(m_handles.m_hstmt, &ValuePtr)) ==
 			SQL_NEED_DATA)
 		{
-			CLILongBindInfo* pInfo = (CLILongBindInfo*)ValuePtr;
-			SAParam& param = *(pInfo->pParam);
-			delete pInfo;
+			SAParam& param = *((SAParam*)ValuePtr);
 
 			size_t nActualWrite;
 			SAPieceType_t ePieceType = SA_FirstPiece;
@@ -1548,10 +1538,8 @@ SQLRETURN IssNCliCursor::ReadLongParams()
 		while ((rc = DBAPI().SQLParamData(m_handles.m_hstmt, &ValuePtr)) ==
 			SQL_PARAM_DATA_AVAILABLE)
 		{
-			CLILongBindInfo* pInfo = (CLILongBindInfo*)ValuePtr;
-			int nIndex = pInfo->paramIndex;
-			SAParam& Param = *(pInfo->pParam);
-			delete pInfo;
+			SAParam& Param = *((SAParam*)ValuePtr);
+			int nIndex = Param.getOptionValue(PARAM_INDEX, 0);
 
 			void* pBuf = m_pParamBuffer;
 			void* pNull;
@@ -1816,6 +1804,8 @@ void IssNCliCursor::Bind(
 		{
 			ColumnSize = isLob(eDataType) ? SQL_SS_LENGTH_UNLIMITED : (IssNCliConnection::MaxLongAtExecSize /
 				((eDataType == SA_dtLongChar || eDataType == SA_dtCLob) ? sizeof(SAChar) : 1));
+			SAString sParamIndex; sParamIndex.Format(_TSA("%d"), i);
+			Param.setOption(PARAM_INDEX) = sParamIndex; 
 			Check(DBAPI().SQLBindParameter(
 				m_handles.m_hstmt,
 				(SQLUSMALLINT)(i + 1),
@@ -1824,7 +1814,7 @@ void IssNCliCursor::Bind(
 				ParameterType,
 				ColumnSize, // ColumnSize
 				0, // DecimalDigits
-				(SQLPOINTER)new CLILongBindInfo(i, &Param),	// ParameterValuePtr - context
+				(SQLPOINTER)&Param,	// ParameterValuePtr - context
 				0, // Buffer length
 				StrLen_or_IndPtr), SQL_HANDLE_STMT, m_handles.m_hstmt);
 		}
