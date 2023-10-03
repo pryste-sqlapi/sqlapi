@@ -63,6 +63,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 Version 5.3.0
 
 Version 5.2.6
+-- ODBC: Do not throw API funciton cannot be load exception if it is not used by SQLAPI++ (thanks Christian Schmitz).
 -- SQLServer (ODBC): Fixed possible memory leak with LOB parameters (thanks Christian Maurer).
 -- SQLite: Fixed '\0' character processing inside the text data (thanks Peter Klotz).
 -- General: Fixed NUMERIC(X) data mapping into SA_dtInt64 (thanks Peter Klotz).
