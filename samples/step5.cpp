@@ -21,13 +21,13 @@ int main(int argc, char* argv[])
         con.Connect(_TSA("test"), _TSA("tester"), _TSA("tester"), SA_Oracle_Client);
 		
         // use first method of Long(Lob) binding - as a whole
-        cmd.Param(1).setAsLong() = 1;	// fid
+        cmd.Param(1).setAsInt32() = 1;	// fid
         cmd.Param(_TSA("fblob")).setAsBLob() = ReadWholeFile("test.doc");
         // update first row
         cmd.Execute();
 		
         // use second method of binding - user defined callbacks
-        cmd.Param(1).setAsLong() = 2;
+        cmd.Param(1).setAsInt32() = 2;
 		cmd.Param(_TSA("fblob")).setAsBLob(
 			FromFileWriter,	// our callback to provide blob data from file
 			10*1024,		// desired size of each piece

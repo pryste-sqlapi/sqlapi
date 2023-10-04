@@ -178,6 +178,7 @@ void IntoFileReader(
 }
 
 //#include "Scrollable_Cursor.cpp"
+#include "step3.cpp"
 
 void t1FetchAll(SACommand& cmd) {
 	printf("\nStart fetching table t1\n");
@@ -388,7 +389,7 @@ void sqlapi_trace(
 	printf("TRACE: %s\n", szTraceInfo);
 }
 
-int main(int argc, char** argv)
+int mainxxx(int argc, char** argv)
 {
 	//SAGlobals::SetTraceFunction(SATraceInfo_t::SA_Trace_QueryText, sqlapi_trace, NULL);
 
@@ -523,6 +524,8 @@ int main(int argc, char** argv)
 		cmd.Param("i_chTradingDay").setParamSize(10);
 		printf("aa%saa\n", test);
 		cmd.Execute();
+
+		int n = cmd[_TSA("fnum")];
 
 		printf("OK\n");
 	}

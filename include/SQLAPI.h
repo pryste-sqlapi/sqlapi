@@ -1223,8 +1223,8 @@ public:
 	SACommand& operator << (bool Value);
 	SACommand& operator << (short Value);
 	SACommand& operator << (unsigned short Value);
-	SACommand& operator << (int Value);
-	SACommand& operator << (unsigned int Value);
+	SACommand& operator << (sa_int32_t Value);
+	SACommand& operator << (sa_uint32_t Value);
 	SACommand& operator << (double Value);
 	SACommand& operator << (const SANumeric& Value);
 	SACommand& operator << (sa_int64_t Value);

@@ -18,13 +18,13 @@ int main(int argc, char* argv[])
             _TSA("Insert into test_tbl(fid, fvarchar20) values(:1, :2)"));
 
         // use first method of binding - param assignment
-        cmd.Param(1).setAsLong() = 2;
+        cmd.Param(1).setAsInt32() = 2;
         cmd.Param(2).setAsString() = _TSA("Some string (2)");
         // Insert first row
         cmd.Execute();
 
         // use second method of binding - stream binding
-        cmd << (long)3 << _TSA("Some string (3)");
+        cmd << 3 << _TSA("Some string (3)");
         // Insert second row
         cmd.Execute();
 
