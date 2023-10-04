@@ -318,6 +318,9 @@ public:
 
 	virtual ISAConnection *NewConnection(SAConnection *pConnection);
 
+	virtual void ThreadInit();
+	virtual void ThreadEnd();
+
 protected:
 	void  *m_hLibrary;
 	SAMutex m_loaderMutex;

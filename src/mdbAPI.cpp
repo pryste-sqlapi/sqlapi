@@ -254,6 +254,20 @@ long mdbAPI::GetClientVersion() const
 	return m_nDLLVersionLoaded;
 }
 
+/*virtual */
+void mdbAPI::ThreadInit()
+{
+	if (NULL != this->mysql_thread_init)
+		this->mysql_thread_init();
+}
+
+/*virtual */
+void mdbAPI::ThreadEnd()
+{
+	if (NULL != this->mysql_thread_end)
+		this->mysql_thread_end();
+}
+
 void mdbAPI::InitEnv(const SAOptions* pOptions)
 {
 	SAString sValue = pOptions->Option(_TSA("SkipServerInit"));

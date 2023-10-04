@@ -1218,6 +1218,38 @@ void SAPI::setAutoUnInitialize(bool bVal)
 	m_autoUnset = bVal;
 }
 
+/*!
+\throw SAException
+\remarks
+This method must be called within each application thread to initialize thread-specific resources.
+
+This method prepares DBMS API for using with an application thread if it's needed.
+For MySQL, MariaDB it calls mysql_thread_init function. 
+For SQL Server(OLEDB) it initializes OLE/COM subsystem.
+\see SAPI::ThreadEnd
+*/
+void SAPI::ThreadInit() SQLAPI_THROW(SAException)
+{
+	if (!m_pISAPI)
+		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
+
+	m_pISAPI->ThreadInit();
+}
+
+/*!
+\throw SAException
+\remarks
+Call this function as necessary before an application thread exits to free memory allocated by SAPI::ThreadInit.
+\see SAPI::ThreadInit
+*/
+void SAPI::ThreadEnd() SQLAPI_THROW(SAException)
+{
+	if (!m_pISAPI)
+		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
+
+	m_pISAPI->ThreadEnd();
+}
+
 //////////////////////////////////////////////////////////////////////
 // SAConnection Class
 //////////////////////////////////////////////////////////////////////

@@ -4529,6 +4529,29 @@ long ssOleDbAPI::GetClientVersion() const
 	return 0;	// unknown
 }
 
+/*virtual */
+void ssOleDbAPI::ThreadInit()
+{
+#if defined(SA_NO_WIN32_DCOM)
+	CheckHRESULT(::CoInitialize(NULL));
+#else
+	// CoInitializeEx can fail if calling application
+	// already initialized COM with different threading model
+	// We will be ready
+	HRESULT hr = ::CoInitializeEx(NULL, COINIT_MULTITHREADED);
+	if (hr == RPC_E_CHANGED_MODE)
+		CheckHRESULT(::CoInitializeEx(NULL, COINIT_APARTMENTTHREADED));
+	else
+		CheckHRESULT(hr); // don't worry S_FALSE doesn't throw an exception.
+#endif
+}
+
+/*virtual */
+void ssOleDbAPI::ThreadEnd()
+{
+	::CoUninitialize();
+}
+
 void ssOleDbAPI::Check(HRESULT hrOLEDB, IUnknown* pIUnknown, REFIID riid) const
 {
 	Check(SAString(), hrOLEDB, pIUnknown, riid);

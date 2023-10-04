@@ -156,6 +156,16 @@ IsaAPI::~IsaAPI()
 {
 }
 
+/*virtual */
+void IsaAPI::ThreadInit()
+{
+}
+
+/*virtual */
+void IsaAPI::ThreadEnd()
+{
+}
+
 saConnectionHandles::saConnectionHandles()
 {
 }

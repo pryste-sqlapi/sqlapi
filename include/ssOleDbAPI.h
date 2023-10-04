@@ -24,6 +24,9 @@ public:
 
 	virtual ISAConnection *NewConnection(SAConnection *pConnection);
 
+	virtual void ThreadInit();
+	virtual void ThreadEnd();
+
 protected:
 	bool m_bProcessSQLServerErrorInfo;
 

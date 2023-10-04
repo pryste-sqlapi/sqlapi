@@ -254,6 +254,20 @@ long myAPI::GetClientVersion() const
 	return m_nDLLVersionLoaded;
 }
 
+/*virtual */
+void myAPI::ThreadInit()
+{
+	if (NULL != this->mysql_thread_init)
+		this->mysql_thread_init();
+}
+
+/*virtual */
+void myAPI::ThreadEnd()
+{
+	if (NULL != this->mysql_thread_end)
+		this->mysql_thread_end();
+}
+
 void myAPI::InitEnv(const SAOptions* pOptions)
 {
 	SAString sValue = pOptions->Option(_TSA("SkipServerInit"));

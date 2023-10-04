@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
+-- General: Added SAPI::ThreadInit and SAPI::ThreadEnd methods.
 
 Version 5.2.6
 -- ODBC: Do not throw API funciton cannot be load exception if it is not used by SQLAPI++ (thanks Christian Schmitz).

@@ -331,6 +331,9 @@ public:
 	virtual long GetClientVersion() const = 0;
 
 	virtual ISAConnection* NewConnection(SAConnection* pConnection) = 0;
+
+	virtual void ThreadInit();
+	virtual void ThreadEnd();
 };
 
 //! Base class for DBMS specific connection handle(s).
@@ -912,10 +915,15 @@ public:
 	//! Returns a native DBMS client API object.
 	IsaAPI* NativeAPI() const SQLAPI_THROW(SAException);
 
-	//! Returns native API unload flag value
+	//! Returns native API unload flag value.
 	bool isUnloadAPI() const;
-	//! Set native API auto-uninitialize flag value
+	//! Set native API auto-uninitialize flag value.
 	void setAutoUnInitialize(bool bVal);
+
+	//! Initializes DBMS thread-specific resources.
+	void ThreadInit() SQLAPI_THROW(SAException);
+	//! Frees DBMS already allocated thread-specific resources.
+	void ThreadEnd() SQLAPI_THROW(SAException);
 };
 
 /*! Describes types of a handle called for DBMS connection.
