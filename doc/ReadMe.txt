@@ -65,6 +65,7 @@ Version 5.3.0
 -- General: Added SAPI::ThreadInit and SAPI::ThreadEnd methods.
 
 Version 5.2.6
+5 October 2023
 -- ODBC: Do not throw API funciton cannot be load exception if it is not used by SQLAPI++ (thanks Christian Schmitz).
 -- SQLServer (ODBC): Fixed possible memory leak with LOB parameters (thanks Christian Maurer).
 -- SQLite: Fixed '\0' character processing inside the text data (thanks Peter Klotz).
