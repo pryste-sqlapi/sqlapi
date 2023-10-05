@@ -229,7 +229,7 @@ void cubeSqlAPI::ResetAPI()
 }
 
 /*virtual */
-long cubeSqlAPI::GetClientVersion() const
+int cubeSqlAPI::GetClientVersion() const
 {
 	return 0l;
 }

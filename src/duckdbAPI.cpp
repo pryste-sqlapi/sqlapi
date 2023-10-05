@@ -215,7 +215,7 @@ void duckdbAPI::ResetAPI()
 }
 
 /*virtual */
-long duckdbAPI::GetClientVersion() const
+int duckdbAPI::GetClientVersion() const
 {
 	return 0l;
 }

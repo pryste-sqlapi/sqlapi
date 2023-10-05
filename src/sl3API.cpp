@@ -310,13 +310,13 @@ void sl3API::ResetAPI()
 }
 
 /*virtual */
-long sl3API::GetClientVersion() const
+int sl3API::GetClientVersion() const
 {
 	if (NULL != this->sqlite3_libversion_number)
 	{
 		// SQLite number version = (X*1000000 + Y*1000 + Z)
 		int v = this->sqlite3_libversion_number();
-		return ((((v / 1000000) & 0xFFFF) << 16) | (3006023 % 100000 / 1000));
+		return SA_MAKELONG((v % 100000 / 1000), ((v / 1000000) & 0xFFFF));
 	}
 
 	return 0l;

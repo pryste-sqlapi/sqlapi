@@ -27,7 +27,7 @@ protected:
 public:
 	IcubeSqlConnection(SAConnection *pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -214,7 +214,7 @@ cubeSqlAPI& IcubeSqlConnection::DBAPI() const
 }
 
 /*virtual*/
-long IcubeSqlConnection::GetServerVersion() const
+int IcubeSqlConnection::GetServerVersion() const
 {
 	return 0;
 }

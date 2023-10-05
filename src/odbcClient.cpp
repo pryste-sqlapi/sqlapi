@@ -92,9 +92,9 @@ protected:
 public:
 	IodbcConnection(SAConnection *pSAConnection);
 
-	virtual long GetClientVersion() const;
+	virtual int GetClientVersion() const;
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -308,7 +308,7 @@ sa_uint64_t IodbcConnection::CnvtInternalToUInt64(const void *pInternal, size_t 
 }
 
 /*virtual */
-long IodbcConnection::GetClientVersion() const
+int IodbcConnection::GetClientVersion() const
 {
 	if (0 == DBAPI().GetClientVersion())	// has not been detected
 	{
@@ -340,7 +340,7 @@ long IodbcConnection::GetClientVersion() const
 }
 
 /*virtual */
-long IodbcConnection::GetServerVersion() const
+int IodbcConnection::GetServerVersion() const
 {
 	assert(m_handles.m_hdbc);
 

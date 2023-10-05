@@ -183,9 +183,9 @@ void asaAPI::ResetAPI()
 }
 
 /*virtual */
-long asaAPI::GetClientVersion() const
+int asaAPI::GetClientVersion() const
 {
-	long lVersion = 0l;
+	int lVersion = 0l;
 	char szVersion[64];
 	if (NULL != this->sqlany_client_version && this->sqlany_client_version(szVersion, 64))
 	{

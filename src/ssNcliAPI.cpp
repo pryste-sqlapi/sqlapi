@@ -155,7 +155,7 @@ ssNCliAPI::ssNCliAPI()
 }
 
 /*virtual */
-long ssNCliAPI::GetClientVersion() const
+int ssNCliAPI::GetClientVersion() const
 {
 	return m_nDLLVersionLoaded;
 }

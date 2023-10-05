@@ -1106,14 +1106,14 @@ SAClient_t SAPI::Client() const
 
 /*!
 \return
-The long number of a client API version.
+The int number of a client API version.
 \throw SAException
 \remarks
 The higher word contains the major client version (the XX value in the XX.YY version number);
 the lower word contains the minor client version (the YY value in the XX.YY version number).\n
 If an DBMS client was not set calling ClientVersion method will throw an exception.
 */
-long SAPI::ClientVersion() const SQLAPI_THROW(SAException)
+int SAPI::ClientVersion() const SQLAPI_THROW(SAException)
 {
 	if (!m_pISAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
@@ -1541,12 +1541,12 @@ SAClient_t SAConnection::Client() const
 
 /*!
 \return
-The long number of a client API version.
+The int number of a client API version.
 \throw SAException
 \remarks
 The method executes assosiated SAPI::ClientVersion method.
 */
-long SAConnection::ClientVersion() const SQLAPI_THROW(SAException)
+int SAConnection::ClientVersion() const SQLAPI_THROW(SAException)
 {
 	ISAConnection* pISAConection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
 	if (NULL != pISAConection)
@@ -1559,14 +1559,14 @@ long SAConnection::ClientVersion() const SQLAPI_THROW(SAException)
 
 /*!
 \return
-The long number of the currently connected server version.
+The int number of the currently connected server version.
 Remarks
 \remarks
 The higher word contains the major server version (the XX value in the XX.YY version number);
 the lower word contains the minor server version (the YY value in the XX.YY version number).
 \throws SAException
 */
-long SAConnection::ServerVersion() const SQLAPI_THROW(SAException)
+int SAConnection::ServerVersion() const SQLAPI_THROW(SAException)
 {
 	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)

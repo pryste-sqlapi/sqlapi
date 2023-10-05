@@ -279,9 +279,9 @@ public:
 	SAConnection *getSAConnection();
 	void EnumCursors(EnumCursors_t fn, void *pAddlData);
 
-	virtual long GetClientVersion() const;
+	virtual int GetClientVersion() const;
 
-	virtual long GetServerVersion() const = 0;
+	virtual int GetServerVersion() const = 0;
 	virtual SAString GetServerVersionString() const = 0;
 
 	virtual bool IsConnected() const = 0;

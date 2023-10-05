@@ -216,7 +216,7 @@ ibAPI::ibAPI()
 }
 
 /*virtual */
-long ibAPI::GetClientVersion() const
+int ibAPI::GetClientVersion() const
 {
 	return m_nIB_DLLVersionLoaded;
 }

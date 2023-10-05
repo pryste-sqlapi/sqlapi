@@ -74,8 +74,8 @@ protected:
 public:
 	Idb2Connection(SAConnection *pSAConnection);
 
-	virtual long GetClientVersion() const;
-	virtual long GetServerVersion() const;
+	virtual int GetClientVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -241,7 +241,7 @@ void Idb2Connection::CnvtInternalToCursor(
 }
 
 /*virtual */
-long Idb2Connection::GetClientVersion() const
+int Idb2Connection::GetClientVersion() const
 {
 	if(0 == DBAPI().GetClientVersion())	// has not been detected
 	{
@@ -273,7 +273,7 @@ long Idb2Connection::GetClientVersion() const
 }
 
 /*virtual */
-long Idb2Connection::GetServerVersion() const
+int Idb2Connection::GetServerVersion() const
 {
 	assert(m_handles.m_hdbc);
 

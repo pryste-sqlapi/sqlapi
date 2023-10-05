@@ -402,7 +402,7 @@ oraAPI::oraAPI()
 }
 
 /*virtual */
-long oraAPI::GetClientVersion() const
+int oraAPI::GetClientVersion() const
 {
 	return m_nORA8DLLVersionLoaded;
 }

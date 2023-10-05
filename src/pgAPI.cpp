@@ -221,7 +221,7 @@ pgAPI::pgAPI()
 }
 
 /*virtual */
-long pgAPI::GetClientVersion() const
+int pgAPI::GetClientVersion() const
 {
 	return m_nDLLVersionLoaded;
 }

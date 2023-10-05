@@ -24,7 +24,7 @@ protected:
 public:
 	IasaConnection(SAConnection* pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -271,7 +271,7 @@ asaAPI& IasaConnection::DBAPI() const
 }
 
 /*virtual*/
-long IasaConnection::GetServerVersion() const
+int IasaConnection::GetServerVersion() const
 {
 	return SAExtractVersionFromString(GetServerVersionString());
 }

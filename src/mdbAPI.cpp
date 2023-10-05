@@ -228,7 +228,7 @@ mdbAPI::mdbAPI()
 }
 
 /*virtual */
-long mdbAPI::GetClientVersion() const
+int mdbAPI::GetClientVersion() const
 {
 	const char* sClientVer = NULL;
 
@@ -248,7 +248,7 @@ long mdbAPI::GetClientVersion() const
 		assert(*sPoint == '.');
 		sPoint++;
 		short nMinor = (short)strtol(sPoint, &sPoint, 10);
-		return nMinor + (nMajor << 16);
+		return SA_MAKELONG(nMinor, nMajor);
 	}
 
 	return m_nDLLVersionLoaded;

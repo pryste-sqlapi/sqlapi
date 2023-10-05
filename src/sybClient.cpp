@@ -59,7 +59,7 @@ protected:
 public:
 	IsybConnection(SAConnection* pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -353,7 +353,7 @@ void IsybConnection::CnvtInternalToCursor(
 }
 
 /*virtual */
-long IsybConnection::GetServerVersion() const
+int IsybConnection::GetServerVersion() const
 {
 	return SAExtractVersionFromString(GetServerVersionString());
 }

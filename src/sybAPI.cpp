@@ -463,7 +463,7 @@ sybAPI::sybAPI()
 }
 
 /*virtual */
-long sybAPI::GetClientVersion() const
+int sybAPI::GetClientVersion() const
 {
 	if (!m_context)
 		return m_nDLLVersionLoaded;

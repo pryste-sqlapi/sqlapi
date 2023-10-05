@@ -275,7 +275,7 @@ sbAPI::sbAPI()
 }
 
 /*virtual */
-long sbAPI::GetClientVersion() const
+int sbAPI::GetClientVersion() const
 {
 	return m_nSBDLLVersionLoaded;
 }

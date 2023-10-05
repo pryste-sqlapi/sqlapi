@@ -55,7 +55,7 @@ class IibConnection : public ISAConnection
 		const SADateTime& date_time,
 		ISC_QUAD& Internal);
 
-	static void ExtractServerVersionCallback(long* pnVersion, char* sStr);
+	static void ExtractServerVersionCallback(int* pnVersion, char* sStr);
 	static void ExtractServerVersionStringCallback(SAString* psVersion, char* sStr);
 
 	// transaction management helpers
@@ -86,7 +86,7 @@ protected:
 public:
 	IibConnection(SAConnection* pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -243,7 +243,7 @@ void IibConnection::CnvtInternalToCursor(
 
 /*static */
 void IibConnection::ExtractServerVersionCallback(
-	long* pnVersion, char* sStr)
+	int* pnVersion, char* sStr)
 {
 	char* p = strstr(sStr, "(access method)");
 	if (p)
@@ -260,9 +260,9 @@ void IibConnection::ExtractServerVersionStringCallback(
 }
 
 /*virtual */
-long IibConnection::GetServerVersion() const
+int IibConnection::GetServerVersion() const
 {
-	long nVersion = 0l;
+	int nVersion = 0l;
 
 	DBAPI().isc_version(
 		(isc_db_handle*)&m_handles.m_db_handle,

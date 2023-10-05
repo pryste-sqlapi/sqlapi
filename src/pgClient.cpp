@@ -74,7 +74,7 @@ protected:
 public:
 	IpgConnection(SAConnection* pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -783,7 +783,7 @@ void IpgConnection::CnvtInternalToNumeric(
 }
 
 /*virtual */
-long IpgConnection::GetServerVersion() const
+int IpgConnection::GetServerVersion() const
 {
 	return SAExtractVersionFromString(GetServerVersionString());
 }

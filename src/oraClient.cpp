@@ -62,7 +62,7 @@ protected:
 public:
 	IoraConnection(SAConnection* pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -128,7 +128,7 @@ OCIEnv* IoraConnection::getOCIEnv() const
 }
 
 /*virtual */
-long IoraConnection::GetServerVersion() const
+int IoraConnection::GetServerVersion() const
 {
 	return SAExtractVersionFromString(GetServerVersionString());
 }

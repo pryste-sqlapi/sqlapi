@@ -208,7 +208,7 @@ infAPI::infAPI()
 }
 
 /*virtual */
-long infAPI::GetClientVersion() const
+int infAPI::GetClientVersion() const
 {
 	return m_nDLLVersionLoaded;
 }

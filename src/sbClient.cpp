@@ -33,7 +33,7 @@ protected:
 public:
 	IsbConnection(SAConnection *pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 	
 	virtual bool IsAlive() const;
@@ -317,7 +317,7 @@ void IsbConnection::CnvtInternalToCursor(
 }
 
 /*virtual */
-long IsbConnection::GetServerVersion() const
+int IsbConnection::GetServerVersion() const
 {
 	SQLTDAL len;
 	char sVer[1024];

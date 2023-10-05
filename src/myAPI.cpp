@@ -228,7 +228,7 @@ myAPI::myAPI()
 }
 
 /*virtual */
-long myAPI::GetClientVersion() const
+int myAPI::GetClientVersion() const
 {
 	const char* sClientVer = NULL;
 	

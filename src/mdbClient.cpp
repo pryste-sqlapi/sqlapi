@@ -97,7 +97,7 @@ protected:
 public:
 	ImdbConnection(SAConnection* pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -892,7 +892,7 @@ void ImdbConnection::CnvtInternalToCursor(
 }
 
 /*virtual */
-long ImdbConnection::GetServerVersion() const
+int ImdbConnection::GetServerVersion() const
 {
 	const char* sServerVer = DBAPI().mysql_get_server_info(m_handles.mysql);
 	char* sPoint;
@@ -900,7 +900,7 @@ long ImdbConnection::GetServerVersion() const
 	assert(*sPoint == '.');
 	sPoint++;
 	short nMinor = (short)strtol(sPoint, &sPoint, 10);
-	return nMinor + (nMajor << 16);
+	return SA_MAKELONG(nMinor, nMajor);
 }
 
 /*virtual */

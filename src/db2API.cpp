@@ -232,7 +232,7 @@ db2API::db2API()
 }
 
 /*virtual */
-long db2API::GetClientVersion() const
+int db2API::GetClientVersion() const
 {
 	return m_nDLLVersionLoaded;
 }

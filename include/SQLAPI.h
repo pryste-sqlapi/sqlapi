@@ -328,7 +328,7 @@ public:
 	virtual void InitializeClient(const SAOptions* pOptions) = 0;
 	virtual void UnInitializeClient(const SAPI* pSAPI, const SAOptions* pOptions) = 0;
 
-	virtual long GetClientVersion() const = 0;
+	virtual int GetClientVersion() const = 0;
 
 	virtual ISAConnection* NewConnection(SAConnection* pConnection) = 0;
 
@@ -910,7 +910,7 @@ public:
 	//! Returns the current DBMS client assigned for the connection.
 	SAClient_t Client() const;
 	//! Returns the DBMS client API version number. 
-	long ClientVersion() const SQLAPI_THROW(SAException);
+	int ClientVersion() const SQLAPI_THROW(SAException);
 
 	//! Returns a native DBMS client API object.
 	IsaAPI* NativeAPI() const SQLAPI_THROW(SAException);
@@ -991,9 +991,9 @@ public:
 	//! Returns the current DBMS SAPI object type associated with the connection.
 	SAClient_t Client() const;
 	//! Returns the DBMS client API version number.
-	long ClientVersion() const SQLAPI_THROW(SAException);
+	int ClientVersion() const SQLAPI_THROW(SAException);
 	//! Returns the currently connected DBMS server version number.
-	long ServerVersion() const SQLAPI_THROW(SAException);
+	int ServerVersion() const SQLAPI_THROW(SAException);
 	//! Returns the currently connected DBMS server version string.
 	SAString ServerVersionString() const SQLAPI_THROW(SAException);
 

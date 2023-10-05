@@ -120,13 +120,13 @@
 #define EXT_DLOPEN_FLAGS 0
 #endif
 
-#define SA_MAKELONG(a, b)      (((long)((short)(a))) | (((long)((short)(b))) << 16))
+#define SA_MAKELONG(a, b)      (((int)((short)(a))) | (((int)((short)(b))) << 16))
 
 void* sa_malloc(size_t size);
 void* sa_calloc(size_t num, size_t size);
 void sa_realloc(void** inPtr, size_t newLen);
 
-long SAExtractVersionFromString(const SAString &sVerString);
+int SAExtractVersionFromString(const SAString &sVerString);
 void SALibraryFunctionAssert(bool evalAssert, const SAChar* szFunction);
 void SAFreeLibrary(void* hLibrary);
 #ifdef SQLAPI_WINDOWS

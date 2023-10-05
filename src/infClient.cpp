@@ -53,8 +53,8 @@ protected:
 public:
 	IinfConnection(SAConnection* pSAConnection);
 
-	virtual long GetClientVersion() const;
-	virtual long GetServerVersion() const;
+	virtual int GetClientVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -274,7 +274,7 @@ void IinfConnection::CnvtInternalToCursor(
 }
 
 /*virtual */
-long IinfConnection::GetClientVersion() const
+int IinfConnection::GetClientVersion() const
 {
 	if (0 == DBAPI().GetClientVersion())	// has not been detected
 	{
@@ -306,7 +306,7 @@ long IinfConnection::GetClientVersion() const
 }
 
 /*virtual */
-long IinfConnection::GetServerVersion() const
+int IinfConnection::GetServerVersion() const
 {
 	assert(m_handles.m_hdbc);
 

@@ -142,7 +142,7 @@ SAString sa_bin2hex(const void* pBuf, size_t nLenInBytes)
 	return s;
 }
 
-long SAExtractVersionFromString(const SAString &sVerString)
+int SAExtractVersionFromString(const SAString &sVerString)
 {
 	// find first #.# and treat it as version
 	SAChar *sMajor = NULL, *sMinor = NULL;

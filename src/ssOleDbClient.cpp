@@ -309,8 +309,8 @@ public:
 	IssOleDbConnection(SAConnection* pSAConnection);
 	virtual ~IssOleDbConnection();
 
-	virtual long GetClientVersion() const;
-	virtual long GetServerVersion() const;
+	virtual int GetClientVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -935,7 +935,7 @@ void IssOleDbConnection::CnvtNumericToInternal(
 }
 
 /*virtual */
-long IssOleDbConnection::GetClientVersion() const
+int IssOleDbConnection::GetClientVersion() const
 {
 	if (NULL != m_handles.pIDBInitialize)
 	{
@@ -1002,7 +1002,7 @@ long IssOleDbConnection::GetClientVersion() const
 }
 
 /*virtual */
-long IssOleDbConnection::GetServerVersion() const
+int IssOleDbConnection::GetServerVersion() const
 {
 	// Get DataSourceInfo properties
 	IDBProperties* pIDBProperties = NULL;
@@ -1061,7 +1061,7 @@ long IssOleDbConnection::GetServerVersion() const
 		throw;
 	}
 
-	return nMinor + (nMajor << 16);
+	return SA_MAKELONG(nMinor, nMajor);
 }
 
 /*virtual */
@@ -4524,7 +4524,7 @@ void ssOleDbAPI::CheckHRESULT(HRESULT hr)
 }
 
 /*virtual */
-long ssOleDbAPI::GetClientVersion() const
+int ssOleDbAPI::GetClientVersion() const
 {
 	return 0;	// unknown
 }

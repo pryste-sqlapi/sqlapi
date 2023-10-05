@@ -104,8 +104,8 @@ protected:
 public:
 	IssNCliConnection(SAConnection* pSAConnection);
 
-	virtual long GetClientVersion() const;
-	virtual long GetServerVersion() const;
+	virtual int GetClientVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -354,12 +354,12 @@ void IssNCliConnection::CnvtInternalToCursor(
 }
 
 /*virtual */
-long IssNCliConnection::GetClientVersion() const
+int IssNCliConnection::GetClientVersion() const
 {
 	if (IsConnected())
 	{
 		if (DBAPI().osDriver)
-			return 6 << 16;  //  Fake out a 6.0 version number for the Windows OS driver.
+			return SA_MAKELONG(0, 6);  //  Fake out a 6.0 version number for the Windows OS driver.
 
 		if (m_nClientVersion != 0l)
 			return m_nClientVersion;
@@ -386,7 +386,7 @@ long IssNCliConnection::GetClientVersion() const
 }
 
 /*virtual */
-long IssNCliConnection::GetServerVersion() const
+int IssNCliConnection::GetServerVersion() const
 {
 	assert(m_handles.m_hdbc);
 

@@ -104,7 +104,7 @@ int main(int argc, char* argv[])
 			return 0;
 		}
 
-		long nVersionClient = con.ClientVersion();
+		int nVersionClient = con.ClientVersion();
 		if (nVersionClient)
 		{
 			short minor = (short)(nVersionClient & 0xFFFF);
@@ -139,7 +139,7 @@ int main(int argc, char* argv[])
 
 		con.Connect(sDatabase, sUsername, sPassword);
 
-		long nVersionServer = con.ServerVersion();
+		int nVersionServer = con.ServerVersion();
 		short minor = (short)(nVersionServer & 0xFFFF);
 		short major = (short)(nVersionServer >> 16);
 		sa_tprintf(_TSA("Server: %") SA_FMT_STR _TSA("\n"), (const SAChar*)con.ServerVersionString());

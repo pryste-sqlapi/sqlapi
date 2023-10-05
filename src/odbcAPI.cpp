@@ -202,7 +202,7 @@ odbcAPI::odbcAPI()
 }
 
 /*virtual */
-long odbcAPI::GetClientVersion() const
+int odbcAPI::GetClientVersion() const
 {
 	return m_nDLLVersionLoaded;
 }

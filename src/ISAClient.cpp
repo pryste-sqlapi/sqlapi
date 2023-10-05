@@ -291,7 +291,7 @@ SAConnection* ISAConnection::getSAConnection()
 }
 
 /*virtual */
-long ISAConnection::GetClientVersion() const
+int ISAConnection::GetClientVersion() const
 {
 	return m_pSAConnection->NativeAPI()->GetClientVersion();
 }

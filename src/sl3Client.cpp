@@ -30,7 +30,7 @@ protected:
 public:
 	Isl3Connection(SAConnection *pSAConnection);
 
-	virtual long GetServerVersion() const;
+	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
 
 	virtual bool IsConnected() const;
@@ -238,7 +238,7 @@ sl3API& Isl3Connection::DBAPI() const
 }
 
 /*virtual*/
-long Isl3Connection::GetServerVersion() const
+int Isl3Connection::GetServerVersion() const
 {
 	return DBAPI().GetClientVersion();
 }
