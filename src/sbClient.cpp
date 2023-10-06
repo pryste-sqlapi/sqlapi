@@ -692,6 +692,7 @@ class IsbCursor : public ISACursor
 	SQLTPDT CnvtStdToNative(SADataType_t eDataType) const;
 
 	void BindBlob(int nPos, SAParam &Param);
+	SQLTROW RowsAffected();
 
 protected:
 	sbCommandHandles	m_handles;
@@ -769,7 +770,7 @@ public:
 	virtual bool FetchLast();
     virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -1636,7 +1637,12 @@ void IsbCursor::DescribeFields(
 }
 
 /*virtual */
-long IsbCursor::GetRowsAffected()
+sa_uint64_t IsbCursor::GetRowsAffected()
+{
+	return sa_uint64_t(RowsAffected());
+}
+
+SQLTROW IsbCursor::RowsAffected()
 {
 	assert(m_handles.m_cur != 0);
 	
@@ -1851,7 +1857,7 @@ bool IsbCursor::FetchFirst()
 /*virtual */
 bool IsbCursor::FetchLast()
 {
-	return FetchRow(GetRowsAffected()-1);
+	return FetchRow(RowsAffected() - 1);
 }
 
 /*virtual */
@@ -1862,9 +1868,9 @@ bool IsbCursor::FetchPos(int offset, bool Relative/* = false*/)
     if (Relative)
         nRow = m_nCurRow + offset;
     else
-        nRow = offset >= 0 ? offset : (GetRowsAffected() + offset);
+        nRow = offset >= 0 ? offset : (RowsAffected() + offset);
 
-    if (nRow >= 0 && nRow < GetRowsAffected())
+    if (nRow >= 0 && nRow < RowsAffected())
         return FetchRow(nRow);
 
     return false;

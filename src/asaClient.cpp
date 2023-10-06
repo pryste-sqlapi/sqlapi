@@ -148,7 +148,7 @@ public:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -1499,11 +1499,11 @@ bool IasaCursor::FetchPos(int offset, bool Relative/* = false*/)
 }
 
 /*virtual */
-long IasaCursor::GetRowsAffected()
+sa_uint64_t IasaCursor::GetRowsAffected()
 {
 	SACriticalSectionScope scope(&Connection().m_execMutex);
 
-	return (NULL == m_handles.pStmt ? 0 : DBAPI().sqlany_affected_rows(m_handles.pStmt));
+	return sa_uint64_t(NULL == m_handles.pStmt ? -1 : DBAPI().sqlany_affected_rows(m_handles.pStmt));
 }
 
 /*virtual */

@@ -1008,6 +1008,7 @@ class IoraCursor : public ISACursor
 	ub4 m_cRowCurrent;
 	bool m_bOCI_NO_DATA;
 	bool FetchNextArray();
+	ub4 RowsAffected();
 
 public:
 	void ReadStatementType(bool bSetResultSetCanBe);
@@ -1054,7 +1055,7 @@ public:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(ValueType_t eValueType, SAValueRead& vr,
 		void* pValue, size_t nFieldBufSize, saLongOrLobReader_t fnReader,
@@ -3004,7 +3005,12 @@ void IoraCursor::DescribeFields(DescribeFields_cb_t fn)
 }
 
 /*virtual */
-long IoraCursor::GetRowsAffected()
+sa_uint64_t IoraCursor::GetRowsAffected()
+{
+	return sa_uint64_t(RowsAffected());
+}
+
+ub4 IoraCursor::RowsAffected()
 {
 	ub4 rows;
 
@@ -3475,11 +3481,11 @@ bool IoraCursor::FetchNextArray()
 	{
 		if (!m_bOCI_NO_DATA)
 		{
-			long cRowsFetched = GetRowsAffected();
+			ub4 cRowsFetched = RowsAffected();
 			sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
 				m_handles.m_pOCIError, m_cRowsToPrefetch, OCI_FETCH_NEXT,
 				OCI_DEFAULT);
-			m_cRowsObtained = (ub4)(GetRowsAffected() - cRowsFetched);
+			m_cRowsObtained = RowsAffected() - cRowsFetched;
 
 			if (rc != OCI_NO_DATA)
 			{

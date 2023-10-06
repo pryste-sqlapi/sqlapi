@@ -429,7 +429,7 @@ protected:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -2330,9 +2330,9 @@ bool IpgCursor::FetchPos(int offset, bool Relative/* = false*/)
 }
 
 /*virtual */
-long IpgCursor::GetRowsAffected()
+sa_uint64_t IpgCursor::GetRowsAffected()
 {
-	return (long)atoi(DBAPI().PQcmdTuples(m_handles.res));
+	return sa_uint64_t(atoll(DBAPI().PQcmdTuples(m_handles.res)));
 }
 
 /*virtual */

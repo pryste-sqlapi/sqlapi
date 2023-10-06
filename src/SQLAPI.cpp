@@ -2929,14 +2929,14 @@ Returns the number of rows affected by the last insert/update/delete command exe
 \remarks
 Can also return the result set rows count, usually when the result set is cached at the client side.
 */
-long SACommand::RowsAffected() SQLAPI_THROW(SAException)
+sa_uint64_t SACommand::RowsAffected() SQLAPI_THROW(SAException)
 {
 	ISACursor* pISACursor = m_pConnection ? m_pConnection->GetISACursor(this) : NULL;
 	if (!pISACursor)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
 	if (!m_bExecuted)	// no need to disturb native API
-		return -1;
+		return sa_uint64_t(-1);
 
 	return pISACursor->GetRowsAffected();
 }

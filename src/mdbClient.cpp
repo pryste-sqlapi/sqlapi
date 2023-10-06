@@ -496,7 +496,7 @@ public:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -876,10 +876,10 @@ void ImdbConnection::CnvtIntervalToInternal(
 	dtInternal.neg = ((double)time) < 0;
 	dtInternal.year = 0;
 	dtInternal.month = 0;
-	dtInternal.day = labs(time.GetDays());
-	dtInternal.hour = labs(time.GetHours());
-	dtInternal.minute = labs(time.GetMinutes());
-	dtInternal.second = labs(time.GetSeconds());
+	dtInternal.day = abs(time.GetDays());
+	dtInternal.hour = abs(time.GetHours());
+	dtInternal.minute = abs(time.GetMinutes());
+	dtInternal.second = abs(time.GetSeconds());
 	dtInternal.second_part = (unsigned long)(time.Fraction() / 1000);
 }
 
@@ -1766,8 +1766,7 @@ void ImdbCursor::Execute(
 
 	m_bResultSetCanBe = true;
 
-	if (GetRowsAffected() < 0)
-		Check(pConH->mysql);
+	Check(pConH->mysql);
 
 	if (NULL == m_handles.result)
 	{
@@ -2433,7 +2432,7 @@ bool ImdbCursor::FetchPos(int offset, bool Relative/* = false*/)
 }
 
 /*virtual */
-long ImdbCursor::GetRowsAffected()
+sa_uint64_t ImdbCursor::GetRowsAffected()
 {
 	if (SA_MYSQL_NO_ROWS_AFFECTED == cRows)
 	{
@@ -2447,7 +2446,7 @@ long ImdbCursor::GetRowsAffected()
 		}
 	}
 
-	return (SA_MYSQL_NO_ROWS_AFFECTED == cRows ? ((long)-1) : ((long)cRows));
+	return (SA_MYSQL_NO_ROWS_AFFECTED == cRows ? sa_uint64_t(-1) : sa_uint64_t(cRows));
 }
 
 /*virtual */

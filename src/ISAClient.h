@@ -237,7 +237,7 @@ public:
 	virtual bool FetchLast();
     virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected() = 0;
+	virtual sa_uint64_t GetRowsAffected() = 0;
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,

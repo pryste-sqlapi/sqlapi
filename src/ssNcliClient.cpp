@@ -843,7 +843,7 @@ public:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -2138,9 +2138,9 @@ void IssNCliCursor::DescribeFields(
 }
 
 /*virtual */
-long IssNCliCursor::GetRowsAffected()
+sa_uint64_t IssNCliCursor::GetRowsAffected()
 {
-	return long(m_nRowsAffected);
+	return sa_uint64_t(m_nRowsAffected);
 }
 
 /*virtual */

@@ -176,7 +176,7 @@ public:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -1362,12 +1362,12 @@ void IduckdbCursor::ConvertRowToFields()
 }
 
 /*virtual */
-long IduckdbCursor::GetRowsAffected()
+sa_uint64_t IduckdbCursor::GetRowsAffected()
 {
 	idx_t res = (DBAPI().duckdb_column_count(&m_handles.result) > 0) ?
 		DBAPI().duckdb_row_count(&m_handles.result) :
 		DBAPI().duckdb_rows_changed(&m_handles.result);
-	return long(res);
+	return sa_uint64_t(res);
 }
 
 /*virtual */

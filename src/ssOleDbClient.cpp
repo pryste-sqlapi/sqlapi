@@ -688,7 +688,7 @@ protected:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -3846,9 +3846,9 @@ bool IssOleDbCursor::FetchPos(int offset, bool Relative/* = false*/)
 }
 
 /*virtual */
-long IssOleDbCursor::GetRowsAffected()
+sa_uint64_t IssOleDbCursor::GetRowsAffected()
 {
-	return (long)m_cRowsAffected;
+	return sa_uint64_t(m_cRowsAffected);
 }
 
 /*virtual */

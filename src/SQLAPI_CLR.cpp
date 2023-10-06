@@ -191,7 +191,7 @@ namespace SQLAPI {
 				throw gcnew Exception(x);
 			}
 		}
-		long ClientVersion() {
+		int ClientVersion() {
 			try {
 				return m_Impl->ClientVersion();
 			}
@@ -199,7 +199,7 @@ namespace SQLAPI {
 				throw gcnew Exception(x);
 			}
 		}
-		long ServerVersion() {
+		int ServerVersion() {
 			try {
 				return m_Impl->ServerVersion();
 			}
@@ -339,7 +339,7 @@ namespace SQLAPI {
 		SAConnection* m_Impl;
 	};
 
-	public enum class DataType { Unknown, Bool, Short, UShort, Long, ULong, Int64, UInt64, Double, Numeric, DateTime, Interval, String, Bytes, LongBinary, LongChar, BLob, CLob, Cursor, SpecificToDBMS };
+	public enum class DataType { Unknown, Bool, Short, UShort, Int32, UInt32, Int64, UInt64, Double, Numeric, DateTime, Interval, String, Bytes, LongBinary, LongChar, BLob, CLob, Cursor, SpecificToDBMS };
 
 	ref class Command;
 
@@ -359,10 +359,10 @@ namespace SQLAPI {
 			return val.asUShort();
 		}
 		Int32 asInt32() {
-			return val.asLong();
+			return val.asInt32();
 		}
 		UInt32 asUInt32() {
-			return val.asULong();
+			return val.asUInt32();
 		}
 		Int64 asInt64() {
 			return val.asInt64();
@@ -419,10 +419,10 @@ namespace SQLAPI {
 				return DataType::Short;
 			case SA_dtUShort:
 				return DataType::UShort;
-			case SA_dtLong:
-				return DataType::Long;
-			case SA_dtULong:
-				return DataType::ULong;
+			case SA_dtInt32:
+				return DataType::Int32;
+			case SA_dtUInt32:
+				return DataType::UInt32;
 			case SA_dtInt64:
 				return DataType::Int64;
 			case SA_dtUInt64:
@@ -465,10 +465,10 @@ namespace SQLAPI {
 				return SA_dtShort;
 			case DataType::UShort:
 				return SA_dtUShort;
-			case DataType::Long:
-				return SA_dtLong;
-			case DataType::ULong:
-				return SA_dtULong;
+			case DataType::Int32:
+				return SA_dtInt32;
+			case DataType::UInt32:
+				return SA_dtUInt32;
 			case DataType::Int64:
 				return SA_dtInt64;
 			case DataType::UInt64:
@@ -529,11 +529,11 @@ namespace SQLAPI {
 		UInt16% setAsUShort() {
 			return value.setAsUShort();
 		}
-		LONG% setAsLong() {
-			return value.setAsLong();
+		Int32% setAsInt32() {
+			return value.setAsInt32();
 		}
-		ULONG% setAsULong() {
-			return value.setAsULong();
+		UInt32% setAsUInt32() {
+			return value.setAsUInt32();
 		}
 		Int64% setAsInt64() {
 			return value.setAsInt64();
@@ -818,6 +818,9 @@ namespace SQLAPI {
 		}
 		Boolean isResultSet() {
 			return m_Impl->isResultSet();
+		}
+		UInt64 RowsAffected() {
+			return m_Impl->RowsAffected();
 		}
 		Boolean FetchNext() {
 			try {

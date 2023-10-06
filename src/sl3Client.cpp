@@ -84,7 +84,7 @@ class Isl3Cursor : public ISACursor
 {
 	sl3CommandHandles	m_handles;
 	bool m_bOpened;
-	long m_nRowsAffected;
+	int m_nRowsAffected;
 	int m_nExecResult;
 	void BindBLob(SAParam &Param);
 	void BindCLob(SAParam &Param);
@@ -153,7 +153,7 @@ public:
 		size_t nValueSize);
 	virtual bool FetchNext();
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -637,7 +637,7 @@ void Isl3Cursor::Destroy()
 void Isl3Cursor::Reset()
 {
 	m_bOpened = false;
-	m_nRowsAffected = 0l;
+	m_nRowsAffected = -1;
 	m_nExecResult = SQLITE_OK;
 	m_stmt.Empty();
 	
@@ -919,7 +919,7 @@ void Isl3Cursor::BindCLob(SAParam &Param)
 /*virtual */
 void Isl3Cursor::UnExecute()
 {
-	m_nRowsAffected = 0l;
+	m_nRowsAffected = -1;
 	if (NULL != m_handles.pStmt)
 	{
 		Check(DBAPI().sqlite3_reset(m_handles.pStmt));
@@ -1135,10 +1135,10 @@ void Isl3Cursor::ProcessBatchUntilEndOrResultSet()
 }
 
 /*virtual */
-long Isl3Cursor::GetRowsAffected()
+sa_uint64_t Isl3Cursor::GetRowsAffected()
 {
 	// return saved value
-	return m_nRowsAffected;
+	return sa_uint64_t(m_nRowsAffected);
 }
 
 /*virtual */

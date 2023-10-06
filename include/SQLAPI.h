@@ -675,18 +675,18 @@ class SQLAPI_API SAInterval
 public:
 	SAInterval(); //!< Default constructor, initializes to zero.
 	SAInterval(double dVal); //!< Initializes from double.
-	SAInterval(long nDays, int nHours, int nMins, int nSecs); //!< Initializes with defined days, hours, minutes and seconds.
-	SAInterval(long nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds); //!< Initializes with defined days, hours, minutes, seconds and nanoseconds
+	SAInterval(int nDays, int nHours, int nMins, int nSecs); //!< Initializes with defined days, hours, minutes and seconds.
+	SAInterval(int nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds); //!< Initializes with defined days, hours, minutes, seconds and nanoseconds
 
 	double GetTotalDays() const; //!< Returns total days in interval.
 	double GetTotalHours() const; //!< Returns total hours in interval.
 	double GetTotalMinutes() const; //!< Returns total minutes in interval.
 	double GetTotalSeconds() const; //!< Returns total seconds in interval.
 
-	long GetDays() const; //!< Returns interval days.
-	long GetHours() const; //!< Returns interval hours.
-	long GetMinutes() const; //!< Returns interval minutes.
-	long GetSeconds() const; //!< Returns interval seconds.
+	int GetDays() const; //!< Returns interval days.
+	int GetHours() const; //!< Returns interval hours.
+	int GetMinutes() const; //!< Returns interval minutes.
+	int GetSeconds() const; //!< Returns interval seconds.
 	unsigned int Fraction() const; //!< Returns interval nanoseconds.
 
 	//! Interval type operator.
@@ -702,7 +702,7 @@ public:
 	operator SAString() const; //!< Converts interval into string (format is [-]HH:MM:SS[.ZZZZZZZZZ])
 
 	//! Re-initializes with defined days, hours, minutes, seconds and nanoseconds.
-	void SetInterval(long nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds);
+	void SetInterval(int nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds);
 	SAInterval& operator=(double dVal); //!< Re-initializes from double.
 
 private:
@@ -1175,7 +1175,7 @@ public:
 	//! Tests whether a result set exists after the command execution.
 	bool isResultSet() SQLAPI_THROW(SAException);
 	//! Returns number of rows affected by last DML operation.
-	long RowsAffected() SQLAPI_THROW(SAException);
+	sa_uint64_t RowsAffected() SQLAPI_THROW(SAException);
 	//! Fetches next row from a result set.
 	bool FetchNext() SQLAPI_THROW(SAException);
 	//! Fetches the previous row from a result set.
@@ -1947,7 +1947,7 @@ SQLAPI_API SACommand* sqlapi_alloc_command(SAConnection* con);
 SQLAPI_API void sqlapi_free_command(SACommand** pcmd);
 SQLAPI_API void sqlapi_set_command_option(SACommand* cmd, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException* err);
-SQLAPI_API long sqlapi_rows_affected(SACommand* cmd, SAException* err);
+SQLAPI_API sa_uint64_t sqlapi_rows_affected(SACommand* cmd, SAException* err);
 SQLAPI_API SAErrorClass_t sqlapi_close_command(SACommand* cmd, SAException* err);
 SQLAPI_API void sqlapi_reset_command(SACommand* cmd);
 SQLAPI_API SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err);

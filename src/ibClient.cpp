@@ -784,7 +784,7 @@ public:
 	virtual void SetSelectBuffers();
 	virtual bool FetchNext();
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void DescribeParamSP();
 
@@ -1755,7 +1755,7 @@ void IibCursor::DescribeFields(
 }
 
 /*virtual */
-long IibCursor::GetRowsAffected()
+sa_uint64_t IibCursor::GetRowsAffected()
 {
 	char type_item[1];
 	char res_buffer[1048];
@@ -1771,15 +1771,15 @@ long IibCursor::GetRowsAffected()
 		switch (readStmtType())
 		{
 		case isc_info_sql_stmt_update:
-			return DBAPI().isc_vax_integer(&res_buffer[6], 2);
+			return sa_uint64_t(DBAPI().isc_vax_integer(&res_buffer[6], 2));
 		case isc_info_sql_stmt_delete:
-			return DBAPI().isc_vax_integer(&res_buffer[13], 2);
+			return sa_uint64_t(DBAPI().isc_vax_integer(&res_buffer[13], 2));
 		case isc_info_sql_stmt_insert:
-			return DBAPI().isc_vax_integer(&res_buffer[27], 2);
+			return sa_uint64_t(DBAPI().isc_vax_integer(&res_buffer[27], 2));
 		}
 	}
 
-	return -1;
+	return sa_uint64_t(-1);
 }
 
 /*virtual */

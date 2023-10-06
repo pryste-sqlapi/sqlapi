@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
+-- General: SACommand::RowsAffected returns sa_uint64_t instead of long.
+-- General: Replaced 'long' by 'int' type in SAInterval class.
 -- General: GetClientVersion/GetServerVersion methods return int instead of long.
 -- General: SA_dtLong/SA_dtULong data types and related methods replaced by SA_dtInt32/SA_dtUInt32 (old names are still here but operate with sa_int32_t/sa_uint32_t values).
 -- General: Added SAPI::ThreadInit and SAPI::ThreadEnd methods.

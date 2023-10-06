@@ -79,7 +79,7 @@ class IcubeSqlCursor : public ISACursor
 	cubeSqlCommandHandles	m_handles;
 
 	bool m_bFetched;
-	long m_nRowsAffected;
+	int64 m_nRowsAffected;
 	void BindBLob(SAParam &Param);
 	void BindCLob(SAParam &Param);
 	void ConvertRowToFields();
@@ -149,7 +149,7 @@ public:
 	virtual bool FetchLast();
 	virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -653,7 +653,7 @@ void IcubeSqlCursor::Reset()
 {
 	m_bFetched = false;
 
-	m_nRowsAffected = 0l;
+	m_nRowsAffected = -1;
 
 	m_handles.pVm = NULL;
 	m_handles.pC = NULL;
@@ -835,7 +835,7 @@ void IcubeSqlCursor::Execute(
 	}
 	else
 	{
-		m_nRowsAffected = NULL == m_handles.pC ? (long)DBAPI().cubesql_changes(getConnection()->m_handles.pDb) :
+		m_nRowsAffected = NULL == m_handles.pC ? DBAPI().cubesql_changes(getConnection()->m_handles.pDb) :
 			DBAPI().cubesql_cursor_numrows(m_handles.pC);
 	}
 }
@@ -895,7 +895,7 @@ void IcubeSqlCursor::UnExecute()
 {
 	m_bFetched = false;
 
-	m_nRowsAffected = 0;
+	m_nRowsAffected = -1;
 
 	if (NULL != m_handles.pC)
 	{
@@ -907,7 +907,7 @@ void IcubeSqlCursor::UnExecute()
 /*virtual */
 void IcubeSqlCursor::Cancel()
 {
-	m_nRowsAffected = 0;
+	m_nRowsAffected = -1;
 
 	if (NULL != m_handles.pC)
 	{
@@ -1088,7 +1088,7 @@ bool IcubeSqlCursor::FetchPos(int offset, bool Relative/* = false*/)
 	}
 	else
 	{
-		nRow = offset >= 0 ? offset : (m_nRowsAffected + offset);
+		nRow = offset >= 0 ? offset : (int(m_nRowsAffected) + offset);
 	}
 	
 	if (kFALSE == DBAPI().cubesql_cursor_seek(m_handles.pC, nRow))
@@ -1194,10 +1194,10 @@ void IcubeSqlCursor::ConvertRowToFields()
 }
 
 /*virtual */
-long IcubeSqlCursor::GetRowsAffected()
+sa_uint64_t IcubeSqlCursor::GetRowsAffected()
 {
 	// return saved value
-	return m_nRowsAffected;
+	return sa_uint64_t(m_nRowsAffected);
 }
 
 /*virtual */

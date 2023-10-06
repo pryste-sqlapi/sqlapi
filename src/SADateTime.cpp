@@ -855,12 +855,12 @@ SAInterval::SAInterval(double dVal) : m_interval(dVal)
 {
 }
 
-SAInterval::SAInterval(long nDays, int nHours, int nMins, int nSecs)
+SAInterval::SAInterval(int nDays, int nHours, int nMins, int nSecs)
 {
 	SetInterval(nDays, nHours, nMins, nSecs, NoFraction);
 }
 
-SAInterval::SAInterval(long nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds)
+SAInterval::SAInterval(int nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds)
 {
 	SetInterval(nDays, nHours, nMins, nSecs, nNanoSeconds);
 }
@@ -891,24 +891,24 @@ double SAInterval::GetTotalSeconds() const
 		-INTERVAL_HALFSECOND : INTERVAL_HALFSECOND)) * (24 * 60 * 60));
 }
 
-long SAInterval::GetDays() const
+int SAInterval::GetDays() const
 {
-	return long(GetTotalDays());
+	return int(GetTotalDays());
 }
 
-long SAInterval::GetHours() const
+int SAInterval::GetHours() const
 {
-	return long(GetTotalHours()) % 24;
+	return int(GetTotalHours()) % 24;
 }
 
-long SAInterval::GetMinutes() const
+int SAInterval::GetMinutes() const
 {
-	return long(GetTotalMinutes()) % 60;
+	return int(GetTotalMinutes()) % 60;
 }
 
-long SAInterval::GetSeconds() const
+int SAInterval::GetSeconds() const
 {
-	return long(GetTotalSeconds()) % 60;
+	return int(GetTotalSeconds()) % 60;
 }
 
 unsigned int SAInterval::Fraction() const
@@ -966,18 +966,18 @@ SAInterval::operator SAString() const
 	{
 		s.Format(_TSA("%") SA_FMT_STR _TSA("%02u:%02u:%02u.%09u"),
 			m_interval < 0 ? _TSA("-") : _TSA(""),
-			labs(GetHours() + GetDays() * 24), labs(GetMinutes()), labs(GetSeconds()),
+			abs(GetHours() + GetDays() * 24), abs(GetMinutes()), abs(GetSeconds()),
 			nFraction);
 		s.TrimRight(_TSA('0'));
 	}
 	else
 		s.Format(_TSA("%") SA_FMT_STR _TSA("%02u:%02u:%02u"),
 			m_interval < 0 ? _TSA("-") : _TSA(""),
-			labs(GetHours() + GetDays() * 24), labs(GetMinutes()), labs(GetSeconds()));
+			abs(GetHours() + GetDays() * 24), abs(GetMinutes()), abs(GetSeconds()));
 	return s;
 }
 
-void SAInterval::SetInterval(long nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds)
+void SAInterval::SetInterval(int nDays, int nHours, int nMins, int nSecs, unsigned int nNanoSeconds)
 {
 	m_interval = nDays + ((double)nHours) / 24 + ((double)nMins) / (24 * 60) +
 		((double)nSecs) / (24 * 60 * 60);

@@ -559,7 +559,7 @@ SAErrorClass_t sqlapi_close_command(SACommand* cmd, SAException* err)
 \param err The error handle for the detailed diagnostic or 0
 
 */
-long sqlapi_rows_affected(SACommand* cmd, SAException* err)
+sa_uint64_t sqlapi_rows_affected(SACommand* cmd, SAException* err)
 {
 	assert(cmd);
 
@@ -575,7 +575,7 @@ long sqlapi_rows_affected(SACommand* cmd, SAException* err)
 		}
 	}
 
-	return 0l;
+	return sa_uint64_t(-1);
 }
 
 /*! Resets SACommand handle.

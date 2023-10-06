@@ -574,7 +574,7 @@ public:
 	virtual bool FetchLast();
     virtual bool FetchPos(int offset, bool Relative = false);
 
-	virtual long GetRowsAffected();
+	virtual sa_uint64_t GetRowsAffected();
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
@@ -1576,14 +1576,14 @@ void Idb2Cursor::DescribeFields(
 }
 
 /*virtual */
-long Idb2Cursor::GetRowsAffected()
+sa_uint64_t Idb2Cursor::GetRowsAffected()
 {
 	assert(m_handles.m_hstmt != SQL_NULL_HSTMT);
 
 	SQLLEN RowCount = -1l;
 
 	Check(DBAPI().SQLRowCount(m_handles.m_hstmt, &RowCount), SQL_HANDLE_STMT, m_handles.m_hstmt);
-	return long(RowCount);
+	return sa_uint64_t(RowCount);
 }
 
 /*virtual */
