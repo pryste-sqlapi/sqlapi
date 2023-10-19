@@ -2237,7 +2237,7 @@ void IinfCursor::ReadLongOrLOB(
 					pIConverter->PutStream(pBuf, 0, ePieceType);
 					nCnvtPieceSize = (nCnvtLongSizeMax ? // known
 						sa_min(nCnvtPieceSize, nCnvtLongSizeMax - nTotalPassedToReader) : nCnvtPieceSize);
-					if (pIConverter->GetStream(pBuf, nCnvtPieceSize, nCnvtSize, ePieceType))
+					if (pIConverter->GetStream(pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
 						vr.InvokeReader(eCnvtPieceType, pBuf, nCnvtSize);
 				}
 				else
