@@ -31,9 +31,8 @@ sb7ConnectionHandles::sb7ConnectionHandles()
 // sbCommandHandles Class
 //////////////////////////////////////////////////////////////////////
 
-sbCommandHandles::sbCommandHandles()
+sbCommandHandles::sbCommandHandles() : m_cur(0)
 {
-	m_cur = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -267,11 +266,9 @@ void sbAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/)
 	}
 }
 
-sbAPI::sbAPI()
+sbAPI::sbAPI() : m_hLibrary(NULL), m_nSBDLLVersionLoaded(0)
 {
-	m_hLibrary = NULL;
-
-	ResetAPI();
+	this->ResetAPI();
 }
 
 /*virtual */

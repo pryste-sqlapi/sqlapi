@@ -16,10 +16,8 @@ static const char* g_sDuckdbDLLNames = "libduckdb" SHARED_OBJ_EXT;
 // duckdbConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
 
-duckdbConnectionHandles::duckdbConnectionHandles()
+duckdbConnectionHandles::duckdbConnectionHandles() : db(NULL), conn(NULL)
 {
-	db = NULL;
-	conn = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////

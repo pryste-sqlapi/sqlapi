@@ -158,7 +158,7 @@ public:
 IssNCliConnection::IssNCliConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IssNCliConnection::~IssNCliConnection()
@@ -871,9 +871,10 @@ public:
 IssNCliCursor::IssNCliCursor(
 	IssNCliConnection* pIssNCliConnection,
 	SACommand* pCommand) :
-	ISACursor(pIssNCliConnection, pCommand)
+	ISACursor(pIssNCliConnection, pCommand),
+	m_cRowCurrent(0), m_cRowsObtained(0), m_cRowsToPrefetch(1)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -915,8 +916,8 @@ void IssNCliCursor::Check(
 					Connection().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_DBC, pCon->m_handles.m_hdbc);
 					return;
 				}
-				catch (SAException& x) {
-					if (0 != x.ErrNativeCode())
+				catch (SAException& x1) {
+					if (0 != x1.ErrNativeCode())
 						throw;
 				}
 			}
@@ -927,8 +928,8 @@ void IssNCliCursor::Check(
 					Connection().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_ENV, DBAPI().m_hevn);
 					return;
 				}
-				catch (SAException& x) {
-					if (0 != x.ErrNativeCode())
+				catch (SAException& x2) {
+					if (0 != x2.ErrNativeCode())
 						throw;
 				}
 			}
@@ -1440,7 +1441,7 @@ SAString IssNCliCursor::CallSubProgramSQL()
 	int i;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -1454,7 +1455,7 @@ SAString IssNCliCursor::CallSubProgramSQL()
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -2532,16 +2533,17 @@ bool IssNCliCursor::FetchNext()
 /*virtual */
 bool IssNCliCursor::FetchPrior()
 {
-	if (!m_cRowsObtained || m_cRowCurrent <= 0)
+	if (!m_cRowsObtained || m_cRowCurrent == 0)
 	{
 		SQLRETURN rc = DBAPI().SQLFetchScroll(m_handles.m_hstmt, SQL_FETCH_PRIOR, 0);
 
 		if (rc != SQL_NO_DATA)
+		{
 			Check(rc, SQL_HANDLE_STMT, m_handles.m_hstmt);
+			m_cRowCurrent = m_cRowsObtained - 1;
+		}
 		else
 			m_cRowsObtained = 0;
-
-		m_cRowCurrent = m_cRowsObtained - 1;;
 	}
 	else
 		--m_cRowCurrent;
@@ -2964,7 +2966,7 @@ void IssNCliConnection::CnvtInternalToNumeric(
 {
 	assert(nInternalSize == int(sizeof(SQL_NUMERIC_STRUCT)));
 
-	SQL_NUMERIC_STRUCT* pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT*)pInternal;
+	const SQL_NUMERIC_STRUCT* pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT*)pInternal;
 	numeric.precision = pSQL_NUMERIC_STRUCT->precision;
 	numeric.scale = pSQL_NUMERIC_STRUCT->scale;
 	// set sign
@@ -3005,17 +3007,15 @@ void IssNCliConnection::CnvtNumericToInternal(
 //////////////////////////////////////////////////////////////////////
 // ssConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
-ssNCliConnectionHandles::ssNCliConnectionHandles()
+ssNCliConnectionHandles::ssNCliConnectionHandles() : m_hdbc(SQL_NULL_HDBC)
 {
-	m_hdbc = SQL_NULL_HDBC;
 }
 
 //////////////////////////////////////////////////////////////////////
 // ssCommandHandles Class
 //////////////////////////////////////////////////////////////////////
-ssNCliCommandHandles::ssNCliCommandHandles()
+ssNCliCommandHandles::ssNCliCommandHandles() : m_hstmt(SQL_NULL_HSTMT)
 {
-	m_hstmt = SQL_NULL_HSTMT;
 }
 
 //////////////////////////////////////////////////////////////////////

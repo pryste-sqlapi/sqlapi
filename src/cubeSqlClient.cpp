@@ -71,7 +71,7 @@ public:
 
 protected:
 	SADataType_t CnvtNativeToStd(int type);
-	static bool CnvtInternalToDateTime(SADateTime &dt, SAString &sVal);
+	static bool CnvtInternalToDateTime(SADateTime &dt, const SAString &sVal);
 };
 
 class IcubeSqlCursor : public ISACursor
@@ -201,7 +201,7 @@ void IcubeSqlCursor::Check(int nError)
 IcubeSqlConnection::IcubeSqlConnection(
 	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IcubeSqlConnection::~IcubeSqlConnection()
@@ -297,14 +297,6 @@ void IcubeSqlConnection::Connect(
 			else if (0 == sOption.CompareNoCase(_TSA("SSL_AES192")))
 				encryption = CUBESQL_ENCRYPTION_SSL_AES192;
 			else if (0 == sOption.CompareNoCase(_TSA("SSL_AES256")))
-				encryption = CUBESQL_ENCRYPTION_SSL_AES256;
-			else if (0 == sOption.CompareNoCase(_TSA("SSL")))
-				encryption = CUBESQL_ENCRYPTION_SSL;
-			else if (0 == sOption.CompareNoCase(_TSA("SSL+AES128")))
-				encryption = CUBESQL_ENCRYPTION_SSL_AES128;
-			else if (0 == sOption.CompareNoCase(_TSA("SSL+AES192")))
-				encryption = CUBESQL_ENCRYPTION_SSL_AES192;
-			else if (0 == sOption.CompareNoCase(_TSA("SSL+AES256")))
 				encryption = CUBESQL_ENCRYPTION_SSL_AES256;
 		}
 
@@ -484,7 +476,7 @@ void IcubeSqlConnection::CnvtInternalToCursor(
 }
 
 /*static */
-bool IcubeSqlConnection::CnvtInternalToDateTime(SADateTime &dt, SAString &sVal)
+bool IcubeSqlConnection::CnvtInternalToDateTime(SADateTime &dt, const SAString &sVal)
 {	
 	const char* szVal = sVal.GetMultiByteChars();
 	int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, ss = 0, n =
@@ -559,7 +551,7 @@ IcubeSqlCursor::IcubeSqlCursor(
 	SACommand *pCommand) :
 	ISACursor(pIcubeSqlConnection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -848,11 +840,10 @@ void IcubeSqlCursor::BindBLob(SAParam &Param)
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
 		void *pSrc;
-		unsigned char *pDst;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, IcubeSqlConnection::MaxLongPiece, pSrc)) != 0)
 		{
-			pDst = (unsigned char *)
+			unsigned char* pDst = (unsigned char *)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);
@@ -873,11 +864,10 @@ void IcubeSqlCursor::BindCLob(SAParam &Param)
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
 		void *pSrc;
-		unsigned char *pDst;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, IcubeSqlConnection::MaxLongPiece, pSrc)) != 0)
 		{
-			pDst = (unsigned char *)
+			unsigned char* pDst = (unsigned char *)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);

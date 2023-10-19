@@ -172,7 +172,7 @@ protected:
 		const SAParam &Param,
 		void *&pValue, size_t &nParamBufSize);
 	int OutputParamIndex(int nParamPos) const;
-    int OutputParamPos(SAParam* pParam) const;
+    int OutputParamPos(const SAParam* pParam) const;
 
 	void AllocSelectBuffer(
 		size_t nIndSize,
@@ -270,7 +270,7 @@ protected:
     bool getOptionValue(const SAString& sOption, bool bDefault) const;
     int getOptionValue(const SAString& sOption, int nDefault) const;
 	SAString getOptionValue(const SAString& sOption, const SAChar* szDefault) const;
-	ISACursor *GetISACursor(SACommand *pCommand);
+	ISACursor *GetISACursor(const SACommand *pCommand);
 
 public:
 	ISAConnection(SAConnection *pSAConnection);
@@ -337,6 +337,12 @@ public:
 	virtual void Initialize();
 	virtual void UnInitialize();
 
+private:
+	// disable copy constructor
+	ISAClient(const ISAClient&);
+	// disable assignment operator
+	ISAClient& operator = (const ISAClient&);
+
 protected:
 	SAMutex* m_pMutex;
 	SAPI* m_pGlobalAPI;
@@ -375,7 +381,7 @@ class SADummyConverter : public ISADataConverter
 
 protected:
 	bool StreamIsEnough(size_t nWantedSize, size_t nExternalDataSize) const;
-	void FlushExternalData(unsigned char *pData, size_t &nDataSize);
+	void FlushExternalData(const unsigned char *pData, size_t &nDataSize);
 	void SetExternalData(unsigned char *pExternalData, size_t nExternalDataSize);
 
 public:

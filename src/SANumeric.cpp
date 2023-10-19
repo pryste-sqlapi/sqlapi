@@ -142,7 +142,7 @@ bool SANumeric::setFromPlainString(const SAChar *sVal)
 	this->precision = (unsigned char)i;
 	while (i > 0)
 	{
-		if (i > 0 && (sVal[i - 1] == '.' || sVal[i - 1] == ','))
+		if (sVal[i - 1] == '.' || sVal[i - 1] == ',')
 			this->scale = (unsigned char)(this->precision-- - i--);
 		unsigned short i0 = (unsigned short)(i > 0 ? sVal[--i] - _TSA('0') : 0);
 		if (i0 > 9)
@@ -233,14 +233,18 @@ bool SANumeric::setFromExpString(const SAString &sVal)
 	SAString sResult = sInt + sDec;
 
 	size_t Precision = sResult.GetLength();
-	size_t Scale = sDec.GetLength();
 
 	if (nExp10 + 1 >= 0)
 	{
 		if ((size_t)(nExp10 + 1) < Precision)
+		{
 			sResult.Insert(nExp10 + 1, _TSA('.'));
+		}
 		else
+		{
+			size_t Scale = sDec.GetLength();
 			sResult += SAString(_TSA('0'), nExp10 - Scale);
+		}
 	}
 	else
 		sResult = _TSA('.') + SAString(_TSA('0'), -(nExp10 + 1)) + sResult;

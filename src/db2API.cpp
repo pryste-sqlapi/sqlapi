@@ -44,17 +44,15 @@ static const char* g_sDB2DLLNames = DB2LIB_NAME SHARED_OBJ_EXT;
 //////////////////////////////////////////////////////////////////////
 // db2ConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
-db2ConnectionHandles::db2ConnectionHandles()
+db2ConnectionHandles::db2ConnectionHandles() : m_hdbc(SQL_NULL_HDBC)
 {
-	m_hdbc = SQL_NULL_HDBC;
 }
 
 //////////////////////////////////////////////////////////////////////
 // db2CommandHandles Class
 //////////////////////////////////////////////////////////////////////
-db2CommandHandles::db2CommandHandles()
+db2CommandHandles::db2CommandHandles() : m_hstmt(SQL_NULL_HSTMT)
 {
-	m_hstmt = SQL_NULL_HSTMT;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -175,10 +173,9 @@ void db2API::InitializeClient(const SAOptions *pOptions)
 				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINDOWS
-			long nVersion;
 			try
 			{
-				nVersion = ::SAGetFileVersionFromString(sLibName);
+				int nVersion = ::SAGetFileVersionFromString(sLibName);
 
 				if (HIWORD(nVersion) >= 3)
 					m_nDLLVersionLoaded = nVersion;
@@ -223,11 +220,8 @@ void db2API::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/
 	}
 }
 
-db2API::db2API()
+db2API::db2API() : m_hLibrary(NULL), m_hevn(SQL_NULL_HENV)
 {
-	m_hLibrary = NULL;
-	m_hevn = SQL_NULL_HENV;
-
 	ResetAPI();
 }
 

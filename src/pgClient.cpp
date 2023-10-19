@@ -63,7 +63,7 @@ class IpgConnection : public ISAConnection
 	void StartTransactionIndirectly();
 	bool m_bTransactionStarted;
 
-	IpgCursor* GetCursor(SACommand* pCommand);
+	IpgCursor* GetCursor(const SACommand* pCommand);
 
 public:
 	pgAPI& DBAPI() const;
@@ -285,7 +285,7 @@ SADataType_t IpgConnection::CnvtNativeToStd(
 IpgConnection::IpgConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 	// set the default server version 7.3
 	m_nServerVersion = 70300;
 	m_bUseEEscape = false;
@@ -462,7 +462,7 @@ IpgCursor::IpgCursor(
 	SACommand* pCommand) :
 	ISACursor(pIpgConnection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1069,7 +1069,7 @@ ISACursor* IpgConnection::NewCursor(SACommand* m_pCommand)
 	return new IpgCursor(this, m_pCommand);
 }
 
-IpgCursor* IpgConnection::GetCursor(SACommand* pCommand)
+IpgCursor* IpgConnection::GetCursor(const SACommand* pCommand)
 {
 	assert(NULL != pCommand && NULL != m_pSAConnection);
 
@@ -1205,7 +1205,7 @@ void IpgCursor::Prepare(
 		// Don't use binary params - we don't know param types when the statement prepared!
 		for (i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam& p = m_pCommand->ParamByIndex(i);
+			const SAParam& p = m_pCommand->ParamByIndex(i);
 			SAString s; s.Format(_TSA("$%d"), i + 1);
 			sPreparedStmt.Replace(_TSA("$") + p.Name(), s);
 		}
@@ -1296,7 +1296,7 @@ SAString& IpgCursor::GetParamTextString(SAParam& Param, SAString& sBoundValue, b
 	case SA_dtDouble:
 	{
 		sBoundValue.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), Param.asDouble());
-		struct lconv* plconv = ::localeconv();
+		const struct lconv* plconv = ::localeconv();
 		if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
 			sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));
 	}
@@ -1577,7 +1577,7 @@ void IpgCursor::BindBLob(SAParam& Param, SAString& sBoundStmt)
 	SAPieceType_t ePieceType = SA_FirstPiece;
 	void* pBuf;
 	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
-	SAConnection* pSAConnection = m_pCommand->Connection();
+	const SAConnection* pSAConnection = m_pCommand->Connection();
 
 	// Start transaction if not started
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)
@@ -1591,10 +1591,11 @@ void IpgCursor::BindBLob(SAParam& Param, SAString& sBoundStmt)
 	{
 		char* pWriteBuf = (char*)pBuf;
 		size_t nToWrite = nActualWrite;
-		int nWritten;
 
 		do
 		{
+			int nWritten;
+
 			if ((nWritten = DBAPI().lo_write(pConH->conn, fd, pWriteBuf, nToWrite)) < 0)
 			{
 				DBAPI().lo_close(pConH->conn, fd);
@@ -2515,7 +2516,7 @@ void IpgCursor::ReadBLOB(
 {
 	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 	Oid blobOid = *((Oid*)vr.m_pScalar);
-	SAConnection* pSAConnection = m_pCommand->Connection();
+	const SAConnection* pSAConnection = m_pCommand->Connection();
 
 	// Start transaction if not started
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)

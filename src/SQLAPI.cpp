@@ -1281,7 +1281,7 @@ void SAPI::ThreadEnd() SQLAPI_THROW(SAException)
 /*!
 Initializes SAConenction object without associated SAPI one. You have to specify related DBMS API when SAConnection::Connect method called.
 */
-SAConnection::SAConnection()
+SAConnection::SAConnection() : nReserved(0)
 {
 	m_pSAPI = NULL;
 	m_pCommandsMutex = new SAMutex();
@@ -1465,7 +1465,7 @@ void SAConnection::RegisterCommand(SACommand* pCommand)
 	(*pp)->Next = NULL;
 }
 
-void SAConnection::UnRegisterCommand(SACommand* pCommand)
+void SAConnection::UnRegisterCommand(const SACommand* pCommand)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
 	sa_Commands** pp = &m_pCommands;
@@ -1485,7 +1485,7 @@ void SAConnection::UnRegisterCommand(SACommand* pCommand)
 	assert(false);
 }
 
-ISACursor* SAConnection::GetISACursor(SACommand* pCommand)
+ISACursor* SAConnection::GetISACursor(const SACommand* pCommand)
 {
 	SACriticalSectionScope scope(m_pCommandsMutex);
 	sa_Commands* p = m_pCommands;
@@ -1548,7 +1548,7 @@ The method executes assosiated SAPI::ClientVersion method.
 */
 int SAConnection::ClientVersion() const SQLAPI_THROW(SAException)
 {
-	ISAConnection* pISAConection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
+	const ISAConnection* pISAConection = NULL == m_pSAPI ? NULL : m_pSAPI->GetISAConnection(this);
 	if (NULL != pISAConection)
 		return pISAConection->GetClientVersion();
 
@@ -1568,7 +1568,7 @@ the lower word contains the minor server version (the YY value in the XX.YY vers
 */
 int SAConnection::ServerVersion() const SQLAPI_THROW(SAException)
 {
-	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	const ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1585,7 +1585,7 @@ It is a good idea to display this information in all your SQLAPI++ based applica
 */
 SAString SAConnection::ServerVersionString() const SQLAPI_THROW(SAException)
 {
-	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	const ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
 
@@ -1599,7 +1599,7 @@ True if connected; otherwise false.
 */
 bool SAConnection::isConnected() const
 {
-	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	const ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return false;
 
@@ -1622,7 +1622,7 @@ bool SAConnection::isAlive() const {
 	if (!isConnected())
 		return false;
 
-	ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
+	const ISAConnection* pISAConnection = m_pSAPI ? m_pSAPI->GetISAConnection(this) : NULL;
 	if (NULL == pISAConnection)
 		return false;
 
@@ -2159,7 +2159,7 @@ void SACommand::DestroyFields()
 }
 
 // construct command with no associated connection
-SACommand::SACommand()
+SACommand::SACommand() : nReserved(0)
 {
 	Init();
 
@@ -3635,13 +3635,14 @@ SAException::SAException(
 	const SAString& sCommandText,
 	int nErrPos,
 	const SAString& sMsg) :
-	m_eErrorClass(eError),
-	m_nNativeError(nNativeError),
-	m_nErrPos(nErrPos),
 	m_sMsg(sMsg),
-	m_sCommandText(sCommandText),
-	m_pNested(pNested)
+	m_sCommandText(sCommandText)
 {
+	nReserved = 0;
+	m_nErrPos = nErrPos;
+	m_nNativeError = nNativeError;
+	m_eErrorClass = eError;
+	m_pNested = pNested;
 }
 
 SAException::SAException(
@@ -3650,12 +3651,13 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAString& sMsg) :
-	m_eErrorClass(eError),
-	m_nNativeError(nNativeError),
-	m_nErrPos(nErrPos),
-	m_sMsg(sMsg),
-	m_pNested(pNested)
+	m_sMsg(sMsg)
 {
+	nReserved = 0;
+	m_nErrPos = nErrPos;
+	m_nNativeError = nNativeError;
+	m_eErrorClass = eError;
+	m_pNested = pNested;
 }
 
 SAException::SAException(
@@ -3663,12 +3665,14 @@ SAException::SAException(
 	SAErrorClass_t eError,
 	int nNativeError,
 	int nErrPos,
-	const SAChar* lpszFormat, ...) :
-	m_eErrorClass(eError),
-	m_nNativeError(nNativeError),
-	m_nErrPos(nErrPos),
-	m_pNested(pNested)
+	const SAChar* lpszFormat, ...)
 {
+	nReserved = 0;
+	m_nErrPos = nErrPos;
+	m_nNativeError = nNativeError;
+	m_eErrorClass = eError;
+	m_pNested = pNested;
+
 	va_list argList;
 	va_start(argList, lpszFormat);
 	m_sMsg.FormatV(lpszFormat, argList);
@@ -3680,12 +3684,13 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAString& sMsg) :
-	m_eErrorClass(eError),
-	m_nNativeError(nNativeError),
-	m_nErrPos(nErrPos),
-	m_sMsg(sMsg),
-	m_pNested(NULL)
+	m_sMsg(sMsg)
 {
+	nReserved = 0;
+	m_nErrPos = nErrPos;
+	m_nNativeError = nNativeError;
+	m_eErrorClass = eError;
+	m_pNested = NULL;
 }
 
 SAException::SAException(
@@ -3694,13 +3699,14 @@ SAException::SAException(
 	const SAString& sCommandText,
 	int nErrPos,
 	const SAString& sMsg) :
-	m_eErrorClass(eError),
-	m_nNativeError(nNativeError),
-	m_nErrPos(nErrPos),
 	m_sMsg(sMsg),
-	m_sCommandText(sCommandText),
-	m_pNested(NULL)
+	m_sCommandText(sCommandText)
 {
+	nReserved = 0;
+	m_nErrPos = nErrPos;
+	m_nNativeError = nNativeError;
+	m_eErrorClass = eError;
+	m_pNested = NULL;
 }
 
 SAException::SAException(
@@ -3737,13 +3743,13 @@ SAException::SAException(
 	va_end(argList);
 }
 
-SAException::SAException(const SAException& other)
+SAException::SAException(const SAException& other) : m_sMsg(other.m_sMsg), m_sCommandText(other.m_sCommandText)
 {
-	m_eErrorClass = other.m_eErrorClass;
-	m_nNativeError = other.m_nNativeError;
+	nReserved = 0;
 	m_nErrPos = other.m_nErrPos;
-	m_sMsg = other.m_sMsg;
-	m_sCommandText = other.m_sCommandText;
+	m_nNativeError = other.m_nNativeError;
+	m_eErrorClass = other.m_eErrorClass;
+
 	m_pNested = NULL == other.m_pNested ? NULL : new SAException(*other.m_pNested);
 }
 
@@ -3751,6 +3757,7 @@ SAException& SAException::operator=(const SAException& other)
 {
 	if (this != &other)
 	{
+		nReserved = other.nReserved;
 		m_eErrorClass = other.m_eErrorClass;
 		m_nNativeError = other.m_nNativeError;
 		m_nErrPos = other.m_nErrPos;
@@ -4027,7 +4034,8 @@ SAValue::SAValue(SADataType_t eDataType) :
 	m_nWriterSize(0),			// by default blob will be bound by max avail Pieces
 	m_pWriterAddlData(NULL),	// no data for default writer
 	m_pWriterBuf(NULL),
-	m_nWriterAlloc(0)
+	m_nWriterAlloc(0),
+	m_nWriterWritten(0)
 {
 }
 

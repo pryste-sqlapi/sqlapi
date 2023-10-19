@@ -164,9 +164,8 @@ IsaAPI *IsbClient::QueryAPIInterface(SAOptions * /*pOptions*/)
 //////////////////////////////////////////////////////////////////////
 
 IsbConnection::IsbConnection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection *pSAConnection) : ISAConnection(pSAConnection), m_cur(0)
 {
-	m_cur = 0;
 }
 
 IsbConnection::~IsbConnection()
@@ -571,9 +570,8 @@ void Isb6Connection::Reset()
 //////////////////////////////////////////////////////////////////////
 
 Isb7Connection::Isb7Connection(
-	SAConnection *pSAConnection) : IsbConnection(pSAConnection)
+	SAConnection *pSAConnection) : IsbConnection(pSAConnection), m_hCon(0)
 {
-	m_hCon = 0;
 }
 
 Isb7Connection::~Isb7Connection()
@@ -796,10 +794,11 @@ public:
 IsbCursor::IsbCursor(
 	IsbConnection *pIsbConnection,
 	SACommand *pCommand) :
-	ISACursor(pIsbConnection, pCommand)
+	ISACursor(pIsbConnection, pCommand),
+	m_bNeedToRetriveBeforeRebind(false)
 {
 	m_pFieldDescr = NULL;
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -2138,8 +2137,7 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 											SQLEFLO, 0, 0, SQLDNUM);
 										nNativeType = SQLEFLO;
 										
-										if(!ParseName(p, sName))
-											bBadVar = true;
+										ParseName(p, sName);
 									}
 									else if(ParseKeyword(p, "DATE/TIME", true))
 									{
@@ -2147,8 +2145,7 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 										eVarType = CnvtNativeToStd(
 											SQLETMS, 0, 0, SQLDDAT);
 										nNativeType = SQLETMS;
-										if(!ParseName(p, sName))
-											bBadVar = true;
+										ParseName(p, sName);
 									}
 									else if(ParseKeyword(p, "NUMBER", true))
 									{
@@ -2156,8 +2153,7 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 										eVarType = CnvtNativeToStd(
 											SQLEFLO, 0, 0, SQLDNUM);
 										nNativeType = SQLEFLO;
-										if(!ParseName(p, sName))
-											bBadVar = true;
+										ParseName(p, sName);
 									}
 									else if(ParseKeyword(p, "STRING", true))
 									{
@@ -2165,8 +2161,7 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 										eVarType = CnvtNativeToStd(
 											SQLECHR, 0, 0, SQLDCHR);
 										nNativeType = SQLECHR;
-										if(!ParseName(p, sName))
-											bBadVar = true;
+										ParseName(p, sName);
 									}
 									else if(ParseKeyword(p, "LONG", false))
 									{
@@ -2178,8 +2173,7 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 											eVarType = CnvtNativeToStd(
 												SQLELON, 0, 0, SQLDLON);
 											nNativeType = SQLELON;
-											if(!ParseName(p, sName))
-												bBadVar = true;
+											ParseName(p, sName);
 										}
 									}
 									else if(ParseKeyword(p, "WINDOW", false))
@@ -2192,8 +2186,7 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 											eVarType = CnvtNativeToStd(
 												SQLEFLO, 0, 0, SQLDNUM);
 											nNativeType = SQLEFLO;
-											if(!ParseName(p, sName))
-												bBadVar = true;
+											ParseName(p, sName);
 										}
 									}
 									else
@@ -2269,11 +2262,12 @@ or @UPPER(CREATOR || '.' || NAME) = @UPPER('%") SA_FMT_STR _TSA("'))"),
 	}
 	else	// check and correct in/out params with values reported by API
 	{
-		assert(nbv == m_pCommand->ParamCount());
+		int nParamCount = m_pCommand->ParamCount();
+		assert(nbv == nParamCount);
 		if(m_eStoredObject != IsbCursor_StoredCommand)
 		{
 			int nOutputs = 0;
-			for(int i = 0; i < m_pCommand->ParamCount(); ++i)
+			for(int i = 0; i < nParamCount; ++i)
 			{
 				SAParam &Param = m_pCommand->ParamByIndex(i);
 				if(Param.ParamDirType() == SA_ParamInputOutput)

@@ -112,7 +112,7 @@ public:
 IsybConnection::IsybConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IsybConnection::~IsybConnection()
@@ -233,11 +233,12 @@ void IsybConnection::CnvtInternalToDateTime(
 	const CS_DATETIME& Internal,
 	int nNativeDataType)
 {
-	assert(DBAPI().m_context != NULL);
+	CS_CONTEXT* context = DBAPI().m_context;
+	assert(context != NULL);
 
 	CS_DATEREC rec;
 	Check(DBAPI().cs_dt_crack(
-		DBAPI().m_context,
+		context,
 		CS_DATETIME_TYPE,
 		(CS_VOID*)&Internal,
 		&rec));
@@ -315,7 +316,8 @@ void IsybConnection::CnvtDateTimeToInternal(
 	const SADateTime& date_time,
 	CS_DATETIME* pInternal)
 {
-	assert(DBAPI().m_context != NULL);
+	CS_CONTEXT* context = DBAPI().m_context;
+	assert(context != NULL);
 
 	SAString s;
 	CnvtDateTimeToInternal(date_time, s);
@@ -336,7 +338,7 @@ void IsybConnection::CnvtDateTimeToInternal(
 
 	CS_INT resultlen = 0;
 	Check(DBAPI().cs_convert(
-		DBAPI().m_context,
+		context,
 		&srcfmt,
 		(CS_VOID*)s.GetMultiByteChars(),
 		&destfmt,
@@ -442,7 +444,8 @@ void IsybConnection::Connect(
 	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
-	assert(DBAPI().m_context != NULL);
+	CS_CONTEXT* context = DBAPI().m_context;
+	assert(context != NULL);
 	assert(m_handles.m_connection == NULL);
 
 	// It should be thread-safe except ct_callback. But it isn't.
@@ -459,7 +462,7 @@ void IsybConnection::Connect(
 			SAChar* pStop = NULL;
 			CS_INT timeval = (CS_INT)sa_tcstoul(sOption, &pStop, 10);
 			Check(DBAPI().ct_config(
-				DBAPI().m_context, CS_SET,
+				context, CS_SET,
 				CS_LOGIN_TIMEOUT, &timeval, CS_UNUSED, NULL));
 		}
 
@@ -469,11 +472,11 @@ void IsybConnection::Connect(
 			SAChar* pStop = NULL;
 			CS_INT timeval = (CS_INT)sa_tcstoul(sOption, &pStop, 10);
 			Check(DBAPI().ct_config(
-				DBAPI().m_context, CS_SET,
+				context, CS_SET,
 				CS_TIMEOUT, &timeval, CS_UNUSED, NULL));
 		}
 
-		DBAPI().Check(DBAPI().ct_con_alloc(DBAPI().m_context, &connection));
+		DBAPI().Check(DBAPI().ct_con_alloc(context, &connection));
 
 		// set (allocated) user data where to return error info
 		SASybErrInfo* pSybErrInfo = &errorInfo;
@@ -694,7 +697,7 @@ void IsybConnection::Disconnect()
 
 	Check(DBAPI().ct_close(
 		m_handles.m_connection,
-		buffer & CS_CONSTAT_DEAD ? CS_FORCE_CLOSE : CS_UNUSED));
+		(buffer & CS_CONSTAT_DEAD) ? CS_FORCE_CLOSE : CS_UNUSED));
 
 	DBAPI().Check(DBAPI().ct_con_drop(m_handles.m_connection));
 	m_handles.m_connection = NULL;
@@ -727,7 +730,7 @@ void IsybConnection::Destroy()
 
 	DBAPI().ct_close(
 		m_handles.m_connection,
-		buffer & CS_CONSTAT_DEAD ? CS_FORCE_CLOSE : CS_UNUSED);
+		(buffer & CS_CONSTAT_DEAD) ? CS_FORCE_CLOSE : CS_UNUSED);
 	DBAPI().ct_con_drop(m_handles.m_connection);
 	m_handles.m_connection = NULL;
 
@@ -967,7 +970,7 @@ public:
 	virtual saCommandHandles* NativeHandles();
 
 #ifdef SA_UNICODE_WITH_UTF8
-	virtual void ConvertString(
+	 virtual void ConvertString(
 		SAString& String,
 		const void* pData,
 		size_t nRealSize);
@@ -981,9 +984,10 @@ public:
 IsybCursor::IsybCursor(
 	IsybConnection* pIsybConnection,
 	SACommand* pCommand) :
-	ISACursor(pIsybConnection, pCommand)
+	ISACursor(pIsybConnection, pCommand),
+	m_bScrollableResultSet(false), m_cRowsToPrefetch(1)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1900,7 +1904,6 @@ void IsybCursor::Bind(
 			CS_INT type = (CS_INT)CnvtStdToNative(eDataType);
 			CS_SMALLINT& indicator = *(CS_SMALLINT*)pInd;
 			CS_INT& datalen = *(CS_INT*)pSize;
-			CS_VOID* data;
 
 			if (Param.isNull())
 			{
@@ -1918,7 +1921,7 @@ void IsybCursor::Bind(
 				{
 					indicator = 0;
 					datalen = (CS_INT)nInputBufSize;
-					data = (CS_VOID*)pValue;
+					CS_VOID* data = (CS_VOID*)pValue;
 
 					switch (eDataType)
 					{
@@ -2218,7 +2221,7 @@ void IsybCursor::SetFieldBuffer(
 	void* pValue,
 	size_t nValueSize)
 {
-	SAField& Field = m_pCommand->Field(nCol);
+	const SAField& Field = m_pCommand->Field(nCol);
 
 	ct_bind_Buffer(
 		nCol,
@@ -2319,7 +2322,7 @@ void IsybCursor::FetchParamResult()
 	void* pBuf = m_pParamBuffer;
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 
 		void* pNull;
 		void* pSize;
@@ -2374,7 +2377,7 @@ void IsybCursor::FetchStatusResult()
 	void* pBuf = m_pParamBuffer;
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 
 		void* pNull;
 		void* pSize;
@@ -2444,7 +2447,7 @@ bool IsybCursor::FetchNext()
 		// use default helpers
 		ConvertSelectBufferToFields(m_cRowCurrent++);
 	}
-	else if (!m_bScrollableResultSet)
+	else
 		ProcessBatchUntilEndOrResultSet();
 
 	return (m_cRowsObtained != 0);
@@ -2809,6 +2812,16 @@ sybExternalConnection::sybExternalConnection(
 
 	m_context = context;
 	m_connection = connection;
+	
+	m_contextSaved = NULL;
+	m_connectionSaved = NULL;
+
+	m_ExternalContextServerMsg_cb = NULL;
+	m_ExternalContextClientMsg_cb = NULL;
+
+	m_ExternalConnectionServerMsg_cb = NULL;
+	m_ExternalConnectionClientMsg_cb = NULL;
+
 	m_pExternalUserData = sa_malloc(sizeof(void*));
 	m_nExternalUserDataAllocated = (CS_INT)sizeof(void*);
 

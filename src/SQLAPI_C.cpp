@@ -179,7 +179,7 @@ SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err/* = 0*/)
 	{
 		api->setClient(type);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -246,7 +246,7 @@ SAErrorClass_t sqlapi_connect(SAConnection* conn, const SAChar* szConnectionStr,
 	{
 		conn->Connect(szConnectionStr, szUser, szPassword);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -273,7 +273,7 @@ SAErrorClass_t sqlapi_disconnect(SAConnection* conn, SAException* err)
 	{
 		conn->Disconnect();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -300,7 +300,7 @@ SABool_t sqlapi_is_connected(SAConnection* conn, SAException* err)
 	{
 		return conn->isConnected() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -326,7 +326,7 @@ SABool_t sqlapi_is_alive(SAConnection* conn, SAException* err)
 	{
 		return conn->isAlive() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -364,7 +364,7 @@ SAErrorClass_t sqlapi_commit(SAConnection* conn, SAException* err)
 	{
 		conn->Commit();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -391,7 +391,7 @@ SAErrorClass_t sqlapi_rollback(SAConnection* conn, SAException* err)
 	{
 		conn->Rollback();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -419,7 +419,7 @@ SAErrorClass_t sqlapi_set_auto_commit(SAConnection* conn, SAAutoCommit_t mode, S
 	{
 		conn->setAutoCommit(mode);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -447,7 +447,7 @@ SAErrorClass_t sqlapi_set_isolation_level(SAConnection* conn, SAIsolationLevel_t
 	{
 		conn->setIsolationLevel(level);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -515,7 +515,7 @@ SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException
 
 		cmd->Execute();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -541,7 +541,7 @@ SAErrorClass_t sqlapi_close_command(SACommand* cmd, SAException* err)
 	{
 		cmd->Close();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -567,7 +567,7 @@ sa_uint64_t sqlapi_rows_affected(SACommand* cmd, SAException* err)
 	{
 		return cmd->RowsAffected();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -605,7 +605,7 @@ SABool_t sqlapi_is_result_set(SACommand* cmd, SAException* err)
 	{
 		return cmd->isResultSet() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -630,7 +630,7 @@ SABool_t sqlapi_fetch_next(SACommand* cmd, SAException* err)
 	{
 		return cmd->FetchNext() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -655,7 +655,7 @@ SABool_t sqlapi_fetch_prior(SACommand* cmd, SAException* err)
 	{
 		return cmd->FetchPrior() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -680,7 +680,7 @@ SABool_t sqlapi_fetch_first(SACommand* cmd, SAException* err)
 	{
 		return cmd->FetchFirst() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -705,7 +705,7 @@ SABool_t sqlapi_fetch_last(SACommand* cmd, SAException* err)
 	{
 		return cmd->FetchLast() ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -732,7 +732,7 @@ SABool_t sqlapi_fetch_pos(SACommand* cmd, int offset, SABool_t relative, SAExcep
 	{
 		return cmd->FetchPos(offset, SA_True == relative ? true : false) ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -757,7 +757,7 @@ int sqlapi_param_count(SACommand* cmd, SAException* err)
 	{
 		return cmd->ParamCount();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -784,7 +784,7 @@ SAParam* sqlapi_param_by_index(SACommand* cmd, int nIndex, SAException* err)
 	{
 		return &cmd->ParamByIndex(nIndex);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -811,7 +811,7 @@ SAParam* sqlapi_param_by_name(SACommand* cmd, const SAChar* szParamByName, SAExc
 	{
 		return &cmd->Param(szParamByName);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -1051,7 +1051,7 @@ SAParam* sqlapi_param(SACommand* cmd, int nParamByID, SAException* err)
 	{
 		return &cmd->Param(nParamByID);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -1077,7 +1077,7 @@ int sqlapi_field_count(SACommand* cmd, SAException* err)
 	{
 		return cmd->FieldCount();
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -1104,7 +1104,7 @@ SABool_t sqlapi_field_exists(SACommand* cmd, const SAChar* szField, SAException*
 	{
 		return cmd->FieldExists(szField) ? SA_True : SA_False;
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -1130,7 +1130,7 @@ const SAField* sqlapi_field(SACommand* cmd, int nField, SAException* err)
 	{
 		return &cmd->Field(nField);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{
@@ -1168,7 +1168,7 @@ const SAField* sqlapi_field_by_name(SACommand* cmd, const SAChar* szField, SAExc
 	{
 		return &cmd->Field(szField);
 	}
-	catch (SAException& x)
+	catch (const SAException& x)
 	{
 		if (NULL != err)
 		{

@@ -761,7 +761,7 @@ public:
 #endif
 #ifdef SQLAPI_WINDOWS
 	//! Constructs new SADateTime object from Windows SYSTEMTIME value.
-	SADateTime(SYSTEMTIME& st);
+	SADateTime(const SYSTEMTIME& st);
 #endif
 	//! Copy constructor.
 	SADateTime(const SADateTime& other);
@@ -853,6 +853,12 @@ public:
 	//! Default constructor.
 	SAOptions();
 	virtual ~SAOptions();
+
+private:
+	// disable copy constructor
+	SAOptions(const SAOptions&);
+	// disable assignment operator
+	SAOptions& operator = (const SAOptions&);
 
 public:
 	//! Sets a string value of a specific option. 
@@ -970,8 +976,8 @@ private:
 protected:
 	void EnumCursors(EnumCursors_t fn, void* pAddlData);
 	void RegisterCommand(SACommand* pCommand);
-	void UnRegisterCommand(SACommand* pCommand);
-	ISACursor* GetISACursor(SACommand* pCommand);
+	void UnRegisterCommand(const SACommand* pCommand);
+	ISACursor* GetISACursor(const SACommand* pCommand);
 	ISAConnection* GetISAConnection();
 
 public:

@@ -73,9 +73,7 @@ bool SADateTime::DateFromTm(unsigned short wYear, unsigned short wMonth, unsigne
 			((bLeapYear && wDay == 29 && wMonth == 2) ? 1 : 0);
 
 		// Finish validating the date
-		if (wDay < 1 || wDay > nDaysInMonth ||
-			wHour > 23 || wMinute > 59 ||
-			wSecond > 59)
+		if (wDay < 1 || wDay > nDaysInMonth)
 		{
 			return false;
 		}
@@ -297,12 +295,10 @@ SADateTime::SADateTime(const SADateTime& other/*!<A reference to the existing SA
 	*this = other;
 }
 
-SADateTime::SADateTime(const struct tm& tmValue/*!< A struct tm object represents date/time value in standard C structure.*/)
+SADateTime::SADateTime(const struct tm& tmValue/*!< A struct tm object represents date/time value in standard C structure.*/) :
+	m_tm(tmValue), m_nFraction(0)
 {
-	m_tm = tmValue;
 	m_tm.tm_isdst = -1;
-	m_nFraction = 0;
-
 	m_parts.hasDate = m_parts.hasTime = true;
 }
 
@@ -332,7 +328,7 @@ SADateTime::SADateTime(const struct timeval& tmvValue/*!< A struct timeval objec
 #endif
 
 #ifdef SQLAPI_WINDOWS
-SADateTime::SADateTime(SYSTEMTIME& st)
+SADateTime::SADateTime(const SYSTEMTIME& st)
 {
 	*this = SADateTime(st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
 	m_nFraction = st.wMilliseconds * 1000000;
@@ -474,7 +470,7 @@ bool SADateTime::ParseString(const SAChar* szValue)
 			{
 				*this = SADateTime(year, month, day);
 			}
-			else if (n > 3)
+			else if (n >= 6)
 			{
 				*this = SADateTime(year, month, day, hour, minute, sec);
 				ParseFraction(*this, szValue);
@@ -570,7 +566,7 @@ void SADateTime::Init(int nYear, int nMonth, int nDay, int nHour, int nMin, int 
 	if (m_parts.hasDate)
 	{
 		// Validate year and month
-		if ((nYear > 9999 || nMonth < 1 || nMonth > 12) && m_parts.hasDate)
+		if (nYear > 9999 || nMonth < 1 || nMonth > 12)
 #ifdef SQLAPI_DATETIME_WRONG_EXCEPTION
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongDatetime, -1, IDS_DATETIME_WRONG_ERROR);
 #else

@@ -21,18 +21,16 @@ static const char* g_sInfDLLNames = "iclit09b" SHARED_OBJ_EXT ":iclit09a" SHARED
 // infConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
 
-infConnectionHandles::infConnectionHandles()
+infConnectionHandles::infConnectionHandles() : m_hdbc(NULL)
 {
-	m_hdbc = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
 // infCommandHandles Class
 //////////////////////////////////////////////////////////////////////
 
-infCommandHandles::infCommandHandles()
+infCommandHandles::infCommandHandles() : m_hstmt(NULL)
 {
-	m_hstmt = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -143,9 +141,10 @@ void infAPI::InitializeClient(const SAOptions *pOptions)
 				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINDOWS
-			long nVersion;
 			try
 			{
+				int nVersion = 0;
+
 				try
 				{
 					nVersion = SAGetFileVersionFromString(sLibName);
@@ -199,11 +198,8 @@ void infAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/
 	}
 }
 
-infAPI::infAPI()
+infAPI::infAPI() : m_hLibrary(NULL), m_hevn(SQL_NULL_HENV)
 {
-	m_hLibrary = NULL;
-	m_hevn = SQL_NULL_HENV;
-
 	ResetAPI();
 }
 
@@ -522,7 +518,7 @@ void infAPI::LoadStaticAPI()
 #else
 		::SQLConnect;
 #endif
-	this->SQLCopyDesc = SQLCopyDesc;
+	this->SQLCopyDesc = ::SQLCopyDesc;
 	// 11.70 doesn't have it!
 	/*
 	this->SQLDataSources	=

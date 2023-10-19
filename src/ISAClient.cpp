@@ -209,7 +209,7 @@ ISAClient::~ISAClient()
 		// implicitly un-initialize DBMS API 
 		if (!m_bInitialized)
 		{
-			UnInitialize();
+			this->UnInitialize();
 
 			if (NULL != m_pGlobalAPI)
 			{
@@ -333,7 +333,7 @@ SAString ISAConnection::getOptionValue(const SAString& sOption, const SAChar* sz
 	return m_pSAConnection->getOptionValue(sOption, szDefault);
 }
 
-ISACursor* ISAConnection::GetISACursor(SACommand* pCommand)
+ISACursor* ISAConnection::GetISACursor(const SACommand* pCommand)
 {
 	return m_pSAConnection->GetISACursor(pCommand);
 }
@@ -348,7 +348,8 @@ ISACursor* ISAConnection::GetISACursor(SACommand* pCommand)
 
 ISACursor::ISACursor(ISAConnection* pISAConnection, SACommand* pCommand) :
 	m_pISAConnection(pISAConnection), m_pCommand(pCommand),
-	m_fnPreHandleException(NULL), m_eLastFetchType(EFTYP_NONE)
+	m_fnPreHandleException(NULL), m_pPreHandleExceptionAddlData(NULL), 
+	m_eLastFetchType(EFTYP_NONE)
 {
 	m_pParamBuffer = NULL;
 	m_nParamIndSize = 0l;
@@ -453,7 +454,7 @@ void ISACursor::AllocBindBuffer(size_t nIndSize, size_t nSizeSize)
 	int iParam;
 	for (iParam = 0; iParam < cParamCount; ++iParam)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(iParam);
+		const SAParam& Param = m_pCommand->ParamByIndex(iParam);
 
 		/*unsigned int */
 		nCurParamSize[iParam] = 0l;
@@ -521,7 +522,7 @@ void ISACursor::AllocBindBuffer(int nPlaceHolderCount,
 	int i;
 	for (i = 0; i < nPlaceHolderCount; ++i)
 	{
-		SAParam& Param = *ppPlaceHolders[i]->getParam();
+		const SAParam& Param = *ppPlaceHolders[i]->getParam();
 
 		nCurParamSize[i] = 0l;
 		nCurParamSize[i] += SA_Align16(sizeof(size_t)); // space allocated for data
@@ -646,7 +647,7 @@ void ISACursor::AllocSelectBuffer(size_t nIndSize, size_t nSizeSize,
 	int iField;
 	for (iField = 1; iField <= cFieldCount; ++iField)
 	{
-		SAField& Field = m_pCommand->Field(iField);
+		const SAField& Field = m_pCommand->Field(iField);
 
 		nCurFieldSize[iField - 1] = 0l;
 		nCurFieldSize[iField - 1] += SA_Align16(sizeof(size_t)); // space allocated for data
@@ -1015,12 +1016,13 @@ void ISACursor::GetParamBuffer(const SAParam& SrcParam, void*& pValue,
 
 int ISACursor::OutputParamIndex(int nParamPos) const
 {
-	assert(nParamPos < m_pCommand->ParamCount());
+	int nParamCount = m_pCommand->ParamCount();
+	assert(nParamPos < nParamCount);
 
 	int i, nCountPos = 0;
-	for (i = 0; i < m_pCommand->ParamCount(); ++i)
+	for (i = 0; i < nParamCount; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (!isOutputParam(Param))
 			continue;
 
@@ -1040,12 +1042,12 @@ int ISACursor::OutputParamIndex(int nParamPos) const
 	return (-1);
 }
 
-int ISACursor::OutputParamPos(SAParam* pParam) const
+int ISACursor::OutputParamPos(const SAParam* pParam) const
 {
+	assert(NULL != pParam && isOutputParam(*pParam));
+
 	if (pParam->ParamDirType() == SA_ParamReturn)
 		return 0;
-
-	assert(NULL != pParam && isOutputParam(*pParam));
 
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
@@ -1339,7 +1341,7 @@ void ISACursor::WriteLongOrLobToInternalValue(SAValue& value)
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-SADummyConverter::SADummyConverter()
+SADummyConverter::SADummyConverter() : m_pExternalData(NULL), m_eExternalPieceType(SA_OnePiece)
 {
 	m_nExternalDataSize = 0l;
 	m_bFinalPiecePending = false;
@@ -1351,7 +1353,7 @@ SADummyConverter::SADummyConverter()
 // Helpers
 //////////////////////////////////////////////////////////////////////
 
-void SADummyConverter::FlushExternalData(unsigned char*
+void SADummyConverter::FlushExternalData(const unsigned char*
 #ifndef NDEBUG
 	pData
 #endif
@@ -1596,6 +1598,7 @@ SAUnicode2MultibyteConverter::SAUnicode2MultibyteConverter()
 	m_bUseUTF = false;
 #endif
 	m_ReminderBytesCount = 0l;
+	m_chReminderBytes[0] = '\0';
 	m_MB_CUR_MAX = (unsigned int)MB_CUR_MAX;
 }
 
@@ -2046,6 +2049,7 @@ bool SAUTF16UnicodeConverter::IsEmpty() const
 
 SAUnicodeUTF16Converter::SAUnicodeUTF16Converter()
 {
+	m_chReminderBytes[0] = '\0';
 	m_ReminderBytesCount = 0l;
 }
 

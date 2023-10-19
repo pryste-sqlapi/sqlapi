@@ -120,7 +120,7 @@ public:
 IinfConnection::IinfConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IinfConnection::~IinfConnection()
@@ -751,7 +751,7 @@ IinfCursor::IinfCursor(
 	SACommand* pCommand) :
 	ISACursor(pIinfConnection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1232,7 +1232,7 @@ SAString IinfCursor::CallSubProgramSQL()
 	int i;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -1246,7 +1246,7 @@ SAString IinfCursor::CallSubProgramSQL()
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -2444,7 +2444,7 @@ void IinfConnection::CnvtInternalToNumeric(
 	if (nInternalSize != int(sizeof(SQL_NUMERIC_STRUCT)))
 		return;
 
-	SQL_NUMERIC_STRUCT* pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT*)pInternal;
+	const SQL_NUMERIC_STRUCT* pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT*)pInternal;
 	numeric.precision = pSQL_NUMERIC_STRUCT->precision;
 	numeric.scale = pSQL_NUMERIC_STRUCT->scale;
 	// set sign

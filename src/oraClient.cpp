@@ -40,8 +40,6 @@ class IoraConnection : public ISAConnection
 
 	static void CnvtNumericToInternal(const SANumeric& numeric,
 		OraVARNUM_t& Internal);
-	static void CnvtInternalToDateTime(SADateTime& date_time,
-		const OraDATE_t* pInternal);
 	static void CnvtDateTimeToInternal(const SADateTime& date_time,
 		OraDATE_t* pInternal);
 
@@ -110,7 +108,7 @@ public:
 IoraConnection::IoraConnection(SAConnection* pSAConnection) :
 	ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IoraConnection::~IoraConnection()
@@ -171,14 +169,6 @@ SAString IoraConnection::GetServerVersionString() const
 	}
 
 	return sVersion;
-}
-
-
-/*static */
-void IoraConnection::CnvtInternalToDateTime(SADateTime& /*date_time*/,
-	const OraDATE_t* /*pInternal*/)
-{
-
 }
 
 /*virtual */
@@ -456,9 +446,11 @@ void IoraConnection::Connect(const SAString& sDBString,
 			}
 
 			if (bUseConnectionPool)
+			{
 				DBAPI().Check(DBAPI().OCIServerAttach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
 					(CONST text*)DBAPI().connecionPools[poolIndex].poolName, DBAPI().connecionPools[poolIndex].poolNameLen,
 					OCI_CPOOL), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+			}
 
 #ifdef SA_UNICODE
 			if (DBAPI().UseUCS2())
@@ -946,7 +938,6 @@ class IoraCursor : public ISACursor
 	void ReadLong(ValueType_t eValueType, SAValueRead& vr,
 		LongContext_t* pLongContext, saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize, void* pAddlData);
-	SAField* WhichFieldIsPiecewise() const;
 	void ReadLob(ValueType_t eValueType, SAValueRead& vr,
 		OCILobLocator* pOCILobLocator, saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize, void* pAddlData);
@@ -1077,23 +1068,19 @@ public:
 sb2 IoraCursor::stat_m_BLobReturningNullInd = OCI_IND_NULL;
 
 IoraCursor::IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand) :
-	ISACursor(pIora8Connection, pCommand)
+	ISACursor(pIora8Connection, pCommand),
+	m_ppDateTimeParams(NULL), m_pppBLobReturningLocs(NULL), m_ppLobReturningLens(NULL), m_ppTempLobs(NULL)
 {
 	m_bUsePrepare2 = false;
+	m_bOCI_NO_DATA = false;
 
 	m_pDTY = NULL;
 
 	m_ppLobReturnPlaceHolders = NULL;
-	m_pppBLobReturningLocs = NULL;
-	m_ppLobReturningLens = NULL;
-
-	m_ppTempLobs = NULL;
-
-	m_ppDateTimeParams = NULL;
 
 	m_nLobReturnBindsColCount = 0;
 
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1453,7 +1440,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	// declare boolean parameters
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType())
 			sSQL += _TSA("bool") + Param.Name() + _TSA(" boolean;\n");
 		if (Param.isOutput() && SA_dtString == Param.ParamType() && SQLT_AFC == Param.ParamNativeType())
@@ -1470,7 +1457,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	SAString sExec;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_dtBool == Param.ParamType() && Param.isInput())
 		{
 			sSQL += _TSA("if :") + Param.Name() + _TSA(" > 0 then bool")
@@ -1500,7 +1487,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 		if (Param.isDefault())
@@ -1523,7 +1510,7 @@ SAString IoraCursor::CallSubProgramSQL() const
 	// set boolean output parameters
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (SA_ParamReturn == Param.ParamDirType() || Param.isOutput())
 		{
 			if (SA_dtBool == Param.ParamType())
@@ -1628,17 +1615,10 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 		if (nLobReturnBindsColCount)
 		{
 			// add/alter returning into clauses
-			bool bAdd = true;
-			if (bAdd) // add
-			{
-				sModifiedStmt += _TSA(" returning ");
-				sModifiedStmt += sReturning;
-				sModifiedStmt += _TSA(" into ");
-				sModifiedStmt += sInto;
-			}
-			else // modify
-			{
-			}
+			sModifiedStmt += _TSA(" returning ");
+			sModifiedStmt += sReturning;
+			sModifiedStmt += _TSA(" into ");
+			sModifiedStmt += sInto;
 		}
 
 		if (nLobReturnBindsColCount // we have returning clause
@@ -1676,7 +1656,7 @@ void IoraCursor::CheckForReparseBeforeBinding(int nPlaceHolderCount,
 	{
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam& Param = m_pCommand->ParamByIndex(i);
+			const SAParam& Param = m_pCommand->ParamByIndex(i);
 
 			SADataType_t eDataType = Param.DataType();
 			int dty = CnvtStdToNative(
@@ -2446,7 +2426,7 @@ ub4 IoraCursor::BindLob(OCILobLocator* pLob, SAParam& Param)
 		csfrm = SQLCS_NCHAR;
 	SADummyConverter DummyConverter;
 	ISADataConverter* pIConverter = &DummyConverter;
-	size_t nCnvtSize, nCnvtPieceSize = 0l;
+	size_t nCnvtSize;
 	SAPieceType_t eCnvtPieceType;
 #ifdef SA_UNICODE
 	bool bUnicode = DBAPI().UseUCS2() &&
@@ -2462,6 +2442,7 @@ ub4 IoraCursor::BindLob(OCILobLocator* pLob, SAParam& Param)
 
 	while ((nActualWrite = Param.InvokeWriter(ePieceType, SB4MAXVAL, pBuf)) != 0)
 	{
+		size_t nCnvtPieceSize;
 		pIConverter->PutStream((unsigned char*)pBuf, nActualWrite, ePieceType);
 		// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream
 		while (nCnvtPieceSize = nActualWrite, pIConverter->GetStream(
@@ -3019,36 +3000,6 @@ ub4 IoraCursor::RowsAffected()
 			NULL, OCI_ATTR_ROW_COUNT, m_handles.m_pOCIError),
 		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 	return rows;
-}
-
-SAField* IoraCursor::WhichFieldIsPiecewise() const
-{
-	// because of a serious bug in 8i
-	// with piecewise reading of LONG
-	// we will not use it (piecewise reading of LONG)
-	// will use callbacks instead
-	return NULL;
-
-	//	// field can be fetched piecewise if:
-	//	// 1. it it Long*
-	//	// 2. it is the last in select list (else we will block fields after this)
-	//	// 3. there are no *Lob fields in select list (else we will block them until piecewise)
-	//	// 4. other Long* are allowed because they will be read by callbacks (no blocking)
-	//	if(FieldCount(2, SA_dtBLob, SA_dtCLob) == 0)
-	//	{
-	//		SAField &Field = m_pCommand->Field(m_pCommand->FieldCount());
-	//
-	//		switch(Field.FieldType())
-	//		{
-	//		case SA_dtLongBinary:
-	//		case SA_dtLongChar:
-	//			return &Field;
-	//		default:
-	//			break;
-	//		}
-	//	}
-	//
-	//	return NULL;
 }
 
 /*virtual */
@@ -4077,7 +4028,6 @@ void IoraCursor::DescribeParamSP()
 		// b) aaa.bbb.ccc - it is a package aaa.bbb with method ccc
 		// c) eee.fff than it can be a package eee or user(schema) eee
 		size_t pos1 = sName.Find('.');
-		size_t pos2;
 		if (SIZE_MAX == pos1) // a)
 		{
 			eNameType = NameMethod;
@@ -4085,7 +4035,7 @@ void IoraCursor::DescribeParamSP()
 		}
 		else
 		{
-			pos2 = sName.Find('.', pos1 + 1);
+			size_t pos2 = sName.Find('.', pos1 + 1);
 			if (SIZE_MAX == pos2) // c)
 			{
 				sName1 = sName.Left(pos1);
@@ -4891,7 +4841,7 @@ void IoraConnection::CnvtInternalToNumeric(SANumeric& numeric,
 	else
 		Exponent = ExponentOffset65 - 65;
 
-	unsigned char* pOracleCodedDigits = OraVARNUM + 1 + 1;
+	const unsigned char* pOracleCodedDigits = OraVARNUM + 1 + 1;
 
 	unsigned char OracleCodedDigits[128]; // this is enough for the biggest number Oracle can support
 	memset(OracleCodedDigits, PositiveBit ? 1 : 101, sizeof(OracleCodedDigits));

@@ -159,10 +159,8 @@ void cubeSqlAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptio
 	}
 }
 
-cubeSqlAPI::cubeSqlAPI()
+cubeSqlAPI::cubeSqlAPI() : m_hLibrary(NULL), m_nDLLVersionLoaded(0)
 {
-	m_hLibrary = NULL;
-
 	ResetAPI();
 }
 

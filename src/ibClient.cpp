@@ -141,7 +141,7 @@ IibConnection::IibConnection(
 {
 	m_DPB_buffer = NULL;
 
-	Reset();
+	this->Reset();
 }
 
 IibConnection::~IibConnection()
@@ -254,7 +254,7 @@ void IibConnection::ExtractServerVersionCallback(
 void IibConnection::ExtractServerVersionStringCallback(
 	SAString* psVersion, char* sStr)
 {
-	char* p = strstr(sStr, "(access method)");
+	const char* p = strstr(sStr, "(access method)");
 	if (p)
 		*psVersion = sStr;
 }
@@ -813,7 +813,7 @@ IibCursor::IibCursor(
 	m_pInXSQLDA = NULL;
 	m_pOutXSQLDA = NULL;
 
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1143,7 +1143,7 @@ void IibCursor::Prepare(
 		sStmtIB += sCmd;
 		for (i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam& Param = m_pCommand->ParamByIndex(i);
+			const SAParam& Param = m_pCommand->ParamByIndex(i);
 			if (Param.ParamDirType() == SA_ParamInput
 				|| Param.ParamDirType() == SA_ParamInputOutput)
 			{
@@ -1231,7 +1231,6 @@ void IibCursor::BindClob(ISC_QUAD& BlobID, SAParam& Param)
 
 #ifdef SA_UNICODE
 	SAUnicode2MultibyteConverter Converter;
-	size_t nCnvtPieceSize = 0l;
 #ifdef SA_UNICODE_WITH_UTF8
 	Converter.SetUseUTF8();
 #endif
@@ -1249,7 +1248,7 @@ void IibCursor::BindClob(ISC_QUAD& BlobID, SAParam& Param)
 		size_t nCnvtSize;
 		SAPieceType_t eCnvtPieceType;
 		// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream
-		nCnvtPieceSize = nActualWrite;
+		size_t nCnvtPieceSize = nActualWrite;
 		while (Converter.GetStream((unsigned char*)pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
 		{
 			Check(DBAPI().isc_put_segment(
@@ -1316,7 +1315,6 @@ void IibCursor::Bind(
 			assert(Param.ParamDirType() == SA_ParamInput);
 
 			short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqltype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqltype;
-			short& sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlsubtype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlsubtype;
 			short*& sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlind : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlind;
 			short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqllen : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqllen;
 			char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqldata : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqldata;
@@ -1336,6 +1334,8 @@ void IibCursor::Bind(
 			}
 			else
 			{
+				short& sqlsubtype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pInXSQLDA, nInput).sqlsubtype : XSQLVAR_V2_FIELD(m_pInXSQLDA, nInput).sqlsubtype;
+
 				switch (Param.DataType())
 				{
 				case SA_dtUnknown:
@@ -1873,25 +1873,27 @@ bool IibCursor::ConvertIndicator(
 	if (nSizeSize != sizeof(short))
 		return false;	// not converted
 
-	short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqltype;
 	short*& sqlind = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqlind : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqlind;
-	short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqllen;
-	char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqldata;
-
 
 	// no indicator, field can not be NULL, or it is not null
 	*vr.m_pbNull = !(sqlind == NULL || *sqlind != -1);
 
 	if (!vr.isNull())
 	{
+		short& sqltype = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqltype : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqltype;
+
 		if ((sqltype & ~1) == SQL_VARYING)
 		{
 			// short is reserved for size returning 
 			// just before the actual string
+			char*& sqldata = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqldata : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqldata;
 			nRealSize = *(short*)sqldata;
 		}
 		else
+		{
+			short& sqllen = UseXSQLDA_V1() ? XSQLVAR_V1_FIELD(m_pOutXSQLDA, nPos - 1).sqllen : XSQLVAR_V2_FIELD(m_pOutXSQLDA, nPos - 1).sqllen;
 			nRealSize = sqllen;
+		}
 	}
 
 	return true;	// converted
@@ -2027,7 +2029,7 @@ void IibCursor::DescribeParamSP()
 		assert(nTotal == nInputs + nOutputs);
 		for (int i = 1; i <= nOutputs; ++i)
 		{
-			SAField& Field = cmd.Field(i);
+			const SAField& Field = cmd.Field(i);
 			m_pCommand->CreateParam(
 				Field.Name(),
 				Field.FieldType(), Field.FieldNativeType(),

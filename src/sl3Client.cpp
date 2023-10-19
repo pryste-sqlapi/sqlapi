@@ -194,7 +194,7 @@ IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * /*pOptions*/)
 Isl3Connection::Isl3Connection(
 	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 Isl3Connection::~Isl3Connection()
@@ -539,7 +539,7 @@ Isl3Cursor::Isl3Cursor(
 	SACommand *pCommand) :
 	ISACursor(pIsl3Connection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -874,11 +874,10 @@ void Isl3Cursor::BindBLob(SAParam &Param)
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
 		void *pSrc;
-		unsigned char *pDst;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, Isl3Connection::MaxLongPiece, pSrc)) != 0)
 		{
-			pDst = (unsigned char *)
+			unsigned char* pDst = (unsigned char *)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);
@@ -899,11 +898,10 @@ void Isl3Cursor::BindCLob(SAParam &Param)
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
 		void *pSrc;
-		unsigned char *pDst;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, Isl3Connection::MaxLongPiece, pSrc)) != 0)
 		{
-			pDst = (unsigned char *)
+			unsigned char* pDst = (unsigned char *)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);

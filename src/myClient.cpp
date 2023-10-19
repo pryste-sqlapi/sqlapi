@@ -475,7 +475,7 @@ enum_field_types ImyConnection::CnvtStdToNative(SADataType_t eDataType)
 ImyConnection::ImyConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 ImyConnection::~ImyConnection()
@@ -670,8 +670,9 @@ ImyCursor::ImyCursor(
 {
 	m_bind = NULL;
 	m_result = NULL;
+	m_lengths = 0;
 
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1776,7 +1777,7 @@ void ImyCursor::Execute(
 			case SA_dtDouble:
 			{
 				sBoundValue.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), Param.asDouble());
-				struct lconv* plconv = ::localeconv();
+				const struct lconv* plconv = ::localeconv();
 				if (plconv && plconv->decimal_point && *plconv->decimal_point != '.')
 					sBoundValue.Replace(SAString(plconv->decimal_point), _TSA("."));
 			}
@@ -2559,7 +2560,7 @@ void ImyCursor::NextResult()
 		// build output parameter list
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			SAParam& p = m_pCommand->ParamByIndex(i);
+			const SAParam& p = m_pCommand->ParamByIndex(i);
 			if (SA_ParamOutput == p.ParamDirType() ||
 				SA_ParamInputOutput == p.ParamDirType())
 			{
@@ -2988,7 +2989,7 @@ void ImyCursor::DescribeParamSP()
 	catch (SAException&)
 	{
 		// Try to read sp parameters from old system tables
-		SAString sSQL = _TSA("select nullif(trim(cast(param_list as char)), '') par, nullif(trim(cast(returns as char), '') ret from mysql.proc");
+		sSQL = _TSA("select nullif(trim(cast(param_list as char)), '') par, nullif(trim(cast(returns as char), '') ret from mysql.proc");
 		sSQL += _TSA(" where UPPER(type) in ('PROCEDURE','FUNCTION') and UPPER(db)=UPPER('") + sDbName +
 			_TSA("') and UPPER(name)=UPPER('") + sProcName + _TSA("')");
 
@@ -3006,11 +3007,11 @@ void ImyCursor::DescribeParamSP()
 					sParamList += _TSA(", RETURN RETURN_VALUE ") + cmd.Field(2).asString();
 			}
 
-			size_t nStartPos = 0, nEndPos;
+			size_t nStartPos = 0;
 			do
 			{
 				if (nStartPos > 0) nStartPos += 1;
-				nEndPos = sParamList.Find(_TSA(','), nStartPos);
+				size_t nEndPos = sParamList.Find(_TSA(','), nStartPos);
 
 				SAString sParamDesc = sParamList.Mid(nStartPos, nEndPos == SIZE_MAX ?
 					(sParamList.GetLength() - nStartPos) : (nEndPos - nStartPos));
@@ -3018,7 +3019,6 @@ void ImyCursor::DescribeParamSP()
 
 				size_t nPos = sParamDesc.FindOneOf(_TSA(" \t\r\n"));
 				SAString sParamName;
-				SADataType_t eParamType = SA_dtString;
 
 				if (nPos != SIZE_MAX)
 				{
@@ -3137,7 +3137,7 @@ void ImyCursor::DescribeParamSP()
 					else if (0 == sParamDesc.Left(4).CompareNoCase(_TSA("ENUM")))
 						type = FIELD_TYPE_VAR_STRING;
 
-					eParamType = ImyConnection::CnvtNativeToStd(type,
+					SADataType_t eParamType = ImyConnection::CnvtNativeToStd(type,
 						length, Prec, decimals, flags);
 
 					m_pCommand->CreateParam(sParamName, eParamType,
@@ -3335,7 +3335,6 @@ void ImyCursor::SendClob(unsigned int nParam, SAParam& Param)
 #ifdef SA_UNICODE_WITH_UTF8
 	Converter.SetUseUTF8();
 #endif
-	size_t nCnvtPieceSize = 0l;
 #endif
 
 	void* pBuf;
@@ -3346,6 +3345,7 @@ void ImyCursor::SendClob(unsigned int nParam, SAParam& Param)
 		Converter.PutStream((unsigned char*)pBuf, nActualWrite, ePieceType);
 		size_t nCnvtSize;
 		SAPieceType_t eCnvtPieceType;
+		size_t nCnvtPieceSize;
 		// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream
 		while (nCnvtPieceSize = nActualWrite,
 			Converter.GetStream((unsigned char*)pBuf, nCnvtPieceSize, nCnvtSize, eCnvtPieceType))
@@ -3737,7 +3737,8 @@ void ImyCursor::ReadLongOrLOB_Stmt(
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
 	int nPos = ((SAField&)vr).Pos();
-	assert(nPos > 0 && nPos <= m_pCommand->FieldCount());
+	int nFieldCount = m_pCommand->FieldCount();
+	assert(nPos > 0 && nPos <= nFieldCount);
 
 	// get long data size
 	unsigned long nLongSize = *(m_result->length(nPos));

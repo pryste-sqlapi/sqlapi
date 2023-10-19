@@ -88,7 +88,7 @@ public:
 
 protected:
 	SADataType_t CnvtNativeToStd(duckdb_type type);
-	static bool CnvtInternalToDateTime(SADateTime& dt, SAString& sVal);
+	static bool CnvtInternalToDateTime(SADateTime& dt, const SAString& sVal);
 	static bool CnvtInternalToInterval(SAInterval& dt, duckdb_interval& val);
 };
 
@@ -252,7 +252,7 @@ void IduckdbCursor::Check(duckdb_state nError)
 IduckdbConnection::IduckdbConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IduckdbConnection::~IduckdbConnection()
@@ -490,7 +490,7 @@ bool IduckdbConnection::CnvtInternalToInterval(SAInterval& dt, duckdb_interval& 
 }
 
 /*static */
-bool IduckdbConnection::CnvtInternalToDateTime(SADateTime& dt, SAString& sVal)
+bool IduckdbConnection::CnvtInternalToDateTime(SADateTime& dt, const SAString& sVal)
 {
 	const char* szVal = sVal.GetMultiByteChars();
 	int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, ss = 0, n =
@@ -631,7 +631,7 @@ IduckdbCursor::IduckdbCursor(
 	SACommand* pCommand) :
 	ISACursor(pIduckdbConnection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -946,11 +946,10 @@ void IduckdbCursor::BindBLob(SAParam& Param)
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
 		void* pSrc;
-		unsigned char* pDst;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, IduckdbConnection::MaxLongPiece, pSrc)) != 0)
 		{
-			pDst = (unsigned char*)
+			unsigned char* pDst = (unsigned char*)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);
@@ -971,11 +970,10 @@ void IduckdbCursor::BindCLob(SAParam& Param)
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
 		void* pSrc;
-		unsigned char* pDst;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, IduckdbConnection::MaxLongPiece, pSrc)) != 0)
 		{
-			pDst = (unsigned char*)
+			unsigned char* pDst = (unsigned char*)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);

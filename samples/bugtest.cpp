@@ -178,7 +178,7 @@ void IntoFileReader(
 }
 
 //#include "Scrollable_Cursor.cpp"
-#include "step3.cpp"
+//#include "step3.cpp"
 
 void t1FetchAll(SACommand& cmd) {
 	printf("\nStart fetching table t1\n");
@@ -389,7 +389,7 @@ void sqlapi_trace(
 	printf("TRACE: %s\n", szTraceInfo);
 }
 
-int mainxxx(int argc, char** argv)
+int main(int argc, char** argv)
 {
 	//SAGlobals::SetTraceFunction(SATraceInfo_t::SA_Trace_QueryText, sqlapi_trace, NULL);
 
@@ -504,10 +504,12 @@ int mainxxx(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
-		con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
-		con.Connect(_TSA("localhost/KDX"), _TSA("STRATEGIE_OWNER"), _TSA("strategieeaov"), SA_Oracle_Client);
+		//con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
+		//con.Connect(_TSA("localhost/KDX"), _TSA("STRATEGIE_OWNER"), _TSA("strategieeaov"), SA_Oracle_Client);
 
-		con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
+
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 
 		cout << "Connected." << endl;
 		long lClientVersion = con.ClientVersion();

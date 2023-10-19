@@ -19,11 +19,8 @@ static const char* g_sORA8DLLNames = "libclntsh" SHARED_OBJ_EXT;
 // oraConnectionPool Class
 //////////////////////////////////////////////////////////////////////
 
-oraConnectionPool::oraConnectionPool()
+oraConnectionPool::oraConnectionPool() : poolhp(NULL), poolName(NULL), poolNameLen(0)
 {
-	poolhp = NULL;
-	poolName = NULL;
-	poolNameLen = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -34,17 +31,6 @@ oraConnectionPools::oraConnectionPools()
 {
 	m_nCount = 0;
 	m_pPools = NULL;
-}
-
-oraConnectionPools::oraConnectionPools(const oraConnectionPools&)
-{
-
-}
-
-// disable assignment operator
-oraConnectionPools& oraConnectionPools::operator = (const oraConnectionPools&)
-{
-	return *this;
 }
 
 oraConnectionPool& oraConnectionPools::operator[](int poolIndex)
@@ -85,11 +71,8 @@ void oraConnectionPools::Close(oraAPI& api)
 // oraSessionPool Class
 //////////////////////////////////////////////////////////////////////
 
-oraSessionPool::oraSessionPool()
+oraSessionPool::oraSessionPool() : poolhp(NULL), poolName(NULL), poolNameLen(0)
 {
-	poolhp = NULL;
-	poolName = NULL;
-	poolNameLen = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -100,17 +83,6 @@ oraSessionPools::oraSessionPools()
 {
 	m_nCount = 0;
 	m_pPools = NULL;
-}
-
-oraSessionPools::oraSessionPools(const oraSessionPools&)
-{
-
-}
-
-// disable assignment operator
-oraSessionPools& oraSessionPools::operator = (const oraSessionPools&)
-{
-	return *this;
 }
 
 oraSessionPool& oraSessionPools::operator[](int poolIndex)
@@ -501,6 +473,7 @@ void oraAPI::ResetAPI()
 	this->OCILobCreateTemporary = NULL;
 	this->OCILobFreeTemporary = NULL;
 	this->OCILobIsTemporary = NULL;
+	this->OCILobClose = NULL;
 
 	this->OCIAQEnq = NULL;
 	this->OCIAQDeq = NULL;
@@ -1038,7 +1011,7 @@ void oraAPI::Check(const SAString& sCommandText, sword status, dvoid* hndlp, ub4
 #ifdef SA_UNICODE
 	utext bufWide[512];
 #endif
-	char buf[512];
+
 	SAString sErr, s;
 	ub4 recordno = 1;
 	sword ret;
@@ -1062,6 +1035,7 @@ void oraAPI::Check(const SAString& sCommandText, sword status, dvoid* hndlp, ub4
 		// for OCI_SUCCESS. Oracle bug?
 		//		do
 	{
+		char buf[512];
 		ret = this->OCIErrorGet(hndlp, recordno, (text*)NULL, &errcode,
 			(text*)buf, (ub4) sizeof(buf), type);
 

@@ -20,19 +20,16 @@ static const char* g_sIB_DLLNames = "libgds" SHARED_OBJ_EXT ":libfbclient" SHARE
 // ibConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
 
-ibConnectionHandles::ibConnectionHandles()
+ibConnectionHandles::ibConnectionHandles() : m_db_handle(ISC_NULL_HANDLE), m_tr_handle(ISC_NULL_HANDLE)
 {
-	m_db_handle = ISC_NULL_HANDLE;
-	m_tr_handle = ISC_NULL_HANDLE;
 }
 
 //////////////////////////////////////////////////////////////////////
 // ibCommandHandles Class
 //////////////////////////////////////////////////////////////////////
 
-ibCommandHandles::ibCommandHandles()
+ibCommandHandles::ibCommandHandles() : m_stmt_handle(ISC_NULL_HANDLE)
 {
-	m_stmt_handle = ISC_NULL_HANDLE;
 }
 
 //////////////////////////////////////////////////////////////////////

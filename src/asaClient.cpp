@@ -258,7 +258,7 @@ void IasaCursor::Check() const
 IasaConnection::IasaConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IasaConnection::~IasaConnection()
@@ -541,6 +541,7 @@ a_sqlany_data_type IasaConnection::CnvtStdToNative(SADataType_t eDataType)
 		break;
 	case SA_dtUInt32:
 		dbtype = A_UVAL32;
+		break;
 	case SA_dtInt64:
 		dbtype = A_VAL64;
 		break;
@@ -648,7 +649,7 @@ IasaCursor::IasaCursor(
 	SACommand* pCommand) :
 	ISACursor(pIasaConnection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -885,7 +886,7 @@ SAString IasaCursor::CallSubProgramSQL()
 	int i;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -899,7 +900,7 @@ SAString IasaCursor::CallSubProgramSQL()
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -1081,7 +1082,7 @@ void IasaCursor::BindLong(int i, SAParam& Param)
 
 		SADummyConverter DummyConverter;
 		ISADataConverter* pIConverter = &DummyConverter;
-		size_t nCnvtSize, nCnvtPieceSize = 0l;
+		size_t nCnvtSize;
 		SAPieceType_t eCnvtPieceType;
 #if defined(SA_UNICODE)
 		bool bAddSpaceForNull = Param.ParamType() == SA_dtCLob || Param.DataType() == SA_dtCLob ||
@@ -1095,6 +1096,7 @@ void IasaCursor::BindLong(int i, SAParam& Param)
 #endif
 		do
 		{
+			size_t nCnvtPieceSize;
 			nActualWrite = Param.InvokeWriter(ePieceType, IasaConnection::MaxLongPiece, pDataBuf);
 			pIConverter->PutStream((unsigned char*)pDataBuf, nActualWrite, ePieceType);
 			// smart while: initialize nCnvtPieceSize before calling pIConverter->GetStream

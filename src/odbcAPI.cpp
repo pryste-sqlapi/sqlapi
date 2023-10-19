@@ -25,17 +25,15 @@ static const char* g_sODBCDLLNames =
 //////////////////////////////////////////////////////////////////////
 // odbcConnectionHandles Class
 //////////////////////////////////////////////////////////////////////
-odbcConnectionHandles::odbcConnectionHandles()
+odbcConnectionHandles::odbcConnectionHandles() : m_hdbc(NULL)
 {
-	m_hdbc = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
 // odbcCommandHandles Class
 //////////////////////////////////////////////////////////////////////
-odbcCommandHandles::odbcCommandHandles()
+odbcCommandHandles::odbcCommandHandles() : m_hstmt(NULL)
 {
-	m_hstmt = NULL;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -139,10 +137,9 @@ void odbcAPI::InitializeClient(const SAOptions *pOptions)
 			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINODWS
-		long nVersion;
 		try
 		{
-			nVersion = ::SAGetFileVersionFromString(sLibName);
+			int nVersion = ::SAGetFileVersionFromString(sLibName);
 
 			if (HIWORD(nVersion) >= 3)
 			{
@@ -193,11 +190,8 @@ void odbcAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*
 	}
 }
 
-odbcAPI::odbcAPI()
+odbcAPI::odbcAPI() : m_hLibrary(NULL), m_henv(SQL_NULL_HENV)
 {
-	m_hLibrary = NULL;
-	m_henv = SQL_NULL_HENV;
-
 	ResetAPI();
 }
 

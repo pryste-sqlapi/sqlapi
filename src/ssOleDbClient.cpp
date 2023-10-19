@@ -236,21 +236,18 @@ HRESULT STDMETHODCALLTYPE IssOleDbSequentialStream::Read(void* pv, ULONG cb, ULO
 {
 	ULONG ulBytesWritten = 0;
 	ULONG ulCBToWrite = cb;
-	ULONG ulCBToCopy;
 	BYTE* pvb = (BYTE*)pv;
 
 	while (ulBytesWritten < ulCBToWrite)
 	{
-		if (NULL != param.m_fnWriter && m_ulBytesLeft <= 0 && ePieceType != SA_LastPiece && ePieceType != SA_OnePiece)
+		if (NULL != param.m_fnWriter && m_ulBytesLeft == 0 && ePieceType != SA_LastPiece && ePieceType != SA_OnePiece)
 		{
 			m_ulBytesLeft = (ULONG)param.InvokeWriter(ePieceType, param.m_nWriterSize, (void*&)m_pReadPtr);
 			m_ulBufSize = m_ulBytesLeft;
 		}
 
 		// Make sure we don't write more than our max read size or the size they asked for  
-		ulCBToCopy = sa_min(m_ulBytesLeft, cb);
-		if (ulCBToCopy <= 0)
-			break;
+		ULONG ulCBToCopy = sa_min(m_ulBytesLeft, cb);
 
 		memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
 		pvb += ulCBToCopy;
@@ -472,7 +469,7 @@ SADataType_t IssOleDbConnection::CnvtNativeToStd(
 	case DBTYPE_DECIMAL:
 		assert(false);	// do assert but then process as DBTYPE_NUMERIC
 	case DBTYPE_NUMERIC:	// decimal, numeric, decimal(s), numeric(s), decimal(s,p), numeric(s,p)
-		if (bScale <= 0 && !CompactEdition())
+		if (bScale == 0 && !CompactEdition())
 		{
 			assert(bScale == 0);	// in SQLServer there is no negative scale
 			// check for exact type
@@ -599,7 +596,7 @@ DBTYPE IssOleDbConnection::CnvtStdToNative(
 IssOleDbConnection::IssOleDbConnection(
 	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IssOleDbConnection::~IssOleDbConnection()
@@ -751,9 +748,12 @@ IssOleDbCursor::IssOleDbCursor(
 	ISACursor(pIssOleDbConnection, pCommand)
 {
 	m_pDBBINDINGRowData = NULL;
+	m_nDBBINDINGIndex = 0;
 	m_prghRows = NULL;
+	m_cRowsToPrefetch = 1;
+	m_cRowCurrent = 0;
 
-	Reset();
+	this->Reset();
 
 	m_hCancelHandle = ::CreateEvent(NULL, FALSE, FALSE, NULL);
 }
@@ -899,7 +899,7 @@ void IssOleDbConnection::CnvtInternalToNumeric(
 		return;
 	}
 
-	DB_NUMERIC* pDB_NUMERIC = (DB_NUMERIC*)pInternal;
+	const DB_NUMERIC* pDB_NUMERIC = (DB_NUMERIC*)pInternal;
 	numeric.precision = pDB_NUMERIC->precision;
 	numeric.scale = pDB_NUMERIC->scale;
 	numeric.sign = pDB_NUMERIC->sign;
@@ -975,7 +975,7 @@ int IssOleDbConnection::GetClientVersion() const
 				if (rgPropertySets[0].rgProperties[i].dwPropertyID == DBPROP_PROVIDERVER)
 				{
 					assert(rgPropertySets[0].rgProperties[i].vValue.vt == VT_BSTR);
-					wchar_t* bstrClientVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
+					const wchar_t* bstrClientVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
 					wchar_t* sPoint;
 					nMajor = (short)wcstol(bstrClientVer, &sPoint, 10);
 					assert(*sPoint == L'.');
@@ -1041,7 +1041,7 @@ int IssOleDbConnection::GetServerVersion() const
 			if (rgPropertySets[0].rgProperties[i].dwPropertyID == DBPROP_DBMSVER)
 			{
 				assert(rgPropertySets[0].rgProperties[i].vValue.vt == VT_BSTR);
-				wchar_t* bstrDBMSVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
+				const wchar_t* bstrDBMSVer = rgPropertySets[0].rgProperties[i].vValue.bstrVal;
 				wchar_t* sPoint;
 				nMajor = (short)wcstol(bstrDBMSVer, &sPoint, 10);
 				assert(*sPoint == L'.');
@@ -1587,10 +1587,7 @@ void IssOleDbConnection::Connect(
 			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
 			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsAuthMode;
 			++nSQLServerProps;
-		}
 
-		if (NULL != bsAuthMode && NULL == bsAuthAccessToken)
-		{
 			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_AUTH_ACCESS_TOKEN;
 			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
 			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsAuthAccessToken;
@@ -2178,7 +2175,7 @@ SAString IssOleDbCursor::CallSubProgramSQL()
 	int i;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -2192,7 +2189,7 @@ SAString IssOleDbCursor::CallSubProgramSQL()
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam& Param = m_pCommand->ParamByIndex(i);
+		const SAParam& Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -2836,12 +2833,11 @@ void IssOleDbCursor::ProcessBatchUntilEndOrResultSet()
 {
 	if (m_handles.pIMultipleResults)	// if IID_IMultipleResults has been requested
 	{
-		HRESULT hr;
 		assert(m_handles.pIRowset == NULL);
 		while (m_handles.pIRowset == NULL)
 		{
 			DBROWCOUNT cRowsAffected = DB_COUNTUNAVAILABLE;
-			hr = m_handles.pIMultipleResults->GetResult(
+			HRESULT hr = m_handles.pIMultipleResults->GetResult(
 				NULL, DBRESULTFLAG_ROWSET, IID_IRowset,
 				&cRowsAffected, (IUnknown**)&m_handles.pIRowset);
 			if (hr == DB_E_OBJECTOPEN)

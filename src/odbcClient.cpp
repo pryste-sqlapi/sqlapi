@@ -149,7 +149,7 @@ public:
 IodbcConnection::IodbcConnection(
 	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 IodbcConnection::~IodbcConnection()
@@ -795,7 +795,7 @@ IodbcCursor::IodbcCursor(
 	SACommand *pCommand) :
 	ISACursor(pIodbcConnection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -837,8 +837,8 @@ void IodbcCursor::Check(
 					Connection().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_DBC, pCon->m_handles.m_hdbc);
 					return;
 				}
-				catch (SAException& x) {
-					if (0 != x.ErrNativeCode())
+				catch (SAException& x1) {
+					if (0 != x1.ErrNativeCode())
 						throw;
 				}
 			}
@@ -849,8 +849,8 @@ void IodbcCursor::Check(
 					Connection().Check(m_pCommand->CommandText(), return_code, SQL_HANDLE_ENV, DBAPI().m_henv);
 					return;
 				}
-				catch (SAException& x) {
-					if (0 != x.ErrNativeCode())
+				catch (SAException& x2) {
+					if (0 != x2.ErrNativeCode())
 						throw;
 				}
 			}
@@ -1375,7 +1375,7 @@ SAString IodbcCursor::CallSubProgramSQL()
 	int i;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		const SAParam &Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -1389,7 +1389,7 @@ SAString IodbcCursor::CallSubProgramSQL()
 	SAString sParams;
 	for (i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		const SAParam &Param = m_pCommand->ParamByIndex(i);
 		if (Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -2916,7 +2916,7 @@ void IodbcConnection::CnvtInternalToNumeric(
 	{
 		assert((size_t)nInternalSize == sizeof(SQL_NUMERIC_STRUCT));
 
-		SQL_NUMERIC_STRUCT *pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT *)pInternal;
+		const SQL_NUMERIC_STRUCT *pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT *)pInternal;
 		numeric.precision = pSQL_NUMERIC_STRUCT->precision;
 		numeric.scale = pSQL_NUMERIC_STRUCT->scale;
 		// set sign
@@ -2985,13 +2985,9 @@ void IodbcConnection::CnvtNumericToInternal(
 // odbcExternalConnection Class
 //////////////////////////////////////////////////////////////////////
 
-odbcExternalConnection::odbcExternalConnection(SAConnection* pCon, SQLHENV/* henv*/, SQLHDBC hdbc)
+odbcExternalConnection::odbcExternalConnection(SAConnection* pCon, SQLHENV/* henv*/, SQLHDBC hdbc) :
+	m_bAttached(false), m_pCon(pCon), m_hdbc(hdbc)
 {
-	m_bAttached = false;
-
-	m_pCon = pCon;
-
-	m_hdbc = hdbc;
 }
 
 void odbcExternalConnection::Attach()

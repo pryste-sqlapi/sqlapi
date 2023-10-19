@@ -128,7 +128,7 @@ public:
 protected:
 	void  *m_hLibrary;
 	SAMutex m_loaderMutex;
-	long m_nDLLVersionLoaded;
+	int m_nDLLVersionLoaded;
 
 	void ResetAPI();
 	void LoadAPI();

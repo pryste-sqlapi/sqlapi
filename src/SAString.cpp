@@ -1255,7 +1255,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 		case 'S':
 		{
 #if !defined(SA_UNICODE) || !defined(SQLAPI_WINDOWS)
-			wchar_t *pstrNextArg = va_arg(argList, wchar_t*);
+			const wchar_t *pstrNextArg = va_arg(argList, const wchar_t*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l;  // "(null)"
 			else
@@ -1293,7 +1293,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 		case 's' | FORCE_UNICODE:
 		case 'S' | FORCE_UNICODE:
 		{
-			wchar_t *pstrNextArg = va_arg(argList, wchar_t*);
+			const wchar_t *pstrNextArg = va_arg(argList, const wchar_t*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l; // "(null)"
 			else
@@ -1630,7 +1630,7 @@ size_t SAString::Insert(
 	if (GetData()->nAllocLength < nNewLength)
 	{
 		SAStringData *pOldData = GetData();
-		SAChar *pstr = m_pchData;
+		const SAChar *pstr = m_pchData;
 		AllocBuffer(nNewLength);
 		memcpy(m_pchData, pstr, (pOldData->nDataLength + 1)*sizeof(SAChar));
 		SAString::Release(pOldData);
@@ -1666,7 +1666,7 @@ size_t SAString::Insert(
 		if (GetData()->nAllocLength < nNewLength)
 		{
 			SAStringData *pOldData = GetData();
-			SAChar* pstr2 = m_pchData;
+			const SAChar* pstr2 = m_pchData;
 			AllocBuffer(nNewLength);
 			memcpy(m_pchData, pstr2, (pOldData->nDataLength + 1)*sizeof(SAChar));
 			SAString::Release(pOldData);
@@ -1734,7 +1734,7 @@ size_t SAString::Replace(const SAChar *lpszOld, const SAChar *lpszNew)
 		if (GetData()->nAllocLength < nNewLength || GetData()->nRefs > 1)
 		{
 			SAStringData *pOldData = GetData();
-			SAChar *pstr = m_pchData;
+			const SAChar *pstr = m_pchData;
 			AllocBuffer(nNewLength);
 			memcpy(m_pchData, pstr, pOldData->nDataLength*sizeof(SAChar));
 			SAString::Release(pOldData);
@@ -2295,7 +2295,7 @@ void *SAString::GetBinaryBuffer(size_t nMinBufLengthInBytes)
 #ifdef SA_UNICODE
 
 	// convert bytes count to characters count (round up if necessary)
-	size_t nMinBufLengthInChars = nMinBufLengthInBytes / sizeof(SAChar) + (nMinBufLengthInBytes % sizeof(SAChar) ? 1 : 0);
+	size_t nMinBufLengthInChars = (nMinBufLengthInBytes / sizeof(SAChar)) + ((nMinBufLengthInBytes % sizeof(SAChar) ? 1 : 0));
 	// if current LengthInBytes is not a multiply of sizeof(SAChar)
 	// we have to save the difference
 	// because GetBuffer may discard it
@@ -2435,7 +2435,7 @@ void SAString::SetUTF8Chars(const char* szSrc, size_t nSrcLen/* = SIZE_MAX*/)
 	}
 
 	if (SIZE_MAX == nSrcLen)
-		nSrcLen = NULL == szSrc ? 0 : strlen(szSrc);
+		nSrcLen = strlen(szSrc);
 
 	if (0 == nSrcLen)
 	{
@@ -2716,7 +2716,9 @@ SABytes::SABytes(
 SALongOrLob::SALongOrLob(
 	const SAString &sData) :
 	SAString(sData),
-	m_fnWriter(NULL)
+	m_fnWriter(NULL),
+	m_nWriterPieceSize(0),
+	m_pAddlData(NULL)
 {
 }
 

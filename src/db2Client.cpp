@@ -128,7 +128,7 @@ public:
 Idb2Connection::Idb2Connection(
 	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
 {
-	Reset();
+	this->Reset();
 }
 
 Idb2Connection::~Idb2Connection()
@@ -603,7 +603,7 @@ Idb2Cursor::Idb2Cursor(
 	SACommand *pCommand) :
 ISACursor(pIdb2Connection, pCommand)
 {
-	Reset();
+	this->Reset();
 }
 
 /*virtual */
@@ -1122,7 +1122,7 @@ SAString Idb2Cursor::CallSubProgramSQL()
 	int i;
 	for(i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		const SAParam &Param = m_pCommand->ParamByIndex(i);
 		if(Param.ParamDirType() == SA_ParamReturn)
 		{
 			sSQL += _TSA("?=");
@@ -1136,7 +1136,7 @@ SAString Idb2Cursor::CallSubProgramSQL()
 	SAString sParams;
 	for(i = 0; i < nParams; ++i)
 	{
-		SAParam &Param = m_pCommand->ParamByIndex(i);
+		const SAParam &Param = m_pCommand->ParamByIndex(i);
 		if(Param.ParamDirType() == SA_ParamReturn)
 			continue;
 
@@ -2338,7 +2338,7 @@ void Idb2Connection::CnvtInternalToNumeric(
 	if( nInternalSize != int(sizeof(SQL_NUMERIC_STRUCT)) )
 		return;
 
-	SQL_NUMERIC_STRUCT *pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT *)pInternal;
+	const SQL_NUMERIC_STRUCT *pSQL_NUMERIC_STRUCT = (SQL_NUMERIC_STRUCT *)pInternal;
 	numeric.precision = pSQL_NUMERIC_STRUCT->precision;
 	numeric.scale = pSQL_NUMERIC_STRUCT->scale;
 	// set sign

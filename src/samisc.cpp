@@ -202,7 +202,7 @@ void *SAGetVersionInfo(LPCTSTR sDLLName)
 	return lpData;
 }
 
-long SAGetFileVersionFromString(LPCTSTR sDLLName)
+int SAGetFileVersionFromString(LPCTSTR sDLLName)
 {
 	void *lpData = SAGetVersionInfo(sDLLName);
 
@@ -230,14 +230,14 @@ long SAGetFileVersionFromString(LPCTSTR sDLLName)
         throw SAException(SA_Library_Error, SA_Library_Error_GetLibraryVersionFails, -1, IDS_GET_LIBRARY_VERSION_FAILS, sDLLName);
 	}
 
-	long nVersion = ::SAExtractVersionFromString(sProductVersion);
+	int nVersion = ::SAExtractVersionFromString(sProductVersion);
 	if (lpData)
 		::free(lpData);
 
 	return nVersion;
 }
 
-long SAGetProductVersion(LPCTSTR sDLLName)
+int SAGetProductVersion(LPCTSTR sDLLName)
 {
 	void *lpData = SAGetVersionInfo(sDLLName);
 
@@ -253,7 +253,7 @@ long SAGetProductVersion(LPCTSTR sDLLName)
         throw SAException(SA_Library_Error, SA_Library_Error_GetLibraryVersionFails, -1, IDS_GET_LIBRARY_VERSION_FAILS, sDLLName);
 	}
 
-	long nVersion = pVS_FIXEDFILEINFO->dwProductVersionMS;
+	int nVersion = pVS_FIXEDFILEINFO->dwProductVersionMS;
 	if (lpData)
 		::free(lpData);
 
@@ -271,13 +271,13 @@ DWORD SAGetLastErrorText(SAString& sMessage)
 	return nReturn;
 }
 
-HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int/* flag = 0*/)
+HMODULE SALoadLibraryFromList(const SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int/* flag = 0*/)
 {
 	HMODULE hDLL = NULL;
-	size_t nStart = 0l, nPos;
+	size_t nStart = 0l;
 	while (NULL == hDLL && nStart != SIZE_MAX)
 	{
-		nPos = sLibsList.Find(_TSA(';'), nStart);
+		size_t nPos = sLibsList.Find(_TSA(';'), nStart);
 		sLibName = SIZE_MAX == nPos ? sLibsList.Mid(nStart) : sLibsList.Mid(nStart, nPos - nStart);
 		hDLL = ::LoadLibrary(sLibName);
 		if (NULL == hDLL)
@@ -305,13 +305,13 @@ void SAFreeLibrary(void* hLibrary)
 	::FreeLibrary((HMODULE)hLibrary);
 }
 #else
-void* SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag)
+void* SALoadLibraryFromList(const SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag)
 {
 	void* hDLL = NULL;
-	size_t nStart = 0l, nPos;
+	size_t nStart = 0l;
 	while( NULL == hDLL && nStart != SIZE_MAX )
 	{
-		nPos = sLibsList.Find(_TSA(':'), nStart);
+		size_t nPos = sLibsList.Find(_TSA(':'), nStart);
 		sLibName = SIZE_MAX == nPos ? sLibsList.Mid(nStart):sLibsList.Mid(nStart, nPos - nStart);
         hDLL = ::dlopen(sLibName.GetMultiByteChars(), flag | EXT_DLOPEN_FLAGS);
 		if( NULL == hDLL )

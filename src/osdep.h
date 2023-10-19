@@ -131,10 +131,10 @@ void SALibraryFunctionAssert(bool evalAssert, const SAChar* szFunction);
 void SAFreeLibrary(void* hLibrary);
 #ifdef SQLAPI_WINDOWS
 void *SAGetVersionInfo(LPCTSTR sDLLName);
-long SAGetFileVersionFromString(LPCTSTR sDLLName);
-long SAGetProductVersion(LPCTSTR sDLLName);
+int SAGetFileVersionFromString(LPCTSTR sDLLName);
+int SAGetProductVersion(LPCTSTR sDLLName);
 DWORD SAGetLastErrorText(SAString& sMessage);
-HMODULE SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag = 0);
+HMODULE SALoadLibraryFromList(const SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag = 0);
 FARPROC SALoadLibraryFunction(void* hLibrary, const char* szFunction);
 
 #include <float.h>
@@ -144,7 +144,7 @@ FARPROC SALoadLibraryFunction(void* hLibrary, const char* szFunction);
 #define RTLD_GLOBAL 0
 #else
 #include <dlfcn.h>
-void* SALoadLibraryFromList(SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag);
+void* SALoadLibraryFromList(const SAString& sLibsList, SAString& sErrorMessage, SAString& sLibName, int flag);
 void* SALoadLibraryFunction(void* hLibrary, const char* szFunction);
 
 #define sa_isnan(x) isnan(x)

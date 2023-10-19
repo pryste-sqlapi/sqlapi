@@ -93,11 +93,8 @@ sybCommandHandles::sybCommandHandles()
 //////////////////////////////////////////////////////////////////////
 // SASybErrInfo Class
 //////////////////////////////////////////////////////////////////////
-SASybErrInfo::SASybErrInfo()
+SASybErrInfo::SASybErrInfo() : msgnumber(0), line(-1)
 {
-	msgnumber = 0;
-	line = -1;
-
 	memset(msgstring, 0, CS_MAX_MSG);
 
 	fMsgHandler = NULL;
@@ -446,7 +443,7 @@ void sybAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/
 	m_hDLL_INTL = NULL;
 }
 
-sybAPI::sybAPI()
+sybAPI::sybAPI() : m_nDLLVersionLoaded(0)
 {
 	m_nLongDataMax = 1024;
 

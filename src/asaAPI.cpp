@@ -129,11 +129,8 @@ void asaAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/
 	}
 }
 
-asaAPI::asaAPI()
+asaAPI::asaAPI() : m_hLibrary(NULL), m_api_version(0)
 {
-	m_hLibrary = NULL;
-	m_api_version = 0;
-
 	ResetAPI();
 }
 

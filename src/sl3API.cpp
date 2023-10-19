@@ -225,10 +225,8 @@ void sl3API::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOptions*/
 	}
 }
 
-sl3API::sl3API()
+sl3API::sl3API() : m_bSkipInitialization(false), m_hLibrary(NULL)
 {
-	m_hLibrary = NULL;
-
 	ResetAPI();
 }
 
