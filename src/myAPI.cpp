@@ -462,9 +462,6 @@ void myAPI::CancelCommand(const SACommand* pCmd, MYSQL* mysql)
 		if (this->mysql_kill(mysql, this->mysql_thread_id(pConH->mysql)))
 			Check(mysql);
 	}
-
-	// try to restore connection
-	//this->mysql_ping(pConH->mysql);
 }
 
 void myAPI::LoadStaticAPI()

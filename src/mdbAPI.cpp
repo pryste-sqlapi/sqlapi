@@ -453,9 +453,6 @@ void mdbAPI::CancelCommand(const SACommand* pCmd, MYSQL* mysql)
 
 	if (this->mysql_query(mysql, sKillCmd.GetMultiByteChars()))
 		Check(mysql);
-
-	// try to restore connection
-	this->mysql_ping(pConH->mysql);
 }
 
 void mdbAPI::LoadStaticAPI()

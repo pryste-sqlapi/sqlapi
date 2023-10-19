@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
+-- MariaDB: Fixed ::IsAlive method detects the server connection lost.
 -- General: SACommand::RowsAffected returns sa_uint64_t instead of long.
 -- General: Replaced 'long' by 'int' type in SAInterval class.
 -- General: GetClientVersion/GetServerVersion methods return int instead of long.

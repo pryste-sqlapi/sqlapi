@@ -918,6 +918,8 @@ bool ImdbConnection::IsConnected() const
 /*virtual */
 bool ImdbConnection::IsAlive() const
 {
+	SACriticalSectionScope scope((SAMutex*)&m_execMutex);
+
 	if (DBAPI().mysql_ping(m_handles.mysql))
 	{
 		unsigned int err = DBAPI().mysql_errno(m_handles.mysql);
@@ -1871,6 +1873,8 @@ void ImdbCursor::Cancel()
 
 	MYSQL* mysql = NULL == pConH->mysqlKill ? pConH->mysql : pConH->mysqlKill;
 	DBAPI().CancelCommand(m_pCommand, mysql);
+
+	Connection().IsAlive();
 }
 
 /*virtual */
