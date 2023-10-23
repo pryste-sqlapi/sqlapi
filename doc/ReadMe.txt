@@ -61,7 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
--- MariaDB: Fixed ::IsAlive method detects the server connection lost.
+-- MariaDB: Fixed ::IsAlive method detects the server connection lost (thanks Tennessy Tan).
+-- General: Code optimization according cppcheck detections.
 -- General: SACommand::RowsAffected returns sa_uint64_t instead of long.
 -- General: Replaced 'long' by 'int' type in SAInterval class.
 -- General: GetClientVersion/GetServerVersion methods return int instead of long.
@@ -70,7 +71,7 @@ Version 5.3.0
 
 Version 5.2.6
 5 October 2023
--- ODBC: Do not throw API funciton cannot be load exception if it is not used by SQLAPI++ (thanks Christian Schmitz).
+-- ODBC: Do not throw API functiton cannot be load exception if it is not used by SQLAPI++ (thanks Christian Schmitz).
 -- SQLServer (ODBC): Fixed possible memory leak with LOB parameters (thanks Christian Maurer).
 -- SQLite: Fixed '\0' character processing inside the text data (thanks Peter Klotz).
 -- General: Fixed NUMERIC(X) data mapping into SA_dtInt64 (thanks Peter Klotz).

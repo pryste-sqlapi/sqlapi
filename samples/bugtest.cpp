@@ -233,7 +233,7 @@ int main2()
 int main3(int argc, char* argv[]) {
 	SAConnection con;
 	try {
-		con.Connect(_TSA("test.sqlite"), _TSA(""), _TSA(""), SA_SQLite_Client);
+		con.Connect(_TSA("c:\\temp\\test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
 		{
 			SACommand sqlCreate(&con, _TSA("CREATE TABLE IF NOT EXISTS fetch (a VARCHAR(32), b VARCHAR(32))"));
