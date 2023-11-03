@@ -146,7 +146,7 @@ void ssNCliAPI::UnInitializeClient(const SAPI* pSAPI, const SAOptions* /*pOption
 	}
 }
 
-ssNCliAPI::ssNCliAPI() : m_hLibrary(NULL), m_hevn(SQL_NULL_HENV)
+ssNCliAPI::ssNCliAPI() : m_hevn(SQL_NULL_HENV), m_hLibrary(NULL)
 {
 	ResetAPI();
 }
