@@ -3437,8 +3437,7 @@ void ImdbCursor::ReadLongOrLOB_Stmt(
 	assert(NULL != m_handles.stmt); // Use with statement API only
 
 	int nPos = ((SAField&)vr).Pos();
-	int nFieldCount = m_pCommand->FieldCount();
-	assert(nPos > 0 && nPos <= nFieldCount);
+	assert(nPos > 0 && nPos <= m_pCommand->FieldCount());
 
 	// get long data size
 	unsigned long nLongSize = *(m_result->length(nPos));

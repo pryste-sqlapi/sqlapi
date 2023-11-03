@@ -220,7 +220,7 @@ void db2API::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/
 	}
 }
 
-db2API::db2API() : m_hLibrary(NULL), m_hevn(SQL_NULL_HENV)
+db2API::db2API() : m_hevn(SQL_NULL_HENV), m_hLibrary(NULL)
 {
 	ResetAPI();
 }

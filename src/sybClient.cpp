@@ -985,7 +985,7 @@ IsybCursor::IsybCursor(
 	IsybConnection* pIsybConnection,
 	SACommand* pCommand) :
 	ISACursor(pIsybConnection, pCommand),
-	m_bScrollableResultSet(false), m_cRowsToPrefetch(1)
+	m_cRowsToPrefetch(1), m_bScrollableResultSet(false)
 {
 	this->Reset();
 }

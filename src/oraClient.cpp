@@ -1069,7 +1069,7 @@ sb2 IoraCursor::stat_m_BLobReturningNullInd = OCI_IND_NULL;
 
 IoraCursor::IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand) :
 	ISACursor(pIora8Connection, pCommand),
-	m_ppDateTimeParams(NULL), m_pppBLobReturningLocs(NULL), m_ppLobReturningLens(NULL), m_ppTempLobs(NULL)
+	m_pppBLobReturningLocs(NULL), m_ppLobReturningLens(NULL), m_ppTempLobs(NULL), m_ppDateTimeParams(NULL)
 {
 	m_bUsePrepare2 = false;
 	m_bOCI_NO_DATA = false;

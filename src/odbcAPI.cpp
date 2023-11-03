@@ -190,7 +190,7 @@ void odbcAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*
 	}
 }
 
-odbcAPI::odbcAPI() : m_hLibrary(NULL), m_henv(SQL_NULL_HENV)
+odbcAPI::odbcAPI() : m_henv(SQL_NULL_HENV), m_hLibrary(NULL)
 {
 	ResetAPI();
 }

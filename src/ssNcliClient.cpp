@@ -872,7 +872,7 @@ IssNCliCursor::IssNCliCursor(
 	IssNCliConnection* pIssNCliConnection,
 	SACommand* pCommand) :
 	ISACursor(pIssNCliConnection, pCommand),
-	m_cRowCurrent(0), m_cRowsObtained(0), m_cRowsToPrefetch(1)
+	m_cRowsToPrefetch(1), m_cRowsObtained(0), m_cRowCurrent(0)
 {
 	this->Reset();
 }

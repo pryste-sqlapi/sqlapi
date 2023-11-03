@@ -198,7 +198,7 @@ void infAPI::UnInitializeClient(const SAPI *pSAPI, const SAOptions* /*pOptions*/
 	}
 }
 
-infAPI::infAPI() : m_hLibrary(NULL), m_hevn(SQL_NULL_HENV)
+infAPI::infAPI() : m_hevn(SQL_NULL_HENV), m_hLibrary(NULL)
 {
 	ResetAPI();
 }
