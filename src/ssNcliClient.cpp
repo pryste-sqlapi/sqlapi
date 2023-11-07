@@ -1340,9 +1340,13 @@ void IssNCliCursor::Open()
 			SQL_NTS), SQL_HANDLE_STMT, m_handles.m_hstmt);
 
 #ifdef SQL_SOPT_SS_DEFER_PREPARE
-	SQLPOINTER attrVal = SQL_DP_OFF;
-	DBAPI().SQLSetStmtAttrW(m_handles.m_hstmt,
-		SQL_SOPT_SS_DEFER_PREPARE, attrVal, SQL_IS_INTEGER);
+	sOption = m_pCommand->Option(_TSA("SQL_SOPT_SS_DEFER_PREPARE"));
+	if (!sOption.IsEmpty() && sOption.CompareNoCase(_TSA("SQL_DP_OFF")))
+	{
+		SQLPOINTER attrVal = SQL_DP_OFF;
+		DBAPI().SQLSetStmtAttrW(m_handles.m_hstmt,
+			SQL_SOPT_SS_DEFER_PREPARE, attrVal, SQL_IS_INTEGER);
+	}
 #endif
 }
 

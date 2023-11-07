@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
+-- SQL Server (ODBC): Added "SQL_SOPT_SS_DEFER_PREPARE" command option (changed to SQL_DP_ON by default, thanks Christian Maurer).
 -- MariaDB: Fixed ::IsAlive method detects the server connection lost (thanks Tennessy Tan).
 -- General: Code optimization according cppcheck detections.
 -- General: SACommand::RowsAffected returns sa_uint64_t instead of long.

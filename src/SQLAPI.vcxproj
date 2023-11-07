@@ -101,7 +101,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
     <NMakeOutput>sqlapiud.dll</NMakeOutput>
-    <NMakePreprocessorDefinitions>SA_USE_STL;_DEBUG;$(NMakePreprocessorDefinitions);SA_UNICODE;SQLAPI_WINDOWS</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>SA_USE_STL;_DEBUG;$(NMakePreprocessorDefinitions);SA_UNICODE;SQLAPI_WINDOWS;SQL_SOPT_SS_DEFER_PREPARE</NMakePreprocessorDefinitions>
     <NMakeBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile ALL</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean ALL</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean </NMakeCleanCommandLine>
