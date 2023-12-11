@@ -501,7 +501,7 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
-		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		//con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
@@ -518,16 +518,30 @@ int main(int argc, char** argv)
 		cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
 
 
-		char test[11] = { 0 };
-		strcpy(test, "2014-09-15");
-		SACommand cmd(&con, _TSA("PKG_ToBackend.up_setMKTSendrlag"));
-		cmd.Param("i_chOperatorid").setAsString() = "system";
-		cmd.Param("i_chTradingDay").setAsString() = test;
-		cmd.Param("i_chTradingDay").setParamSize(10);
-		printf("aa%saa\n", test);
+
+		SACommand cmd(&con);
+		// Uncomment to make it work
+		//cmd.setOption( "OCI_ATTR_CHARSET_FORM" ) = "gugus";
+
+		/*
+		cmd.setCommandText(_TSA("checkClobLength"));
+		cmd.Prepare();
+		cmd.Param(_TSA("in_clob")).setAsCLob() = "gugus";
+		cmd.Execute();
+		printf("Length: %lld\n", cmd.Param("out_length").asInt64());
+		*/
+
+		//cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
+		cmd.setCommandText(_TSA("select * from t1 where f2=:1"));
 		cmd.Execute();
 
-		int n = cmd[_TSA("fnum")];
+		cmd.setCommandText(_TSA("select plan_table_output from table(dbms_xplan.display_cursor(null, null, 'basic'))"));
+		cmd.Execute();
+
+		while (cmd.FetchNext())
+		{
+			printf("%s\n", cmd[1].asString().GetMultiByteChars());
+		}
 
 		printf("OK\n");
 	}
@@ -565,4 +579,3 @@ void IntoStringReader(
 	memcpy((char*)data->GetBinaryBuffer(oldLen + nLen) + oldLen, pBuf, nLen);
 	data->ReleaseBinaryBuffer(oldLen + nLen);
 }
-

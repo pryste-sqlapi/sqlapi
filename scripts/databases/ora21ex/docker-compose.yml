@@ -12,3 +12,6 @@ services:
       - type: bind
         source: ./oradata
         target: /opt/oracle/oradata
+      - type: bind
+        source: ./startsql
+        target: /opt/oracle/scripts/startup

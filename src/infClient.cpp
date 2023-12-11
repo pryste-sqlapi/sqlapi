@@ -1881,7 +1881,7 @@ bool IinfCursor::ConvertIndicator(
 	void* pInd, size_t nIndSize,
 	void* /*pSize*/, size_t/* nSizeSize*/,
 	size_t& nRealSize,
-	size_t/* nBulkReadingBufPos*/) const
+	size_t nBulkReadingBufPos) const
 {
 	assert(nIndSize == sizeof(SQLLEN));
 	if (nIndSize != sizeof(SQLLEN))
@@ -1942,9 +1942,9 @@ bool IinfCursor::ConvertIndicator(
 	}
 
 	// set unknown data size to null
-	*vr.m_pbNull = eDataType == SA_dtUnknown || (int)(*(SQLLEN*)pInd) == SQL_NULL_DATA;
+	*vr.m_pbNull = eDataType == SA_dtUnknown || (int)((SQLLEN*)pInd)[nBulkReadingBufPos] == SQL_NULL_DATA;
 	if (!vr.isNull())
-		nRealSize = *(SQLLEN*)pInd;
+		nRealSize = (size_t)((SQLLEN*)pInd)[nBulkReadingBufPos];
 	return true;	// converted
 }
 

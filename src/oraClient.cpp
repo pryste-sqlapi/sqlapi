@@ -1774,9 +1774,8 @@ void IoraCursor::CreateTemporaryLob(OCILobLocator** ppLob, SAParam& Param)
 	}
 
 	ub1 csfrm = SQLCS_IMPLICIT;
-	if (0
-		== Param.Option(_TSA("OCI_ATTR_CHARSET_FORM")).CompareNoCase(
-			_TSA("SQLCS_NCHAR")))
+	if (0 == Param.Option(_TSA("OCI_ATTR_CHARSET_FORM"))
+		.CompareNoCase(_TSA("SQLCS_NCHAR")))
 		csfrm = SQLCS_NCHAR;
 
 	ub1 lobtype;
@@ -2185,15 +2184,8 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 
 		assert(pOCIBind);
 
-		// if there are known options for this parameter, set them
-		SAString sOCI_ATTR_CHARSET_FORM = Param.Option(_TSA("OCI_ATTR_CHARSET_FORM"));
-#ifdef SA_UNICODE
-		if (!sOCI_ATTR_CHARSET_FORM.IsEmpty() && DBAPI().UseUCS2())
-		{
-			sOCI_ATTR_CHARSET_FORM = SAString(_TSA("SQLCS_NCHAR"));
-		}
-#endif            
-		SetCharSetOptions(sOCI_ATTR_CHARSET_FORM,
+		// if there are known options for this parameter, set them     
+		SetCharSetOptions(Param.Option(_TSA("OCI_ATTR_CHARSET_FORM")),
 			Param.Option(_TSA("OCI_ATTR_CHARSET_ID")), pOCIBind,
 			OCI_HTYPE_BIND);
 	}
@@ -2420,9 +2412,8 @@ ub4 IoraCursor::BindLob(OCILobLocator* pLob, SAParam& Param)
 
 	ub4 offset = 1;
 	ub1 csfrm = SQLCS_IMPLICIT;
-	if (0
-		== Param.Option(_TSA("OCI_ATTR_CHARSET_FORM")).CompareNoCase(
-			_TSA("SQLCS_NCHAR")))
+	if (0 == Param.Option(_TSA("OCI_ATTR_CHARSET_FORM"))
+		.CompareNoCase(_TSA("SQLCS_NCHAR")))
 		csfrm = SQLCS_NCHAR;
 	SADummyConverter DummyConverter;
 	ISADataConverter* pIConverter = &DummyConverter;
@@ -3196,15 +3187,8 @@ void IoraCursor::SetFieldBuffer(
 
 	assert(pOCIDefine);
 
-	// if there are known options for this parameter, set them
-	SAString sOCI_ATTR_CHARSET_FORM = Field.Option(_TSA("OCI_ATTR_CHARSET_FORM"));
-#ifdef SA_UNICODE
-	if (!sOCI_ATTR_CHARSET_FORM.IsEmpty() && DBAPI().UseUCS2())
-	{
-		sOCI_ATTR_CHARSET_FORM = SAString(_TSA("SQLCS_NCHAR"));
-	}
-#endif		
-	SetCharSetOptions(sOCI_ATTR_CHARSET_FORM,
+	// if there are known options for this parameter, set them	
+	SetCharSetOptions(Field.Option(_TSA("OCI_ATTR_CHARSET_FORM")),
 		Field.Option(_TSA("OCI_ATTR_CHARSET_ID")), pOCIDefine,
 		OCI_HTYPE_DEFINE);
 

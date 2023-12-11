@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
+-- Oracle: Removed the code that changed the parameter/field character set form for Unicode version (thanks Jakub Zakrzewski).
+-- Informix: Fixed bug with rows prefetching (thanks Jesús Malo Poyatos).
 -- SQL Server (ODBC): Added "SQL_SOPT_SS_DEFER_PREPARE" command option (changed to SQL_DP_ON by default, thanks Christian Maurer).
 -- MariaDB: Fixed ::IsAlive method detects the server connection lost (thanks Tennessy Tan).
 -- General: Code optimization according cppcheck detections.

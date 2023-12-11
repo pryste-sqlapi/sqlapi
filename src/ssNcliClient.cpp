@@ -1341,7 +1341,7 @@ void IssNCliCursor::Open()
 
 #ifdef SQL_SOPT_SS_DEFER_PREPARE
 	sOption = m_pCommand->Option(_TSA("SQL_SOPT_SS_DEFER_PREPARE"));
-	if (!sOption.IsEmpty() && sOption.CompareNoCase(_TSA("SQL_DP_OFF")))
+	if (!sOption.IsEmpty() && 0 == sOption.CompareNoCase(_TSA("SQL_DP_OFF")))
 	{
 		SQLPOINTER attrVal = SQL_DP_OFF;
 		DBAPI().SQLSetStmtAttrW(m_handles.m_hstmt,
@@ -1900,6 +1900,10 @@ void IssNCliCursor::Bind(
 		}
 		else
 		{
+			// to avoid default (f.ex. SQLServer ODBC driver throws an error when binding "" string)
+			if (ColumnSize == 0 && isInputParam(Param))
+				ColumnSize = sa_max((SQLUINTEGER)1, (SQLUINTEGER)InputBufferSize(Param));
+
 			// Some ODBC drivers can analyze DecimalDigits
 			// even if data being bound is not SA_dtNumeric
 			// So we shouldn't pass garabage value
@@ -1931,6 +1935,12 @@ void IssNCliCursor::Bind(
 						: sa_min(Param.ParamScale(), ((IssNCliConnection*)m_pISAConnection)->DATETIME_MAX_SCALE);	// It's necessary for fraction
 					break;
 				case SA_dtString:
+					if (0 == Param.ParamSize())
+					{
+						// The parameter size is based on the input buffer size!
+						// We should calculate and pass the character lenght.
+						ColumnSize = ColumnSize / sizeof(TSAChar);
+					}
 					DecimalDigits = 0;
 					break;
 				case SA_dtBytes:
@@ -1944,9 +1954,6 @@ void IssNCliCursor::Bind(
 				}
 			}
 
-			// to avoid default (f.ex. SQLServer ODBC driver throws an error when binding "" string)
-			if (ColumnSize == 0 && isInputParam(Param))
-				ColumnSize = sa_max((SQLUINTEGER)1, (SQLUINTEGER)InputBufferSize(Param));
 			Check(DBAPI().SQLBindParameter(
 				m_handles.m_hstmt,
 				(SQLUSMALLINT)(i + 1),
