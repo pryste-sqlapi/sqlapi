@@ -2333,7 +2333,7 @@ bool IpgCursor::FetchPos(int offset, bool Relative/* = false*/)
 /*virtual */
 sa_uint64_t IpgCursor::GetRowsAffected()
 {
-	return sa_uint64_t(atoll(DBAPI().PQcmdTuples(m_handles.res)));
+	return  sa_uint64_t(sa_strtoull(DBAPI().PQcmdTuples(m_handles.res), NULL, 10));
 }
 
 /*virtual */
