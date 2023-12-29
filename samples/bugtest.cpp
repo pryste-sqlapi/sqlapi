@@ -509,7 +509,8 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
 
-		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
 		cout << "Connected." << endl;
 		long lClientVersion = con.ClientVersion();
@@ -519,7 +520,9 @@ int main(int argc, char** argv)
 
 
 
-		SACommand cmd(&con);
+		SACommand cmd(&con, _TSA(""));
+		cmd.Execute();
+
 		// Uncomment to make it work
 		//cmd.setOption( "OCI_ATTR_CHARSET_FORM" ) = "gugus";
 

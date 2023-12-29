@@ -19,7 +19,7 @@ class Isl3Connection : public ISAConnection
 	enum MaxLong { MaxLongPiece = (unsigned int)SA_DefaultMaxLong };
 
 	void Check(int nError);
-	void Check(const SAString &sCommandText, int nError);
+	void Check(const SAString& sCommandText, int nError);
 
 public:
 	sl3API& DBAPI() const;
@@ -28,7 +28,7 @@ protected:
 	virtual ~Isl3Connection();
 
 public:
-	Isl3Connection(SAConnection *pSAConnection);
+	Isl3Connection(SAConnection* pSAConnection);
 
 	virtual int GetServerVersion() const;
 	virtual SAString GetServerVersionString() const;
@@ -36,9 +36,9 @@ public:
 	virtual bool IsConnected() const;
 	virtual bool IsAlive() const;
 	virtual void Connect(
-		const SAString &sDBString,
-		const SAString &sUserID,
-		const SAString &sPassword,
+		const SAString& sDBString,
+		const SAString& sUserID,
+		const SAString& sPassword,
 		saConnectionHandler_t fHandler);
 	virtual void Disconnect();
 	virtual void Destroy();
@@ -51,33 +51,33 @@ public:
 	virtual void Commit();
 	virtual void Rollback();
 
-	virtual saConnectionHandles *NativeHandles();
+	virtual saConnectionHandles* NativeHandles();
 
-	virtual ISACursor *NewCursor(SACommand *pCommand);
+	virtual ISACursor* NewCursor(SACommand* pCommand);
 
 	virtual void CnvtInternalToNumeric(
-		SANumeric &numeric,
-		const void *pInternal,
+		SANumeric& numeric,
+		const void* pInternal,
 		int nInternalSize);
 	virtual void CnvtInternalToDateTime(
-		SADateTime &date_time,
-		const void *pInternal,
+		SADateTime& date_time,
+		const void* pInternal,
 		int nInternalSize,
 		int nNativeDataType);
 	virtual void CnvtInternalToInterval(
-		SAInterval &interval,
-		const void *pInternal,
+		SAInterval& interval,
+		const void* pInternal,
 		int nInternalSize);
 	virtual void CnvtInternalToCursor(
-		SACommand *pCursor,
-		const void *pInternal);
+		SACommand* pCursor,
+		const void* pInternal);
 
 protected:
 	SADataType_t CnvtNativeToStd(int type, const SAChar* declType, int length);
 	void Commit(SAAutoCommit_t eAutoCommit);
 	bool IsDateTimeType(SAString& sType);
-	const char *CmdBeginTransaction(void);
-	static bool CnvtInternalToDateTime(SADateTime &dt, const SAChar *sInternal, int nInternalSize);
+	const char* CmdBeginTransaction(void);
+	static bool CnvtInternalToDateTime(SADateTime& dt, const SAChar* sInternal, int nInternalSize);
 };
 
 class Isl3Cursor : public ISACursor
@@ -86,8 +86,8 @@ class Isl3Cursor : public ISACursor
 	bool m_bOpened;
 	int m_nRowsAffected;
 	int m_nExecResult;
-	void BindBLob(SAParam &Param);
-	void BindCLob(SAParam &Param);
+	void BindBLob(SAParam& Param);
+	void BindCLob(SAParam& Param);
 	Isl3Connection* getConnection() const;
 	void Check(int nError) const;
 	sl3API& DBAPI() const;
@@ -95,8 +95,8 @@ class Isl3Cursor : public ISACursor
 
 public:
 	Isl3Cursor(
-		Isl3Connection *pIsl3Connection,
-		SACommand *pCommand);
+		Isl3Connection* pIsl3Connection,
+		SACommand* pCommand);
 	virtual ~Isl3Cursor();
 
 protected:
@@ -104,18 +104,18 @@ protected:
 
 protected:
 	virtual size_t InputBufferSize(
-		const SAParam &Param) const;
+		const SAParam& Param) const;
 	virtual size_t OutputBufferSize(
 		SADataType_t eDataType,
 		size_t nDataSize) const;
 	virtual bool ConvertIndicator(
 		int nPos,	// 1-based, can be field or param pos, 0-for return value from SP
 		int nNotConverted,
-		SAValueRead &vr,
+		SAValueRead& vr,
 		ValueType_t eValueType,
-		void *pInd, size_t nIndSize,
-		void *pSize, size_t nSizeSize,
-		size_t &nRealSize,
+		void* pInd, size_t nIndSize,
+		void* pSize, size_t nSizeSize,
+		size_t& nRealSize,
 		size_t nBulkReadingBufPos) const;
 
 public:
@@ -127,14 +127,14 @@ public:
 
 	// prepare statement (also convert to native format if needed)
 	virtual void Prepare(
-		const SAString &sStmt,
+		const SAString& sStmt,
 		SACommandType_t eCmdType,
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// executes statement (also binds parameters if needed)
 	virtual void Execute(
 		int nPlaceHolderCount,
-		saPlaceHolder **ppPlaceHolders);
+		saPlaceHolder** ppPlaceHolders);
 	// cleans up after execute if needed, so the statement can be reexecuted
 	virtual void UnExecute();
 	virtual void Cancel();
@@ -145,11 +145,11 @@ public:
 	virtual void SetSelectBuffers();
 	virtual void SetFieldBuffer(
 		int nCol,	// 1-based
-		void *pInd,
+		void* pInd,
 		size_t nIndSize,
-		void *pSize,
+		void* pSize,
 		size_t nSizeSize,
-		void *pValue,
+		void* pValue,
 		size_t nValueSize);
 	virtual bool FetchNext();
 
@@ -157,16 +157,16 @@ public:
 
 	virtual void ReadLongOrLOB(
 		ValueType_t eValueType,
-		SAValueRead &vr,
-		void *pValue,
+		SAValueRead& vr,
+		void* pValue,
 		size_t nFieldBufSize,
 		saLongOrLobReader_t fnReader,
 		size_t nReaderWantedPieceSize,
-		void *pAddlData);
+		void* pAddlData);
 
 	virtual void DescribeParamSP();
 
-	virtual saCommandHandles *NativeHandles();
+	virtual saCommandHandles* NativeHandles();
 };
 
 //////////////////////////////////////////////////////////////////////
@@ -182,7 +182,7 @@ Isl3Client::~Isl3Client()
 }
 
 /*virtual */
-IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * /*pOptions*/)
+IsaAPI* Isl3Client::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new sl3API();
 }
@@ -192,7 +192,7 @@ IsaAPI *Isl3Client::QueryAPIInterface(SAOptions * /*pOptions*/)
 //////////////////////////////////////////////////////////////////////
 
 Isl3Connection::Isl3Connection(
-	SAConnection *pSAConnection) : ISAConnection(pSAConnection)
+	SAConnection* pSAConnection) : ISAConnection(pSAConnection)
 {
 	this->Reset();
 }
@@ -206,7 +206,7 @@ void Isl3Connection::Check(int nError)
 	Check(SAString(), nError);
 }
 
-void Isl3Connection::Check(const SAString &sCommandText, int nError)
+void Isl3Connection::Check(const SAString& sCommandText, int nError)
 {
 	if (NULL == m_handles.pDb)
 		throw SAException(SA_Library_Error, nError, sCommandText, -1, _TSA("m_handles.pDb => NULL"));
@@ -263,9 +263,9 @@ bool Isl3Connection::IsAlive() const
 
 /*virtual*/
 void Isl3Connection::Connect(
-	const SAString &sDBString,
-	const SAString & /*sUserID*/,
-	const SAString & /*sPassword*/,
+	const SAString& sDBString,
+	const SAString& /*sUserID*/,
+	const SAString& /*sPassword*/,
 	saConnectionHandler_t fHandler)
 {
 	assert(NULL == m_handles.pDb);
@@ -280,25 +280,25 @@ void Isl3Connection::Connect(
 		if (!sVFSFlagsOption.IsEmpty())
 			Check(DBAPI().sqlite3_open_v2(
 #ifdef SA_UNICODE
-			sDBString.GetUTF8Chars(),
+				sDBString.GetUTF8Chars(),
 #else
-			sDBString.GetMultiByteChars(),
+				sDBString.GetMultiByteChars(),
 #endif
-			&m_handles.pDb, sa_tstoi((const SAChar*)sVFSFlagsOption),
-			sVFSOption.IsEmpty() ? NULL : sVFSOption.GetMultiByteChars()));
+				& m_handles.pDb, sa_tstoi((const SAChar*)sVFSFlagsOption),
+				sVFSOption.IsEmpty() ? NULL : sVFSOption.GetMultiByteChars()));
 		else
 			Check(DBAPI().sqlite3_open(
 #ifdef SA_UNICODE
-			sDBString.GetUTF16Chars(),
+				sDBString.GetUTF16Chars(),
 #else
-			sDBString.GetMultiByteChars(),
+				sDBString.GetMultiByteChars(),
 #endif
-			&m_handles.pDb));
+				& m_handles.pDb));
 
 		SAString sOption = m_pSAConnection->Option(_TSA("BusyTimeout"));
 		if (!sOption.IsEmpty())
 			Check(DBAPI().sqlite3_busy_timeout(m_handles.pDb,
-			sa_tstoi((const SAChar*)sOption)));
+				sa_tstoi((const SAChar*)sOption)));
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
@@ -358,7 +358,7 @@ void Isl3Connection::Commit()
 	Commit(m_pSAConnection->AutoCommit());
 }
 
-const char *Isl3Connection::CmdBeginTransaction(void)
+const char* Isl3Connection::CmdBeginTransaction(void)
 {
 	SAString sTranType = m_pSAConnection->Option(_TSA("SQLiteTransactionType"));
 	if (0 == sTranType.CompareNoCase(_TSA("IMMEDIATE")))
@@ -394,21 +394,21 @@ void Isl3Connection::Rollback()
 }
 
 /*virtual*/
-saConnectionHandles *Isl3Connection::NativeHandles()
+saConnectionHandles* Isl3Connection::NativeHandles()
 {
 	return &m_handles;
 }
 
 /*virtual*/
-ISACursor *Isl3Connection::NewCursor(SACommand *pCommand)
+ISACursor* Isl3Connection::NewCursor(SACommand* pCommand)
 {
 	return new Isl3Cursor(this, pCommand);
 }
 
 /*virtual*/
 void Isl3Connection::CnvtInternalToNumeric(
-	SANumeric & /*numeric*/,
-	const void * /*pInternal*/,
+	SANumeric& /*numeric*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/)
 {
 	// TODO
@@ -416,8 +416,8 @@ void Isl3Connection::CnvtInternalToNumeric(
 
 /*virtual*/
 void Isl3Connection::CnvtInternalToDateTime(
-	SADateTime & /*date_time*/,
-	const void * /*pInternal*/,
+	SADateTime& /*date_time*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/,
 	int /*nNativeDataType*/)
 {
@@ -426,8 +426,8 @@ void Isl3Connection::CnvtInternalToDateTime(
 
 /*virtual*/
 void Isl3Connection::CnvtInternalToInterval(
-	SAInterval & /*interval*/,
-	const void * /*pInternal*/,
+	SAInterval& /*interval*/,
+	const void* /*pInternal*/,
 	int /*nInternalSize*/)
 {
 	// TODO
@@ -435,14 +435,14 @@ void Isl3Connection::CnvtInternalToInterval(
 
 /*virtual*/
 void Isl3Connection::CnvtInternalToCursor(
-	SACommand * /*pCursor*/,
-	const void * /*pInternal*/)
+	SACommand* /*pCursor*/,
+	const void* /*pInternal*/)
 {
 	// TODO
 }
 
 /*static */
-bool Isl3Connection::CnvtInternalToDateTime(SADateTime &dt, const SAChar *sInternal, int /*nInternalSize*/)
+bool Isl3Connection::CnvtInternalToDateTime(SADateTime& dt, const SAChar* sInternal, int /*nInternalSize*/)
 {
 	return dt.ParseString(sInternal);
 }
@@ -465,7 +465,7 @@ bool Isl3Connection::IsDateTimeType(SAString& sType)
 		if (nPos != SIZE_MAX &&
 			(0 == nPos || _TSA(',') == ((const SAChar*)dateTypes)[nPos - 1]) &&
 			((nPos + nLen) == dateTypes.GetLength() ||
-			_TSA(',') == ((const SAChar*)dateTypes)[nPos + nLen]))
+				_TSA(',') == ((const SAChar*)dateTypes)[nPos + nLen]))
 			return true;
 	}
 
@@ -535,8 +535,8 @@ void Isl3Connection::Commit(SAAutoCommit_t /*eAutoCommit*/)
 //////////////////////////////////////////////////////////////////////
 
 Isl3Cursor::Isl3Cursor(
-	Isl3Connection *pIsl3Connection,
-	SACommand *pCommand) :
+	Isl3Connection* pIsl3Connection,
+	SACommand* pCommand) :
 	ISACursor(pIsl3Connection, pCommand)
 {
 	this->Reset();
@@ -565,7 +565,7 @@ sl3API& Isl3Cursor::DBAPI() const
 
 /*virtual */
 size_t Isl3Cursor::InputBufferSize(
-	const SAParam & /*Param*/) const
+	const SAParam& /*Param*/) const
 {
 	assert(NULL != m_handles.pStmt);
 	return 0; // we will directly use parameter buffer/value;
@@ -584,11 +584,11 @@ size_t Isl3Cursor::OutputBufferSize(
 bool Isl3Cursor::ConvertIndicator(
 	int /*nPos*/,	// 1-based, can be field or param pos, 0-for return value from SP
 	int /*nNotConverted*/,
-	SAValueRead & /*vr*/,
+	SAValueRead& /*vr*/,
 	ValueType_t /*eValueType*/,
-	void * /*pInd*/, size_t /*nIndSize*/,
-	void * /*pSize*/, size_t /*nSizeSize*/,
-	size_t & /*nRealSize*/,
+	void* /*pInd*/, size_t /*nIndSize*/,
+	void* /*pSize*/, size_t /*nSizeSize*/,
+	size_t& /*nRealSize*/,
 	size_t /*nBulkReadingBufPos*/) const
 {
 	assert(false);
@@ -640,24 +640,24 @@ void Isl3Cursor::Reset()
 	m_nRowsAffected = -1;
 	m_nExecResult = SQLITE_OK;
 	m_stmt.Empty();
-	
+
 
 	m_handles.pStmt = NULL;
 }
 
 /*virtual */
 void Isl3Cursor::Prepare(
-	const SAString &sStmt,
+	const SAString& sStmt,
 	SACommandType_t /*eCmdType*/,
 	int /*nPlaceHolderCount*/,
-	saPlaceHolder ** /*ppPlaceHolders*/)
+	saPlaceHolder** /*ppPlaceHolders*/)
 {
 	if (NULL != m_handles.pStmt)
 	{
 		DBAPI().sqlite3_finalize(m_handles.pStmt);
 		m_handles.pStmt = NULL;
 	}
-	
+
 	const void* szTail = NULL;
 
 	SA_TRACE_CMD(sStmt);
@@ -684,6 +684,12 @@ void Isl3Cursor::Prepare(
 			- 1, &m_handles.pStmt, &szTail));
 	}
 
+	if (NULL == m_handles.pStmt)
+	{
+		throw SAException(SA_DBMS_API_Error, SQLITE_EMPTY, sStmt, -1,
+			_TSA("Cannot prepare an empty statement!"));
+	}
+
 	if (NULL != szTail)
 	{
 		// !!! Do not assign m_stmt itself with ::Prepare !!!
@@ -694,7 +700,7 @@ void Isl3Cursor::Prepare(
 		sTemp = (const char*)szTail;
 #endif
 		sTemp.TrimLeft();
-		
+
 		m_stmt = sTemp;
 	}
 }
@@ -702,7 +708,7 @@ void Isl3Cursor::Prepare(
 /*virtual */
 void Isl3Cursor::Execute(
 	int /*nPlaceHolderCount*/,
-	saPlaceHolder ** /*ppPlaceHolders*/)
+	saPlaceHolder** /*ppPlaceHolders*/)
 {
 	assert(NULL != m_handles.pStmt);
 
@@ -714,7 +720,7 @@ void Isl3Cursor::Execute(
 	// bind parameters
 	for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 	{
-		SAParam &p = m_pCommand->ParamByIndex(i);
+		SAParam& p = m_pCommand->ParamByIndex(i);
 		SAString sParamName = _TSA(":") + p.Name();
 
 		int nIdx = DBAPI().sqlite3_bind_parameter_index(
@@ -804,7 +810,7 @@ void Isl3Cursor::Execute(
 #else
 					sDate.GetMultiByteChars(), (int)sDate.GetMultiByteCharsLength(), // SQLite needs the size in bytes
 #endif
-					SQLITE_TRANSIENT));				
+					SQLITE_TRANSIENT));
 			}
 			break;
 
@@ -816,10 +822,10 @@ void Isl3Cursor::Execute(
 		case SA_dtNumeric:
 			if (0 == p.asNumeric().scale)
 				Check(DBAPI().sqlite3_bind_int64(
-				m_handles.pStmt, nIdx, (sa_int64_t)p.asNumeric()));
+					m_handles.pStmt, nIdx, (sa_int64_t)p.asNumeric()));
 			else
 				Check(DBAPI().sqlite3_bind_double(
-				m_handles.pStmt, nIdx, p.asDouble()));
+					m_handles.pStmt, nIdx, p.asDouble()));
 			break;
 
 		case SA_dtLongChar:
@@ -866,18 +872,18 @@ void Isl3Cursor::Execute(
 	ProcessBatchUntilEndOrResultSet();
 }
 
-void Isl3Cursor::BindBLob(SAParam &Param)
+void Isl3Cursor::BindBLob(SAParam& Param)
 {
 	if (NULL != Param.m_fnWriter)
 	{
 		size_t nWritten = 0l;
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
-		void *pSrc;
+		void* pSrc;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, Isl3Connection::MaxLongPiece, pSrc)) != 0)
 		{
-			unsigned char* pDst = (unsigned char *)
+			unsigned char* pDst = (unsigned char*)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);
@@ -890,18 +896,18 @@ void Isl3Cursor::BindBLob(SAParam &Param)
 	}
 }
 
-void Isl3Cursor::BindCLob(SAParam &Param)
+void Isl3Cursor::BindCLob(SAParam& Param)
 {
 	if (NULL != Param.m_fnWriter)
 	{
 		size_t nWritten = 0l;
 		size_t nActualWrite;
 		SAPieceType_t ePieceType = SA_FirstPiece;
-		void *pSrc;
+		void* pSrc;
 		while ((nActualWrite = Param.InvokeWriter(
 			ePieceType, Isl3Connection::MaxLongPiece, pSrc)) != 0)
 		{
-			unsigned char* pDst = (unsigned char *)
+			unsigned char* pDst = (unsigned char*)
 				Param.m_pString->GetBinaryBuffer(nWritten + nActualWrite);
 			pDst += nWritten;
 			memcpy(pDst, pSrc, nActualWrite);
@@ -931,7 +937,7 @@ void Isl3Cursor::Cancel()
 {
 	if (NULL != m_handles.pStmt)
 		DBAPI().sqlite3_interrupt(
-		DBAPI().sqlite3_db_handle(m_handles.pStmt));
+			DBAPI().sqlite3_db_handle(m_handles.pStmt));
 	m_nExecResult = SQLITE_OK;
 	m_stmt.Empty();
 }
@@ -970,9 +976,9 @@ void Isl3Cursor::DescribeFields(
 			const char* szType = NULL;
 			const char* szColl = NULL;
 			int PrimaryKey, Autoinc;
-			const char *column_database_name = DBAPI().sqlite3_column_database_name(m_handles.pStmt, i);
-			const char *column_table_name = DBAPI().sqlite3_column_table_name(m_handles.pStmt, i);
-			const char *column_origin_name = DBAPI().sqlite3_column_origin_name(m_handles.pStmt, i);
+			const char* column_database_name = DBAPI().sqlite3_column_database_name(m_handles.pStmt, i);
+			const char* column_table_name = DBAPI().sqlite3_column_table_name(m_handles.pStmt, i);
+			const char* column_origin_name = DBAPI().sqlite3_column_origin_name(m_handles.pStmt, i);
 			if (NULL != column_database_name && NULL != column_table_name && NULL != column_origin_name)
 			{
 				DBAPI().sqlite3_table_column_metadata(
@@ -996,11 +1002,11 @@ void Isl3Cursor::SetSelectBuffers()
 /*virtual */
 void Isl3Cursor::SetFieldBuffer(
 	int /*nCol*/,	// 1-based
-	void * /*pInd*/,
+	void* /*pInd*/,
 	size_t /*nIndSize*/,
-	void * /*pSize*/,
+	void* /*pSize*/,
 	size_t /*nSizeSize*/,
-	void * /*pValue*/,
+	void* /*pValue*/,
 	size_t /*nValueSize*/)
 {
 	assert(false);
@@ -1015,7 +1021,7 @@ bool Isl3Cursor::FetchNext()
 		{
 			for (int i = 0; i < m_pCommand->FieldCount(); ++i)
 			{
-				SAField &f = m_pCommand->Field(i + 1);
+				SAField& f = m_pCommand->Field(i + 1);
 				*f.m_pbNull = false;
 
 				switch (DBAPI().sqlite3_column_type(m_handles.pStmt, i))
@@ -1142,12 +1148,12 @@ sa_uint64_t Isl3Cursor::GetRowsAffected()
 /*virtual */
 void Isl3Cursor::ReadLongOrLOB(
 	ValueType_t /*eValueType*/,
-	SAValueRead & vr,
-	void * /*pValue*/,
+	SAValueRead& vr,
+	void* /*pValue*/,
 	size_t /*nFieldBufSize*/,
 	saLongOrLobReader_t fnReader,
 	size_t nReaderWantedPieceSize,
-	void * pAddlData)
+	void* pAddlData)
 {
 	// we already read the data so we only pass it from the value string into reader
 	assert(NULL != m_handles.pStmt);
@@ -1221,7 +1227,7 @@ void Isl3Cursor::DescribeParamSP()
 }
 
 /*virtual */
-saCommandHandles *Isl3Cursor::NativeHandles()
+saCommandHandles* Isl3Cursor::NativeHandles()
 {
 	return &m_handles;
 }
