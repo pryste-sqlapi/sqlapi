@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.0
+30 December 2023
 -- SQLite: Fixed crashing when an empty SQL statement is passed (thanks Christian Schmitz).
 -- Oracle: Removed the code that changed the parameter/field character set form for Unicode version (thanks Jakub Zakrzewski).
 -- Informix: Fixed bug with rows prefetching (thanks Jesús Malo Poyatos).
