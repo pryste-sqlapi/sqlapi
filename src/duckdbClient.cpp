@@ -1267,7 +1267,7 @@ void IduckdbCursor::ConvertRowToFields()
 			}
 			else
 			{
-				*f.m_pNumeric = SAString((const char*)str.data, str.size);
+				*f.m_pNumeric = SAString((const char*)str.data, (size_t)str.size);
 				DBAPI().duckdb_free(str.data);
 			}
 		}
@@ -1313,7 +1313,7 @@ void IduckdbCursor::ConvertRowToFields()
 				}
 				else
 				{
-					SAString sDateVal((const char*)str.data, str.size);
+					SAString sDateVal((const char*)str.data, (size_t)str.size);
 					IduckdbConnection::CnvtInternalToDateTime(*f.m_pDateTime, sDateVal);
 					DBAPI().duckdb_free(str.data);
 				}
@@ -1346,7 +1346,7 @@ void IduckdbCursor::ConvertRowToFields()
 			{
 
 #ifdef SA_UNICODE
-				f.m_pString->SetUTF8Chars((const char*)str.data, str.size);
+				f.m_pString->SetUTF8Chars((const char*)str.data, (size_t)str.size);
 #else
 				* f.m_pString = SAString((const char*)str.data, str.size);
 #endif		
