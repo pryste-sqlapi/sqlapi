@@ -4737,10 +4737,10 @@ SAString SAValueRead::asString() const
 		s.Format(_TSA("%hu"), *(unsigned short*)m_pScalar);
 		return s;
 	case SA_dtInt32:
-		s.Format(_TSA("%ld"), *(sa_int32_t*)m_pScalar);
+		s.Format(_TSA("%d"), *(sa_int32_t*)m_pScalar);
 		return s;
 	case SA_dtUInt32:
-		s.Format(_TSA("%lu"), *(sa_uint32_t*)m_pScalar);
+		s.Format(_TSA("%u"), *(sa_uint32_t*)m_pScalar);
 		return s;
 	case SA_dtInt64:
 		s.Format(

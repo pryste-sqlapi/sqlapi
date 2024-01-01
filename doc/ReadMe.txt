@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.1
+-- General: Fixed the string format used for SA_dtInt32/SA_dtUInt32 value (thanks Christian Schmitz).
 
 Version 5.3.0
 30 December 2023
