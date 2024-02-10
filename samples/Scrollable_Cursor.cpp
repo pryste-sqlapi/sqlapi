@@ -10,7 +10,7 @@ void test_scroll(SAConnection &con)
 {
 	SACommand cmd(&con);
     cmd.setOption(SACMD_SCROLLABLE) = SAOPT_TRUE;
-	cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("10");
+	cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("3");
 	//cmd.setOption(_TSA("UseCursor")) = SAOPT_TRUE;
 	//cmd.setOption("UseDynamicCursor") = "1";
 
@@ -77,11 +77,12 @@ int main(int argc, char **argv)
 
 	try
 	{
-		//con.setOption("UseAPI") = "OCI7";
-		//con.Connect( "ora111", "sys", "java", SA_Oracle_Client);
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption("SSPROP_INIT_MARSCONNECTION") = "VARIANT_FALSE";
-		con.Connect(_TSA("BEDLAM-M\\SQL2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		
 		//con.Connect( "LocalServer", "sa", "java", SA_ODBC_Client);
         //con.Connect("TestAccess", "", "", SA_ODBC_Client);
 		//con.Connect( "test", "postgres", "java", SA_PostgreSQL_Client);

@@ -389,6 +389,14 @@ void sqlapi_trace(
 	printf("TRACE: %s\n", szTraceInfo);
 }
 
+void printVersion(SAConnection& con)
+{
+	long lClientVersion = con.ClientVersion();
+	cout << "ClientVersion = " << HIWORD(lClientVersion) << "." << LOWORD(lClientVersion) << endl;
+	long lServerVersion = con.ServerVersion();
+	cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
+}
+
 int main(int argc, char** argv)
 {
 	//SAGlobals::SetTraceFunction(SATraceInfo_t::SA_Trace_QueryText, sqlapi_trace, NULL);
@@ -400,6 +408,8 @@ int main(int argc, char** argv)
 	setlocale(LC_ALL, "");
 
 	SAConnection con;
+	con.setOption(_TSA("xxx")) = _TSA("test");
+	printf("option xxx = %s\n", con.Option(_TSA("xxx")).GetMultiByteChars());
 
 	try
 	{
@@ -509,19 +519,15 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
 
-		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
-		con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
+		//con.Connect(_TSA("localhost.xxx.com.x/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		cout << "Connected." << endl;
-		long lClientVersion = con.ClientVersion();
-		cout << "ClientVersion = " << HIWORD(lClientVersion) << "." << LOWORD(lClientVersion) << endl;
-		long lServerVersion = con.ServerVersion();
-		cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
+		printVersion(con);
 
-
-
-		SACommand cmd(&con, _TSA(""));
-		cmd.Execute();
+		SACommand cmd(&con);
+		cmd.setOption(_TSA("HandleResult")) = _TSA("store");
 
 		// Uncomment to make it work
 		//cmd.setOption( "OCI_ATTR_CHARSET_FORM" ) = "gugus";
@@ -535,11 +541,19 @@ int main(int argc, char** argv)
 		*/
 
 		//cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
-		cmd.setCommandText(_TSA("select * from t1 where f2=:1"));
+		cmd.setCommandText(_TSA("select * from t1"));
 		cmd.Execute();
 
-		cmd.setCommandText(_TSA("select plan_table_output from table(dbms_xplan.display_cursor(null, null, 'basic'))"));
-		cmd.Execute();
+		try
+		{
+			SACommand cmd2(&con);
+			cmd2.setCommandText(_TSA("select plan_table_output from table(dbms_xplan.display_cursor(null, null, 'basic'))"));
+			cmd2.Execute();
+		}
+		catch (SAException& x2)
+		{
+			printf("ERROR2:\n%s\n", x2.ErrText().GetMultiByteChars());
+		}
 
 		while (cmd.FetchNext())
 		{

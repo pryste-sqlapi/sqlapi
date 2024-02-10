@@ -57,7 +57,7 @@
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
-    <CLRSupport>true</CLRSupport>
+    <CLRSupport>false</CLRSupport>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
@@ -100,23 +100,31 @@
     <IncludePath>$(ProjectDir)..\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
-    <NMakeOutput>sqlapiud.dll</NMakeOutput>
-    <NMakePreprocessorDefinitions>SA_USE_STL;_DEBUG;$(NMakePreprocessorDefinitions);SA_UNICODE;SQLAPI_WINDOWS;SQL_SOPT_SS_DEFER_PREPARE</NMakePreprocessorDefinitions>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile ALL</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean ALL</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean </NMakeCleanCommandLine>
+    <NMakeOutput>sqlapid.dll</NMakeOutput>
+    <NMakePreprocessorDefinitions>_DEBUG;$(NMakePreprocessorDefinitions);SQLAPI_WINDOWS</NMakePreprocessorDefinitions>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile ALL</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean ALL</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean </NMakeCleanCommandLine>
     <NMakeIncludeSearchPath>..\include</NMakeIncludeSearchPath>
     <IncludePath>$(ProjectDir)..\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|Win32'">
-    <NMakeOutput>SQLAPI.exe</NMakeOutput>
+    <NMakeOutput>sqlapid.dll</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions);SQLAPI_WINDOWS</NMakePreprocessorDefinitions>
     <IncludePath>$(ProjectDir)..\include;$(IncludePath)</IncludePath>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile ALL</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean ALL</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean </NMakeCleanCommandLine>
+    <NMakeIncludeSearchPath>..\include</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|Win32'">
-    <NMakeOutput>SQLAPI.exe</NMakeOutput>
+    <NMakeOutput>sqlapid.dll</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions);SQLAPI_WINDOWS</NMakePreprocessorDefinitions>
     <IncludePath>$(ProjectDir)..\include;$(IncludePath)</IncludePath>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile ALL</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean ALL</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc CFG=debug CFG_LINK=dynamic SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_BUILD_OPTIONS=BUILD_OPTIONS_VS.Makefile safe_clean</NMakeCleanCommandLine>
+    <NMakeIncludeSearchPath>..\include</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <NMakeOutput>SQLAPI.exe</NMakeOutput>

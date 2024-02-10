@@ -994,12 +994,12 @@ class IoraCursor : public ISACursor
 	void AllocDateTimeParam(OCIDateTime** ppParam);
 	void FreeDateTimeParamsIfAny();
 
+	void FreeSelectBuffersSet();
+
 	ub4 m_cRowsToPrefetch; // defined in SetSelectBuffers
 	ub4 m_cRowsObtained;
 	ub4 m_cRowCurrent;
-	bool m_bOCI_NO_DATA;
-	bool FetchNextArray();
-	ub4 RowsAffected();
+	ub4 GetStmtAttr(ub4 attrtype);
 
 public:
 	void ReadStatementType(bool bSetResultSetCanBe);
@@ -1072,7 +1072,6 @@ IoraCursor::IoraCursor(IoraConnection* pIora8Connection, SACommand* pCommand) :
 	m_pppBLobReturningLocs(NULL), m_ppLobReturningLens(NULL), m_ppTempLobs(NULL), m_ppDateTimeParams(NULL)
 {
 	m_bUsePrepare2 = false;
-	m_bOCI_NO_DATA = false;
 
 	m_pDTY = NULL;
 
@@ -1707,7 +1706,7 @@ void IoraCursor::InternalPrepare(const SAString& sStmt)
 				(ub4)m_sInternalPrepareStmt.GetUTF16CharsLength() * sizeof(utext),
 				OCI_NTV_SYNTAX, OCI_DEFAULT),
 				m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-		}		
+		}
 	}
 	else
 #endif
@@ -2208,13 +2207,8 @@ void IoraCursor::AllocDateTimeParam(OCIDateTime** ppParam)
 	++m_cDateTimeParams;
 }
 
-/*virtual */
-void IoraCursor::UnExecute()
+void IoraCursor::FreeSelectBuffersSet()
 {
-	// free OCI allocators
-	FreeTemporaryLobsIfAny();
-	FreeDateTimeParamsIfAny();
-
 	for (int nField = 1;
 		m_pCommand->m_bSelectBuffersSet
 		&& nField <= m_pCommand->FieldCount(); ++nField)
@@ -2286,6 +2280,16 @@ void IoraCursor::UnExecute()
 			break;
 		}
 	}
+}
+
+/*virtual */
+void IoraCursor::UnExecute()
+{
+	// free OCI allocators
+	FreeTemporaryLobsIfAny();
+	FreeDateTimeParamsIfAny();
+
+	FreeSelectBuffersSet();
 
 	m_bResultSetCanBe = false;
 
@@ -2979,16 +2983,16 @@ void IoraCursor::DescribeFields(DescribeFields_cb_t fn)
 /*virtual */
 sa_uint64_t IoraCursor::GetRowsAffected()
 {
-	return sa_uint64_t(RowsAffected());
+	return sa_uint64_t(GetStmtAttr(OCI_ATTR_ROW_COUNT));
 }
 
-ub4 IoraCursor::RowsAffected()
+ub4 IoraCursor::GetStmtAttr(ub4 attrtype)
 {
 	ub4 rows;
 
 	Check(
 		DBAPI().OCIAttrGet(m_handles.getStmtForFetch(), OCI_HTYPE_STMT, &rows,
-			NULL, OCI_ATTR_ROW_COUNT, m_handles.m_pOCIError),
+			NULL, attrtype, m_handles.m_pOCIError),
 		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 	return rows;
 }
@@ -3236,7 +3240,6 @@ void IoraCursor::SetSelectBuffers()
 
 	m_cRowsObtained = 0;
 	m_cRowCurrent = 0;
-	m_bOCI_NO_DATA = false;
 
 	// use default helpers
 	AllocSelectBuffer(sizeof(sb2), sizeof(ub2), m_cRowsToPrefetch);
@@ -3262,18 +3265,31 @@ void IoraCursor::ConvertString(SAString& String, const void* pData,
 /*virtual */
 bool IoraCursor::FetchNext()
 {
-	if (m_cRowsToPrefetch != 1)
-		return FetchNextArray();
-
-	sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
-		m_handles.m_pOCIError, 1, OCI_FETCH_NEXT, OCI_DEFAULT);
-	if (rc != OCI_NO_DATA)
+	if (!m_cRowsObtained || m_cRowCurrent >= m_cRowsObtained)
 	{
-		if (rc != OCI_NEED_DATA)
-			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
+			m_handles.m_pOCIError, m_cRowsToPrefetch, OCI_FETCH_NEXT,
+			OCI_DEFAULT);
+
+		if (rc != OCI_NO_DATA)
+		{
+			assert(rc != OCI_NEED_DATA);
+			Check(rc, m_handles.m_pOCIError,
+				OCI_HTYPE_ERROR);
+		}
+
+		m_cRowsObtained = GetStmtAttr(OCI_ATTR_ROWS_FETCHED);
+		m_cRowCurrent = 0;
+	}
+
+	if (m_cRowsObtained)
+	{
+		// ensure that m_cRowCurrent is incremented before the conversion
+		// to be compatible with manual LOB retrieving
+		++m_cRowCurrent;
 
 		// use default helpers
-		ConvertSelectBufferToFields(0);
+		ConvertSelectBufferToFields(m_cRowCurrent - 1);
 		return true;
 	}
 	else if (!isSetScrollable())
@@ -3297,28 +3313,31 @@ bool IoraCursor::FetchPrior()
 	if (NULL == DBAPI().OCIStmtFetch2)
 		return false;
 
-	sword rc = DBAPI().OCIStmtFetch2(m_handles.getStmtForFetch(),
-		m_handles.m_pOCIError, 1, OCI_FETCH_PRIOR, (sb4)0, OCI_DEFAULT);
-
-	if (rc != OCI_NO_DATA)
+	if (!m_cRowsObtained || m_cRowCurrent <= 1)
 	{
-		if (rc != OCI_NEED_DATA)
-			Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		sword rc = DBAPI().OCIStmtFetch2(m_handles.getStmtForFetch(),
+			m_handles.m_pOCIError, m_cRowsToPrefetch, OCI_FETCH_RELATIVE, 0 - (m_cRowsToPrefetch - 1), OCI_DEFAULT);
 
-		// use default helpers
+		if (rc != OCI_NO_DATA)
+		{
+			if (rc != OCI_NEED_DATA)
+				Check(rc, m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		}
+
+		m_cRowsObtained = GetStmtAttr(OCI_ATTR_ROWS_FETCHED);
 		m_cRowCurrent = 1;
-		m_cRowsObtained = 1;
-
-		ConvertSelectBufferToFields(0);
-		return true;
 	}
 	else
+		--m_cRowCurrent;
+
+
+	if (m_cRowsObtained)
 	{
-		m_cRowCurrent = 0;
-		m_cRowsObtained = 0;
+		// use default helpers
+		ConvertSelectBufferToFields(m_cRowCurrent - 1);
 	}
 
-	return false;
+	return m_cRowsObtained != 0;
 }
 
 /*virtual */
@@ -3410,58 +3429,6 @@ bool IoraCursor::FetchPos(int offset, bool Relative/* = false*/)
 	return false;
 }
 
-bool IoraCursor::FetchNextArray()
-{
-	if (m_cRowCurrent == m_cRowsObtained)
-	{
-		if (!m_bOCI_NO_DATA)
-		{
-			ub4 cRowsFetched = RowsAffected();
-			sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
-				m_handles.m_pOCIError, m_cRowsToPrefetch, OCI_FETCH_NEXT,
-				OCI_DEFAULT);
-			m_cRowsObtained = RowsAffected() - cRowsFetched;
-
-			if (rc != OCI_NO_DATA)
-			{
-				assert(rc != OCI_NEED_DATA);
-				Check(rc, m_handles.m_pOCIError,
-					OCI_HTYPE_ERROR);
-			}
-			else
-				m_bOCI_NO_DATA = true;
-		}
-		else
-			m_cRowsObtained = 0;
-
-		m_cRowCurrent = 0;
-	}
-
-	if (m_cRowsObtained)
-	{
-		// ensure that m_cRowCurrent is incremented before the conversion
-		// to be compatible with manual LOB retrieving
-		++m_cRowCurrent;
-
-		// use default helpers
-		ConvertSelectBufferToFields(m_cRowCurrent - 1);
-		return true;
-	}
-	else if (!isSetScrollable())
-	{
-		if (NULL != DBAPI().OCIStmtGetNextResult && m_handles.m_pOCIStmtImplRes != NULL)
-		{
-			m_handles.m_pOCIStmtImplRes = NULL;
-		}
-		else
-		{
-			m_bResultSetCanBe = false;
-		}
-	}
-
-	return false;
-}
-
 void IoraCursor::ReadLong(ValueType_t
 #if defined(SA_UNICODE) && ! defined(SQLAPI_WINDOWS)
 	eValueType
@@ -3486,7 +3453,7 @@ void IoraCursor::ReadLong(ValueType_t
 	if (NULL != pLongContext->pReaderCache)
 	{
 		pLongContext->pReaderCache->InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
-	}
+}
 	else
 	{
 		vr.InvokeReader(ePieceType, pLongContext->pBuf, pLongContext->Len);
@@ -3586,7 +3553,7 @@ void IoraCursor::ReadLob(ValueType_t eValueType, SAValueRead& vr,
 		else
 #endif
 			nExpectedLobSize *= Connection().mb_cur_max();
-	}
+}
 
 	unsigned char* pBuf;
 	size_t nPortionSize = vr.PrepareReader(nExpectedLobSize, UB4MAXVAL, pBuf, fnReader,
@@ -3748,7 +3715,7 @@ void IoraCursor::ReadLob2(ValueType_t eValueType, SAValueRead& vr,
 		else
 #endif
 			nExpectedLobSize *= Connection().mb_cur_max();
-	}
+}
 
 	unsigned char* pBuf;
 	size_t nPortionSize = vr.PrepareReader(nExpectedLobSize, UB4MAXVAL, pBuf, fnReader,

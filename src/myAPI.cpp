@@ -408,6 +408,10 @@ void myAPI::Check(const SAString& sCommandText, MYSQL* mysql)
 #else
 		sMsg = SAString(this->mysql_error(mysql));
 #endif
+
+		// Reset the current error status
+		this->mysql_ping(mysql);
+
 		throw SAException(SA_DBMS_API_Error, nErr, sCommandText, -1, sMsg);
 	}
 }
