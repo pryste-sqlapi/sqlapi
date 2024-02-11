@@ -248,6 +248,8 @@ HRESULT STDMETHODCALLTYPE IssOleDbSequentialStream::Read(void* pv, ULONG cb, ULO
 
 		// Make sure we don't write more than our max read size or the size they asked for  
 		ULONG ulCBToCopy = sa_min(m_ulBytesLeft, cb);
+		if (ulCBToCopy <= 0)
+			break;
 
 		memcpy(pvb, m_pReadPtr + (m_ulBufSize - m_ulBytesLeft), ulCBToCopy);
 		pvb += ulCBToCopy;
@@ -4001,7 +4003,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 			pIConverter = &Multibyte2UnicodeConverter;
 			// in the worst case each byte can represent a Unicode character
 			nCnvtLongSizeMax = nLongSize * sizeof(wchar_t);
-		}
+	}
 #else	// !SA_UNICODE
 		if (wType == DBTYPE_WSTR || wType == DBTYPE_XML)
 		{
@@ -4115,7 +4117,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 			pIAccessor->Release();
 			pIAccessor = NULL;
 		}
-	}
+}
 	catch (SAException&) // try to clean-up
 	{
 		if (NULL != pISequentialStream)
@@ -4777,7 +4779,7 @@ void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 				CheckHRESULT(hr); // don't worry S_FALSE doesn't throw an exception.
 		}
 #endif
-	}
+}
 }
 
 /*virtual */

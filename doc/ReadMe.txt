@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.1
+-- SQLServer(OLEDB): Fixed infinite loop when writing long/LOB (thanks Jakub Zakrzewski).
 -- Oracle: Scrollable result set fetching optimization.
 -- MySQL/MariaDB: Reset the connection state after SAException is thrown (thanks Bertram Kowalewski).
 -- General: Fixed the string format used for SA_dtInt32/SA_dtUInt32 value (thanks Christian Schmitz).

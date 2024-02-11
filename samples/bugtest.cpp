@@ -27,6 +27,11 @@
 #include <vector>
 #include <thread>
 
+typedef struct {
+	SAString data;
+	size_t offset;
+} FromStringWriterData;
+
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData);
 
@@ -215,10 +220,10 @@ int main2()
 		saOptions.setOption(option.first) = option.second;
 
 	const auto& threadFunction = [&saOptions, &saStringOption](std::uint64_t counter)
-	{
-		std::cout << "Run thread #" << counter << std::endl;
-		saOptions.Option(saStringOption);
-	};
+		{
+			std::cout << "Run thread #" << counter << std::endl;
+			saOptions.Option(saStringOption);
+		};
 
 	std::vector<std::thread> threads;
 	for (std::uint64_t i = 0; i < 350; ++i)
@@ -367,7 +372,7 @@ void test_connect(SAPI& api, int i)
 {
 	try
 	{
-		SAConnection con(&api);		
+		SAConnection con(&api);
 		cout << "Connection " << i << "...";
 		con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"));
 		cout << "OK" << endl;
@@ -408,8 +413,6 @@ int main(int argc, char** argv)
 	setlocale(LC_ALL, "");
 
 	SAConnection con;
-	con.setOption(_TSA("xxx")) = _TSA("test");
-	printf("option xxx = %s\n", con.Option(_TSA("xxx")).GetMultiByteChars());
 
 	try
 	{
@@ -505,9 +508,9 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
-		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
-		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
+		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
@@ -522,38 +525,23 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost.xxx.com.x/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
-		cmd.setOption(_TSA("HandleResult")) = _TSA("store");
 
-		// Uncomment to make it work
-		//cmd.setOption( "OCI_ATTR_CHARSET_FORM" ) = "gugus";
-
-		/*
-		cmd.setCommandText(_TSA("checkClobLength"));
+		cmd.setCommandText(_TSA("update t1 set fblob=:1 where id=1"));
 		cmd.Prepare();
-		cmd.Param(_TSA("in_clob")).setAsCLob() = "gugus";
+		FromStringWriterData data;
+		data.data = SAString(_TSA('a'), 1024 * 3);
+		data.offset = size_t(0);
+		cmd.Param(_TSA("1")).setAsBLob(FromStringWriter, 1024, &data);
 		cmd.Execute();
-		printf("Length: %lld\n", cmd.Param("out_length").asInt64());
-		*/
 
-		//cmd.setCommandText(_TSA("select * from t1 where f1=:1"));
+
 		cmd.setCommandText(_TSA("select * from t1"));
 		cmd.Execute();
-
-		try
-		{
-			SACommand cmd2(&con);
-			cmd2.setCommandText(_TSA("select plan_table_output from table(dbms_xplan.display_cursor(null, null, 'basic'))"));
-			cmd2.Execute();
-		}
-		catch (SAException& x2)
-		{
-			printf("ERROR2:\n%s\n", x2.ErrText().GetMultiByteChars());
-		}
 
 		while (cmd.FetchNext())
 		{
@@ -563,7 +551,7 @@ int main(int argc, char** argv)
 		printf("OK\n");
 	}
 	catch (SAException& x)
-	{		
+	{
 		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 	}
 
@@ -578,10 +566,20 @@ int main(int argc, char** argv)
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData)
 {
-	SAString* data = (SAString*)pAddlData;
-	memcpy(pBuf, (const void*)(*data), nLen);
-	ePieceType = SA_LastPiece;
-	return nLen;
+	FromStringWriterData* data = (FromStringWriterData*)pAddlData;
+	size_t toWrite = sa_min(nLen, data->data.GetBinaryLength() - data->offset);
+	
+	if (toWrite > 0)
+		memcpy(pBuf, (const void*)(data->data), toWrite);
+	else
+		toWrite = 0l;
+
+	if (toWrite < nLen)
+		ePieceType = SA_LastPiece;
+	
+	data->offset += toWrite;
+	
+	return toWrite;
 }
 
 void IntoStringReader(
