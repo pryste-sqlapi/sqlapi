@@ -87,9 +87,9 @@ void mdbAPI::LoadAPI()
 	this->mysql_real_query = (mysql_real_query_t)SALoadLibraryFunction(m_hLibrary, "mysql_real_query"); SALibraryFunctionAssert(this->mysql_real_query != NULL, _TSA("mysql_real_query"));
 	this->mysql_create_db = (mysql_create_db_t)SALoadLibraryFunction(m_hLibrary, "mysql_create_db"); // SALibraryFunctionAssert(this->mysql_create_db != NULL, _TSA("mysql_create_db")); // deprecated
 	this->mysql_drop_db = (mysql_drop_db_t)SALoadLibraryFunction(m_hLibrary, "mysql_drop_db"); // SALibraryFunctionAssert(this->mysql_drop_db != NULL, _TSA("mysql_drop_db"));
-	this->mysql_shutdown = (mysql_shutdown_t)SALoadLibraryFunction(m_hLibrary, "mysql_shutdown"); SALibraryFunctionAssert(this->mysql_shutdown != NULL, _TSA("mysql_shutdown"));
-	this->mysql_dump_debug_info = (mysql_dump_debug_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_dump_debug_info"); SALibraryFunctionAssert(this->mysql_dump_debug_info != NULL, _TSA("mysql_dump_debug_info"));
-	this->mysql_refresh = (mysql_refresh_t)SALoadLibraryFunction(m_hLibrary, "mysql_refresh"); SALibraryFunctionAssert(this->mysql_refresh != NULL, _TSA("mysql_refresh"));
+	this->mysql_shutdown = (mysql_shutdown_t)SALoadLibraryFunction(m_hLibrary, "mysql_shutdown"); // SALibraryFunctionAssert(this->mysql_shutdown != NULL, _TSA("mysql_shutdown"));
+	this->mysql_dump_debug_info = (mysql_dump_debug_info_t)SALoadLibraryFunction(m_hLibrary, "mysql_dump_debug_info"); // SALibraryFunctionAssert(this->mysql_dump_debug_info != NULL, _TSA("mysql_dump_debug_info"));
+	this->mysql_refresh = (mysql_refresh_t)SALoadLibraryFunction(m_hLibrary, "mysql_refresh"); // SALibraryFunctionAssert(this->mysql_refresh != NULL, _TSA("mysql_refresh"));
 	this->mysql_kill = (mysql_kill_t)SALoadLibraryFunction(m_hLibrary, "mysql_kill"); SALibraryFunctionAssert(this->mysql_kill != NULL, _TSA("mysql_kill"));
 	this->mysql_ping = (mysql_ping_t)SALoadLibraryFunction(m_hLibrary, "mysql_ping"); SALibraryFunctionAssert(this->mysql_ping != NULL, _TSA("mysql_ping"));
 	this->mysql_stat = (mysql_stat_t)SALoadLibraryFunction(m_hLibrary, "mysql_stat"); SALibraryFunctionAssert(this->mysql_stat != NULL, _TSA("mysql_stat"));
@@ -109,9 +109,9 @@ void mdbAPI::LoadAPI()
 	this->mysql_fetch_lengths = (mysql_fetch_lengths_t)SALoadLibraryFunction(m_hLibrary, "mysql_fetch_lengths"); SALibraryFunctionAssert(this->mysql_fetch_lengths != NULL, _TSA("mysql_fetch_lengths"));
 	this->mysql_fetch_field = (mysql_fetch_field_t)SALoadLibraryFunction(m_hLibrary, "mysql_fetch_field"); SALibraryFunctionAssert(this->mysql_fetch_field != NULL, _TSA("mysql_fetch_field"));
 	this->mysql_escape_string = (mysql_escape_string_t)SALoadLibraryFunction(m_hLibrary, "mysql_escape_string"); SALibraryFunctionAssert(this->mysql_escape_string != NULL, _TSA("mysql_escape_string"));
-	this->mysql_real_escape_string = (mysql_real_escape_string_t)SALoadLibraryFunction(m_hLibrary, "mysql_real_escape_string"); //SALibraryFunctionAssert(this->mysql_real_escape_string != NULL, _TSA("mysql_real_escape_string"));
+	this->mysql_real_escape_string = (mysql_real_escape_string_t)SALoadLibraryFunction(m_hLibrary, "mysql_real_escape_string"); // SALibraryFunctionAssert(this->mysql_real_escape_string != NULL, _TSA("mysql_real_escape_string"));
 	this->mysql_debug = (mysql_debug_t)SALoadLibraryFunction(m_hLibrary, "mysql_debug"); SALibraryFunctionAssert(this->mysql_debug != NULL, _TSA("mysql_debug"));
-	this->mysql_odbc_escape_string = (mysql_odbc_escape_string_t)SALoadLibraryFunction(m_hLibrary, "mysql_odbc_escape_string"); //SALibraryFunctionAssert(this->mysql_odbc_escape_string != NULL, _TSA("mysql_odbc_escape_string"));
+	this->mysql_odbc_escape_string = (mysql_odbc_escape_string_t)SALoadLibraryFunction(m_hLibrary, "mysql_odbc_escape_string"); // SALibraryFunctionAssert(this->mysql_odbc_escape_string != NULL, _TSA("mysql_odbc_escape_string"));
 	this->myodbc_remove_escape = (myodbc_remove_escape_t)SALoadLibraryFunction(m_hLibrary, "myodbc_remove_escape"); // SALibraryFunctionAssert(this->myodbc_remove_escape != NULL, _TSA("myodbc_remove_escape"));
 
 	this->mysql_thread_init = (mysql_thread_init_t)SALoadLibraryFunction(m_hLibrary, "mysql_thread_init");
@@ -501,9 +501,9 @@ void mdbAPI::LoadStaticAPI()
 	this->mysql_real_query = ::mysql_real_query;
 	this->mysql_create_db = NULL; // mysql_create_db; // deprecated
 	this->mysql_drop_db = NULL; // mysql_drop_db
-	this->mysql_shutdown = ::mysql_shutdown;
-	this->mysql_dump_debug_info = ::mysql_dump_debug_info;
-	this->mysql_refresh = ::mysql_refresh;
+	this->mysql_shutdown = NULL; // ::mysql_shutdown;
+	this->mysql_dump_debug_info = NULL; // ::mysql_dump_debug_info;
+	this->mysql_refresh = NULL; // ::mysql_refresh;
 	this->mysql_kill = ::mysql_kill;
 	this->mysql_ping = ::mysql_ping;
 	this->mysql_stat = ::mysql_stat;
