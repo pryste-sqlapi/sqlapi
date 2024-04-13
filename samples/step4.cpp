@@ -19,7 +19,7 @@ int main(int argc, char* argv[])
         while(cmd.FetchNext())
         {
             printf("Row fetched: fid = %ld, fvarchar20 = '%s'\n", 
-                cmd.Field(_TSA("fid")).asLong(),
+                cmd.Field(_TSA("fid")).asInt32(),
                 cmd.Field(_TSA("fvarchar20")).asString().GetMultiByteChars());
         }
 

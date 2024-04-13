@@ -1282,10 +1282,10 @@ SAString& IpgCursor::GetParamTextString(SAParam& Param, SAString& sBoundValue, b
 		sBoundValue.Format(_TSA("%hu"), Param.asUShort());
 		break;
 	case SA_dtInt32:
-		sBoundValue.Format(_TSA("%ld"), Param.asInt32());
+		sBoundValue.Format(_TSA("%d"), Param.asInt32());
 		break;
 	case SA_dtUInt32:
-		sBoundValue.Format(_TSA("%lu"), Param.asUInt32());
+		sBoundValue.Format(_TSA("%u"), Param.asUInt32());
 		break;
 	case SA_dtInt64:
 		sBoundValue.Format(_TSA("%lld"), Param.asInt64());
