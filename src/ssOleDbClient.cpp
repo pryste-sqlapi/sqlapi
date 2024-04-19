@@ -1253,7 +1253,8 @@ void IssOleDbConnection::Connect(
 		size_t iPos = sDBString.FindOneOf(_TSA("@"));
 		size_t iPosRest = sDBString.Find(_TSA(';'));
 		sServerName = sDBString.Left(iPos);
-		sDatabase = SIZE_MAX == iPosRest ? sDBString.Mid(iPos + 1) : sDBString.Mid(iPos + 1, iPosRest - iPos - 1);
+		sDatabase = (SIZE_MAX == iPosRest || iPosRest <= iPos) ?
+			sDBString.Mid(iPos + 1) : sDBString.Mid(iPos + 1, iPosRest - iPos - 1);
 		if (iPosRest != SIZE_MAX)
 		{
 			sConnectionOptions += sDBString.Mid(iPosRest + 1);

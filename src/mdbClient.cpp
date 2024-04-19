@@ -2715,7 +2715,7 @@ void ImdbCursor::DescribeParamSP()
 				if (nStartPos > 0) nStartPos += 1;
 				size_t nEndPos = sParamList.Find(_TSA(','), nStartPos);
 
-				SAString sParamDesc = sParamList.Mid(nStartPos, nEndPos == SIZE_MAX ?
+				SAString sParamDesc = sParamList.Mid(nStartPos, (SIZE_MAX == nEndPos || nEndPos < nStartPos) ?
 					(sParamList.GetLength() - nStartPos) : (nEndPos - nStartPos));
 				sParamDesc.TrimLeft(); sParamDesc.TrimRight();
 

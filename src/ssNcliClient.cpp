@@ -527,7 +527,8 @@ void IssNCliConnection::Connect(
 		size_t iPos = sDBString.Find(_TSA('@'));
 		size_t iPosRest = sDBString.Find(_TSA(';'));
 		sServerName = sDBString.Left(iPos);
-		sDatabase = SIZE_MAX == iPosRest ? sDBString.Mid(iPos + 1) : sDBString.Mid(iPos + 1, iPosRest - iPos - 1);
+		sDatabase = (SIZE_MAX == iPosRest || iPosRest <= iPos) ?
+			sDBString.Mid(iPos + 1) : sDBString.Mid(iPos + 1, iPosRest - iPos - 1);
 		SAString sConnectString, sConnectionOptions, sAuthAccessToken = m_pSAConnection->Option(_TSA("SQL_COPT_SS_ACCESS_TOKEN"));
 
 		if (iPosRest != SIZE_MAX)

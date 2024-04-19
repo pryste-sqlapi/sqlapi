@@ -13,14 +13,14 @@ struct SAStringConvertedData
 	// !SAChar ConvertedData[nDataLength+1]
 
 #ifdef SA_UNICODE
-	char *data()		// char * to converted data
+	char* data()		// char * to converted data
 	{
-		return (char *)(this + 1);
+		return (char*)(this + 1);
 	}
 #else	// !SA_UNICODE
-	wchar_t *data()	// wchar_t * to converted data
+	wchar_t* data()	// wchar_t * to converted data
 	{
-		return (wchar_t *)(this + 1);
+		return (wchar_t*)(this + 1);
 	}
 #endif	//!SA_UNICODE
 };
@@ -36,17 +36,17 @@ struct SAStringUtf16Data
 struct SAStringData
 {
 	SAMutex* pConverterMutex;
-	SAStringConvertedData	*pConvertedData;	// pointer to converted data, if any
+	SAStringConvertedData* pConvertedData;	// pointer to converted data, if any
 
 #ifdef SA_UNICODE
-	SAStringConvertedData	*pUTF8Data;
+	SAStringConvertedData* pUTF8Data;
 	// nDataLength*sizeof(SAChar) - real length of binary data
 	// also true: nLengthInBytes % sizeof(SAChar)
 	// In bytes [0..sizeof(SAChar)-1]
 	size_t nBinaryDataLengthDiff;
 #endif	// SA_UNICODE
 #ifndef SQLAPI_WINDOWS
-	SAStringUtf16Data		*pUTF16Data;
+	SAStringUtf16Data* pUTF16Data;
 #endif
 
 	sa_atomic_int nRefs;	// reference count
@@ -54,12 +54,12 @@ struct SAStringData
 	size_t nAllocLength;	// length of allocation
 	// SAChar data[nAllocLength]
 
-	SAChar *data()           // SAChar * to managed data
+	SAChar* data()           // SAChar * to managed data
 	{
-		return (SAChar *)(this + 1);
+		return (SAChar*)(this + 1);
 	}
 
-	SAStringData() :  pConverterMutex(NULL), pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
+	SAStringData() : pConverterMutex(NULL), pConvertedData(NULL), nRefs(-1), nDataLength(0l), nAllocLength(0l)
 	{
 #ifdef SA_UNICODE
 		pUTF8Data = NULL;
@@ -117,14 +117,16 @@ struct saInitData
 };
 
 static saInitData _saInitData;
-static SAStringData *_saDataNil = &_saInitData.header;
-static const SAChar *_saPchNil = &_saInitData.data[0];
+static SAStringData* _saDataNil = &_saInitData.header;
+static const SAChar* _saPchNil = &_saInitData.data[0];
 // special function to make saEmptyString work even during initialization
-static const SAString &saGetEmptyString()
+static const SAString& saGetEmptyString()
 {
-	return *(SAString *)&_saPchNil;
+	return *(SAString*)&_saPchNil;
 }
 #define saEmptyString saGetEmptyString()
+
+#define MAX_SA_STRING_LEN ((SIZE_MAX - sizeof(SAStringData)) / sizeof(SAChar) - 1)
 
 void SAString::AllocBuffer(size_t nLen)
 // always allocate one extra character for '\0' termination
@@ -138,12 +140,15 @@ void SAString::AllocBuffer(size_t nLen)
 	{
 		size_t nAllocLength = nLen;
 #ifdef SA_STRING_EXT
-		if (m_pchData != NULL)
+		if (m_pchData != NULL && nAllocLength < (MAX_SA_STRING_LEN / 2))
 			nAllocLength *= 2;
 #endif
-		SAStringData *pData;
+		if (nAllocLength >= MAX_SA_STRING_LEN)
+			throw SAException(SA_Library_Error, SA_Library_Error_Nomem, -1, IDS_NO_MEM);
+
+		SAStringData* pData;
 		pData = (SAStringData*)
-			new unsigned char[sizeof(SAStringData) + (nAllocLength + 1)*sizeof(SAChar)];
+			new unsigned char[sizeof(SAStringData) + (nAllocLength + 1) * sizeof(SAChar)];
 		pData->nAllocLength = nAllocLength;
 
 		// start of SAString special
@@ -171,7 +176,7 @@ void SAString::AllocBuffer(size_t nLen)
 }
 
 /*static */
-void SAString::FreeData(SAStringData *pData)
+void SAString::FreeData(SAStringData* pData)
 {
 #ifdef SA_UNICODE
 	if (pData->pUTF8Data)
@@ -194,7 +199,7 @@ void SAString::FreeData(SAStringData *pData)
 
 #ifdef SA_UNICODE
 
-void SAString::ConcatBinaryInPlace(size_t nSrcLenInBytes, const void *pSrcData)
+void SAString::ConcatBinaryInPlace(size_t nSrcLenInBytes, const void* pSrcData)
 {
 	// concatenating an empty string is a no-op!
 	if (nSrcLenInBytes == 0)
@@ -227,7 +232,7 @@ void SAString::ConcatBinaryInPlace(size_t nSrcLenInBytes, const void *pSrcData)
 	if (GetData()->nRefs > 1 || nNewLenInChars > GetData()->nAllocLength)
 	{
 		// we have to grow the buffer, use the ConcatCopy routine
-		SAStringData *pOldData = GetData();
+		SAStringData* pOldData = GetData();
 		ConcatBinaryCopy(GetBinaryLength(), (const void*)m_pchData, nSrcLenInBytes, pSrcData);
 		assert(pOldData != NULL);
 		SAString::Release(pOldData);
@@ -245,7 +250,7 @@ void SAString::ConcatBinaryInPlace(size_t nSrcLenInBytes, const void *pSrcData)
 
 #endif	// SA_UNICODE
 
-void SAString::ConcatInPlace(size_t nSrcLen, const SAChar *lpszSrcData)
+void SAString::ConcatInPlace(size_t nSrcLen, const SAChar* lpszSrcData)
 {
 	//  -- the main routine for += operators
 
@@ -280,7 +285,7 @@ void SAString::ConcatInPlace(size_t nSrcLen, const SAChar *lpszSrcData)
 	if (GetData()->nRefs > 1 || GetData()->nDataLength + nSrcLen > GetData()->nAllocLength)
 	{
 		// we have to grow the buffer, use the ConcatCopy routine
-		SAStringData *pOldData = GetData();
+		SAStringData* pOldData = GetData();
 		ConcatCopy(GetData()->nDataLength, m_pchData, nSrcLen, lpszSrcData);
 		assert(pOldData != NULL);
 		SAString::Release(pOldData);
@@ -288,27 +293,27 @@ void SAString::ConcatInPlace(size_t nSrcLen, const SAChar *lpszSrcData)
 	else
 	{
 		// fast concatenation when buffer big enough
-		memcpy(m_pchData + GetData()->nDataLength, lpszSrcData, nSrcLen*sizeof(SAChar));
+		memcpy(m_pchData + GetData()->nDataLength, lpszSrcData, nSrcLen * sizeof(SAChar));
 		GetData()->nDataLength += nSrcLen;
 		assert(GetData()->nDataLength <= GetData()->nAllocLength);
 		m_pchData[GetData()->nDataLength] = '\0';
 	}
 }
 
-const SAString &SAString::operator+=(const SAChar *lpsz)
+const SAString& SAString::operator+=(const SAChar* lpsz)
 {
 	ConcatInPlace(SafeStrlen(lpsz), lpsz);
 	return *this;
 }
 
-const SAString &SAString::operator+=(SAChar ch)
+const SAString& SAString::operator+=(SAChar ch)
 {
 	ConcatInPlace(1, &ch);
 	return *this;
 }
 
 #ifdef SA_UNICODE
-const SAString &SAString::operator+=(char ch)
+const SAString& SAString::operator+=(char ch)
 {
 	*this += (SAChar)ch;
 	return *this;
@@ -316,7 +321,7 @@ const SAString &SAString::operator+=(char ch)
 #endif	// SA_UNICODE
 
 
-const SAString& SAString::operator+=(const SAString &string)
+const SAString& SAString::operator+=(const SAString& string)
 {
 #ifdef SA_UNICODE
 
@@ -350,19 +355,19 @@ If you use the pointer returned by GetBuffer to change the string contents,
 you must call ReleaseBuffer before using any other SAString member functions.
 The buffer memory will be freed automatically when the SAString object is destroyed.
 */
-SAChar *SAString::GetBuffer(size_t nMinBufLength)
+SAChar* SAString::GetBuffer(size_t nMinBufLength)
 {
 	assert(nMinBufLength <= SIZE_MAX - 1);
 
 	if (GetData()->nRefs > 1 || nMinBufLength > GetData()->nAllocLength)
 	{
 		// we have to grow the buffer
-		SAStringData *pOldData = GetData();
+		SAStringData* pOldData = GetData();
 		size_t nOldLen = GetData()->nDataLength;   // AllocBuffer will tromp it
 		if (nMinBufLength < nOldLen)
 			nMinBufLength = nOldLen;
 		AllocBuffer(nMinBufLength);
-		memcpy(m_pchData, pOldData->data(), (nOldLen + 1)*sizeof(SAChar));
+		memcpy(m_pchData, pOldData->data(), (nOldLen + 1) * sizeof(SAChar));
 		GetData()->nDataLength = nOldLen;
 		SAString::Release(pOldData);
 	}
@@ -416,9 +421,9 @@ to be in a "locked" state.  While in a locked state, the string is protected in 
 By locking the string in the buffer, you ensure that the string's exclusive hold on the buffer will remain intact.\n
 After you have finished with LockBuffer, call UnlockBuffer to reset the reference count to 1.
 */
-SAChar *SAString::LockBuffer()
+SAChar* SAString::LockBuffer()
 {
-	SAChar *lpsz = GetBuffer(0);
+	SAChar* lpsz = GetBuffer(0);
 	GetData()->nRefs = -1;
 	return lpsz;
 }
@@ -439,10 +444,10 @@ void SAString::CopyBeforeWrite()
 {
 	if (GetData()->nRefs > 1)
 	{
-		SAStringData *pData = GetData();
+		SAStringData* pData = GetData();
 		Release();
 		AllocBuffer(pData->nDataLength);
-		memcpy(m_pchData, pData->data(), (pData->nDataLength + 1)*sizeof(SAChar));
+		memcpy(m_pchData, pData->data(), (pData->nDataLength + 1) * sizeof(SAChar));
 	}
 	// start of SAString special
 	else
@@ -515,7 +520,7 @@ void SAString::Release()
 }
 
 /*static */
-void SAString::Release(SAStringData *pData)
+void SAString::Release(SAStringData* pData)
 {
 	if (pData != _saDataNil)
 	{
@@ -534,10 +539,10 @@ void SAString::Init()
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-SAStringData *SAString::GetData() const
+SAStringData* SAString::GetData() const
 {
 	assert(m_pchData != NULL);
-	return ((SAStringData *)m_pchData) - 1;
+	return ((SAStringData*)m_pchData) - 1;
 }
 
 //! Constructs an empty SAString
@@ -552,7 +557,7 @@ SAString::SAString()
 }
 
 //! Copy constructor
-SAString::SAString(const SAString &stringSrc)
+SAString::SAString(const SAString& stringSrc)
 {
 	assert(stringSrc.GetData()->nRefs != 0);
 	if (stringSrc.GetData()->nRefs >= 0)
@@ -569,14 +574,14 @@ SAString::SAString(const SAString &stringSrc)
 }
 
 //! Initializes SAString from an ANSI (multibyte) string
-SAString::SAString(const SAChar *lpsz)
+SAString::SAString(const SAChar* lpsz)
 {
 	Init();
 	size_t nLen = SafeStrlen(lpsz);
 	if (nLen != 0)
 	{
 		AllocBuffer(nLen);
-		memcpy(m_pchData, lpsz, nLen*sizeof(SAChar));
+		memcpy(m_pchData, lpsz, nLen * sizeof(SAChar));
 	}
 }
 
@@ -586,7 +591,7 @@ SAString::SAString(const SAChar *lpsz)
 #ifdef SA_UNICODE
 
 //! Initializes SAString from an ANSI (multibyte) string (converts to SAChar)
-SAString::SAString(const char *lpsz)
+SAString::SAString(const char* lpsz)
 {
 	Init();
 	size_t nSrcLen = lpsz != NULL ? strlen(lpsz) : 0;
@@ -598,7 +603,7 @@ SAString::SAString(const char *lpsz)
 }
 
 //! Initializes SAString from subset of characters from an ANSI (multibyte) string (converts to SAChar)
-SAString::SAString(const char *lpch, size_t nLength)
+SAString::SAString(const char* lpch, size_t nLength)
 {
 	Init();
 	if (nLength != 0)
@@ -611,43 +616,43 @@ SAString::SAString(const char *lpch, size_t nLength)
 #else	// !SA_UNICODE
 
 //! Initializes SAString from a UNICODE string (converts to SAChar)
-SAString::SAString(const wchar_t *lpsz)
+SAString::SAString(const wchar_t* lpsz)
 {
 	Init();
 	int nSrcLen = lpsz != NULL ? (int)wcslen(lpsz) : 0;
 	if (nSrcLen != 0)
 	{
-		AllocBuffer(nSrcLen*MB_CUR_MAX);
+		AllocBuffer(nSrcLen * MB_CUR_MAX);
 		ReleaseBuffer(SAWideCharToMultiByte(m_pchData, lpsz, nSrcLen));
 	}
 }
 
 //! Initializes SAString from subset of characters from a UNICODE string (converts to SAChar)
-SAString::SAString(const wchar_t *lpch, size_t nLength)
+SAString::SAString(const wchar_t* lpch, size_t nLength)
 {
 	Init();
 	if (nLength != 0)
 	{
-		AllocBuffer(nLength*MB_CUR_MAX);
+		AllocBuffer(nLength * MB_CUR_MAX);
 		ReleaseBuffer(SAWideCharToMultiByte(m_pchData, lpch, nLength));
 	}
 }
 
 #endif //!SA_UNICODE
 
-SAString::SAString(const SAChar *lpch, size_t nLength)
+SAString::SAString(const SAChar* lpch, size_t nLength)
 {
 	Init();
 	if (nLength != 0)
 	{
 		assert(lpch);
 		AllocBuffer(nLength);
-		memcpy(m_pchData, lpch, nLength*sizeof(SAChar));
+		memcpy(m_pchData, lpch, nLength * sizeof(SAChar));
 	}
 }
 
 //! Initializes SAString from unsigned characters (converts to SAChar)
-SAString::SAString(const unsigned char *psz)
+SAString::SAString(const unsigned char* psz)
 {
 	Init();
 	*this = (const char*)psz;
@@ -673,7 +678,7 @@ SAString::SAString(SAChar ch, size_t nRepeat)
 }
 
 //! Special constructor for binary data (no conversion to SAChar)
-SAString::SAString(const void *pBuffer, size_t nLengthInBytes)
+SAString::SAString(const void* pBuffer, size_t nLengthInBytes)
 {
 #ifdef SA_UNICODE
 
@@ -707,14 +712,14 @@ SAString::SAString(const void *pBuffer, size_t nLengthInBytes)
 
 #ifdef SA_USE_STL
 //! Copy STL data constrictor
-SAString::SAString(const std::string &stringSrc)
+SAString::SAString(const std::string& stringSrc)
 {
 	Init();
 	*this = stringSrc.c_str();
 }
 
 //! Copy STL UNICODE data constrictor
-SAString::SAString(const std::wstring &stringSrc)
+SAString::SAString(const std::wstring& stringSrc)
 {
 	Init();
 	*this = stringSrc.c_str();
@@ -789,7 +794,7 @@ C string contained in a SAString object. No characters are copied; only a pointe
 Be careful with this operator. If you change a SAString object after you have obtained
 the character pointer, you may cause a reallocation of memory that invalidates the pointer.
 */
-SAString::operator const SAChar *() const
+SAString::operator const SAChar* () const
 {
 	return m_pchData;
 }
@@ -807,7 +812,7 @@ SAString::operator const SAChar *() const
 
 #ifdef SA_UNICODE
 
-void SAString::AssignBinaryCopy(size_t nSrcLenInBytes, const void *pSrcData)
+void SAString::AssignBinaryCopy(size_t nSrcLenInBytes, const void* pSrcData)
 {
 	size_t nBinaryDataLengthDiff = nSrcLenInBytes % sizeof(SAChar);
 	// allocate at least so many characters that all binary data could be stored (round up if necessary)
@@ -825,10 +830,10 @@ void SAString::AssignBinaryCopy(size_t nSrcLenInBytes, const void *pSrcData)
 
 #endif	// SA_UNICODE
 
-void SAString::AssignCopy(size_t nSrcLen, const SAChar *lpszSrcData)
+void SAString::AssignCopy(size_t nSrcLen, const SAChar* lpszSrcData)
 {
 	AllocBeforeWrite(nSrcLen);
-	memcpy(m_pchData, lpszSrcData, nSrcLen*sizeof(SAChar));
+	memcpy(m_pchData, lpszSrcData, nSrcLen * sizeof(SAChar));
 	GetData()->nDataLength = nSrcLen;
 	m_pchData[nSrcLen] = '\0';
 }
@@ -838,7 +843,7 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator=(const SAString &stringSrc)
+const SAString& SAString::operator=(const SAString& stringSrc)
 {
 	if (m_pchData != stringSrc.m_pchData)
 	{
@@ -876,7 +881,7 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator =(const SAChar *lpsz)
+const SAString& SAString::operator =(const SAChar* lpsz)
 {
 	AssignCopy(SafeStrlen(lpsz), lpsz);
 	return *this;
@@ -892,7 +897,7 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator=(const char *lpsz)
+const SAString& SAString::operator=(const char* lpsz)
 {
 	size_t nSrcLen = lpsz ? strlen(lpsz) : 0;
 	AllocBeforeWrite(nSrcLen);
@@ -907,7 +912,7 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator=(const wchar_t *lpsz)
+const SAString& SAString::operator=(const wchar_t* lpsz)
 {
 	int nSrcLen = lpsz ? (int)wcslen(lpsz) : 0;
 	AllocBeforeWrite(nSrcLen * 2);
@@ -922,7 +927,7 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator=(SAChar ch)
+const SAString& SAString::operator=(SAChar ch)
 {
 	AssignCopy(1, &ch);
 	return *this;
@@ -935,7 +940,7 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator=(char ch)
+const SAString& SAString::operator=(char ch)
 {
 	*this = (SAChar)ch;
 	return *this;
@@ -948,9 +953,9 @@ The SAString assignment (=) operator reinitializes an existing SAString object w
 If the destination string (that is, the left side) is already large enough to store the new data,
 no new memory allocation is performed.
 */
-const SAString &SAString::operator=(const unsigned char *psz)
+const SAString& SAString::operator=(const unsigned char* psz)
 {
-	*this = (const char *)psz;
+	*this = (const char*)psz;
 	return *this;
 }
 
@@ -966,8 +971,8 @@ const SAString &SAString::operator=(const unsigned char *psz)
 
 #ifdef SA_UNICODE
 
-void SAString::ConcatBinaryCopy(size_t nSrc1LenInBytes, const void *pSrc1Data,
-	size_t nSrc2LenInBytes, const void *pSrc2Data)
+void SAString::ConcatBinaryCopy(size_t nSrc1LenInBytes, const void* pSrc1Data,
+	size_t nSrc2LenInBytes, const void* pSrc2Data)
 {
 	// -- master concatenation routine (binary)
 	// Concatenate two sources
@@ -991,8 +996,8 @@ void SAString::ConcatBinaryCopy(size_t nSrc1LenInBytes, const void *pSrc1Data,
 
 #endif	// SA_UNICODE
 
-void SAString::ConcatCopy(size_t nSrc1Len, const SAChar *lpszSrc1Data,
-	size_t nSrc2Len, const SAChar *lpszSrc2Data)
+void SAString::ConcatCopy(size_t nSrc1Len, const SAChar* lpszSrc1Data,
+	size_t nSrc2Len, const SAChar* lpszSrc2Data)
 {
 	// -- master concatenation routine
 	// Concatenate two sources
@@ -1002,12 +1007,12 @@ void SAString::ConcatCopy(size_t nSrc1Len, const SAChar *lpszSrc1Data,
 	if (nNewLen != 0)
 	{
 		AllocBuffer(nNewLen);
-		memcpy(m_pchData, lpszSrc1Data, nSrc1Len*sizeof(SAChar));
-		memcpy(m_pchData + nSrc1Len, lpszSrc2Data, nSrc2Len*sizeof(SAChar));
+		memcpy(m_pchData, lpszSrc1Data, nSrc1Len * sizeof(SAChar));
+		memcpy(m_pchData + nSrc1Len, lpszSrc2Data, nSrc2Len * sizeof(SAChar));
 	}
 }
 
-SAString operator+(const SAString &string1, const SAString &string2)
+SAString operator+(const SAString& string1, const SAString& string2)
 {
 #ifdef SA_UNICODE
 
@@ -1029,7 +1034,7 @@ SAString operator+(const SAString &string1, const SAString &string2)
 #endif	// !SA_UNICODE
 }
 
-SAString operator+(const SAString &string, const SAChar *lpsz)
+SAString operator+(const SAString& string, const SAChar* lpsz)
 {
 	SAString s;
 	s.ConcatCopy(string.GetData()->nDataLength, string.m_pchData,
@@ -1037,7 +1042,7 @@ SAString operator+(const SAString &string, const SAChar *lpsz)
 	return s;
 }
 
-SAString operator+(const SAChar *lpsz, const SAString &string)
+SAString operator+(const SAChar* lpsz, const SAString& string)
 {
 	SAString s;
 	s.ConcatCopy(SAString::SafeStrlen(lpsz), lpsz, string.GetData()->nDataLength,
@@ -1045,14 +1050,14 @@ SAString operator+(const SAChar *lpsz, const SAString &string)
 	return s;
 }
 
-SAString operator+(const SAString &string1, SAChar ch)
+SAString operator+(const SAString& string1, SAChar ch)
 {
 	SAString s;
 	s.ConcatCopy(string1.GetData()->nDataLength, string1.m_pchData, 1, &ch);
 	return s;
 }
 
-SAString operator+(SAChar ch, const SAString &string)
+SAString operator+(SAChar ch, const SAString& string)
 {
 	SAString s;
 	s.ConcatCopy(1, &ch, string.GetData()->nDataLength, string.m_pchData);
@@ -1060,12 +1065,12 @@ SAString operator+(SAChar ch, const SAString &string)
 }
 
 #ifdef SA_UNICODE
-SAString operator+(const SAString &string, char ch)
+SAString operator+(const SAString& string, char ch)
 {
 	return string + (SAChar)ch;
 }
 
-SAString operator+(char ch, const SAString &string)
+SAString operator+(char ch, const SAString& string)
 {
 	return (SAChar)ch + string;
 }
@@ -1089,7 +1094,7 @@ specification in lpszFormat.
 
 \see Format
 */
-void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
+void SAString::FormatV(const SAChar* lpszFormat, va_list argList)
 {
 	assert(lpszFormat);
 
@@ -1106,7 +1111,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 
 	// make a guess at the maximum length of the resulting string
 	size_t nMaxLen = 0l;
-	for (const SAChar *lpsz = lpszFormat; *lpsz != '\0'; /*lpsz = */sa_csinc(lpsz))
+	for (const SAChar* lpsz = lpszFormat; *lpsz != '\0'; /*lpsz = */sa_csinc(lpsz))
 	{
 		// handle '%' character, but watch out for '%%'
 		if (*lpsz != '%' || *(/*lpsz = */sa_csinc(lpsz)) == '%')
@@ -1231,7 +1236,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 		case 's':
 		{
 #ifdef SQLAPI_WINDOWS
-			const SAChar *pstrNextArg = va_arg(argList, const SAChar*);
+			const SAChar* pstrNextArg = va_arg(argList, const SAChar*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l;  // "(null)"
 			else
@@ -1240,7 +1245,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 				nItemLen = sa_max(1, nItemLen);
 			}
 #else
-			const char *pstrNextArg = va_arg(argList, const char*);
+			const char* pstrNextArg = va_arg(argList, const char*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l; // "(null)"
 			else
@@ -1255,7 +1260,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 		case 'S':
 		{
 #if !defined(SA_UNICODE) || !defined(SQLAPI_WINDOWS)
-			const wchar_t *pstrNextArg = va_arg(argList, const wchar_t*);
+			const wchar_t* pstrNextArg = va_arg(argList, const wchar_t*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l;  // "(null)"
 			else
@@ -1264,7 +1269,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 				nItemLen = sa_max(1, nItemLen);
 			}
 #else
-			const char *pstrNextArg = va_arg(argList, const char*);
+			const char* pstrNextArg = va_arg(argList, const char*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l; // "(null)"
 			else
@@ -1279,7 +1284,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 		case 's' | FORCE_ANSI:
 		case 'S' | FORCE_ANSI:
 		{
-			const char *pstrNextArg = va_arg(argList, const char*);
+			const char* pstrNextArg = va_arg(argList, const char*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l; // "(null)"
 			else
@@ -1293,7 +1298,7 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 		case 's' | FORCE_UNICODE:
 		case 'S' | FORCE_UNICODE:
 		{
-			const wchar_t *pstrNextArg = va_arg(argList, const wchar_t*);
+			const wchar_t* pstrNextArg = va_arg(argList, const wchar_t*);
 			if (pstrNextArg == NULL)
 				nItemLen = 6l; // "(null)"
 			else
@@ -1342,14 +1347,14 @@ void SAString::FormatV(const SAChar *lpszFormat, va_list argList)
 			case 'f':
 			{
 				double f;
-				SAChar *pszTemp;
+				SAChar* pszTemp;
 
 				// 312 == strlen("-1+(309 zeroes).")
 				// 309 zeroes == max precision of a double
 				// 6 == adjustment in case precision is not specified,
 				//   which means that the precision defaults to 6
 				size_t n = sa_max(nWidth, 312 + nPrecision + 6);
-				pszTemp = (SAChar *)sa_malloc(n * sizeof(SAChar));
+				pszTemp = (SAChar*)sa_malloc(n * sizeof(SAChar));
 				f = va_arg(argList, double);
 #if defined(__BORLANDC__) && (__BORLANDC__  <= 0x0520)
 				sprintf(pszTemp, _TSA("%*.*f"), nWidth, nPrecision + 6, f);
@@ -1421,7 +1426,7 @@ according to the corresponding format specification in lpszFormat.
 
 \see FormatV
 */
-void SAString::Format(const SAChar *lpszFormat, ...)
+void SAString::Format(const SAChar* lpszFormat, ...)
 {
 	assert(lpszFormat);
 
@@ -1432,7 +1437,7 @@ void SAString::Format(const SAChar *lpszFormat, ...)
 }
 
 /*static */
-size_t SAString::SafeStrlen(const SAChar *lpsz)
+size_t SAString::SafeStrlen(const SAChar* lpsz)
 {
 	return (lpsz == NULL) ? 0l : sa_tcslen(lpsz);
 }
@@ -1615,7 +1620,7 @@ the function will concatenate the present string and the new material provided b
 size_t SAString::Insert(
 	size_t nIndex, //!< The index of the character before which the insertion will take place.
 	SAChar ch //!< The character to be inserted.
-	)
+)
 {
 	CopyBeforeWrite();
 
@@ -1629,16 +1634,16 @@ size_t SAString::Insert(
 
 	if (GetData()->nAllocLength < nNewLength)
 	{
-		SAStringData *pOldData = GetData();
-		const SAChar *pstr = m_pchData;
+		SAStringData* pOldData = GetData();
+		const SAChar* pstr = m_pchData;
 		AllocBuffer(nNewLength);
-		memcpy(m_pchData, pstr, (pOldData->nDataLength + 1)*sizeof(SAChar));
+		memcpy(m_pchData, pstr, (pOldData->nDataLength + 1) * sizeof(SAChar));
 		SAString::Release(pOldData);
 	}
 
 	// move existing bytes down
 	memmove(m_pchData + nIndex + 1,
-		m_pchData + nIndex, (nNewLength - nIndex)*sizeof(SAChar));
+		m_pchData + nIndex, (nNewLength - nIndex) * sizeof(SAChar));
 	m_pchData[nIndex] = ch;
 	GetData()->nDataLength = nNewLength;
 
@@ -1648,8 +1653,8 @@ size_t SAString::Insert(
 //! Insert substring at zero-based index; concatenates if index is past end of string
 size_t SAString::Insert(
 	size_t nIndex, //!< The index of the character before which the insertion will take place.
-	const SAChar *pstr //!< A pointer to the substring to be inserted.
-	)
+	const SAChar* pstr //!< A pointer to the substring to be inserted.
+)
 {
 	if (SIZE_MAX == nIndex)
 		nIndex = 0l;
@@ -1665,19 +1670,19 @@ size_t SAString::Insert(
 
 		if (GetData()->nAllocLength < nNewLength)
 		{
-			SAStringData *pOldData = GetData();
+			SAStringData* pOldData = GetData();
 			const SAChar* pstr2 = m_pchData;
 			AllocBuffer(nNewLength);
-			memcpy(m_pchData, pstr2, (pOldData->nDataLength + 1)*sizeof(SAChar));
+			memcpy(m_pchData, pstr2, (pOldData->nDataLength + 1) * sizeof(SAChar));
 			SAString::Release(pOldData);
 		}
 
 		// move existing bytes down
 		memmove(m_pchData + nIndex + nInsertLength,
 			m_pchData + nIndex,
-			(nNewLength - nIndex - nInsertLength + 1)*sizeof(SAChar));
+			(nNewLength - nIndex - nInsertLength + 1) * sizeof(SAChar));
 		memcpy(m_pchData + nIndex,
-			pstr, nInsertLength*sizeof(SAChar));
+			pstr, nInsertLength * sizeof(SAChar));
 		GetData()->nDataLength = nNewLength;
 	}
 
@@ -1698,7 +1703,7 @@ A pointer to a string containing the character replacing lpszOld.
 \remarks
 Call this member function to replace instances of the substring lpszOld with instances of the string lpszNew .
 */
-size_t SAString::Replace(const SAChar *lpszOld, const SAChar *lpszNew)
+size_t SAString::Replace(const SAChar* lpszOld, const SAChar* lpszNew)
 {
 	// can't have empty or NULL lpszOld
 
@@ -1709,9 +1714,9 @@ size_t SAString::Replace(const SAChar *lpszOld, const SAChar *lpszNew)
 
 	// loop once to figure out the size of the result string
 	size_t nCount = 0l;
-	SAChar *lpszStart = m_pchData;
-	SAChar *lpszEnd = m_pchData + GetData()->nDataLength;
-	SAChar *lpszTarget, *lpszNewTarget;
+	SAChar* lpszStart = m_pchData;
+	SAChar* lpszEnd = m_pchData + GetData()->nDataLength;
+	SAChar* lpszTarget, * lpszNewTarget;
 	while (lpszStart < lpszEnd)
 	{
 		while ((lpszTarget = sa_tcsstr(lpszStart, lpszOld)) != NULL)
@@ -1730,13 +1735,13 @@ size_t SAString::Replace(const SAChar *lpszOld, const SAChar *lpszNew)
 		// if the buffer is too small, just
 		//   allocate a new buffer (slow but sure)
 		size_t nOldLength = GetData()->nDataLength;
-		size_t nNewLength = nOldLength + (nReplacementLen - nSourceLen)*nCount;
+		size_t nNewLength = nOldLength + (nReplacementLen - nSourceLen) * nCount;
 		if (GetData()->nAllocLength < nNewLength || GetData()->nRefs > 1)
 		{
-			SAStringData *pOldData = GetData();
-			const SAChar *pstr = m_pchData;
+			SAStringData* pOldData = GetData();
+			const SAChar* pstr = m_pchData;
 			AllocBuffer(nNewLength);
-			memcpy(m_pchData, pstr, pOldData->nDataLength*sizeof(SAChar));
+			memcpy(m_pchData, pstr, pOldData->nDataLength * sizeof(SAChar));
 			SAString::Release(pOldData);
 		}
 		// else, we just do it in-place
@@ -1757,15 +1762,15 @@ size_t SAString::Replace(const SAChar *lpszOld, const SAChar *lpszNew)
 			{
 				int nBalance = (int)(lpszTarget - lpszStart);
 				if (lpszStart != lpszNewTarget)
-					memmove(lpszNewTarget, lpszStart, nBalance*sizeof(SAChar));
+					memmove(lpszNewTarget, lpszStart, nBalance * sizeof(SAChar));
 				lpszNewTarget += nBalance;
 
-				memcpy(lpszNewTarget, lpszNew, nReplacementLen*sizeof(SAChar));
+				memcpy(lpszNewTarget, lpszNew, nReplacementLen * sizeof(SAChar));
 				lpszNewTarget += nReplacementLen;
 				lpszStart = lpszTarget + nSourceLen;
 			}
 			if (lpszStart < lpszEnd)
-				memmove(lpszNewTarget, lpszStart, (lpszEnd - lpszStart)*sizeof(SAChar));
+				memmove(lpszNewTarget, lpszStart, (lpszEnd - lpszStart) * sizeof(SAChar));
 			lpszStart += sa_tcslen(lpszStart) + 1;
 		}
 		if (nOldLength > nNewLength)
@@ -1777,14 +1782,14 @@ size_t SAString::Replace(const SAChar *lpszOld, const SAChar *lpszNew)
 	return nCount;
 }
 
-void SAString::TrimRight(const SAChar *lpszTargetList /*!< A pointer to a string containing the target characters to be trimmed.*/)
+void SAString::TrimRight(const SAChar* lpszTargetList /*!< A pointer to a string containing the target characters to be trimmed.*/)
 {
 	// find beginning of trailing matches
 	// by starting at beginning (DBCS aware)
 
 	CopyBeforeWrite();
-	SAChar *lpsz = m_pchData;
-	SAChar *lpszLast = NULL;
+	SAChar* lpsz = m_pchData;
+	SAChar* lpszLast = NULL;
 
 	while (*lpsz != '\0')
 	{
@@ -1812,8 +1817,8 @@ void SAString::TrimRight(SAChar chTarget /*!< The target characters to be trimme
 	// by starting at beginning (DBCS aware)
 
 	CopyBeforeWrite();
-	SAChar *lpsz = m_pchData;
-	SAChar *lpszLast = NULL;
+	SAChar* lpsz = m_pchData;
+	SAChar* lpszLast = NULL;
 
 	while (*lpsz != '\0')
 	{
@@ -1848,8 +1853,8 @@ void SAString::TrimRight()
 	// find beginning of trailing spaces by starting at beginning (DBCS aware)
 
 	CopyBeforeWrite();
-	SAChar *lpsz = m_pchData;
-	SAChar *lpszLast = NULL;
+	SAChar* lpsz = m_pchData;
+	SAChar* lpszLast = NULL;
 
 	while (*lpsz != '\0')
 	{
@@ -1871,14 +1876,14 @@ void SAString::TrimRight()
 	}
 }
 
-void SAString::TrimLeft(const SAChar *lpszTargets /*!< A pointer to a string containing the target characters to be trimmed.*/)
+void SAString::TrimLeft(const SAChar* lpszTargets /*!< A pointer to a string containing the target characters to be trimmed.*/)
 {
 	// if we're not trimming anything, we're not doing any work
 	if (SafeStrlen(lpszTargets) == 0)
 		return;
 
 	CopyBeforeWrite();
-	const SAChar *lpsz = m_pchData;
+	const SAChar* lpsz = m_pchData;
 
 	while (*lpsz != '\0')
 	{
@@ -1891,7 +1896,7 @@ void SAString::TrimLeft(const SAChar *lpszTargets /*!< A pointer to a string con
 	{
 		// fix up data and length
 		size_t nDataLength = GetData()->nDataLength - (lpsz - m_pchData);
-		memmove(m_pchData, lpsz, (nDataLength + 1)*sizeof(SAChar));
+		memmove(m_pchData, lpsz, (nDataLength + 1) * sizeof(SAChar));
 		GetData()->nDataLength = nDataLength;
 	}
 }
@@ -1901,7 +1906,7 @@ void SAString::TrimLeft(SAChar chTarget /*!< The target characters to be trimmed
 	// find first non-matching character
 
 	CopyBeforeWrite();
-	const SAChar *lpsz = m_pchData;
+	const SAChar* lpsz = m_pchData;
 
 	while (chTarget == *lpsz)
 		++lpsz;
@@ -1910,7 +1915,7 @@ void SAString::TrimLeft(SAChar chTarget /*!< The target characters to be trimmed
 	{
 		// fix up data and length
 		size_t nDataLength = GetData()->nDataLength - (lpsz - m_pchData);
-		memmove(m_pchData, lpsz, (nDataLength + 1)*sizeof(SAChar));
+		memmove(m_pchData, lpsz, (nDataLength + 1) * sizeof(SAChar));
 		GetData()->nDataLength = nDataLength;
 	}
 }
@@ -1927,7 +1932,7 @@ void SAString::TrimLeft()
 	// find first non-space character
 
 	CopyBeforeWrite();
-	const SAChar *lpsz = m_pchData;
+	const SAChar* lpsz = m_pchData;
 
 	while (sa_istspace(*lpsz))
 		++lpsz;
@@ -1936,7 +1941,7 @@ void SAString::TrimLeft()
 	{
 		// fix up data and length
 		size_t nDataLength = GetData()->nDataLength - (lpsz - m_pchData);
-		memmove(m_pchData, lpsz, (nDataLength + 1)*sizeof(SAChar));
+		memmove(m_pchData, lpsz, (nDataLength + 1) * sizeof(SAChar));
 		GetData()->nDataLength = nDataLength;
 	}
 }
@@ -1955,7 +1960,7 @@ comparison of the strings, and is not affected by locale.
 
 \see CompareNoCase Collate
 */
-int SAString::Compare(const SAChar *lpsz) const
+int SAString::Compare(const SAChar* lpsz) const
 {
 	assert(lpsz);
 	return sa_tcscmp(m_pchData, lpsz);
@@ -1973,12 +1978,12 @@ The other string used for comparison.
 Compares this SAString object with another string. Function performs a case-insensitive
 comparison of the strings, and is not affected by locale.
 */
-int SAString::CompareNoCase(const SAChar *lpsz) const
+int SAString::CompareNoCase(const SAChar* lpsz) const
 {
 	assert(lpsz);
 
-	const SAChar *psThis = m_pchData;
-	const SAChar *psOther = lpsz;
+	const SAChar* psThis = m_pchData;
+	const SAChar* psOther = lpsz;
 
 #if defined(SA_STRING_EXT) && ! defined(SQLAPI_SOLARIS) && ! defined(SQLAPI_OSX)
 	return sa_tcsicmp(psThis, psOther);
@@ -2023,82 +2028,82 @@ The other string used for comparison.
 Compares this SAString object with another string. Function performs a case-sensitive
 comparison of the strings according to the code page currently in use.
 */
-int SAString::Collate(const SAChar *lpsz) const
+int SAString::Collate(const SAChar* lpsz) const
 {
 	assert(lpsz);
 	return sa_tcscoll(m_pchData, lpsz);
 }
 #endif
 
-bool operator==(const SAString &s1, const SAString &s2)
+bool operator==(const SAString& s1, const SAString& s2)
 {
 	return s1.Compare(s2) == 0;
 }
-bool operator==(const SAString &s1, const SAChar *s2)
+bool operator==(const SAString& s1, const SAChar* s2)
 {
 	return s1.Compare(s2) == 0;
 }
-bool operator==(const SAChar *s1, const SAString &s2)
+bool operator==(const SAChar* s1, const SAString& s2)
 {
 	return s2.Compare(s1) == 0;
 }
-bool operator!=(const SAString &s1, const SAString &s2)
+bool operator!=(const SAString& s1, const SAString& s2)
 {
 	return s1.Compare(s2) != 0;
 }
-bool operator!=(const SAString &s1, const SAChar *s2)
+bool operator!=(const SAString& s1, const SAChar* s2)
 {
 	return s1.Compare(s2) != 0;
 }
-bool operator!=(const SAChar *s1, const SAString &s2)
+bool operator!=(const SAChar* s1, const SAString& s2)
 {
 	return s2.Compare(s1) != 0;
 }
-bool operator<(const SAString &s1, const SAString &s2)
+bool operator<(const SAString& s1, const SAString& s2)
 {
 	return s1.Compare(s2) < 0;
 }
-bool operator<(const SAString &s1, const SAChar *s2)
+bool operator<(const SAString& s1, const SAChar* s2)
 {
 	return s1.Compare(s2) < 0;
 }
-bool operator<(const SAChar *s1, const SAString &s2)
+bool operator<(const SAChar* s1, const SAString& s2)
 {
 	return s2.Compare(s1) > 0;
 }
-bool operator>(const SAString &s1, const SAString &s2)
+bool operator>(const SAString& s1, const SAString& s2)
 {
 	return s1.Compare(s2) > 0;
 }
-bool operator>(const SAString &s1, const SAChar *s2)
+bool operator>(const SAString& s1, const SAChar* s2)
 {
 	return s1.Compare(s2) > 0;
 }
-bool operator>(const SAChar *s1, const SAString &s2)
+bool operator>(const SAChar* s1, const SAString& s2)
 {
 	return s2.Compare(s1) < 0;
 }
-bool operator<=(const SAString &s1, const SAString &s2)
+bool operator<=(const SAString& s1, const SAString& s2)
 {
 	return s1.Compare(s2) <= 0;
 }
-bool operator<=(const SAString &s1, const SAChar *s2)
+bool operator<=(const SAString& s1, const SAChar* s2)
 {
 	return s1.Compare(s2) <= 0;
 }
-bool operator<=(const SAChar *s1, const SAString &s2)
+bool operator<=(const SAChar* s1, const SAString& s2)
 {
 	return s2.Compare(s1) >= 0;
 }
-bool operator>=(const SAString &s1, const SAString &s2)
+bool operator>=(const SAString& s1, const SAString& s2)
 {
 	return s1.Compare(s2) >= 0;
 }
-bool operator>=(const SAString &s1, const SAChar *s2)
+bool operator>=(const SAString& s1, const SAChar* s2)
 {
 	return s1.Compare(s2) >= 0;
 }
-bool operator>=(const SAChar *s1, const SAString &s2)
+bool operator>=(const SAChar* s1, const SAString& s2)
 {
 	return s2.Compare(s1) <= 0;
 }
@@ -2138,7 +2143,7 @@ size_t SAString::Find(SAChar ch, size_t nStart) const
 		return SIZE_MAX;
 
 	// find first single character
-	const SAChar *lpsz = sa_tcschr(m_pchData + nStart, ch);
+	const SAChar* lpsz = sa_tcschr(m_pchData + nStart, ch);
 
 	// return -1 if not found and index otherwise
 	return (lpsz == NULL) ? SIZE_MAX : (lpsz - m_pchData);
@@ -2154,10 +2159,10 @@ String containing characters for matching.
 \remarks
 Searches this string for the first character that matches any character contained in lpszCharSet .
 */
-size_t SAString::FindOneOf(const SAChar *lpszCharSet) const
+size_t SAString::FindOneOf(const SAChar* lpszCharSet) const
 {
 	assert(lpszCharSet);
-	const SAChar *lpsz = sa_tcspbrk(m_pchData, lpszCharSet);
+	const SAChar* lpsz = sa_tcspbrk(m_pchData, lpszCharSet);
 	return (lpsz == NULL) ? SIZE_MAX : (lpsz - m_pchData);
 }
 
@@ -2176,7 +2181,7 @@ The function is similar to the run-time function strrchr.
 size_t SAString::ReverseFind(SAChar ch) const
 {
 	// find last single character
-	const SAChar *lpsz = sa_tcsrchr(m_pchData, ch);
+	const SAChar* lpsz = sa_tcsrchr(m_pchData, ch);
 
 	// return -1 if not found, distance from beginning otherwise
 	return (lpsz == NULL) ? SIZE_MAX : (lpsz - m_pchData);
@@ -2186,7 +2191,7 @@ size_t SAString::ReverseFind(SAChar ch) const
 \param lpszSub
 A substring to search for.
 */
-size_t SAString::Find(const SAChar *lpszSub) const
+size_t SAString::Find(const SAChar* lpszSub) const
 {
 	return Find(lpszSub, 0);
 }
@@ -2200,7 +2205,7 @@ The character at nStart is excluded from the search if nStart is not equal to 0.
 \param lpszSub
 A substring to search for.
 */
-size_t SAString::Find(const SAChar *lpszSub, size_t nStart) const
+size_t SAString::Find(const SAChar* lpszSub, size_t nStart) const
 {
 	assert(lpszSub);
 
@@ -2209,7 +2214,7 @@ size_t SAString::Find(const SAChar *lpszSub, size_t nStart) const
 		return SIZE_MAX;
 
 	// find first matching substring
-	const SAChar *lpsz = sa_tcsstr(m_pchData + nStart, lpszSub);
+	const SAChar* lpsz = sa_tcsstr(m_pchData + nStart, lpszSub);
 
 	// return -1 for not found, distance from beginning otherwise
 	return (lpsz == NULL) ? SIZE_MAX : (lpsz - m_pchData);
@@ -2256,9 +2261,9 @@ only a pointer is returned. Be careful with this operator.
 If you change a SAString object after you have obtained the bytes pointer,
 you may cause a reallocation of memory that invalidates the pointer.
 */
-SAString::operator const void *() const
+SAString::operator const void* () const
 {
-	return (const void *)m_pchData;
+	return (const void*)m_pchData;
 }
 
 /*!
@@ -2290,7 +2295,7 @@ If you use the pointer returned by GetBinaryBuffer to change the string contents
 you must call ReleaseBinaryBuffer before using any other SAString member functions.\n
 The buffer memory will be freed automatically when the SAString object is destroyed.
 */
-void *SAString::GetBinaryBuffer(size_t nMinBufLengthInBytes)
+void* SAString::GetBinaryBuffer(size_t nMinBufLengthInBytes)
 {
 #ifdef SA_UNICODE
 
@@ -2300,7 +2305,7 @@ void *SAString::GetBinaryBuffer(size_t nMinBufLengthInBytes)
 	// we have to save the difference
 	// because GetBuffer may discard it
 	size_t nSave = GetData()->nBinaryDataLengthDiff;
-	void *pRet = GetBuffer(nMinBufLengthInChars);
+	void* pRet = GetBuffer(nMinBufLengthInChars);
 	// then restore the difference
 	GetData()->nBinaryDataLengthDiff = nSave;
 	return pRet;
@@ -2343,7 +2348,7 @@ void SAString::ReleaseBinaryBuffer(size_t nNewLengthInBytes)
 
 // Special conversion functions (multi byte <-> unicode).
 #ifdef SA_UNICODE
-static void ConvertToMultiByteChars(SAStringData *pData)
+static void ConvertToMultiByteChars(SAStringData* pData)
 {
 	SACriticalSectionScope csConvert(pData->pConverterMutex);
 
@@ -2355,8 +2360,8 @@ static void ConvertToMultiByteChars(SAStringData *pData)
 		NULL, pData->data(), pData->nDataLength);
 
 	// alocate space for conversion
-	pData->pConvertedData = (SAStringConvertedData *)
-		new unsigned char[sizeof(SAStringConvertedData) + (mbLen + 1)*sizeof(char)];
+	pData->pConvertedData = (SAStringConvertedData*)
+		new unsigned char[sizeof(SAStringConvertedData) + (mbLen + 1) * sizeof(char)];
 	pData->pConvertedData->nDataLength = mbLen;
 	pData->pConvertedData->data()[mbLen] = '\0';
 
@@ -2365,7 +2370,7 @@ static void ConvertToMultiByteChars(SAStringData *pData)
 }
 
 #ifdef SQLAPI_WINDOWS
-static void ConvertToUTF8Chars(SAStringData *pData)
+static void ConvertToUTF8Chars(SAStringData* pData)
 {
 	SACriticalSectionScope csConvert(pData->pConverterMutex);
 
@@ -2377,8 +2382,8 @@ static void ConvertToUTF8Chars(SAStringData *pData)
 		(int)pData->nDataLength, NULL, 0, NULL, NULL);
 
 	// alocate space for conversion
-	pData->pUTF8Data = (SAStringConvertedData *)
-		new unsigned char[sizeof(SAStringConvertedData) + (mbLen + 1)*sizeof(char)];
+	pData->pUTF8Data = (SAStringConvertedData*)
+		new unsigned char[sizeof(SAStringConvertedData) + (mbLen + 1) * sizeof(char)];
 	pData->pUTF8Data->nDataLength = mbLen;
 	pData->pUTF8Data->data()[mbLen] = '\0';
 
@@ -2387,7 +2392,7 @@ static void ConvertToUTF8Chars(SAStringData *pData)
 		pData->pUTF8Data->data(), mbLen, NULL, NULL);
 }
 #else
-static void ConvertToUTF8Chars(SAStringData *pData)
+static void ConvertToUTF8Chars(SAStringData* pData)
 {
 	SACriticalSectionScope csConvert(pData->pConverterMutex);
 
@@ -2398,8 +2403,8 @@ static void ConvertToUTF8Chars(SAStringData *pData)
 	size_t mbLen = wchar_to_utf8(pData->data(), pData->nDataLength, NULL, 0, UTF8_IGNORE_ERROR);
 
 	// alocate space for conversion
-	pData->pUTF8Data = (SAStringConvertedData *)
-		new unsigned char[sizeof(SAStringConvertedData) + (mbLen + 1)*sizeof(char)];
+	pData->pUTF8Data = (SAStringConvertedData*)
+		new unsigned char[sizeof(SAStringConvertedData) + (mbLen + 1) * sizeof(char)];
 	pData->pUTF8Data->nDataLength = mbLen;
 	pData->pUTF8Data->data()[mbLen] = '\0';
 
@@ -2408,7 +2413,7 @@ static void ConvertToUTF8Chars(SAStringData *pData)
 }
 #endif
 
-const char *SAString::GetUTF8Chars() const
+const char* SAString::GetUTF8Chars() const
 {
 	if (IsEmpty())
 		return "";
@@ -2463,8 +2468,8 @@ void SAString::SetUTF8Chars(const char* szSrc, size_t nSrcLen/* = SIZE_MAX*/)
 	GetData()->nBinaryDataLengthDiff = 0;
 
 #ifdef SA_STRING_EXT
-	GetData()->pUTF8Data = (SAStringConvertedData *)
-		new unsigned char[sizeof(SAStringConvertedData) + (nSrcLen + 1)*sizeof(char)];
+	GetData()->pUTF8Data = (SAStringConvertedData*)
+		new unsigned char[sizeof(SAStringConvertedData) + (nSrcLen + 1) * sizeof(char)];
 	memcpy(GetData()->pUTF8Data->data(), szSrc, nSrcLen);
 	GetData()->pUTF8Data->nDataLength = nSrcLen;
 	GetData()->pUTF8Data->data()[nSrcLen] = '\0';
@@ -2472,7 +2477,7 @@ void SAString::SetUTF8Chars(const char* szSrc, size_t nSrcLen/* = SIZE_MAX*/)
 }
 #else	// !SA_UNICODE
 
-static void ConvertToWideChars(SAStringData *pData)
+static void ConvertToWideChars(SAStringData* pData)
 {
 	SACriticalSectionScope csConvert(pData->pConverterMutex);
 
@@ -2480,8 +2485,8 @@ static void ConvertToWideChars(SAStringData *pData)
 		return;
 
 	// alocate space for conversion
-	pData->pConvertedData = (SAStringConvertedData *)
-		new unsigned char[sizeof(SAStringConvertedData) + (pData->nDataLength + 1)*sizeof(wchar_t)];
+	pData->pConvertedData = (SAStringConvertedData*)
+		new unsigned char[sizeof(SAStringConvertedData) + (pData->nDataLength + 1) * sizeof(wchar_t)];
 
 	size_t wLen = SAMultiByteToWideChar(pData->pConvertedData->data(), pData->data(), pData->nDataLength);
 	pData->pConvertedData->nDataLength = wLen;
@@ -2489,7 +2494,7 @@ static void ConvertToWideChars(SAStringData *pData)
 }
 #endif	// !SA_UNICODE
 
-const void *SAString::GetUTF16Chars() const
+const void* SAString::GetUTF16Chars() const
 {
 	if (IsEmpty())
 		return "\0";
@@ -2497,7 +2502,7 @@ const void *SAString::GetUTF16Chars() const
 #ifdef SQLAPI_WINDOWS
 	return GetWideChars();
 #else
-	SAStringData *pData = GetData();
+	SAStringData* pData = GetData();
 	SACriticalSectionScope csConvert(pData->pConverterMutex);
 
 	if (!pData->pUTF16Data)	// already converted and cached
@@ -2516,8 +2521,8 @@ const void *SAString::GetUTF16Chars() const
 		size_t newLen = utf32_to_utf16(&src, nSrcLen, NULL, 0, UTF16_IGNORE_ERROR);
 
 		// allocate space for conversion
-		pData->pUTF16Data = (SAStringUtf16Data *)
-			new unsigned char[sizeof(SAStringUtf16Data) + (newLen + 1)*sizeof(UTF16)];
+		pData->pUTF16Data = (SAStringUtf16Data*)
+			new unsigned char[sizeof(SAStringUtf16Data) + (newLen + 1) * sizeof(UTF16)];
 		pData->pUTF16Data->nDataLength = newLen;
 		pData->pUTF16Data->data()[newLen] = '\0';
 
@@ -2594,14 +2599,14 @@ void SAString::SetUTF16Chars(const void* szSrc, size_t nSrcLen/* = SIZE_MAX*/)
 	m_pchData[wcLen] = '\0';
 	GetData()->nBinaryDataLengthDiff = 0;
 #else
-	*this = SAString((const wchar_t*)szDst, wcLen);
+	* this = SAString((const wchar_t*)szDst, wcLen);
 	delete[] szDst;
 #endif
 
 #ifdef SA_STRING_EXT
-	GetData()->pUTF16Data = (SAStringUtf16Data *)
-		new unsigned char[sizeof(SAStringUtf16Data) + (nSrcLen + 1)*sizeof(UTF16)];
-	memcpy(GetData()->pUTF16Data->data(), szSrc, nSrcLen*sizeof(UTF16));
+	GetData()->pUTF16Data = (SAStringUtf16Data*)
+		new unsigned char[sizeof(SAStringUtf16Data) + (nSrcLen + 1) * sizeof(UTF16)];
+	memcpy(GetData()->pUTF16Data->data(), szSrc, nSrcLen * sizeof(UTF16));
 	GetData()->pUTF16Data->nDataLength = nSrcLen;
 	GetData()->pUTF16Data->data()[nSrcLen] = '\0';
 #endif
@@ -2616,7 +2621,7 @@ Special conversion function allows you to get a multibyte string both in  Unicod
 In Unicode build (SA_UNICODE is defined) this method converts the SAString object to multibyte string on the fly.\n
 In non-Unicode built (default, SA_UNICODE is not defined) this method acts like operator const SAChar*.
 */
-const char *SAString::GetMultiByteChars() const
+const char* SAString::GetMultiByteChars() const
 {
 #ifdef SA_UNICODE
 	if (IsEmpty())
@@ -2663,7 +2668,7 @@ In Unicode built (SA_UNICODE is defined) this method acts like operator const SA
 In non-Unicode build (default, SA_UNICODE is not defined) this method converts
 the SAString object to Unicode string on the fly.
 */
-const wchar_t *SAString::GetWideChars() const
+const wchar_t* SAString::GetWideChars() const
 {
 #ifdef SA_UNICODE
 	return m_pchData;
@@ -2705,7 +2710,7 @@ size_t SAString::GetWideCharsLength() const
 // SABytes Class
 //////////////////////////////////////////////////////////////////////
 SABytes::SABytes(
-	const SAString &sData) :
+	const SAString& sData) :
 	SAString(sData)
 {
 }
@@ -2714,7 +2719,7 @@ SABytes::SABytes(
 // SALongOrLob Class
 //////////////////////////////////////////////////////////////////////
 SALongOrLob::SALongOrLob(
-	const SAString &sData) :
+	const SAString& sData) :
 	SAString(sData),
 	m_fnWriter(NULL),
 	m_nWriterPieceSize(0),
@@ -2725,7 +2730,7 @@ SALongOrLob::SALongOrLob(
 SALongOrLob::SALongOrLob(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
-	void *pAddlData) :
+	void* pAddlData) :
 	m_fnWriter(fnWriter),
 	m_nWriterPieceSize(nWriterPieceSize),
 	m_pAddlData(pAddlData)
@@ -2736,7 +2741,7 @@ SALongOrLob::SALongOrLob(
 // SALongBinary Class
 //////////////////////////////////////////////////////////////////////
 SALongBinary::SALongBinary(
-	const SAString &sData) :
+	const SAString& sData) :
 	SALongOrLob(sData)
 {
 }
@@ -2744,7 +2749,7 @@ SALongBinary::SALongBinary(
 SALongBinary::SALongBinary(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
-	void *pAddlData) :
+	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
 {
 }
@@ -2753,7 +2758,7 @@ SALongBinary::SALongBinary(
 // SALongChar Class
 //////////////////////////////////////////////////////////////////////
 SALongChar::SALongChar(
-	const SAString &sData) :
+	const SAString& sData) :
 	SALongOrLob(sData)
 {
 }
@@ -2761,7 +2766,7 @@ SALongChar::SALongChar(
 SALongChar::SALongChar(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
-	void *pAddlData) :
+	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
 {
 }
@@ -2770,7 +2775,7 @@ SALongChar::SALongChar(
 // SABlob Class
 //////////////////////////////////////////////////////////////////////
 SABLob::SABLob(
-	const SAString &sData) :
+	const SAString& sData) :
 	SALongOrLob(sData)
 {
 }
@@ -2778,7 +2783,7 @@ SABLob::SABLob(
 SABLob::SABLob(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
-	void *pAddlData) :
+	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
 {
 }
@@ -2787,7 +2792,7 @@ SABLob::SABLob(
 // SACLob Class
 //////////////////////////////////////////////////////////////////////
 SACLob::SACLob(
-	const SAString &sData) :
+	const SAString& sData) :
 	SALongOrLob(sData)
 {
 }
@@ -2795,7 +2800,7 @@ SACLob::SACLob(
 SACLob::SACLob(
 	saLongOrLobWriter_t fnWriter,
 	unsigned int nWriterPieceSize,
-	void *pAddlData) :
+	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
 {
 }
