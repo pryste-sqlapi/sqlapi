@@ -522,15 +522,16 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
 
-		//con.Connect(_TSA("localhost.xxx.com.x/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
 
+		/*
 		cmd.setCommandText(_TSA("update t1 set fblob=:1 where id=1"));
 		cmd.Prepare();
 		FromStringWriterData data;
@@ -538,9 +539,10 @@ int main(int argc, char** argv)
 		data.offset = size_t(0);
 		cmd.Param(_TSA("1")).setAsBLob(FromStringWriter, 1024, &data);
 		cmd.Execute();
+		*/
 
-
-		cmd.setCommandText(_TSA("select * from t1"));
+		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("6");
+		cmd.setCommandText(_TSA("SELECT ID from t1"));
 		cmd.Execute();
 
 		while (cmd.FetchNext())
@@ -562,6 +564,7 @@ int main(int argc, char** argv)
 #endif
 	return 0;
 }
+
 
 size_t FromStringWriter(SAPieceType_t& ePieceType,
 	void* pBuf, size_t nLen, void* pAddlData)

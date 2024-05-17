@@ -3267,18 +3267,26 @@ bool IoraCursor::FetchNext()
 {
 	if (!m_cRowsObtained || m_cRowCurrent >= m_cRowsObtained)
 	{
-		sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
-			m_handles.m_pOCIError, m_cRowsToPrefetch, OCI_FETCH_NEXT,
-			OCI_DEFAULT);
-
-		if (rc != OCI_NO_DATA)
+		if (m_cRowsToPrefetch > 1 && m_cRowsObtained > 0 && m_cRowsObtained < m_cRowsToPrefetch)
 		{
-			assert(rc != OCI_NEED_DATA);
-			Check(rc, m_handles.m_pOCIError,
-				OCI_HTYPE_ERROR);
+			m_cRowsObtained = 0;
+		}
+		else
+		{
+			sword rc = DBAPI().OCIStmtFetch(m_handles.getStmtForFetch(),
+				m_handles.m_pOCIError, m_cRowsToPrefetch, OCI_FETCH_NEXT,
+				OCI_DEFAULT);
+
+			if (rc != OCI_NO_DATA)
+			{
+				assert(rc != OCI_NEED_DATA);
+				Check(rc, m_handles.m_pOCIError,
+					OCI_HTYPE_ERROR);
+			}
+
+			m_cRowsObtained = GetStmtAttr(OCI_ATTR_ROWS_FETCHED);
 		}
 
-		m_cRowsObtained = GetStmtAttr(OCI_ATTR_ROWS_FETCHED);
 		m_cRowCurrent = 0;
 	}
 
