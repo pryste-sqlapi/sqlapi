@@ -62,6 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 
 Version 5.3.2
+18 May 2024
 -- Oracle: Fixed the bug with an exception thrown after the result set fetched (thanks Karoly Harmath).
 -- General: Throw SAException when too large SAString allocation requested (thanks Michael Gandlin).
 -- SQLServer: Fixed crashing at the connection string parsing when the server name contains semicolon (thanks Michael Gandlin).
