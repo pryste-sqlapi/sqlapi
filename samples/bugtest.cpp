@@ -542,6 +542,7 @@ int main(int argc, char** argv)
 		*/
 
 		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("6");
+		cmd << 11;
 		cmd.setCommandText(_TSA("SELECT ID from t1"));
 		cmd.Execute();
 

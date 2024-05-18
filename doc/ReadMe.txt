@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.3.2
+               Welcome to SQLAPI++ Library 5.3.3
 ****************************************************************
 
 1. INTRODUCTION
@@ -60,6 +60,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
+
+Version 5.3.3
 
 Version 5.3.2
 18 May 2024
