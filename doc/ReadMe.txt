@@ -62,6 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 
 Version 5.3.3
+-- DuckDB: Updated to version 1.0, duckdb_interrupt is used for SACommand::Cancel.
 
 Version 5.3.2
 18 May 2024

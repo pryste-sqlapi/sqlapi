@@ -79,7 +79,7 @@ void duckdbAPI::LoadAPI()
 
 	this->duckdb_column_count = (duckdb_column_count_t)SALoadLibraryFunction(m_hLibrary, "duckdb_column_count"); SALibraryFunctionAssert(this->duckdb_column_count != NULL, _TSA("duckdb_column_count"));
 	this->duckdb_column_type = (duckdb_column_type_t)SALoadLibraryFunction(m_hLibrary, "duckdb_column_type"); SALibraryFunctionAssert(this->duckdb_column_type != NULL, _TSA("duckdb_column_type"));
-	this->duckdb_row_count = (duckdb_row_count_t)SALoadLibraryFunction(m_hLibrary, "duckdb_row_count"); SALibraryFunctionAssert(this->duckdb_row_count != NULL, _TSA("duckdb_row_count"));
+	this->duckdb_row_count = (duckdb_row_count_t)SALoadLibraryFunction(m_hLibrary, "duckdb_row_count"); // SALibraryFunctionAssert(this->duckdb_row_count != NULL, _TSA("duckdb_row_count"));
 	this->duckdb_rows_changed = (duckdb_rows_changed_t)SALoadLibraryFunction(m_hLibrary, "duckdb_rows_changed"); SALibraryFunctionAssert(this->duckdb_rows_changed != NULL, _TSA("duckdb_rows_changed"));
 	this->duckdb_library_version = (duckdb_library_version_t)SALoadLibraryFunction(m_hLibrary, "duckdb_library_version"); SALibraryFunctionAssert(this->duckdb_library_version != NULL, _TSA("duckdb_library_version"));
 	this->duckdb_value_is_null = (duckdb_value_is_null_t)SALoadLibraryFunction(m_hLibrary, "duckdb_value_is_null"); SALibraryFunctionAssert(this->duckdb_value_is_null != NULL, _TSA("duckdb_value_is_null"));
@@ -103,6 +103,8 @@ void duckdbAPI::LoadAPI()
 	this->duckdb_bind_time = (duckdb_bind_time_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_time"); SALibraryFunctionAssert(this->duckdb_bind_time != NULL, _TSA("duckdb_bind_time"));
 	this->duckdb_bind_timestamp = (duckdb_bind_timestamp_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_timestamp"); SALibraryFunctionAssert(this->duckdb_bind_timestamp != NULL, _TSA("duckdb_bind_timestamp"));
 	this->duckdb_bind_interval = (duckdb_bind_interval_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_interval"); SALibraryFunctionAssert(this->duckdb_bind_interval != NULL, _TSA("duckdb_bind_interval"));
+
+	this->duckdb_interrupt = (duckdb_interrupt_t)SALoadLibraryFunction(m_hLibrary, "duckdb_interrupt"); // SALibraryFunctionAssert(this->duckdb_interrupt != NULL, _TSA("duckdb_interrupt"));
 }
 
 /*virtual */
@@ -210,6 +212,8 @@ void duckdbAPI::ResetAPI()
 	this->duckdb_bind_time = NULL;
 	this->duckdb_bind_timestamp = NULL;
 	this->duckdb_bind_interval = NULL;
+
+	this->duckdb_interrupt = NULL;
 }
 
 /*virtual */

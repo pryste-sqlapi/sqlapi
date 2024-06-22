@@ -613,7 +613,16 @@ SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 	case DUCKDB_TYPE_UNION:
 		return SA_dtString;
 
-	case DUCKDB_TYPE_INVALID:
+		// duckdb_bit
+	case DUCKDB_TYPE_BIT:
+		return SA_dtBool;
+
+		// duckdb_time_tz
+	case DUCKDB_TYPE_TIME_TZ:
+		// duckdb_timestamp
+	case DUCKDB_TYPE_TIMESTAMP_TZ:
+		return SA_dtDateTime;
+	
 	default:
 		break;
 	}
@@ -1008,8 +1017,10 @@ void IduckdbCursor::UnExecute()
 /*virtual */
 void IduckdbCursor::Cancel()
 {
-	// ???
-	// UnExecute();
+	if (NULL != DBAPI().duckdb_interrupt)
+	{
+		DBAPI().duckdb_interrupt(Connection().m_handles.conn);
+	}
 }
 
 /*virtual */
@@ -1363,8 +1374,8 @@ void IduckdbCursor::ConvertRowToFields()
 sa_uint64_t IduckdbCursor::GetRowsAffected()
 {
 	idx_t res = (DBAPI().duckdb_column_count(&m_handles.result) > 0) ?
-		DBAPI().duckdb_row_count(&m_handles.result) :
-		DBAPI().duckdb_rows_changed(&m_handles.result);
+		(NULL != DBAPI().duckdb_row_count ? DBAPI().duckdb_row_count(&m_handles.result) : sa_uint64_t(-1))
+		: DBAPI().duckdb_rows_changed(&m_handles.result);
 	return sa_uint64_t(res);
 }
 

@@ -96,6 +96,8 @@ typedef duckdb_time (*duckdb_to_time_t)(duckdb_time_struct time);
 typedef duckdb_timestamp_struct (*duckdb_from_timestamp_t)(duckdb_timestamp ts);
 typedef duckdb_timestamp (*duckdb_to_timestamp_t)(duckdb_timestamp_struct ts);
 
+typedef void (*duckdb_interrupt_t)(duckdb_connection connection);
+
 // API declarations
 class SQLAPI_API duckdbAPI : public IsaAPI
 {
@@ -163,6 +165,8 @@ public:
 	duckdb_bind_time_t duckdb_bind_time;
 	duckdb_bind_timestamp_t duckdb_bind_timestamp;
 	duckdb_bind_interval_t duckdb_bind_interval;
+
+	duckdb_interrupt_t duckdb_interrupt;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);
