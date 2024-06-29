@@ -530,11 +530,13 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
+		cmd.setOption(_TSA("UseStatement")) = _TSA("1");
 
 		cmd.setCommandText(_TSA("update t1 set fclob1=:1, fclob2=:1 where id=1"));
 		cmd.Prepare();

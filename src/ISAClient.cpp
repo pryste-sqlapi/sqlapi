@@ -1666,8 +1666,14 @@ bool SAUnicode2MultibyteConverter::GetStream(unsigned char* pData,
 		if (m_ReminderBytesCount)
 		{
 			assert(m_ReminderBytesCount == sizeof(wchar_t));
-			nNewReminderMultiByteBytes = SAWideCharToMultiByte(
-				(char*)pMultiByteBuffer, (wchar_t*)m_chReminderBytes, 1);
+#ifdef SA_UNICODE
+			if (m_bUseUTF)
+				nNewReminderMultiByteBytes = SAWideCharToUTF8(
+					(char*)pMultiByteBuffer, (const wchar_t*)m_chReminderBytes, 1);
+			else
+#endif
+				nNewReminderMultiByteBytes = SAWideCharToMultiByte(
+					(char*)pMultiByteBuffer, (wchar_t*)m_chReminderBytes, 1);
 
 			// reminder has been converted, flush it
 			m_ReminderBytesCount = 0l;

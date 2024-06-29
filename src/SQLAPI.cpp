@@ -5189,10 +5189,15 @@ size_t SAValue::InvokeWriter(
 		m_nWriterAlloc = nSize;
 	}
 	pBuf = m_pWriterBuf;
-
+	
 	size_t nWritten = 0l;
 	if (m_fnWriter == NULL)	// use internal buffer
 	{
+		/*
+		pBuf = (void*)(const void*)*m_pString;
+		(const unsigned char*&)pBuf += m_nWriterWritten;
+		*/
+
 		nWritten = m_pString->GetBinaryLength() > m_nWriterWritten ?
 			sa_min(nSize, m_pString->GetBinaryLength() - m_nWriterWritten) : 0l;
 
