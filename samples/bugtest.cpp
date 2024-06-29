@@ -391,8 +391,13 @@ void sqlapi_trace(
 	void* pData //!< User provided data.
 )
 {
-	printf("TRACE: %s\n", szTraceInfo);
+	printf("TRACE: %S\n", szTraceInfo);
 }
+
+#ifndef HIWORD
+#define HIWORD(x) (((sa_int32_t)x >> 16) & 0x0000FFFF)
+#define LOWORD(x) ((sa_int32_t)(0x0000FFFF & x))
+#endif
 
 void printVersion(SAConnection& con)
 {
@@ -522,33 +527,31 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
 
-		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
 
-		/*
-		cmd.setCommandText(_TSA("update t1 set fblob=:1 where id=1"));
+		cmd.setCommandText(_TSA("update t1 set fclob1=:1, fclob2=:1 where id=1"));
 		cmd.Prepare();
-		FromStringWriterData data;
-		data.data = SAString(_TSA('a'), 1024 * 3);
-		data.offset = size_t(0);
-		cmd.Param(_TSA("1")).setAsBLob(FromStringWriter, 1024, &data);
+		cmd.Param(_TSA("1")).setAsCLob() = SAString("bedlam-m,1433@test;Encrypt=Optional");
 		cmd.Execute();
-		*/
 
 		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("6");
-		cmd << 11;
-		cmd.setCommandText(_TSA("SELECT ID from t1"));
+		//cmd << 11;
+		cmd.setCommandText(_TSA("SELECT fclob1, fclob2 from t1 where id=1"));
 		cmd.Execute();
 
 		while (cmd.FetchNext())
 		{
-			printf("%s\n", cmd[1].asString().GetMultiByteChars());
+			for (int i = 1; i <= cmd.FieldCount(); ++i)
+				printf("%s = %s\n",  cmd[i].Name().GetMultiByteChars(),
+						cmd[i].asString().GetMultiByteChars());
+			printf("\n");
 		}
 
 		printf("OK\n");

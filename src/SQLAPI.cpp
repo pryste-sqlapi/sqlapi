@@ -5183,22 +5183,6 @@ size_t SAValue::InvokeWriter(
 	if (ePieceType == SA_FirstPiece)
 		m_nWriterWritten = 0l;
 
-	if (m_fnWriter == NULL)	// use internal buffer
-	{
-		pBuf = (void*)(const void*)*m_pString;
-		(const unsigned char*&)pBuf += m_nWriterWritten;
-		size_t nWritten = m_pString->GetBinaryLength() > m_nWriterWritten ?
-			sa_min(nSize, m_pString->GetBinaryLength() - m_nWriterWritten) : 0l;
-		m_nWriterWritten += nWritten;
-
-		if (m_nWriterWritten < m_pString->GetBinaryLength())
-			ePieceType = SA_NextPiece;
-		else
-			ePieceType = SA_LastPiece;
-
-		return nWritten;
-	}
-
 	if (m_nWriterAlloc < nSize)
 	{
 		sa_realloc((void**)&m_pWriterBuf, nSize);
@@ -5206,11 +5190,29 @@ size_t SAValue::InvokeWriter(
 	}
 	pBuf = m_pWriterBuf;
 
-	size_t nWritten = m_fnWriter(ePieceType, m_pWriterBuf, nSize, m_pWriterAddlData);
-	m_nWriterWritten += nWritten;
+	size_t nWritten = 0l;
+	if (m_fnWriter == NULL)	// use internal buffer
+	{
+		nWritten = m_pString->GetBinaryLength() > m_nWriterWritten ?
+			sa_min(nSize, m_pString->GetBinaryLength() - m_nWriterWritten) : 0l;
 
-	if (ePieceType == SA_FirstPiece)
-		ePieceType = SA_NextPiece;
+		memcpy(m_pWriterBuf, ((const unsigned char*)(const void*)*m_pString) + m_nWriterWritten, nWritten);
+
+		m_nWriterWritten += nWritten;
+
+		if (m_nWriterWritten < m_pString->GetBinaryLength())
+			ePieceType = SA_NextPiece;
+		else
+			ePieceType = SA_LastPiece;
+	}
+	else
+	{
+		nWritten = m_fnWriter(ePieceType, m_pWriterBuf, nSize, m_pWriterAddlData);
+		m_nWriterWritten += nWritten;
+
+		if (ePieceType == SA_FirstPiece)
+			ePieceType = SA_NextPiece;
+	}
 
 	return nWritten;
 }
