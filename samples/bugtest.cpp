@@ -538,8 +538,10 @@ int main(int argc, char** argv)
 		SACommand cmd(&con);
 		cmd.setOption(_TSA("UseStatement")) = _TSA("1");
 
+		cmd.setCommandText(_TSA("update t1 set fclob1=null, fclob2=null where id=1"));
+		cmd.Execute();
+
 		cmd.setCommandText(_TSA("update t1 set fclob1=:1, fclob2=:1 where id=1"));
-		cmd.Prepare();
 		cmd.Param(_TSA("1")).setAsCLob() = SAString("bedlam-m,1433@test;Encrypt=Optional");
 		cmd.Execute();
 

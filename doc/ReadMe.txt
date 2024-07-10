@@ -62,6 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 
 Version 5.3.3
+-- General: Fixed the trace message formatting bug when result set fields parsed and SA_USE_STL=1 (thanks Johannes Lipp).
 -- General: Fixed bug when the text converted twice for CLob/LongChar data binding (thanks Vanhala Tuomas).
 -- DuckDB: Updated to version 1.0, duckdb_interrupt is used for SACommand::Cancel.
 
