@@ -531,23 +531,23 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
 		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
+		con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
 		cmd.setOption(_TSA("UseStatement")) = _TSA("1");
 
-		cmd.setCommandText(_TSA("update t1 set fclob1=null, fclob2=null where id=1"));
+		cmd.setCommandText(_TSA("update t1 set f2=null where f1=1"));
 		cmd.Execute();
 
-		cmd.setCommandText(_TSA("update t1 set fclob1=:1, fclob2=:1 where id=1"));
+		cmd.setCommandText(_TSA("update t1 set f2=:1 where f1=1"));
 		cmd.Param(_TSA("1")).setAsCLob() = SAString("bedlam-m,1433@test;Encrypt=Optional");
 		cmd.Execute();
 
 		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("6");
-		//cmd << 11;
-		cmd.setCommandText(_TSA("SELECT fclob1, fclob2 from t1 where id=1"));
+		cmd.setCommandText(_TSA("SELECT f2 from t1 where f1=1"));
 		cmd.Execute();
 
 		while (cmd.FetchNext())

@@ -56,6 +56,7 @@ SA_STRING_EXT=1
 # SA_STATIC_SYBASE	with Sybase Open Client library
 # SA_STATIC_PGSQL	with PostgreSQL libpq
 # SA_STATIC_CUBESQL	with CubeSQL sources
+# SA_STATIC_ODBC	with ODBC library
 
 # ***********************************
 # Link SQLAPI++ with real DBMS include files (don't use includes provided by SQLAPI++)

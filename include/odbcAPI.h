@@ -488,6 +488,8 @@ protected:
 
 	void ResetAPI();
 	void LoadAPI();
+	void LoadStaticAPI();
+
 	void InitEnv(const SAOptions* pOptions);
 	void UnInitEnv();
 

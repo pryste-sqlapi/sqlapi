@@ -21,6 +21,10 @@ ifdef SA_CLIENT_ODBC
 SA_CLI_DEFS += -DSQLAPI_odbcClient
 SA_INCLUDES_ODBC += -I../include/odbc$(SA_INCLUDE_SUFFIX)
 SA_OBJS += odbcAPI.obj odbcClient.obj
+ifdef SA_STATIC_ODBC
+SA_CLI_DEFS += -DSA_STATIC_ODBC
+LIBS += -lodbc
+endif
 endif
 
 ifdef SA_CLIENT_ORACLE

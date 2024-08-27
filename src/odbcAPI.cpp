@@ -129,38 +129,46 @@ void odbcAPI::InitializeClient(const SAOptions *pOptions)
 	if (!m_hLibrary)
 	{
 		SAString sErrorMessage, sLibName, sLibsList = pOptions->Option(_TSA("ODBC.LIBS"));
-		if (sLibsList.IsEmpty())
-			sLibsList = g_sODBCDLLNames;
+		if (0 == sLibsList.CompareNoCase(_TSA("STATIC")))
+		{
+			LoadStaticAPI();
 
-		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY);
-		if (!m_hLibrary)
-			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
+			m_hLibrary = SQLAPI_STATIC_LIB_HANDLE;
+		}
+		else
+		{
+			if (sLibsList.IsEmpty())
+				sLibsList = g_sODBCDLLNames;
+
+			m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY);
+			if (!m_hLibrary)
+				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINODWS
-		try
-		{
-			int nVersion = ::SAGetFileVersionFromString(sLibName);
-
-			if (HIWORD(nVersion) >= 3)
+			try
 			{
-				m_nDLLVersionLoaded = nVersion;
+				int nVersion = ::SAGetFileVersionFromString(sLibName);
+
+				if (HIWORD(nVersion) >= 3)
+				{
+					m_nDLLVersionLoaded = nVersion;
+				}
+				else
+					throw SAException(SA_Library_Error, SA_Library_Error_ClientVersionOld, -1, IDS_CLIENT_VERSION_OLD, HIWORD(nVersion), LOWORD(nVersion));
 			}
-			else
-				throw SAException(SA_Library_Error, SA_Library_Error_ClientVersionOld, -1, IDS_CLIENT_VERSION_OLD, HIWORD(nVersion), LOWORD(nVersion));
-		}
-		catch (SAException &)
-		{
-			// clean up
-			::FreeLibrary((HMODULE)m_hLibrary);
-			m_hLibrary = NULL;
-			throw;
-		}
+			catch (SAException&)
+			{
+				// clean up
+				::FreeLibrary((HMODULE)m_hLibrary);
+				m_hLibrary = NULL;
+				throw;
+			}
 #else
-		m_nDLLVersionLoaded = 0l;
+			m_nDLLVersionLoaded = 0l;
 #endif
 
-		LoadAPI();
-
+			LoadAPI();
+		}
 	}
 
 	if (!m_henv)
@@ -306,6 +314,117 @@ void odbcAPI::ResetAPI()
 	this->SQLTablePrivileges = NULL;	// 1.0
 	this->SQLTables = NULL;				// 1.0
 	this->SQLTransact = NULL;			// 1.0
+}
+
+void odbcAPI::LoadStaticAPI()
+{
+#ifdef SA_STATIC_ODBC
+	this->SQLAllocHandle = ::SQLAllocHandle;
+	this->SQLBindCol = ::SQLBindCol;
+	this->SQLBindParameter = ::SQLBindParameter;
+	this->SQLCancel = ::SQLCancel;
+	this->SQLConnect =
+#ifdef SA_UNICODE
+		::SQLConnectW;
+#else
+		::SQLConnect;
+#endif
+	this->SQLDisconnect = ::SQLDisconnect;
+	this->SQLDriverConnect =
+#ifdef SA_UNICODE
+		::SQLDriverConnectW;
+#else
+		::SQLDriverConnec;
+#endif
+	this->SQLEndTran = ::SQLEndTran;
+	this->SQLExecDirect =
+#ifdef SA_UNICODE
+		::SQLExecDirectW;
+#else
+		::SQLExecDirect;
+#endif
+	this->SQLExecute = ::SQLExecute;
+	this->SQLFetch = ::SQLFetch;
+	this->SQLFetchScroll = ::SQLFetchScroll;
+	this->SQLFreeHandle = ::SQLFreeHandle;
+	this->SQLFreeStmt = ::SQLFreeStmt;
+	this->SQLGetConnectAttr = 
+#ifdef SA_UNICODE
+		::SQLGetConnectAttrW;
+#else
+		::SQLGetConnectAttr;
+#endif
+	this->SQLGetData = ::SQLGetData;
+	this->SQLGetDiagRec = 
+#ifdef SA_UNICODE
+		::SQLGetDiagRecW;
+#else
+		::SQLGetDiagRec;
+#endif		
+	this->SQLGetInfo =
+#ifdef SA_UNICODE
+		::SQLGetInfoW;
+#else
+		::SQLGetInfo;
+#endif		
+	this->SQLGetStmtAttr =
+#ifdef SA_UNICODE
+		::SQLGetStmtAttrW;
+#else
+		::SQLGetStmtAttr;
+#endif		
+	this->SQLMoreResults = ::SQLMoreResults;
+	this->SQLNumResultCols = ::SQLNumResultCols;
+	this->SQLParamData = ::SQLParamData;
+	this->SQLPrepare =
+#ifdef SA_UNICODE
+		::SQLPrepareW;
+#else
+		::SQLPrepare;
+#endif		
+	this->SQLPrimaryKeys = 
+#ifdef SA_UNICODE
+		::SQLPrimaryKeysW;
+#else
+		::SQLPrimaryKeys;
+#endif		
+	this->SQLProcedureColumns =
+#ifdef SA_UNICODE
+		::SQLProcedureColumnsW;
+#else
+		::SQLProcedureColumns;
+#endif
+	this->SQLPutData = ::SQLPutData;
+	this->SQLRowCount = ::SQLRowCount;
+	this->SQLSetConnectAttr = 
+#ifdef SA_UNICODE
+		::SQLSetConnectAttrW;
+#else
+		::SQLSetConnectAttr;
+#endif		
+	this->SQLSetCursorName =
+#ifdef SA_UNICODE
+		::SQLSetCursorNameW;
+#else
+		::SQLSetCursorName;
+#endif		
+	this->SQLSetDescField =
+#ifdef SA_UNICODE
+		::SQLSetDescFieldW;
+#else
+		::SQLSetDescField;
+#endif		
+	this->SQLSetDescRec = ::SQLSetDescRec;
+	this->SQLSetEnvAttr = ::SQLSetEnvAttr;
+	this->SQLSetStmtAttr =
+#ifdef SA_UNICODE
+		::SQLSetStmtAttrW;
+#else
+		::SQLSetStmtAttr;
+#endif		
+#else
+	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
+#endif
 }
 
 void odbcAPI::InitEnv(const SAOptions* pOptions)
