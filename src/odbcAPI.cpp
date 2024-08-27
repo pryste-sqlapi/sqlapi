@@ -60,7 +60,7 @@ void odbcAPI::LoadAPI()
 	this->SQLConnect = (SQLConnect_t)SALoadLibraryFunction(m_hLibrary, "SQLConnect" API_FN_SUFFIX);	SALibraryFunctionAssert(this->SQLConnect != NULL, _TSA("SQLConnect"));
 	this->SQLCopyDesc = (SQLCopyDesc_t)SALoadLibraryFunction(m_hLibrary, "SQLCopyDesc"); // SALibraryFunctionAssert(this->SQLCopyDesc != NULL, _TSA("SQLCopyDesc"));
 	this->SQLDataSources = (SQLDataSources_t)SALoadLibraryFunction(m_hLibrary, "SQLDataSources" API_FN_SUFFIX);
-	this->SQLDescribeCol = (SQLDescribeCol_t)SALoadLibraryFunction(m_hLibrary, "SQLDescribeCol" API_FN_SUFFIX);	 // SALibraryFunctionAssert(this->SQLDescribeCol != NULL, _TSA("SQLDescribeCol"));
+	this->SQLDescribeCol = (SQLDescribeCol_t)SALoadLibraryFunction(m_hLibrary, "SQLDescribeCol" API_FN_SUFFIX);	 SALibraryFunctionAssert(this->SQLDescribeCol != NULL, _TSA("SQLDescribeCol"));
 	this->SQLDescribeParam = (SQLDescribeParam_t)SALoadLibraryFunction(m_hLibrary, "SQLDescribeParam");
 	this->SQLDisconnect = (SQLDisconnect_t)SALoadLibraryFunction(m_hLibrary, "SQLDisconnect");	SALibraryFunctionAssert(this->SQLDisconnect != NULL, _TSA("SQLDisconnect"));
 	this->SQLDriverConnect = (SQLDriverConnect_t)SALoadLibraryFunction(m_hLibrary, "SQLDriverConnect" API_FN_SUFFIX);	SALibraryFunctionAssert(this->SQLDriverConnect != NULL, _TSA("SQLDriverConnect"));
@@ -328,6 +328,12 @@ void odbcAPI::LoadStaticAPI()
 		::SQLConnectW;
 #else
 		::SQLConnect;
+#endif
+	this->SQLDescribeCol =
+#ifdef SA_UNICODE
+		::SQLDescribeColW;
+#else
+		::SQLDescribeCol;
 #endif
 	this->SQLDisconnect = ::SQLDisconnect;
 	this->SQLDriverConnect =
