@@ -57,6 +57,7 @@ SA_STRING_EXT=1
 # SA_STATIC_PGSQL	with PostgreSQL libpq
 # SA_STATIC_CUBESQL	with CubeSQL sources
 # SA_STATIC_ODBC	with ODBC library
+# SA_STATIC_MSSQL	with SQLServer ODBC library
 
 # ***********************************
 # Link SQLAPI++ with real DBMS include files (don't use includes provided by SQLAPI++)

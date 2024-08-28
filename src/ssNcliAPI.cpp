@@ -98,28 +98,37 @@ void ssNCliAPI::InitializeClient(const SAOptions *pOptions)
 	if (!m_hLibrary)
 	{
 		SAString sErrorMessage, sLibName, sLibsList = pOptions->Option(_TSA("SQLNCLI.LIBS"));
-		if (sLibsList.IsEmpty())
-			sLibsList = g_sssNCliDLLNames;
+		if (0 == sLibsList.CompareNoCase(_TSA("STATIC")))
+		{
+			LoadStaticAPI();
 
-		m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY | RTLD_GLOBAL);
-		if (!m_hLibrary)
-			throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
+			m_hLibrary = SQLAPI_STATIC_LIB_HANDLE;
+		}
+		else
+		{
+			if (sLibsList.IsEmpty())
+				sLibsList = g_sssNCliDLLNames;
+
+			m_hLibrary = SALoadLibraryFromList(sLibsList, sErrorMessage, sLibName, RTLD_LAZY | RTLD_GLOBAL);
+			if (!m_hLibrary)
+				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
 #ifdef SQLAPI_WINDOWS
-		try
-		{
-			m_nDLLVersionLoaded = ::SAGetFileVersionFromString(sLibName);
-		}
-		catch (SAException&)
-		{
-			// DO NOTHING
-		}
+			try
+			{
+				m_nDLLVersionLoaded = ::SAGetFileVersionFromString(sLibName);
+			}
+			catch (SAException&)
+			{
+				// DO NOTHING
+			}
 
-		if (!sLibName.CompareNoCase(_TSA("sqlsrv32.dll")))
-			osDriver = true;
+			if (!sLibName.CompareNoCase(_TSA("sqlsrv32.dll")))
+				osDriver = true;
 #endif
 
-		LoadAPI();
+			LoadAPI();
+		}
 	}
 
 	if (!m_hevn)
@@ -338,6 +347,81 @@ void ssNCliAPI::ResetAPI()
 
 #ifdef SQLAPI_WINDOWS
 	this->OpenSqlFilestream = NULL;
+#endif
+}
+
+void ssNCliAPI::LoadStaticAPI()
+{
+#ifdef SA_STATIC_MSSQL
+	this->SQLAllocHandle = ::SQLAllocHandle;
+	this->SQLBindCol = ::SQLBindCol;
+	this->SQLBindParameter = ::SQLBindParameter;
+	this->SQLBrowseConnectW = ::SQLBrowseConnectW;
+	this->SQLBulkOperations = ::SQLBulkOperations;
+	this->SQLCancel = ::SQLCancel;
+	this->SQLCloseCursor = ::SQLCloseCursor;
+	this->SQLColAttributeW = ::SQLColAttributeW;
+	this->SQLColumnPrivilegesW = ::SQLColumnPrivilegesW;
+	this->SQLColumnsW = ::SQLColumnsW;
+	this->SQLConnectW = ::SQLConnectW;
+	this->SQLCopyDesc = ::SQLCopyDesc;
+	this->SQLDescribeColW = ::SQLDescribeColW;
+	this->SQLDescribeParam = ::SQLDescribeParam;
+	this->SQLDisconnect = ::SQLDisconnect;
+	this->SQLDriverConnectW = ::SQLDriverConnectW;
+	this->SQLEndTran = ::SQLEndTran;
+	this->SQLExecDirectW = ::SQLExecDirectW;
+	this->SQLExecute = ::SQLExecute;
+	this->SQLExtendedFetch = ::SQLExtendedFetch;
+	this->SQLFetch = ::SQLFetch;
+	this->SQLFetchScroll = ::SQLFetchScroll;
+	this->SQLForeignKeysW = ::SQLForeignKeysW;
+	this->SQLFreeHandle = ::SQLFreeHandle;
+	this->SQLFreeStmt = ::SQLFreeStmt;
+	this->SQLGetConnectAttrW = ::SQLGetConnectAttrW;
+	this->SQLGetConnectOptionW = ::SQLGetConnectOptionW;
+	this->SQLGetCursorNameW = ::SQLGetCursorNameW;
+	this->SQLGetData = ::SQLGetData;
+	this->SQLGetDescFieldW = ::SQLGetDescFieldW;
+	this->SQLGetDescRecW = ::SQLGetDescRecW;
+	this->SQLGetDiagFieldW = ::SQLGetDiagFieldW;
+	this->SQLGetDiagRecW = ::SQLGetDiagRecW;
+	this->SQLGetEnvAttr = ::SQLGetEnvAttr;
+	this->SQLGetFunctions = ::SQLGetFunctions;
+	this->SQLGetInfoW = ::SQLGetInfoW;
+	this->SQLGetStmtAttrW = ::SQLGetStmtAttrW;
+	this->SQLGetTypeInfoW = ::SQLGetTypeInfoW;
+	this->SQLMoreResults = ::SQLMoreResults;
+	this->SQLNativeSqlW = ::SQLNativeSqlW;
+	this->SQLNumParams = ::SQLNumParams;
+	this->SQLNumResultCols = ::SQLNumResultCols;
+	this->SQLParamData = ::SQLParamData;
+	this->SQLParamOptions = ::SQLParamOptions;
+	this->SQLPrepareW = ::SQLPrepareW;
+	this->SQLPrimaryKeysW = ::SQLPrimaryKeysW;
+	this->SQLProcedureColumnsW = ::SQLProcedureColumnsW;
+	this->SQLProceduresW = ::SQLProceduresW;
+	this->SQLPutData = ::SQLPutData;
+	this->SQLRowCount = ::SQLRowCount;
+	this->SQLSetConnectAttrW = ::SQLSetConnectAttrW;
+	this->SQLSetConnectOptionW = ::SQLSetConnectOptionW;
+	this->SQLSetCursorNameW = ::SQLSetCursorNameW;
+	this->SQLSetDescFieldW = ::SQLSetDescFieldW;
+	this->SQLSetDescRec = ::SQLSetDescRec;
+	this->SQLSetEnvAttr = ::SQLSetEnvAttr;
+	this->SQLSetPos = ::SQLSetPos;
+	this->SQLSetScrollOptions = ::SQLSetScrollOptions;
+	this->SQLSetStmtAttrW = ::SQLSetStmtAttrW;
+	this->SQLSpecialColumnsW = ::SQLSpecialColumnsW;
+	this->SQLStatisticsW = ::SQLStatisticsW;
+	this->SQLTablePrivilegesW = ::SQLTablePrivilegesW;
+	this->SQLTablesW = ::SQLTablesW;
+
+#ifdef SQLAPI_WINDOWS
+	this->OpenSqlFilestream = ::OpenSqlFilestream;
+#endif	
+#else
+	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif
 }
 

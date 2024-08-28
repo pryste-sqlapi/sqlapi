@@ -590,6 +590,8 @@ protected:
 
 	void ResetAPI();
 	void LoadAPI();
+	void LoadStaticAPI();
+
 	void InitEnv();
 	void UnInitEnv();
 

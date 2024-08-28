@@ -340,7 +340,7 @@ void odbcAPI::LoadStaticAPI()
 #ifdef SA_UNICODE
 		::SQLDriverConnectW;
 #else
-		::SQLDriverConnec;
+		::SQLDriverConnect;
 #endif
 	this->SQLEndTran = ::SQLEndTran;
 	this->SQLExecDirect =

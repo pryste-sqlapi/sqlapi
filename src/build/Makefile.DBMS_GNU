@@ -50,6 +50,10 @@ ifdef SA_NO_SQLNCLI
 CPPDEFS += -DSA_NO_SQLNCLI
 else
 SA_OBJS += ssNcliAPI.obj ssNcliClient.obj
+ifdef SA_STATIC_MSSQL
+SA_CLI_DEFS += -DSA_STATIC_MSSQL
+LIBS += -lmsodbcsql
+endif
 endif
 endif
 
