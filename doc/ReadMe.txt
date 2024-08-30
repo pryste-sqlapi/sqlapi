@@ -62,6 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 
 Version 5.3.3
+31 August 2024
 -- SQLServer(ODBC): Added SA_STATIC_MSSQL build option.
 -- ODBC: Added SA_STATIC_ODBC build option.
 -- General: Fixed the trace message formatting bug when result set fields parsed and SA_USE_STL=1 (thanks Johannes Lipp).
