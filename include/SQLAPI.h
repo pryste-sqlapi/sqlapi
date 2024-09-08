@@ -1891,6 +1891,10 @@ public:
 
 	//! Can be used for the tuning the default double conversion precision.
 	static int & doubleConvertPrecision();
+
+	//! Can be used for the tuning the default long/LOB data writer buffer size.
+	static size_t& minDataBufferSize();
+
 };
 
 #endif // __cplusplus

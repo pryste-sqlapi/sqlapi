@@ -360,6 +360,14 @@ int& SAGlobals::doubleConvertPrecision()
 	return DEFAULT_DOUBLE_CONVERT_PRECISION;
 }
 
+static size_t MIN_DATA_BUFFER_SIZE = 0xFFFFFF;
+
+/*static */
+size_t& SAGlobals::minDataBufferSize()
+{
+	return MIN_DATA_BUFFER_SIZE;
+}
+
 //////////////////////////////////////////////////////////////////////
 // saOptionsStorage Class
 //////////////////////////////////////////////////////////////////////
@@ -5106,7 +5114,7 @@ size_t SAValueRead::PrepareReader(
 
 	m_nExpectedSizeMax = nExpectedSizeMax;
 	m_nReaderRead = 0l;
-	m_nPieceSize = sa_min(m_nReaderWantedPieceSize ? m_nReaderWantedPieceSize : 0x100000, nCallerMaxSize);
+	m_nPieceSize = sa_min(m_nReaderWantedPieceSize ? m_nReaderWantedPieceSize : MIN_DATA_BUFFER_SIZE, nCallerMaxSize);
 
 	if (m_fnReader == NULL)	// prepare internal buffer
 	{
@@ -5172,7 +5180,8 @@ size_t SAValue::InvokeWriter(
 	assert(!isNull());
 
 	size_t nSize =
-		sa_min(m_nWriterSize ? m_nWriterSize : SA_DefaultMaxLong, nCallerMaxSize);
+		sa_min(m_nWriterSize ? m_nWriterSize : 
+			(m_fnWriter == NULL ? MIN_DATA_BUFFER_SIZE : m_pString->GetBinaryLength()), nCallerMaxSize);
 #ifdef SA_UNICODE
 	if (nSize > 0)
 	{

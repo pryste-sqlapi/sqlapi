@@ -62,6 +62,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 
 Version 5.3.4
+9 September 2024
+-- General: Fixed default buffer size used for the long/LOB data writing (thanks Filippo Capizzi).
 
 Version 5.3.3
 31 August 2024
