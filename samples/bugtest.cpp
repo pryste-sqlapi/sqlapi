@@ -527,15 +527,30 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
 
-		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$$$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
 		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
 		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-		con.Connect(_TSA("PGSQL"), _TSA("postgres"), _TSA(""), SA_ODBC_Client);
+		//con.Connect(_TSA("PGSQL"), _TSA("postgres"), _TSA(""), SA_ODBC_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
+
+		SACommand commandCreate(&con, _TSA("CREATE TABLE sqlapi_clob (c CLOB)"));
+		//commandCreate.Execute();
+
+		const int parameterId = 1;
+		for (int i = 1; i < 1'000'000'000; ++i)
+		{
+			SACommand commandInsert(&con, _TSA("INSERT INTO sqlapi_clob (c) VALUES (:1)"));
+			SAParam& param = commandInsert.Param(parameterId);
+			param.setParamType(SA_dtCLob);
+			param.setAsCLob(); // the presence of this line triggers a memory leak
+			param.setAsNull();
+			commandInsert.Execute();
+			con.Rollback();
+		}
 
 		SACommand cmd(&con);
 		cmd.setOption(_TSA("UseStatement")) = _TSA("1");

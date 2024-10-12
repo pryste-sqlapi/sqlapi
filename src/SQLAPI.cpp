@@ -360,7 +360,7 @@ int& SAGlobals::doubleConvertPrecision()
 	return DEFAULT_DOUBLE_CONVERT_PRECISION;
 }
 
-static size_t MIN_DATA_BUFFER_SIZE = 0xFFFFFF;
+static size_t MIN_DATA_BUFFER_SIZE = 0x100000;
 
 /*static */
 size_t& SAGlobals::minDataBufferSize()

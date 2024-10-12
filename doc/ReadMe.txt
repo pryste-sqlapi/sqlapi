@@ -61,6 +61,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.5
+-- General: Use 1MB default buffer size for LOG data (thanks Björn Eggstein).
+-- Oracle: Fixed memory leak when handling NULL CLOB with bind parameter (thanks Peter Klotz).
 
 Version 5.3.4
 9 September 2024

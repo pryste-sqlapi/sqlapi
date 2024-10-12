@@ -1766,6 +1766,17 @@ void IoraCursor::Prepare(const SAString&/*sStmt*/,
 // *ppLob should be allocated
 void IoraCursor::CreateTemporaryLob(OCILobLocator** ppLob, SAParam& Param)
 {
+	Check(DBAPI().OCIDescriptorAlloc(getOCIEnv(), (dvoid**)ppLob, OCI_DTYPE_LOB, 0, NULL),
+		getOCIEnv(), OCI_HTYPE_ENV);
+
+	sa_realloc((void**)&m_ppTempLobs,
+		(m_cTempLobs + 1) * sizeof(OCILobLocator*));
+	m_ppTempLobs[m_cTempLobs] = *ppLob;
+	++m_cTempLobs;
+
+	if (Param.isNull() || !isInputParam(Param))
+		return;
+	
 	if (!DBAPI().OCILobCreateTemporary)
 	{
 		assert(false);
@@ -1801,11 +1812,6 @@ void IoraCursor::CreateTemporaryLob(OCILobLocator** ppLob, SAParam& Param)
 			m_handles.m_pOCIError, *ppLob, OCI_DEFAULT, csfrm, lobtype,
 			OCI_ATTR_NOCACHE, OCI_DURATION_SESSION),
 		m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-
-	sa_realloc((void**)&m_ppTempLobs,
-		(m_cTempLobs + 1) * sizeof(OCILobLocator*));
-	m_ppTempLobs[m_cTempLobs] = *ppLob;
-	++m_cTempLobs;
 
 	BindLob(*ppLob, Param);
 }
@@ -2106,16 +2112,8 @@ void IoraCursor::Bind(int nPlaceHolderCount, saPlaceHolder** ppPlaceHolders)
 			}
 			else
 			{
-				Check(
-					DBAPI().OCIDescriptorAlloc(
-						getOCIEnv(),
-						(dvoid**)valuep, OCI_DTYPE_LOB, 0, NULL),
-					getOCIEnv(),
-					OCI_HTYPE_ENV);
-
-				if (!Param.isNull() && isInputParam(Param))
-					CreateTemporaryLob((OCILobLocator**)valuep, Param);
-
+				CreateTemporaryLob((OCILobLocator**)valuep, Param);
+				
 #ifdef SA_UNICODE
 				if (DBAPI().UseUCS2())
 					Check(DBAPI().OCIBindByName(
@@ -4646,11 +4644,9 @@ void IoraCursor::FreeTemporaryLobsIfAny()
 {
 	while (m_cTempLobs)
 	{
-		Check(
-			DBAPI().OCILobFreeTemporary(
-				Connection().m_handles.m_pOCISvcCtx,
-				m_handles.m_pOCIError, m_ppTempLobs[m_cTempLobs - 1]),
-			m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+		DBAPI().OCILobFreeTemporary(
+			Connection().m_handles.m_pOCISvcCtx,
+			m_handles.m_pOCIError, m_ppTempLobs[m_cTempLobs - 1]);
 
 		DBAPI().OCIDescriptorFree(m_ppTempLobs[m_cTempLobs - 1],
 			OCI_DTYPE_LOB);
