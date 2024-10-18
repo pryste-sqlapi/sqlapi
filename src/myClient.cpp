@@ -1200,6 +1200,13 @@ void ImyConnection::InternalConnect(
 		DBAPI().mysql_options(mysql,
 			MYSQL_SHARED_MEMORY_BASE_NAME, (const char*)sOption.GetMultiByteChars());
 	}
+	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_LOCAL_INFILE"));
+	if (!sOption.IsEmpty())
+	{
+		unsigned int nVal = sa_tstoi(sOption);
+		DBAPI().mysql_options(mysql,
+			MYSQL_OPT_LOCAL_INFILE, (const char*)&nVal);
+	}
 	unsigned int sslMode = 0;
 	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_SSL_MODE"));
 	if (!sOption.IsEmpty())

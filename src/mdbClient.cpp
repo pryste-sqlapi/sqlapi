@@ -1060,7 +1060,14 @@ void ImdbConnection::InternalConnect(
 		DBAPI().mysql_options(mysql,
 			MYSQL_SHARED_MEMORY_BASE_NAME, (const char*)sOption.GetMultiByteChars());
 	}
-	
+	sOption = m_pSAConnection->Option(_TSA("MYSQL_OPT_LOCAL_INFILE"));
+	if (!sOption.IsEmpty())
+	{
+		unsigned int nVal = sa_tstoi(sOption);
+		DBAPI().mysql_options(mysql,
+			MYSQL_OPT_LOCAL_INFILE, (const char*)&nVal);
+	}
+
 	sOption = m_pSAConnection->Option(_TSA("MARIADB_OPT_TLS_VERSION"));
 	if (!sOption.IsEmpty())
 	{
