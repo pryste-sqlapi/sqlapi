@@ -305,6 +305,7 @@
     <ClCompile Include="test.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Makefile.bccx" />
     <None Include="sqltest_bcc.bat" />
     <None Include="sqltest_mingw.bat" />
     <None Include="sqltest_mvc.bat" />

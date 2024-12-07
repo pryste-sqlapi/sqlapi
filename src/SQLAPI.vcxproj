@@ -299,18 +299,17 @@
     <None Include="BUILD_OPTIONS_VS.Makefile" />
     <None Include="Makefile" />
     <None Include="Makefile.bcc" />
-    <None Include="Makefile.bccosx" />
     <None Include="Makefile.clang" />
     <None Include="Makefile.icl" />
     <None Include="Makefile.ios" />
     <None Include="Makefile.mingw" />
-    <None Include="Makefile.mingw-tool" />
     <None Include="Makefile.mvc">
       <FileType>Makefile</FileType>
     </None>
     <None Include="Makefile.ss" />
     <None Include="Makefile.xlc" />
     <None Include="sqlapi_bcc.bat" />
+    <None Include="sqlapi_bccx.bat" />
     <None Include="sqlapi_clang" />
     <None Include="sqlapi_gcc" />
     <None Include="sqlapi_icl.bat" />

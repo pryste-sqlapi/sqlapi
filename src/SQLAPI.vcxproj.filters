@@ -465,16 +465,10 @@
     <None Include="Makefile.clang">
       <Filter>Makefiles</Filter>
     </None>
-    <None Include="Makefile.mingw-tool">
-      <Filter>Makefiles</Filter>
-    </None>
     <None Include="Makefile">
       <Filter>Makefiles</Filter>
     </None>
     <None Include="Makefile.bcc">
-      <Filter>Makefiles</Filter>
-    </None>
-    <None Include="Makefile.bccosx">
       <Filter>Makefiles</Filter>
     </None>
     <None Include="Makefile.icl">
@@ -526,6 +520,9 @@
       <Filter>Makefiles</Filter>
     </None>
     <None Include="sqlapi_clang">
+      <Filter>scripts</Filter>
+    </None>
+    <None Include="sqlapi_bccx.bat">
       <Filter>scripts</Filter>
     </None>
   </ItemGroup>

@@ -26,6 +26,14 @@ services:
     volumes:
       - ../../../sqlapi:/repo/sqlapi
 
+ redhat8:
+    container_name: redhat8
+    image: sqlapi-build-redhat8
+    build: ./redhat8
+    command: bash ./build.sh
+    volumes:
+      - ../../../sqlapi:/repo/sqlapi
+
  oraclelinux8:
     container_name: oraclelinux8
     image: sqlapi-build-oralinux8
