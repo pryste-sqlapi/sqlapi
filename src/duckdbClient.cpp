@@ -232,12 +232,25 @@ void IduckdbCursor::Check(duckdb_state nError)
 	if (DuckDBError == nError)
 	{
 		SAString sResultError;
+		if (NULL != m_handles.stmt && NULL != DBAPI().duckdb_prepare_error)
+		{
 #ifdef SA_UNICODE
-		sResultError.SetUTF8Chars(
+			sResultError.SetUTF8Chars(
 #else
-		sResultError = SAString(
+			sResultError = SAString(
 #endif
-			DBAPI().duckdb_result_error(&m_handles.result));
+				DBAPI().duckdb_prepare_error(&m_handles.stmt));
+		}
+
+		if (sResultError.IsEmpty())
+		{
+#ifdef SA_UNICODE
+			sResultError.SetUTF8Chars(
+#else
+			sResultError = SAString(
+#endif
+				DBAPI().duckdb_result_error(&m_handles.result));
+		}
 
 		getConnection()->Check(m_pCommand->CommandText(), sResultError, nError);
 	}
@@ -622,7 +635,7 @@ SADataType_t IduckdbConnection::CnvtNativeToStd(duckdb_type type)
 		// duckdb_timestamp
 	case DUCKDB_TYPE_TIMESTAMP_TZ:
 		return SA_dtDateTime;
-	
+
 	default:
 		break;
 	}

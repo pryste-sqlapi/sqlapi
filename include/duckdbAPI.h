@@ -84,6 +84,7 @@ typedef duckdb_state (*duckdb_bind_interval_t)(duckdb_prepared_statement prepare
 
 typedef duckdb_state (*duckdb_execute_prepared_t)(duckdb_prepared_statement prepared_statement, duckdb_result* out_result);
 typedef void (*duckdb_destroy_prepare_t)(duckdb_prepared_statement* prepared_statement);
+typedef const char* (*duckdb_prepare_error_t)(duckdb_prepared_statement* prepared_statement);
 
 typedef idx_t (*duckdb_column_count_t)(duckdb_result* result);
 
@@ -138,6 +139,7 @@ public:
 	duckdb_bind_blob_t duckdb_bind_blob;
 	duckdb_execute_prepared_t duckdb_execute_prepared;
 	duckdb_destroy_prepare_t duckdb_destroy_prepare;
+	duckdb_prepare_error_t duckdb_prepare_error;
 
 	duckdb_column_count_t duckdb_column_count;
 	duckdb_column_type_t duckdb_column_type;

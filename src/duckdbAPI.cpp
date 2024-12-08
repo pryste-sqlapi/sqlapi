@@ -76,6 +76,7 @@ void duckdbAPI::LoadAPI()
 	this->duckdb_bind_blob = (duckdb_bind_blob_t)SALoadLibraryFunction(m_hLibrary, "duckdb_bind_blob"); SALibraryFunctionAssert(this->duckdb_bind_blob != NULL, _TSA("duckdb_bind_blob"));
 	this->duckdb_execute_prepared = (duckdb_execute_prepared_t)SALoadLibraryFunction(m_hLibrary, "duckdb_execute_prepared"); SALibraryFunctionAssert(this->duckdb_execute_prepared!= NULL, _TSA("duckdb_execute_prepared"));
 	this->duckdb_destroy_prepare = (duckdb_destroy_prepare_t)SALoadLibraryFunction(m_hLibrary, "duckdb_destroy_prepare"); SALibraryFunctionAssert(this->duckdb_destroy_prepare!= NULL, _TSA("duckdb_destroy_prepare"));
+	this->duckdb_prepare_error = (duckdb_prepare_error_t)SALoadLibraryFunction(m_hLibrary, "duckdb_prepare_error");
 
 	this->duckdb_column_count = (duckdb_column_count_t)SALoadLibraryFunction(m_hLibrary, "duckdb_column_count"); SALibraryFunctionAssert(this->duckdb_column_count != NULL, _TSA("duckdb_column_count"));
 	this->duckdb_column_type = (duckdb_column_type_t)SALoadLibraryFunction(m_hLibrary, "duckdb_column_type"); SALibraryFunctionAssert(this->duckdb_column_type != NULL, _TSA("duckdb_column_type"));
@@ -185,6 +186,7 @@ void duckdbAPI::ResetAPI()
 	this->duckdb_bind_blob = NULL;
 	this->duckdb_execute_prepared = NULL;
 	this->duckdb_destroy_prepare = NULL;
+	this->duckdb_prepare_error = NULL;
 
 	this->duckdb_column_count = NULL;
 	this->duckdb_column_type = NULL;
