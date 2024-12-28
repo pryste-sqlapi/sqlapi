@@ -61,6 +61,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.5
+30 December 2024
+-- PostgreSQL: Fixed memory leak (thanks Christian Schmitz).
+-- DuckDB: Fixes crashing (thanks Christian Schmitz).
 -- General: Added bcc64x build scripts.
 -- DuckDB: Updated to version 1.1. 
 -- MySQL/MariaDB: MYSQL_OPT_LOCAL_INFILE connection option added.

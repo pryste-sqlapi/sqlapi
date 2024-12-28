@@ -1394,6 +1394,8 @@ void IpgCursor::Execute(
 
 		m_handles.res = DBAPI().PQexecPrepared(pConH->conn, GetPreparedStatementName(),
 			m_pCommand->ParamCount(), values, NULL, NULL, 0);
+
+		delete[] stringValues;
 	}
 	else
 	{

@@ -722,10 +722,7 @@ void IduckdbCursor::Close()
 /*virtual */
 void IduckdbCursor::Destroy()
 {
-	if (DBAPI().duckdb_column_count(&m_handles.result) > 0)
-	{
-		DBAPI().duckdb_destroy_result(&m_handles.result);
-	}
+	DBAPI().duckdb_destroy_result(&m_handles.result);
 
 	if (NULL != m_handles.stmt)
 	{
@@ -785,7 +782,8 @@ void IduckdbCursor::Prepare(
 	int nPlaceHolderCount,
 	saPlaceHolder** ppPlaceHolders)
 {
-	UnExecute();
+	m_bFetched = false;
+	m_nCurrentRow = 0;
 
 	if (nPlaceHolderCount > 0 || !getOptionValue(_TSA("ExecDirect"), false))
 	{
@@ -1014,10 +1012,8 @@ void IduckdbCursor::UnExecute()
 	m_bFetched = false;
 	m_nCurrentRow = 0;
 
-	if (DBAPI().duckdb_column_count(&m_handles.result) > 0)
-	{
-		DBAPI().duckdb_destroy_result(&m_handles.result);
-	}
+
+	DBAPI().duckdb_destroy_result(&m_handles.result);
 
 	if (NULL != m_handles.stmt)
 	{
