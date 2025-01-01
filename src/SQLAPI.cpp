@@ -4217,11 +4217,11 @@ sa_int32_t SAValueRead::asInt32() const
 		assert(false);
 		break;
 	case SA_dtNumeric:
-		return (long)(double)(*m_pNumeric);
+		return (sa_int32_t)(double)(*m_pNumeric);
 	case SA_dtDateTime:
-		return (long)(double)(*m_pDateTime);
+		return (sa_int32_t)(double)(*m_pDateTime);
 	case SA_dtInterval:
-		return (long)(double)(*m_pInterval);
+		return (sa_int32_t)(double)(*m_pInterval);
 	case SA_dtString:
 		// try to convert
 	{
@@ -4229,7 +4229,7 @@ sa_int32_t SAValueRead::asInt32() const
 		double d = sa_tcstod(*m_pString, &pEnd);
 		if (*pEnd != 0)
 			throw SAException(SA_Library_Error, SA_Library_Error_WrongConversion, -1, IDS_CONVERTION_FROM_STRING_TO_LONG_ERROR, (const SAChar*)*m_pString);
-		return (long)d;
+		return (sa_int32_t)d;
 	}
 	case SA_dtBytes:
 		assert(false);	// do not convert to long from bytes
