@@ -533,50 +533,29 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
 		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA(""), _TSA(""), _TSA(""), SA_DuckDB_Client);
+		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
+		//con.setOption(_TSA("ODBCUseBigint")) = _TSA("1");
+		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
+		con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
-		//SACommand commandCreate(&con, _TSA("CREATE TABLE sqlapi_clob (c TEXT)"));
-		SACommand commandCreate(&con, _TSA("delete from sqlapi_clob"));
-		commandCreate.Execute();
-
-		SACommand commandInsert(&con, _TSA("INSERT INTO sqlapi_clob (c) VALUES (:1)"));
-		commandInsert.setOption(_TSA("UsePrepared")) = _TSA("1");
-		const int parameterId = 1;
-		for (int i = 1; i < 100; ++i)
-		{
-			SAParam& param = commandInsert.Param(parameterId);
-			param.setParamType(SA_dtCLob);
-			param.setAsString() = SAString(_T('r'), i); // the presence of this line triggers a memory leak
-			//param.setAsNull();
-			commandInsert.Execute();
-			//con.Rollback();
-		}
-
 		SACommand cmd(&con);
-		/*
-				
-		cmd.setOption(_TSA("UseStatement")) = _TSA("1");
 
-		cmd.setCommandText(_TSA("update t1 set f3=null where f1=1"));
+		cmd.setCommandText(_TSA("SELECT * from t1"));
 		cmd.Execute();
-
-		cmd.setCommandText(_TSA("update t1 set f3=:1 where f1=1"));
-		cmd.Param(_TSA("1")).setAsBLob() = SAString("bedlam-m,1433@test;Encrypt=Optional");
-		cmd.Execute();
-	*/
-		cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("6");
-		cmd.setCommandText(_TSA("SELECT * from sqlapi_clob"));
-		cmd.Execute();
-
+	
 		while (cmd.FetchNext())
 		{
 			for (int i = 1; i <= cmd.FieldCount(); ++i)
 				printf("%s = %s\n",  cmd[i].Name().GetMultiByteChars(),
 						cmd[i].asString().GetMultiByteChars());
 			printf("\n");
+
+			if (!con.isAlive())
+				break;
 		}
 
 		printf("OK\n");

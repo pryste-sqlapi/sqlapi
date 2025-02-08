@@ -298,6 +298,18 @@ bool IasaConnection::IsConnected() const
 /*virtual*/
 bool IasaConnection::IsAlive() const
 {
+	SACommand cmd(m_pSAConnection, _TSA("select user"));
+		
+	try
+	{
+		cmd.Execute();
+		return true;
+	}
+	catch (SAException&)
+	{
+
+	}
+
 	return false;
 }
 

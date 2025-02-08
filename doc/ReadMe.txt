@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.6
+-- SQL Anywhere: Implemented ::isAlive method (thanks Christian Schmitz).
 -- General: Code cleanups (thanks Christian Schmitz).
 
 Version 5.3.5
