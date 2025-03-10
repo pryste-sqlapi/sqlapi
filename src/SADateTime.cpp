@@ -412,7 +412,12 @@ SADateTime::SADateTime(const SAChar* szValue/*!< date/time string (ISO format or
 {
 	Init_Tm();
 
-	ParseString(szValue);
+	if (!ParseString(szValue))
+	{
+#ifdef SQLAPI_DATETIME_WRONG_EXCEPTION
+		throw SAException(SA_Library_Error, SA_Library_Error_WrongDatetime, -1, IDS_DATETIME_WRONG_ERROR);
+#endif
+	}
 }
 
 static void ParseFraction(SADateTime& dt, const SAChar* szValue)
