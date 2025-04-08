@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.6
+-- General: Fixed calculation of input buffer length for long/LOB parameters (thanks to Boris Daniel).
 -- General: SQLAPI_DATETIME_WRONG_EXCEPTION build option supported in SADateTime(const SAChar*) (thanks Christian Schmitz).
 -- SQL Anywhere: Implemented ::isAlive method (thanks Christian Schmitz).
 -- General: Code cleanups (thanks Christian Schmitz).

@@ -538,24 +538,28 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
 		//con.setOption(_TSA("ODBCUseBigint")) = _TSA("1");
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
-		con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
+		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$$$"), SA_Oracle_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
 
-		cmd.setCommandText(_TSA("SELECT * from t1"));
+		cmd.setCommandText(_TSA("UPDATE t1 SET NAME=:1 where ID=1"));
+		SAString dataIn(_TSA('A'), 0xFFFF);
+		//cmd.Param(1).setAsCLob(FromStringWriter, 0l, &dataIn);
+		cmd.Param(1).setAsCLob() = dataIn;
+		cmd.Execute();
+
+		cmd.setCommandText(_TSA("SELECT NAME from t1 where ID=1"));
 		cmd.Execute();
 	
+		cmd.Field(1).setLongOrLobReaderMode(SA_LongOrLobReaderManual);
+
 		while (cmd.FetchNext())
 		{
-			for (int i = 1; i <= cmd.FieldCount(); ++i)
-				printf("%s = %s\n",  cmd[i].Name().GetMultiByteChars(),
-						cmd[i].asString().GetMultiByteChars());
-			printf("\n");
-
-			if (!con.isAlive())
-				break;
+			SAString dataOut;
+			cmd[1].ReadLongOrLob(IntoStringReader, 0l, &dataOut);
 		}
 
 		printf("OK\n");
