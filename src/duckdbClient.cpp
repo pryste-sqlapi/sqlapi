@@ -239,7 +239,7 @@ void IduckdbCursor::Check(duckdb_state nError)
 #else
 			sResultError = SAString(
 #endif
-				DBAPI().duckdb_prepare_error(&m_handles.stmt));
+				DBAPI().duckdb_prepare_error(m_handles.stmt));
 		}
 
 		if (sResultError.IsEmpty())
