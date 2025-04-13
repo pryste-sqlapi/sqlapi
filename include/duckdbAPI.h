@@ -62,7 +62,7 @@ typedef bool (*duckdb_value_is_null_t)(duckdb_result* result, idx_t col, idx_t r
 
 typedef duckdb_state (*duckdb_prepare_t)(duckdb_connection connection, const char* query,
 	duckdb_prepared_statement* out_prepared_statement);
-typedef idx_t (*duckdb_nparams_t)(duckdb_prepared_statement prepared_statement, idx_t* nparams_out);
+typedef idx_t (*duckdb_nparams_t)(duckdb_prepared_statement prepared_statement);
 typedef duckdb_state (*duckdb_bind_boolean_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, bool val);
 typedef duckdb_state (*duckdb_bind_int8_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, int8_t val);
 typedef duckdb_state (*duckdb_bind_int16_t)(duckdb_prepared_statement prepared_statement, idx_t param_idx, int16_t val);
