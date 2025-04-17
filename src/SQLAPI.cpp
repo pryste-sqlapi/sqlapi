@@ -5180,7 +5180,7 @@ size_t SAValue::InvokeWriter(
 	assert(!isNull());
 
 	size_t nSize = sa_min(m_nWriterSize ? m_nWriterSize : 
-		(m_fnWriter == NULL ? m_pString->GetBinaryLength() : MIN_DATA_BUFFER_SIZE), nCallerMaxSize);
+		(m_fnWriter == NULL ? sa_max(m_pString->GetBinaryLength(), (size_t)0x1) : MIN_DATA_BUFFER_SIZE), nCallerMaxSize);
 #ifdef SA_UNICODE
 	if (nSize > 0)
 	{

@@ -539,7 +539,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("ODBCUseBigint")) = _TSA("1");
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
-		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$$$"), SA_Oracle_Client);
+		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
@@ -548,7 +548,7 @@ int main(int argc, char** argv)
 		cmd.setCommandText(_TSA("UPDATE t1 SET NAME=:1 where ID=1"));
 		SAString dataIn(_TSA('A'), 0xFFFF);
 		//cmd.Param(1).setAsCLob(FromStringWriter, 0l, &dataIn);
-		cmd.Param(1).setAsCLob() = dataIn;
+		cmd.Param(1).setAsCLob() = _T(""); // dataIn;
 		cmd.Execute();
 
 		cmd.setCommandText(_TSA("SELECT NAME from t1 where ID=1"));
