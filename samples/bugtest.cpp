@@ -540,26 +540,23 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
 		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
-
-		cmd.setCommandText(_TSA("UPDATE t1 SET NAME=:1 where ID=1"));
-		SAString dataIn(_TSA('A'), 0xFFFF);
-		//cmd.Param(1).setAsCLob(FromStringWriter, 0l, &dataIn);
-		cmd.Param(1).setAsCLob() = _T(""); // dataIn;
+		cmd.setCommandText(_TSA("update t1 set f1=:1 where id=2"));
+		cmd.Param(1).setAsNumeric() = _TSA("112233445566778899.998877665544332211");
 		cmd.Execute();
+		con.Commit();
 
-		cmd.setCommandText(_TSA("SELECT NAME from t1 where ID=1"));
+		cmd.setCommandText(_TSA("select f1 from t1 where id in (1,2) order by id"));
 		cmd.Execute();
-	
-		cmd.Field(1).setLongOrLobReaderMode(SA_LongOrLobReaderManual);
 
 		while (cmd.FetchNext())
 		{
-			SAString dataOut;
-			cmd[1].ReadLongOrLob(IntoStringReader, 0l, &dataOut);
+			SANumeric dataOut = cmd[1].asNumeric();
+			printf("%s\n", ((SAString)dataOut).GetMultiByteChars());
 		}
 
 		printf("OK\n");

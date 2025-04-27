@@ -9,11 +9,37 @@
 //////////////////////////////////////////////////////////////////////
 // SANumeric Helpers
 //////////////////////////////////////////////////////////////////////
+class CalcHelper
+{
+public:
+	static const CalcHelper& GetInstance()
+	{
+		static CalcHelper singleton;
+		return singleton;
+	}
+
+	unsigned short m_mod10[0xFFFF];
+	unsigned short m_div10[0xFFFF];
+
+private:
+	CalcHelper()
+	{
+		for (unsigned int i = 0; i < sizeof(m_mod10) / sizeof(unsigned short); ++i)
+		{
+			m_mod10[i] = i % 10;
+		}
+
+		for (unsigned int i = 0; i < sizeof(m_div10) / sizeof(unsigned short); ++i)
+		{
+			m_div10[i] = i / 10;
+		}
+	}
+};
 
 // numeric support/conversions helpers
-void LittleEndian10000BaseDivide(
+void LittleEndian10000BaseDivide256(
 	unsigned int LittleEndianSize, // in shorts
-	const unsigned short Devidend[], unsigned short Devisor,
+	const unsigned short Devidend[],
 	unsigned short Quotient[], unsigned short *pRemainder)
 {
 	unsigned long ln = 0l;
@@ -22,9 +48,9 @@ void LittleEndian10000BaseDivide(
 		ln *= 10000;
 		ln += Devidend[LittleEndianSize - i - 1];
 
-		assert((unsigned long)(ln / Devisor) == (unsigned long)(unsigned short)(ln / Devisor)); // no truncation here
-		Quotient[LittleEndianSize - i - 1] = (unsigned short)(ln / Devisor);
-		ln %= Devisor;
+		assert((unsigned long)(ln >> 8) == (unsigned long)(unsigned short)(ln >> 8)); // no truncation here
+		Quotient[LittleEndianSize - i - 1] = (unsigned short)(ln >> 8);
+		ln = ln & 255L;
 	}
 
 	if (pRemainder)
@@ -44,21 +70,23 @@ bool AllBytesAreZero(const void *pBytes, size_t nSize)
 	return true;
 }
 
-static void LittleEndianDivide(
+static void LittleEndianDivide10(
 	const unsigned char Devidend[],
-	unsigned char Devisor,
 	unsigned char Quotient[],
 	unsigned char *pRemainder)
 {
+	const unsigned short *div10 = CalcHelper::GetInstance().m_div10;
+	const unsigned short* mod10 = CalcHelper::GetInstance().m_mod10;
+
 	unsigned short sh = 0;
 	for (int i = 0; i < SA_NUMERIC_MANTISSA_SIZE; ++i)
 	{
 		sh <<= 8;
 		sh = (unsigned short)(sh + Devidend[SA_NUMERIC_MANTISSA_SIZE - i - 1]);
 
-		assert(sh / Devisor == (unsigned char)(sh / Devisor));	// no truncation here
-		Quotient[SA_NUMERIC_MANTISSA_SIZE - i - 1] = (unsigned char)(sh / Devisor);
-		sh %= Devisor;
+		assert(div10[sh] == (unsigned char)(div10[sh]));	// no truncation here
+		Quotient[SA_NUMERIC_MANTISSA_SIZE - i - 1] = (unsigned char)(div10[sh]);
+		sh = mod10[sh];
 	}
 
 	if (pRemainder)
@@ -176,10 +204,9 @@ bool SANumeric::setFromPlainString(const SAChar *sVal)
 	while (memcmp(Num10000, Zero, sizeof(Num10000)) != 0)
 	{
 		unsigned short Reminder;
-		LittleEndian10000BaseDivide(
+		LittleEndian10000BaseDivide256(
 			(unsigned int)(sizeof(Num10000) / sizeof(Num10000[0])),
 			Num10000,
-			256,
 			Num10000,
 			&Reminder);
 
@@ -428,7 +455,7 @@ SANumeric::operator SAString() const
 		while (!MantissaIsZero(Devidend))
 		{
 			unsigned char Reminder;
-			LittleEndianDivide(Devidend, 10, Devidend, &Reminder);
+			LittleEndianDivide10(Devidend, Devidend, &Reminder);
 
 			s = SAChar(Reminder + '0') + s;
 			if (iScale && iScale-- == 1)

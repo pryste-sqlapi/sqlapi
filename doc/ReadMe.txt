@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.7
+-- General: SANumeric optimization (thanks Thomas Oswald).
 -- General: Fixed (again) calculation of input buffer length for long/LOB parameters (thanks to Christian Lexer).
 
 Version 5.3.6

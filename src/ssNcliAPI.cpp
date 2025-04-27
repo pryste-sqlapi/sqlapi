@@ -11,7 +11,13 @@
 #ifdef SQLAPI_WINDOWS
 static const SAChar* g_sssNCliDLLNames = _TSA("msodbcsql18.dll;msodbcsql17.dll;msodbcsql13.dll;msodbcsql11.dll;sqlncli11.dll;sqlncli10.dll;sqlncli.dll;sqlsrv32.dll");
 #else
-static const SAChar* g_sssNCliDLLNames = _TSA("libmsodbcsql-18" SHARED_OBJ_EXT ":libmsodbcsql-17" SHARED_OBJ_EXT ":libmsodbcsql" SHARED_OBJ_EXT);
+static const SAChar* g_sssNCliDLLNames = 
+#if defined(SQLAPI_OSX)
+_TSA("libmsodbcsql.18" SHARED_OBJ_EXT ":libmsodbcsql.17" SHARED_OBJ_EXT
+#else
+_TSA("libmsodbcsql-18" SHARED_OBJ_EXT ":libmsodbcsql-17" SHARED_OBJ_EXT
+#endif
+":libmsodbcsql" SHARED_OBJ_EXT);
 #endif
 
 //////////////////////////////////////////////////////////////////////

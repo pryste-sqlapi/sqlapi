@@ -11,10 +11,9 @@ class ISAConnection;
 
 // Helpers
 // numeric support/conversions helpers
-void LittleEndian10000BaseDivide(
+void LittleEndian10000BaseDivide256(
 	unsigned int LittleEndianSize,	// in shorts
 	const unsigned short Devidend[],
-	unsigned short Devisor,
 	unsigned short Quotient[],
 	unsigned short *pRemainder);
 bool AllBytesAreZero(const void *pBytes, size_t nSize);

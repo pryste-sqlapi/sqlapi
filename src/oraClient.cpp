@@ -4860,9 +4860,9 @@ void IoraConnection::CnvtInternalToNumeric(SANumeric& numeric,
 	while (!AllBytesAreZero(Num10000, sizeof(Num10000)))
 	{
 		unsigned short Reminder;
-		LittleEndian10000BaseDivide(
+		LittleEndian10000BaseDivide256(
 			(unsigned int)(sizeof(Num10000) / sizeof(short)), Num10000,
-			256, Num10000, &Reminder);
+			Num10000, &Reminder);
 
 		assert(Reminder == (unsigned char)Reminder);
 		// no truncation here

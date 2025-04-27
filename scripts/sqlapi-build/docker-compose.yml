@@ -41,3 +41,10 @@ services:
     command: bash ./build.sh
     volumes:
       - ../../../sqlapi:/repo/sqlapi
+
+ macosx:
+    container_name: macosx
+    image: sqlapi-build-macosx
+    build: ./macosx
+    volumes:
+      - ../../../sqlapi:/repo/sqlapi   
