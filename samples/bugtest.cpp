@@ -514,8 +514,8 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
 		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
-		con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
+		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
@@ -539,24 +539,37 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("ODBCUseBigint")) = _TSA("1");
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
-		con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
+		con.Connect(_TSA("C:\\src\\Artworks4_Data.accdb"), _TSA(""), _TSA(""), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
-		cmd.setCommandText(_TSA("update t1 set f1=:1 where id=2"));
-		cmd.Param(1).setAsNumeric() = _TSA("112233445566778899.998877665544332211");
+		cmd.setCommandText(_TSA("select now()"));
 		cmd.Execute();
-		con.Commit();
-
-		cmd.setCommandText(_TSA("select f1 from t1 where id in (1,2) order by id"));
-		cmd.Execute();
-
 		while (cmd.FetchNext())
 		{
-			SANumeric dataOut = cmd[1].asNumeric();
-			printf("%s\n", ((SAString)dataOut).GetMultiByteChars());
+			printf("%s\n", cmd[1].asString().GetMultiByteChars());
+		}
+
+		cmd.setCommandText(_TSA("set datestyle = SQL, MDY"));
+		cmd.Execute();
+		cmd.setCommandText(_TSA("select now()"));
+		cmd.Execute();
+		while (cmd.FetchNext())
+		{
+			printf("%s\n", cmd[1].asString().GetMultiByteChars());
+		}
+
+		cmd.setCommandText(_TSA("set datestyle = ISO, MDY"));
+		cmd.Execute();
+		cmd.setCommandText(_TSA("select now()"));
+		cmd.Execute();
+		while (cmd.FetchNext())
+		{
+			printf("%s\n", cmd[1].asString().GetMultiByteChars());
 		}
 
 		printf("OK\n");

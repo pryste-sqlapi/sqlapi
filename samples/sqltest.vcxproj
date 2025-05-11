@@ -288,6 +288,9 @@
     <ClCompile Include="Oracle_RefCursor.cpp" />
     <ClCompile Include="Oracle_returning.cpp" />
     <ClCompile Include="Oracle_SP_RefCursor_CLOB.cpp" />
+    <ClCompile Include="PostgreSQL_listen.cpp">
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">$(SolutionDir)\include\pgsql;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="Scrollable_Cursor.cpp" />
     <ClCompile Include="sqlite_see.cpp" />
     <ClCompile Include="SQLServer_CE.cpp" />
