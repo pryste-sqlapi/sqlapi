@@ -62,6 +62,10 @@ static IduckdbClient duckdbClient;	// duckdb client
 #include "mdbClient.h"
 static ImdbClient mdbClient;	// MariaDB client
 #endif
+#ifdef SQLAPI_oledbClient
+#include "oledbClient.h"
+static IoledbClient oledbClient;	// OLEDB client
+#endif
 
 static ISAClient* stat_SAClients[] =
 {
@@ -138,6 +142,11 @@ static ISAClient* stat_SAClients[] =
 #endif
 #ifdef SQLAPI_mdbClient
 	& mdbClient,
+#else
+	NULL,
+#endif
+#ifdef SQLAPI_oledbClient
+	& oledbClient,
 #else
 	NULL,
 #endif

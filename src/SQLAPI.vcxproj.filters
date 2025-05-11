@@ -44,6 +44,7 @@
     <ClCompile Include="mdbAPI.cpp" />
     <ClCompile Include="mdbClient.cpp" />
     <ClCompile Include="SQLAPI_CLR.cpp" />
+    <ClCompile Include="oledbClient.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="asaClient.h" />
@@ -439,6 +440,10 @@
     <ClInclude Include="..\include\mdbAPI.h">
       <Filter>include</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\oledbAPI.h">
+      <Filter>include</Filter>
+    </ClInclude>
+    <ClInclude Include="oledbClient.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SQLAPI.rc" />

@@ -541,8 +541,8 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-		con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
-		con.Connect(_TSA("C:\\src\\Artworks4_Data.accdb"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
+		con.Connect(_TSA("Microsoft.ACE.OLEDB.16.0!@C:\\src\\Artworks4_Data.accdb"), _TSA(""), _TSA(""), SA_OLEDB_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 

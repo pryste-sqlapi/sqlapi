@@ -202,6 +202,7 @@
     <ClInclude Include="..\include\odbc_linux\sqlext.h" />
     <ClInclude Include="..\include\odbc_linux\sqltypes.h" />
     <ClInclude Include="..\include\odbc_linux\sqlucode.h" />
+    <ClInclude Include="..\include\oledbAPI.h" />
     <ClInclude Include="..\include\ora_win\nzerror.h" />
     <ClInclude Include="..\include\ora_win\nzt.h" />
     <ClInclude Include="..\include\ora_win\occi.h" />
@@ -262,6 +263,7 @@
     <ClInclude Include="mdbClient.h" />
     <ClInclude Include="myClient.h" />
     <ClInclude Include="odbcClient.h" />
+    <ClInclude Include="oledbClient.h" />
     <ClInclude Include="oraClient.h" />
     <ClInclude Include="osdep.h" />
     <ClInclude Include="pgClient.h" />
@@ -328,6 +330,7 @@
     <ClCompile Include="duckdbClient.cpp" />
     <ClCompile Include="mdbAPI.cpp" />
     <ClCompile Include="mdbClient.cpp" />
+    <ClCompile Include="oledbClient.cpp" />
     <ClCompile Include="osdep.cpp" />
     <ClCompile Include="SADateTime.cpp" />
     <ClCompile Include="SANumeric.cpp" />

@@ -299,4 +299,8 @@ public:
 #endif
 #endif
 
+#ifdef SQLAPI_WINDOWS
+BSTR SA_SysAllocString(const SAString& s);
+#endif
+
 #endif // !defined(__OSDEP_H__)

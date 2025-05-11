@@ -88,7 +88,8 @@ enum eSAClient
 	SA_CubeSQL_Client, //!< CubeSQL client
 	SA_DuckDB_Client, //!< DuckDB client
 	SA_MariaDB_Client, //!< MariaDB client
-	SA_Client_Last = SA_MariaDB_Client, //!< Special value for enumerations
+	SA_OLEDB_Client, //!< OLEDB client
+	SA_Client_Last = SA_OLEDB_Client, //!< Special value for enumerations
 	_SA_Client_Reserved = (int)(((unsigned int)(-1)) / 2)
 } SAClient_t;
 
@@ -1289,6 +1290,8 @@ class SQLAPI_API SAValueRead
 	friend class IcubeSqlCursor;
 	friend class IssOleDbSequentialStream;
 	friend class IduckdbCursor;
+	friend class IoledbCursor;
+	friend class IoledbSequentialStream;
 
 protected:
 	SALongOrLobReaderModes_t m_eReaderMode;
@@ -1460,6 +1463,8 @@ class SQLAPI_API SAValue : public SAValueRead
 	friend class IcubeSqlCursor;
 	friend class IssOleDbSequentialStream;
 	friend class IduckdbCursor;
+	friend class IoledbCursor;
+	friend class IoledbSequentialStream;
 
 private:
 	bool m_bInternalUseDefault;

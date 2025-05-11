@@ -188,3 +188,10 @@ SA_INCLUDES_DUCKDB = -I../include/duckdb
 SA_OBJS = $(SA_OBJS) duckdbAPI.obj duckdbClient.obj
 SA_OBJS_TLIB = $(SA_OBJS_TLIB) +duckdbAPI.obj +duckdbClient.obj
 !ENDIF
+
+!IFDEF SA_CLIENT_OLEDB
+SA_CLI_DEFS = $(SA_CLI_DEFS) -DSQLAPI_oledbClient
+SA_INCLUDES_OLEDB =
+SA_OBJS = $(SA_OBJS) oledbClient.obj
+SA_OBJS_TLIB = $(SA_OBJS_TLIB) +oledbClient.obj
+!ENDIF
