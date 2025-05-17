@@ -11,7 +11,7 @@
 #include <oledb.h>
 
 // API declarations
-class oledbAPI : public IsaAPI
+class SQLAPI_API oledbAPI : public IsaAPI
 {
 public:
 	oledbAPI();
@@ -28,14 +28,12 @@ public:
 	virtual void ThreadEnd();
 
 protected:
-	bool m_bProcessSQLServerErrorInfo;
-
 	void ResetAPI();
 
 public:
-	bool& ProcessSQLServerErrorInfo();
-
 	static void CheckAndFreePropertySets(ULONG cPropertySets, DBPROPSET *rgPropertySets);
+	BSTR SysAllocString(const SAString& s) const;
+	void SysFreeString(BSTR bstr) const;
 	static void CheckHRESULT(HRESULT hr);
 	void Check(HRESULT hrOLEDB, IUnknown * pIUnknown, REFIID riid) const;
 	void Check(const SAString &sCommandText, HRESULT hrOLEDB, IUnknown * pIUnknown, REFIID riid) const;

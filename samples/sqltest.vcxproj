@@ -261,13 +261,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean</NMakeCleanCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=OLEDB_native.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=OLEDB_native.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean</NMakeCleanCommandLine>
     <NMakeOutput>..\bin\sqltestud.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;SA_UNICODE;UNICODE;_UNICODE;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
     <IncludePath>$(SolutionDir)\include;$(IncludePath)</IncludePath>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=OLEDB_native.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
   </PropertyGroup>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
@@ -283,6 +283,7 @@
     <ClCompile Include="MySQL_ShowTables.cpp" />
     <ClCompile Include="native_api.cpp" />
     <ClCompile Include="ODBC_Excel.cpp" />
+    <ClCompile Include="OLEDB_native.cpp" />
     <ClCompile Include="oraclearray.cpp" />
     <ClCompile Include="Oracle_PLSQL_Return.cpp" />
     <ClCompile Include="Oracle_RefCursor.cpp" />

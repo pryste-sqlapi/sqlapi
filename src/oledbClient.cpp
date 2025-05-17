@@ -259,7 +259,7 @@ SADataType_t IoledbConnection::CnvtNativeToStd(
 		break;
 	case DBTYPE_CY:	// money, smallmoney
 		eDataType = SA_dtNumeric;
-		assert(bPrecision != (BYTE)-1);
+		//assert(bPrecision != (BYTE)-1);
 		if (bScale == (BYTE)-1)
 			bScale = 4;	// with accuracy to a ten-thousandth of a monetary unit
 		break;
@@ -280,18 +280,19 @@ SADataType_t IoledbConnection::CnvtNativeToStd(
 		break;
 	case DBTYPE_UI8:	// do assert but then process as DBTYPE_I8
 		eDataType = SA_dtUInt64;
-		assert(bPrecision != (BYTE)-1);
+		//assert(bPrecision != (BYTE)-1);
 		if (bScale == (BYTE)-1)
 			bScale = 0;
 		break;
 	case DBTYPE_I8:	// bigint
 		eDataType = SA_dtInt64;
-		assert(bPrecision != (BYTE)-1);
+		//assert(bPrecision != (BYTE)-1);
 		if (bScale == (BYTE)-1)
 			bScale = 0;
 		break;
 	case DBTYPE_GUID:	// uniqueidentifier (f.ex. 6F9619FF-8B86-D011-B42D-00C04FC964FF)
-		eDataType = SA_dtBytes;	// DB-Library also maps to Binary
+		eDataType = SA_dtBytes;
+		//eDataType = SA_dtString;
 		break;
 	case DBTYPE_BYTES:
 		// binary, binary(n), varbinary, varbinary(n),
@@ -329,7 +330,7 @@ SADataType_t IoledbConnection::CnvtNativeToStd(
 		break;
 	case DBTYPE_VARNUMERIC:
 	case DBTYPE_DECIMAL:
-		assert(false);	// do assert but then process as DBTYPE_NUMERIC
+		//assert(false);	// do assert but then process as DBTYPE_NUMERIC
 	case DBTYPE_NUMERIC:	// decimal, numeric, decimal(s), numeric(s), decimal(s,p), numeric(s,p)
 		if (bScale == 0)
 		{
@@ -346,6 +347,7 @@ SADataType_t IoledbConnection::CnvtNativeToStd(
 		else
 			eDataType = SA_dtNumeric;
 		break;
+	case DBTYPE_DATE:
 	case DBTYPE_DBDATE:
 	case DBTYPE_DBTIME:
 	case DBTYPE_DBTIMESTAMP:	// datetime, smalldatetime
@@ -357,7 +359,6 @@ SADataType_t IoledbConnection::CnvtNativeToStd(
 	case DBTYPE_PROPVARIANT:
 	case DBTYPE_EMPTY:
 	case DBTYPE_NULL:
-	case DBTYPE_DATE:
 	case DBTYPE_BSTR:
 	case DBTYPE_IDISPATCH:
 	case DBTYPE_ERROR:
@@ -1134,7 +1135,8 @@ void IoledbConnection::Connect(
 	DBPROP InitProperties[10];
 	// can be (DBPROPSET_DATASOURCE):
 	// 1) DBPROP_MULTIPLECONNECTIONS
-	DBPROP DataSourceProperties[1];
+	// 2) DBPROP_DATASOURCENAME
+	DBPROP DataSourceProperties[2];
 
 	// Initialize common property options
 	int i;
@@ -1167,7 +1169,7 @@ void IoledbConnection::Connect(
 	// Data source name
 	if (!sServerName.IsEmpty())
 	{
-		SA_SysAllocString(sServerName);
+		bsServerName = SA_SysAllocString(sServerName);
 		InitProperties[nProps].dwPropertyID = DBPROP_INIT_DATASOURCE;
 		InitProperties[nProps].vValue.vt = VT_BSTR;
 		InitProperties[nProps].vValue.bstrVal = bsServerName;
@@ -1177,7 +1179,6 @@ void IoledbConnection::Connect(
 	if (!sDatabase.IsEmpty())
 	{
 		bsDatabase = SA_SysAllocString(sDatabase);
-
 		InitProperties[nProps].dwPropertyID = DBPROP_INIT_CATALOG;
 		InitProperties[nProps].vValue.vt = VT_BSTR;
 		InitProperties[nProps].vValue.bstrVal = bsDatabase;
@@ -1214,7 +1215,7 @@ void IoledbConnection::Connect(
 		}
 	}
 	// Password
-	if (!sPassword.IsEmpty())
+	if (!sUserID.IsEmpty())
 	{
 		bsPassword = SA_SysAllocString(sPassword);
 		InitProperties[nProps].dwPropertyID = DBPROP_AUTH_PASSWORD;
@@ -1286,6 +1287,7 @@ void IoledbConnection::Connect(
 	rgInitPropSet[0].guidPropertySet = DBPROPSET_DBINIT;
 	rgInitPropSet[0].cProperties = nProps;
 	rgInitPropSet[0].rgProperties = InitProperties;
+
 	rgInitPropSet[1].guidPropertySet = DBPROPSET_DATASOURCE;
 	rgInitPropSet[1].cProperties = nDataSourceProps;
 	rgInitPropSet[1].rgProperties = DataSourceProperties;
@@ -2700,6 +2702,10 @@ void IoledbCursor::DescribeFields(
 
 		for (DBORDINAL iColumn = 0; iColumn < cColumns; ++iColumn)
 		{
+			// Check it's the bookmark column of the row
+			if (0 == pDBCOLUMNINFO[iColumn].iOrdinal)
+				continue;
+
 			// For types with well-known scale
 			// SQL Server can return (BYTE)-1
 			// So, scale will be adjusted by SQLAPI++ in that case
@@ -2711,8 +2717,6 @@ void IoledbCursor::DescribeFields(
 					bScale,
 					pDBCOLUMNINFO[iColumn].dwFlags);
 
-
-			/* SQLServer Compact Edition */
 			bool bSimple = false;
 			if (bSimple)
 			{
@@ -3896,8 +3900,6 @@ saCommandHandles* IoledbCursor::NativeHandles()
 oledbAPI::oledbAPI()
 {
 	ResetAPI();
-
-	m_bProcessSQLServerErrorInfo = true;
 }
 
 void oledbAPI::ResetAPI()
@@ -3919,11 +3921,6 @@ oledbCommandHandles::oledbCommandHandles()
 	pICommandText = NULL;
 	pIMultipleResults = NULL;
 	pIRowset = NULL;
-}
-
-bool& oledbAPI::ProcessSQLServerErrorInfo()
-{
-	return m_bProcessSQLServerErrorInfo;
 }
 
 /*virtual */
@@ -3949,6 +3946,17 @@ void oledbAPI::CheckAndFreePropertySets(
 
 		::CoTaskMemFree(rgPropertySets);
 	}
+}
+
+BSTR oledbAPI::SysAllocString(const SAString& s) const
+{
+	return SA_SysAllocString(s);
+}
+
+void oledbAPI::SysFreeString(BSTR bstr) const
+{
+	if (bstr)
+		::SysFreeString(bstr);
 }
 
 /*static */

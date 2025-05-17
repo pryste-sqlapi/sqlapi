@@ -27,7 +27,7 @@ rem OBJS		specify test program object file (sqltest.obj by default)
 
 rem set SA_CPPDEFS=/DSA_USE_STL=1
 
-set SA_OPTIONS=SA_UNICODE=1
+set SA_OPTIONS=SA_UNICODE=1 OBJS=OLEDB_native.obj
 
 echo ------------------------
 echo --- Building release ---
