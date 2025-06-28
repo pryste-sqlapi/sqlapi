@@ -50,4 +50,4 @@ bin
 /scripts/databases/ora21ex/oradata
 /sqlapi_trial_gcc-5.2.4b1-oraclelinux8-amd64.tar.gz
 /sqlapi-cppcheck-build-dir
-/scripts/databases/db2/database/backup/TESTDB.0.db2inst1.DBPART000.20250624184242.001
+/scripts/databases/db2/database
