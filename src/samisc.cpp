@@ -617,3 +617,20 @@ int mbtowc(wchar_t *pwc, const char *s, size_t n)
     return mbrtowc(pwc, s, n, NULL);
 }
 #endif
+
+#ifdef SQLAPI_WINDOWS
+BSTR SA_SysAllocString(const SAString& s)
+{
+#ifdef SA_UNICODE
+	BSTR bstr = ::SysAllocStringLen((const OLECHAR*)s, (UINT)s.GetLength());
+	assert(bstr != NULL);
+#else
+	int nLen = ::MultiByteToWideChar(CP_ACP, 0, (LPCSTR)s, (int)s.GetLength(), NULL, NULL);
+	BSTR bstr = ::SysAllocStringLen(NULL, nLen);
+	assert(bstr != NULL);
+	::MultiByteToWideChar(CP_ACP, 0, (LPCSTR)s, (int)s.GetLength(), bstr, nLen);
+#endif
+
+	return bstr;
+}
+#endif
