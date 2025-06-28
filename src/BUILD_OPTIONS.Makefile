@@ -15,6 +15,7 @@
 # SA_CLIENT_ASA	build SQL Anywhere support
 # SA_CLIENT_CUBESQL   build CubeSQL support
 # SA_CLIENT_DUCKDB	build DuckDB support
+# SA_CLIENT_OLEDB build OLEDB support
 
 SA_CLIENT_ALL=1
 
