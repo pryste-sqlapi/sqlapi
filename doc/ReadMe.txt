@@ -61,7 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.8
-
+-- SQLServer(ODBC): Support for APPNAME option (thanks Fernand Alcatrao).
 
 Version 5.3.7
 12 May 2025

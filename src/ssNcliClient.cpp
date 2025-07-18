@@ -594,6 +594,10 @@ void IssNCliConnection::Connect(
 		if (iPosRest != SIZE_MAX)
 			sConnectString += sDBString.Mid(iPosRest);
 
+		sOption = m_pSAConnection->Option(SACON_OPTION_APPNAME);
+		if (!sOption.IsEmpty())
+			sConnectString += _TSA(";APP=") + sOption;
+
 		SQLUSMALLINT uDriverCompletion = SQL_DRIVER_NOPROMPT;
 		sOption = m_pSAConnection->Option(_TSA("SQL_DRIVER_PROMPT"));
 		if (!sOption.IsEmpty())
