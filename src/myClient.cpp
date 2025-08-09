@@ -2806,11 +2806,7 @@ void ImyCursor::ReadLongOrLOB(
 	unsigned char* pBuf;
 	size_t nPieceSize = vr.PrepareReader(
 		sa_max(nCnvtLongSizeMax, nLongSize),	// real size is nCnvtLongSizeMax
-#ifdef SA_UNICODE_WITH_UTF8
-		0x7FFF,
-#else
 		ImyConnection::MaxLongPiece,
-#endif
 		pBuf,
 		fnReader,
 		nReaderWantedPieceSize,

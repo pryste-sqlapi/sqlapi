@@ -532,7 +532,7 @@ int main(int argc, char** argv)
 
 		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
-		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA(""), _TSA(""), _TSA(""), SA_DuckDB_Client);
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
@@ -542,22 +542,22 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
-		con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!C:\\src\\sample_database.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
+		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!C:\\src\\sample_database.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		cout << "Connected." << endl;
 		printVersion(con);
 
 		SACommand cmd(&con);
-		cmd.setCommandText(_TSA("select * from Table1"));
+		cmd.setCommandText(_TSA("update t1 set f2=:1 where f1=1"));
+		cmd.Param(1).setLongOrLobReaderMode(SA_LongOrLobReaderManual);
+		cmd.Param(1).setAsBLob(FromFileWriter, 0x1FFFFF, "c:\\src\\in.bin");
 		cmd.Execute();
+
+		cmd.setCommandText(_TSA("select f2 from t1 where f1=1"));
+		cmd.Execute();
+		cmd.Field(1).setLongOrLobReaderMode(SALongOrLobReaderModes_t::SA_LongOrLobReaderManual);
 		while (cmd.FetchNext())
 		{
-			for (int i = 1; i <= cmd.FieldCount(); ++i)
-			{
-				printf(i > 1 ? ", %s = %s" : "%s = %s",
-					cmd.Field(i).Name().GetMultiByteChars(),
-					cmd.Field(i).asString().GetMultiByteChars());
-			}
-			printf("\n");
+			cmd.Field(1).ReadLongOrLob(IntoFileReader, 0x1FFFFF, "c:\\src\\out.bin");
 		}
 
 		printf("OK\n");
