@@ -50,8 +50,9 @@ int main(int argc, char* argv[])
 	sa_tprintf(_TSA("a.\tSQLite\n"));
 	sa_tprintf(_TSA("b.\tSQLAnywhere\n"));
 	sa_tprintf(_TSA("c.\tCubeSQL\n"));
-	sa_tprintf(_TSA("d.\tMariaDB\n"));
-
+	sa_tprintf(_TSA("d.\tDuckDB\n"));
+	sa_tprintf(_TSA("e.\tMariaDB\n"));
+	sa_tprintf(_TSA("f.\tOLEDB\n"));
 
 	SAChar ch = (SAChar)sa_gettchar();
 	try
@@ -98,7 +99,13 @@ int main(int argc, char* argv[])
 			con.setClient(SA_CubeSQL_Client);
 			break;
 		case _TSA('d'):
+			con.setClient(SA_DuckDB_Client);
+			break;
+		case _TSA('e'):
 			con.setClient(SA_MariaDB_Client);
+			break;
+		case _TSA('f'):
+			con.setClient(SA_OLEDB_Client);
 			break;
 		default:
 			return 0;
