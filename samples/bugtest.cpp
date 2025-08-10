@@ -530,9 +530,9 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$$$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
-		con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
+		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA(""), _TSA(""), _TSA(""), SA_DuckDB_Client);
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
@@ -547,17 +547,32 @@ int main(int argc, char** argv)
 		printVersion(con);
 
 		SACommand cmd(&con);
+		/*
 		cmd.setCommandText(_TSA("update t1 set f2=:1 where f1=1"));
 		cmd.Param(1).setLongOrLobReaderMode(SA_LongOrLobReaderManual);
 		cmd.Param(1).setAsBLob(FromFileWriter, 0x1FFFFF, "c:\\src\\in.bin");
 		cmd.Execute();
+		*/
 
-		cmd.setCommandText(_TSA("select f2 from t1 where f1=1"));
-		cmd.Execute();
-		cmd.Field(1).setLongOrLobReaderMode(SALongOrLobReaderModes_t::SA_LongOrLobReaderManual);
-		while (cmd.FetchNext())
+		cmd.setCommandText(_TSA("select f2 from t1 where f1=:1"));
+		cmd.Param(1).setAsInt32() = 1;
+
+		for (int i = 0; i < 10; ++i)
 		{
-			cmd.Field(1).ReadLongOrLob(IntoFileReader, 0x1FFFFF, "c:\\src\\out.bin");
+			printf("Execute %d\n", i + 1);
+			cmd.Execute();
+
+			if (cmd.isResultSet())
+			{
+				cmd.Field(1).setLongOrLobReaderMode(SALongOrLobReaderModes_t::SA_LongOrLobReaderManual);
+
+				for (int j = 0; j < 3 && cmd.FetchNext(); ++j)
+				{
+					printf("Fetched %d - %d = %s\n", i + 1, j + 1, cmd.Field(1).asString().Left(20).GetMultiByteChars());
+				}
+
+				cmd.UnExecute();
+			}
 		}
 
 		printf("OK\n");
@@ -581,7 +596,7 @@ size_t FromStringWriter(SAPieceType_t& ePieceType,
 {
 	FromStringWriterData* data = (FromStringWriterData*)pAddlData;
 	size_t toWrite = sa_min(nLen, data->data.GetBinaryLength() - data->offset);
-	
+
 	if (toWrite > 0)
 		memcpy(pBuf, (const void*)(data->data), toWrite);
 	else
@@ -589,9 +604,9 @@ size_t FromStringWriter(SAPieceType_t& ePieceType,
 
 	if (toWrite < nLen)
 		ePieceType = SA_LastPiece;
-	
+
 	data->offset += toWrite;
-	
+
 	return toWrite;
 }
 

@@ -527,6 +527,32 @@ SAErrorClass_t sqlapi_execute(SACommand* cmd, const SAChar* szQuery, SAException
 	return SA_No_Error;
 }
 
+/*! Un-executes SQL command.
+
+\param cmd The command handle
+\param err The error handle for the detailed diagnostic or 0
+
+*/
+SAErrorClass_t sqlapi_unexecute(SACommand* cmd, SAException* err)
+{
+	assert(cmd);
+
+	try
+	{
+		cmd->UnExecute();
+	}
+	catch (const SAException& x)
+	{
+		if (NULL != err)
+		{
+			*err = x;
+		}
+		return x.ErrClass();
+	}
+
+	return SA_No_Error;
+}
+
 /*! Closes the specified SACommand object.
 
 \param cmd The command handle

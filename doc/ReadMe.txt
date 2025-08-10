@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.3.8
+-- General: Make SACommand::UnExecute method pulic (thanks Heribert Scharnagl).
 -- MySQL/MariaDB: Fixed long/LOB default max read chunk size (thanks Vincent Thomassin-Rochon).
 -- SQLServer(ODBC): Support for APPNAME option (thanks Fernand Alcatrao).
 

@@ -772,6 +772,14 @@ namespace SQLAPI {
 				throw gcnew Exception(x);
 			}
 		}
+		void UnExecute() {
+			try {
+				m_Impl->UnExecute();
+			}
+			catch (SAException& x) {
+				throw gcnew Exception(x);
+			}
+		}
 		void Close() {
 			try {
 				m_Impl->Close();

@@ -2598,7 +2598,7 @@ SACommandType_t SACommand::CommandType() const
 	return m_eCmdType;
 }
 
-void SACommand::UnExecute()
+void SACommand::UnExecute() SQLAPI_THROW(SAException)
 {
 	// notify DBMS client API
 	// that it can release resources from previous execution
