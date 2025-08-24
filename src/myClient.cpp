@@ -1320,10 +1320,16 @@ void ImyConnection::Connect(
 {
 	InternalConnect(m_handles.mysql, sDBString, sUserID, sPassword, fHandler);
 
+#ifdef SA_MYSQL_CACHE_KILL_CRED
+	m_handles.sDBString = sDBString;
+	m_handles.sUserID = sUserID;
+	m_handles.sPassword = sPassword;
+#else
 	if (getOptionValue(_TSA("UseMySQLKillQueryConnection"), false))
 	{
 		InternalConnect(m_handles.mysqlKill, sDBString, sUserID, sPassword, NULL);
 	}
+#endif // !SA_MYSQL_CACHE_KILL_CRED
 
 	m_handles.connected = true;
 }
@@ -2018,9 +2024,29 @@ void ImyCursor::Cancel()
 	myConnectionHandles* pConH = (myConnectionHandles*)
 		m_pCommand->Connection()->NativeHandles();
 
+#ifdef SA_MYSQL_CACHE_KILL_CRED
+	if (NULL == pConH->mysqlKill)
+	{
+		Connection().InternalConnect(
+			pConH->mysqlKill,
+			pConH->sDBString,
+			pConH->sUserID,
+			pConH->sPassword,
+			NULL);
+	}
+#endif // SA_MYSQL_CACHE_KILL_CRED
+
 	MYSQL* mysql = NULL == pConH->mysqlKill ? pConH->mysql : pConH->mysqlKill;
 	DBAPI().CancelCommand(m_pCommand, mysql);
 	
+#ifdef SA_MYSQL_CACHE_KILL_CRED
+	if (NULL != pConH->mysqlKill)
+	{
+		DBAPI().mysql_close(pConH->mysqlKill);
+		pConH->mysqlKill = NULL;
+	}
+#endif // SA_MYSQL_CACHE_KILL_CRED
+
 	Connection().IsAlive();
 }
 

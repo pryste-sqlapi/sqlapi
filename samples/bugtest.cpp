@@ -521,7 +521,7 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		//con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
 		//con.Connect(_TSA("localhost/KDX"), _TSA("STRATEGIE_OWNER"), _TSA("strategieeaov"), SA_Oracle_Client);
 
@@ -530,7 +530,7 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$$$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
 
-		con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
 		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
@@ -554,7 +554,7 @@ int main(int argc, char** argv)
 		cmd.Execute();
 		*/
 
-		cmd.setCommandText(_TSA("select f2 from t1 where f1=:1"));
+		cmd.setCommandText(_TSA("select f2 from t1 where id=:1"));
 		cmd.Param(1).setAsInt32() = 1;
 
 		for (int i = 0; i < 10; ++i)
@@ -569,6 +569,7 @@ int main(int argc, char** argv)
 				for (int j = 0; j < 3 && cmd.FetchNext(); ++j)
 				{
 					printf("Fetched %d - %d = %s\n", i + 1, j + 1, cmd.Field(1).asString().Left(20).GetMultiByteChars());
+					cmd.Cancel();
 				}
 
 				cmd.UnExecute();

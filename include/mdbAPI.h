@@ -309,8 +309,13 @@ public:
 	mdbConnectionHandles();
 
 	MYSQL *mysql;	// MariaDB connection struct
-	MYSQL* mysqlKill; // MariaDB connection struct for killing the main connection thread
 	bool connected;
+	MYSQL* mysqlKill; // MariaDB connection struct for killing the main connection thread
+#ifdef SA_MYSQL_CACHE_KILL_CRED
+	SAString sDBString;
+	SAString sUserID;
+	SAString sPassword;
+#endif // SA_MYSQL_CACHE_KILL_CRED
 };
 
 class SQLAPI_API mdbCommandHandles : public saCommandHandles

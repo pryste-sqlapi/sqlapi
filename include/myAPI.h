@@ -350,6 +350,11 @@ public:
 	MYSQL *mysql;	// MySQL connection struct
 	MYSQL* mysqlKill; // MySQL connection struct for killing the main connection thread
 	bool connected;
+#ifdef SA_MYSQL_CACHE_KILL_CRED
+	SAString sDBString;
+	SAString sUserID;
+	SAString sPassword;
+#endif // SA_MYSQL_CACHE_KILL_CRED
 };
 
 class SQLAPI_API myCommandHandles : public saCommandHandles
