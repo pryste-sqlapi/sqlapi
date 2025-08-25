@@ -1,6 +1,15 @@
 version: '3'
 
 services:
+
+ debian-latest:
+    container_name: debian-latest
+    image: sqlapi-build-debian-latest
+    build: ./debian
+    command: bash ./build.sh
+    volumes:
+      - ../../../sqlapi:/repo/sqlapi
+      - ./output:/output
    
  ubuntu-latest:
     container_name: ubuntu-latest
