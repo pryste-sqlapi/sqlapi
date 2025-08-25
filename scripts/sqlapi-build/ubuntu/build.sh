@@ -4,11 +4,11 @@ test -d sqlapi || git clone file:///repo/sqlapi sqlapi
 cd sqlapi
 git pull
 cd scripts
-export GCC_VER=-10
-export PKGSFX=-ubuntu-latest-amd64
+#export GCC_VER=-10
+export PKGSFX=-ubuntu-latest
 sh ./build_trial_gcc.sh
 ls  -al /usr/src/sqlapi/*.tar.gz
-cp -v /usr/src/sqlapi/*.tar.gz /repo/sqlapi
+cp -v /usr/src/sqlapi/*.tar.gz /output
 cd /usr/src
 
 test -d test || mkdir test

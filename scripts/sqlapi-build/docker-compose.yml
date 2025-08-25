@@ -9,6 +9,7 @@ services:
     command: bash ./build.sh
     volumes:
       - ../../../sqlapi:/repo/sqlapi
+      - ./output:/output
 
  centos7:
     container_name: centos7
