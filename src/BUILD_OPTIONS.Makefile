@@ -44,7 +44,7 @@ SA_CLIENT_ALL=1
 # SA_STRING_EXT	Use some modern SAString modifications
 # SA_THROW_WRONG_DATA_EXCEPTION Throw SAException when value assigned is not correct
 # SA_STR_SAFE_CONVERT_DATA Use mutex for SAString data convertion
-# SA_MYSQL_CACHE_KILL_CRED - cache MySQL/MariaDB connection credentials for KILL command  
+# SA_MYSQL_CACHE_KILL_CRED Cache MySQL/MariaDB connection credentials for KILL command  
 
 SA_STRING_EXT=1
 SA_MYSQL_CACHE_KILL_CRED=1
