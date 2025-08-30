@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.3.8
+               Welcome to SQLAPI++ Library 5.4.0
 ****************************************************************
 
 1. INTRODUCTION
@@ -60,7 +60,11 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
-Version 5.3.8
+Version 5.4.0
+31 August 2025
+-- DuckDB: Client included by default into SQLAPI+ build.
+-- CubeSQL: Client included by default into SQLAPI+ build.
+-- OLEDB: Added OLEDB drivers support with new SA_OLEDB_Client (thanks Vincent Thomassin-Rochon).
 -- MySQL/MariaDB: added build option SA_MYSQL_CACHE_KILL_CRED to cache the credentials used with SACommand::Cancel to run KILL command (thanks Frank Hilliger).
 -- General: Make SACommand::UnExecute method pulic (thanks Heribert Scharnagl).
 -- MySQL/MariaDB: Fixed long/LOB default max read chunk size (thanks Vincent Thomassin-Rochon).
