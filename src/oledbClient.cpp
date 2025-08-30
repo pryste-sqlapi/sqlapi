@@ -7,6 +7,10 @@
 #include "oledbClient.h"
 #include <oledberr.h>
 
+
+const DBID	SA_DB_NULLID = { { DB_NULLGUID }, { 0 }, { (LPOLESTR)0 } };
+const IID	SA_IID_IAccessor = { 0x0c733a8c, 0x2a1c, 0x11ce, { 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d } };
+
 //////////////////////////////////////////////////////////////////////
 // IoledbConnection Class
 //////////////////////////////////////////////////////////////////////
@@ -1144,13 +1148,13 @@ void IoledbConnection::Connect(
 	{
 		::VariantInit(&InitProperties[i].vValue);
 		InitProperties[i].dwOptions = DBPROPOPTIONS_REQUIRED;
-		InitProperties[i].colid = DB_NULLID;
+		InitProperties[i].colid = SA_DB_NULLID;
 	}
 	for (i = 0; i < (int)(sizeof(DataSourceProperties) / sizeof(DBPROP)); ++i)
 	{
 		::VariantInit(&DataSourceProperties[i].vValue);
 		DataSourceProperties[i].dwOptions = DBPROPOPTIONS_REQUIRED;
-		DataSourceProperties[i].colid = DB_NULLID;
+		DataSourceProperties[i].colid = SA_DB_NULLID;
 	}
 
 	int nProps = 0;
@@ -2287,7 +2291,7 @@ void IoledbCursor::Bind(
 
 	// create parameters data accessor
 	Check(m_handles.pICommandText->QueryInterface(
-		IID_IAccessor, (void**)&m_pIAccessorParamData),
+		SA_IID_IAccessor, (void**)&m_pIAccessorParamData),
 		m_handles.pICommandText, IID_ICommandText);
 
 	try
@@ -2299,7 +2303,7 @@ void IoledbCursor::Bind(
 			0,	// The number of bytes allocated for a single set of parameters or criteria values in the consumer's buffer
 			&m_hAccessorParamData,	// Returned accessor handle
 			NULL),	// Information about binding validity
-			m_pIAccessorParamData, IID_IAccessor);
+			m_pIAccessorParamData, SA_IID_IAccessor);
 	}
 	catch (SAException&)
 	{
@@ -2410,7 +2414,7 @@ void IoledbCursor::UnRowset(bool keepRowset/* = false*/)
 			Check(m_pIAccessorRowData->ReleaseAccessor(
 				m_hAccessorRowData,
 				NULL),	// pcRefCount
-				m_pIAccessorRowData, IID_IAccessor);
+				m_pIAccessorRowData, SA_IID_IAccessor);
 			m_hAccessorRowData = NULL;
 		}
 		m_pIAccessorRowData->Release();
@@ -2441,7 +2445,7 @@ void IoledbCursor::UnExecute()
 		{
 			Check(m_pIAccessorParamData->ReleaseAccessor(
 				m_hAccessorParamData, NULL),
-				m_pIAccessorParamData, IID_IAccessor);
+				m_pIAccessorParamData, SA_IID_IAccessor);
 			m_hAccessorParamData = NULL;
 		}
 		m_pIAccessorParamData->Release();
@@ -2535,7 +2539,7 @@ void IoledbCursor::Execute(
 		{
 			::VariantInit(&rgProperties[i].vValue);
 			rgProperties[i].dwOptions = DBPROPOPTIONS_REQUIRED;
-			rgProperties[i].colid = DB_NULLID;
+			rgProperties[i].colid = SA_DB_NULLID;
 		}
 
 		int nProps = 0;
@@ -2780,7 +2784,7 @@ void IoledbCursor::SetSelectBuffers()
 	{
 		// create row data accessor
 		Check(m_handles.pIRowset->QueryInterface(
-			IID_IAccessor, (void**)&m_pIAccessorRowData),
+			SA_IID_IAccessor, (void**)&m_pIAccessorRowData),
 			m_handles.pIRowset, IID_IRowset);
 
 		sa_realloc((void**)&m_pDBBINDINGRowData, sizeof(DBBINDING) * cFields);
@@ -2798,7 +2802,7 @@ void IoledbCursor::SetSelectBuffers()
 				0,	// Not used for row accessors
 				&m_hAccessorRowData,	// Returned accessor handle
 				NULL),	// Information about binding validity
-				m_pIAccessorRowData, IID_IAccessor);
+				m_pIAccessorRowData, SA_IID_IAccessor);
 		}
 		catch (SAException&)
 		{
@@ -3394,7 +3398,7 @@ void IoledbCursor::ReadLongOrLOB(
 		try
 		{
 			Check(m_handles.pIRowset->QueryInterface(
-				IID_IAccessor,
+				SA_IID_IAccessor,
 				(void**)&pIAccessor),
 				m_handles.pIRowset, IID_IRowset);
 			Check(pIAccessor->CreateAccessor(
@@ -3404,7 +3408,7 @@ void IoledbCursor::ReadLongOrLOB(
 				0,
 				&haccessor,
 				NULL),
-				pIAccessor, IID_IAccessor);
+				pIAccessor, SA_IID_IAccessor);
 
 
 			Check(m_handles.pIRowset->GetData(
@@ -3578,7 +3582,7 @@ void IoledbCursor::ReadLongOrLOB(
 		{
 			Check(pIAccessor->ReleaseAccessor(
 				haccessor, NULL),
-				pIAccessor, IID_IAccessor);
+				pIAccessor, SA_IID_IAccessor);
 			haccessor = NULL;
 			pIAccessor->Release();
 			pIAccessor = NULL;

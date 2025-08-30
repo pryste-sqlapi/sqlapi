@@ -618,7 +618,7 @@ int mbtowc(wchar_t *pwc, const char *s, size_t n)
 }
 #endif
 
-#ifdef SQLAPI_WINDOWS
+#if defined(SQLAPI_WINDOWS) && !defined(SA_NO_OLEDB)
 BSTR SA_SysAllocString(const SAString& s)
 {
 #ifdef SA_UNICODE

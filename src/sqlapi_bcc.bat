@@ -4,13 +4,13 @@ rem Register Environment variables for Borland C++
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\11.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\RAD Studio\12.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\14.0"
-rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\18.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\22.0"
+rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\22.0"
 PATH=%BCCDIR%\Bin
 
 rem ***********************************
