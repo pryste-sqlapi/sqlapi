@@ -826,31 +826,39 @@ void IpgConnection::Connect(
 	// for connection to server without dbname use 'server_name@'
 
 	SAString sServerName, sDatabase, sHost, sPort, sMsg, sOptions;
-
-	size_t iPos = sDBString.Find(_TSA('@'));
-	if (SIZE_MAX == iPos)
+	
+	size_t iPos = sDBString.Find(_TSA("postgresql://"));
+	if (0 == iPos)
+	{
 		sDatabase = sDBString;
-	else // Database is present in connection string
-	{
-		sServerName = sDBString.Left(iPos);
-		sDatabase = sDBString.Mid(iPos + 1);
 	}
-
-	iPos = sDatabase.Find(_TSA(';'));
-	if (SIZE_MAX != iPos)
+	else
 	{
-		sMsg = sDatabase;
-		sDatabase = sMsg.Left(iPos);
-		sOptions = sMsg.Mid(iPos + 1);
-	}
+		size_t iPos = sDBString.Find(_TSA('@'));
+		if (SIZE_MAX == iPos)
+			sDatabase = sDBString;
+		else // Database is present in connection string
+		{
+			sServerName = sDBString.Left(iPos);
+			sDatabase = sDBString.Mid(iPos + 1);
+		}
 
-	iPos = sServerName.Find(_TSA(','));
-	if (SIZE_MAX == iPos)
-		sHost = sServerName;
-	else // alternate port number found
-	{
-		sHost = sServerName.Left(iPos);
-		sPort = sServerName.Mid(iPos + 1);
+		iPos = sDatabase.Find(_TSA(';'));
+		if (SIZE_MAX != iPos)
+		{
+			sMsg = sDatabase;
+			sDatabase = sMsg.Left(iPos);
+			sOptions = sMsg.Mid(iPos + 1);
+		}
+
+		iPos = sServerName.Find(_TSA(','));
+		if (SIZE_MAX == iPos)
+			sHost = sServerName;
+		else // alternate port number found
+		{
+			sHost = sServerName.Left(iPos);
+			sPort = sServerName.Mid(iPos + 1);
+		}
 	}
 
 	if (NULL != fHandler)

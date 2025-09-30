@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.1
+-- PostgreSQL: Added 'postgresql://...' connection string format (thanks Valentino Fiorin).
 
 Version 5.4.0
 31 August 2025
