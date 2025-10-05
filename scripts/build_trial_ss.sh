@@ -29,7 +29,6 @@ install -m 0644 $srcdir/lib/index.txt $dstdir/lib
 . $srcdir/scripts/install_samples.sh
 
 satrial="SA_TRIAL"
-gmake=make
 
 #-------------------------------------------
 cd $dstdir
