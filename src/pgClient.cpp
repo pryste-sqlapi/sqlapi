@@ -834,7 +834,7 @@ void IpgConnection::Connect(
 	}
 	else
 	{
-		size_t iPos = sDBString.Find(_TSA('@'));
+		iPos = sDBString.Find(_TSA('@'));
 		if (SIZE_MAX == iPos)
 			sDatabase = sDBString;
 		else // Database is present in connection string
