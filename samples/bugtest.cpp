@@ -399,9 +399,11 @@ void sqlapi_trace(
 #define LOWORD(x) ((sa_int32_t)(0x0000FFFF & x))
 #endif
 
-void printVersion(SAConnection& con)
+void printVersion(SAConnection& con, const char* remark)
 {
 	long lClientVersion = con.ClientVersion();
+	if (NULL != remark)
+		cout << remark << endl;
 	cout << "ClientVersion = " << HIWORD(lClientVersion) << "." << LOWORD(lClientVersion) << endl;
 	long lServerVersion = con.ServerVersion();
 	cout << "Server Version = " << HIWORD(lServerVersion) << "." << LOWORD(lServerVersion) << " " << con.ServerVersionString().GetMultiByteChars() << std::endl;
@@ -421,6 +423,9 @@ int main(int argc, char** argv)
 
 	try
 	{
+		con.setClient(SA_ODBC_Client);
+		printVersion(con, "Before connection:");
+
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
 		//con.setClient(SA_SQLServer_Client);
@@ -544,7 +549,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
 		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!C:\\src\\sample_database.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		cout << "Connected." << endl;
-		printVersion(con);
+		printVersion(con, "After connection:");
 
 		SACommand cmd(&con);
 		/*

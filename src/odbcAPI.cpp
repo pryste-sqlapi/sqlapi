@@ -144,7 +144,7 @@ void odbcAPI::InitializeClient(const SAOptions *pOptions)
 			if (!m_hLibrary)
 				throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, (const SAChar*)sErrorMessage);
 
-#ifdef SQLAPI_WINODWS
+#ifdef SQLAPI_WINDOWS
 			try
 			{
 				int nVersion = ::SAGetFileVersionFromString(sLibName);
