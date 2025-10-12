@@ -760,6 +760,10 @@ public:
 	//! Constructs new SADateTime object from standard C structure struct timeval.
 	SADateTime(const struct timeval& tmvValue);
 #endif
+#if ((__STDC_VERSION__ >= 201112L) || (__cplusplus >= 201103L) || (_MSC_VER >= 1900))
+	//! Constructs new SADateTime object from standard C structure struct timespec.
+	SADateTime(const struct timespec& tmvValue);
+#endif
 #ifdef SQLAPI_WINDOWS
 	//! Constructs new SADateTime object from Windows SYSTEMTIME value.
 	SADateTime(const SYSTEMTIME& st);

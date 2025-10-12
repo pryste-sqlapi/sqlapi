@@ -327,6 +327,31 @@ SADateTime::SADateTime(const struct timeval& tmvValue/*!< A struct timeval objec
 }
 #endif
 
+#if ((__STDC_VERSION__ >= 201112L) || (__cplusplus >= 201103L) || (_MSC_VER >= 1900))
+SADateTime::SADateTime(const struct timespec& tmvValue/*!< A struct timespec object represents date/time value in standard C structure.*/)
+{
+#if defined(_REENTRANT) && !defined(SQLAPI_WINDOWS)
+	localtime_r(&tmvValue.tv_sec, &m_tm);	// Convert to local time
+#else
+	time_t lt = tmvValue.tv_sec;
+#ifdef __STDC_LIB_EXT1__
+#ifdef _MSC_VER
+	localtime_s(&m_tm, (const time_t*)&lt);	// Convert to local time
+#else
+	localtime_s((const time_t*)&lt, &m_tm);	// Convert to local time
+#endif
+#else
+	m_tm = *localtime((const time_t*)&lt);	// Convert to local time
+#endif
+#endif
+
+	m_tm.tm_isdst = -1;
+	m_nFraction = (unsigned int)tmvValue.tv_nsec;
+
+	m_parts.hasDate = m_parts.hasTime = true;
+}
+#endif
+
 #ifdef SQLAPI_WINDOWS
 SADateTime::SADateTime(const SYSTEMTIME& st)
 {
