@@ -1,6 +1,7 @@
 @echo off
 
 rem Register Environment variables for Borland C++ (modern bcc64x compiler)
+rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\23.0"
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\23.0"
 PATH=%BCCDIR%\Bin64;%BCCDIR%\Bin
 
