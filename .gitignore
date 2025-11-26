@@ -52,3 +52,4 @@ bin
 /sqlapi-cppcheck-build-dir
 /scripts/databases/db2/database
 /scripts/sqlapi-build/output
+/scripts/databases/ora23free/oradata
