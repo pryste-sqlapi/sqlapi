@@ -149,7 +149,7 @@ class IoledbConnection : public ISAConnection
 		BYTE& bScale,	// can be adjusted by SQLAPI++ if not set by SQL Server
 		DBCOLUMNFLAGS dwFlags);
 	static DBTYPE CnvtStdToNative(
-		SADataType_t eDataType);
+		SADataType_t eDataType, int precision, int scale);
 
 	static void CnvtNumericToInternal(
 		const SANumeric& numeric,
@@ -382,7 +382,7 @@ SADataType_t IoledbConnection::CnvtNativeToStd(
 
 /*static */
 DBTYPE IoledbConnection::CnvtStdToNative(
-	SADataType_t eDataType)
+	SADataType_t eDataType, int precision, int scale)
 {
 	DBTYPE wType = 0;
 
@@ -417,7 +417,7 @@ DBTYPE IoledbConnection::CnvtStdToNative(
 	case SA_dtNumeric:
 		// The NUMERIC typedef structure defined in OLEDB.H.
 		// This is an exact numeric value with a fixed precision and fixed scale.
-		wType = DBTYPE_NUMERIC;
+		wType = precision > 38 || precision <= scale ? DBTYPE_VARNUMERIC : DBTYPE_NUMERIC;
 		break;
 	case SA_dtDateTime:
 		// The DBTIMESTAMP typedef defined in OLEDB.H header file.
@@ -807,24 +807,42 @@ void IoledbConnection::CnvtInternalToNumeric(
 	const void* pInternal,
 	int nInternalSize)
 {
-	if ((size_t)nInternalSize != sizeof(DB_NUMERIC))
+	if ((size_t)nInternalSize == sizeof(DB_NUMERIC))
 	{
-		assert(false);
-		return;
-	}
 
-	const DB_NUMERIC* pDB_NUMERIC = (DB_NUMERIC*)pInternal;
-	numeric.precision = pDB_NUMERIC->precision;
-	numeric.scale = pDB_NUMERIC->scale;
-	numeric.sign = pDB_NUMERIC->sign;
-	// copy mantissa
-	// OLEDB: little endian format
-	// SQLAPI: little endian format
-	memset(numeric.val, 0, sizeof(numeric.val));
-	memcpy(
-		numeric.val,
-		pDB_NUMERIC->val,
-		sa_min(sizeof(numeric.val), sizeof(pDB_NUMERIC->val)));
+
+		sizeof(DB_VARNUMERIC);
+
+		const DB_NUMERIC* pDB_NUMERIC = (DB_NUMERIC*)pInternal;
+		numeric.precision = pDB_NUMERIC->precision;
+		numeric.scale = pDB_NUMERIC->scale;
+		numeric.sign = pDB_NUMERIC->sign;
+		// copy mantissa
+		// OLEDB: little endian format
+		// SQLAPI: little endian format
+		memset(numeric.val, 0, sizeof(numeric.val));
+		memcpy(
+			numeric.val,
+			pDB_NUMERIC->val,
+			sa_min(sizeof(numeric.val), sizeof(pDB_NUMERIC->val)));
+	}
+	else
+	{
+		const DB_VARNUMERIC* pDB_NUMERIC = (DB_VARNUMERIC*)pInternal;
+		numeric.precision = pDB_NUMERIC->precision;
+		numeric.scale = pDB_NUMERIC->scale;
+		numeric.sign = pDB_NUMERIC->sign;
+		// copy mantissa
+		// OLEDB: little endian format
+		// SQLAPI: little endian format
+		memset(numeric.val, 0, sizeof(numeric.val));
+		size_t mLen = size_t(0l);
+		for (; BYTE(0) != pDB_NUMERIC->val[mLen]; ++mLen);
+		memcpy(
+			numeric.val,
+			pDB_NUMERIC->val,
+			sa_min(sizeof(numeric.val), mLen));
+	}
 }
 
 /*static */
@@ -1740,7 +1758,8 @@ void IoledbCursor::SetParameterInfo(int nPlaceHolderCount,
 
 		SADataType_t eDataType = param->DataType();
 		switch (IoledbConnection::CnvtStdToNative(
-			eDataType == SA_dtUnknown ? SA_dtString : eDataType))
+			eDataType == SA_dtUnknown ? SA_dtString : eDataType,
+			param->ParamPrecision(), param->ParamScale()))
 		{
 		case DBTYPE_BOOL:
 			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_BOOL";
@@ -1767,6 +1786,11 @@ void IoledbCursor::SetParameterInfo(int nPlaceHolderCount,
 			break;
 		case DBTYPE_R8:
 			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_R8";
+			break;
+		case DBTYPE_VARNUMERIC:
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_VARNUMERIC";
+			pParamBindInfo[i].bPrecision = (BYTE)param->asNumeric().precision;
+			pParamBindInfo[i].bScale = (BYTE)param->asNumeric().scale;
 			break;
 		case DBTYPE_NUMERIC:
 			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_NUMERIC";
@@ -2049,7 +2073,8 @@ void IoledbCursor::Bind(
 			pBindIn = pDBBINDING++;
 			// some type should be set for input (even if Unknown, to bind NULL)
 			wTypeIn = IoledbConnection::CnvtStdToNative(
-				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+				eDataType == SA_dtUnknown ? SA_dtString : eDataType,
+				Param.ParamPrecision(), Param.ParamScale());
 			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
 			{
 				wTypeIn = DBTYPE_IUNKNOWN; // use ISequentialStream
@@ -2060,13 +2085,14 @@ void IoledbCursor::Bind(
 			if (isLongOrLob(eParamType))
 				wTypeOut = DBTYPE_IUNKNOWN; // use ISequentialStream
 			else
-				wTypeOut = IoledbConnection::CnvtStdToNative(eParamType);
+				wTypeOut = IoledbConnection::CnvtStdToNative(eParamType, Param.ParamPrecision(), Param.ParamScale());
 			break;
 		case SA_ParamInputOutput:
 			pBindIn = pDBBINDING++;
 			// some type should be set for input (even if Unknown, to bind NULL)
 			wTypeIn = IoledbConnection::CnvtStdToNative(
-				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+				eDataType == SA_dtUnknown ? SA_dtString : eDataType,
+				Param.ParamPrecision(), Param.ParamScale());
 			if (isLongOrLob(eParamType))
 			{
 				pBindOut = pDBBINDING++;
@@ -2075,12 +2101,12 @@ void IoledbCursor::Bind(
 			else
 			{
 				pBindOut = pDBBINDING++;
-				wTypeOut = IoledbConnection::CnvtStdToNative(eParamType);
+				wTypeOut = IoledbConnection::CnvtStdToNative(eParamType, Param.ParamPrecision(), Param.ParamScale());
 			}
 			break;
 		case SA_ParamReturn:
 			pBindOut = pDBBINDING++;
-			wTypeOut = IoledbConnection::CnvtStdToNative(eParamType);
+			wTypeOut = IoledbConnection::CnvtStdToNative(eParamType, Param.ParamPrecision(), Param.ParamScale());
 			break;
 		default:
 			assert(false);
@@ -2153,7 +2179,8 @@ void IoledbCursor::Bind(
 						dbbinding.pObject = &dbobject;
 						dbbinding.bPrecision = 255;
 					}
-					else if (DBTYPE_NUMERIC == (dbbinding.wType & DBTYPE_NUMERIC))
+					else if (DBTYPE_NUMERIC == (dbbinding.wType & DBTYPE_NUMERIC) ||
+						DBTYPE_VARNUMERIC == (dbbinding.wType & DBTYPE_VARNUMERIC))
 					{
 						dbbinding.bPrecision = (BYTE)Param.ParamPrecision();
 						dbbinding.bScale = (BYTE)Param.ParamScale();
@@ -2830,7 +2857,7 @@ size_t IoledbCursor::InputBufferSize(
 		case SA_dtBool:
 			return sizeof(VARIANT_BOOL);
 		case SA_dtNumeric:
-			return sizeof(DB_NUMERIC);
+			return sizeof(DB_VARNUMERIC) + SA_NUMERIC_MANTISSA_SIZE;
 		case SA_dtDateTime:
 			return sizeof(DBTIMESTAMP);
 		case SA_dtString:
@@ -2860,7 +2887,7 @@ size_t IoledbCursor::OutputBufferSize(
 	switch (eDataType)
 	{
 	case SA_dtNumeric:
-		return sizeof(DB_NUMERIC);
+		return sizeof(DB_VARNUMERIC) + SA_NUMERIC_MANTISSA_SIZE;
 	case SA_dtDateTime:
 		return sizeof(DBTIMESTAMP);
 	case SA_dtString:
@@ -2919,7 +2946,7 @@ void IoledbCursor::SetFieldBuffer(
 	DBBINDINGColData.eParamIO = DBPARAMIO_NOTPARAM;
 	DBBINDINGColData.cbMaxLen = nValueSize;
 	DBBINDINGColData.dwFlags = 0;
-	DBBINDINGColData.wType = IoledbConnection::CnvtStdToNative(Field.FieldType());
+	DBBINDINGColData.wType = IoledbConnection::CnvtStdToNative(Field.FieldType(), Field.FieldPrecision(), Field.FieldScale());
 	bool bSimple = false;
 	if (bSimple)
 	{

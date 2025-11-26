@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.1
+-- OLEDB: DBTYPE_VARNUMERIC supported for data type like Oracle NUMERIC (thanks Vincent Thomassin-Rochon).
 -- General: Added SADateTime(struct timespec) constructor (thanks Fernand Alcatrao).
 -- General: Fixed bcc64x build script (thanks Javier Cuevas).
 -- ODBC: Fixed client version reading on Windows (thanks Ian Williamson). 

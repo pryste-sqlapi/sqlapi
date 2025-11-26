@@ -423,8 +423,8 @@ int main(int argc, char** argv)
 
 	try
 	{
-		con.setClient(SA_ODBC_Client);
-		printVersion(con, "Before connection:");
+		//con.setClient(SA_ODBC_Client);
+		//printVersion(con, "Before connection:");
 
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB"); // force SQLAPI to use OLEDB instead of ODBC
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("CompactEdition.4.0");
@@ -518,15 +518,14 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
 
-		con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
+		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
 		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
 		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
-		con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
 		//con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
 		//con.Connect(_TSA("localhost/KDX"), _TSA("STRATEGIE_OWNER"), _TSA("strategieeaov"), SA_Oracle_Client);
 
@@ -548,6 +547,9 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
 		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!C:\\src\\sample_database.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
+		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
+		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
+		con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
@@ -559,8 +561,12 @@ int main(int argc, char** argv)
 		cmd.Execute();
 		*/
 
-		cmd.setCommandText(_TSA("select f2 from t1 where id=:1"));
-		cmd.Param(1).setAsInt32() = 1;
+		string str = "delete from s_run_data_point";
+		cmd.setCommandText(_TSA(str.c_str()));
+		cmd.Execute();
+
+		cmd.setCommandText(_TSA("select f5,f6 from t1 where f1=:1"));
+		cmd.Param(1).setAsInt32() = 2;
 
 		for (int i = 0; i < 10; ++i)
 		{
@@ -569,11 +575,15 @@ int main(int argc, char** argv)
 
 			if (cmd.isResultSet())
 			{
-				cmd.Field(1).setLongOrLobReaderMode(SALongOrLobReaderModes_t::SA_LongOrLobReaderManual);
-
 				for (int j = 0; j < 3 && cmd.FetchNext(); ++j)
 				{
-					printf("Fetched %d - %d = %s\n", i + 1, j + 1, cmd.Field(1).asString().Left(20).GetMultiByteChars());
+					printf("Fetched %d - %d\n", i, j);
+					for (int k = 1; k <= cmd.FieldCount(); ++k)
+					{
+						SAField& f = cmd.Field(k);
+						printf("%s = %s\n", f.Name().GetMultiByteChars(),
+							f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
+					}
 					cmd.Cancel();
 				}
 

@@ -637,7 +637,7 @@ class SQLAPI_API SANull
 {
 };
 
-#define SA_NUMERIC_MANTISSA_SIZE 32
+#define SA_NUMERIC_MANTISSA_SIZE 32 // up to 78 digits
 //! Provides support for manipulating NUMERIC values.
 class SQLAPI_API SANumeric
 {
