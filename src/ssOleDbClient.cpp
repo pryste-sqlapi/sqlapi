@@ -1575,7 +1575,10 @@ void IssOleDbConnection::Connect(
 			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
 			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsAuthMode;
 			++nSQLServerProps;
+		}
 
+		if (NULL == bsAuthMode && NULL != bsAuthAccessToken)
+		{
 			SQLServerInitProperties[nSQLServerProps].dwPropertyID = SSPROP_AUTH_ACCESS_TOKEN;
 			SQLServerInitProperties[nSQLServerProps].vValue.vt = VT_BSTR;
 			SQLServerInitProperties[nSQLServerProps].vValue.bstrVal = bsAuthAccessToken;
