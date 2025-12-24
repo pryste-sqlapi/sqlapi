@@ -74,4 +74,4 @@ SA_TARGET=$(SA_TARGET_NAME).exe
 $(SA_TARGET): $(OBJS)
 	@$(CPP) $(OBJS) -o $@ $(LDFLAGS) $(LIBS)
 
-include build/Makefile.UTILS
+include build/Makefile.UTILS_UNIX
