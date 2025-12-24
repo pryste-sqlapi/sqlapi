@@ -38,8 +38,11 @@
 #include <sys/types.h>
 #endif
 #include <time.h>
+#if !defined(__BORLANDC__) && ((__STDC_VERSION__ >= 201112L) || (__cplusplus >= 201103L) || (_MSC_VER >= 1900))
+#define SA_HAVE_TIMESPEC
+#endif
 #include <stdarg.h>
-#if (defined(_MSC_VER) &&  _MSC_VER >= 1600) || (defined(__BORLANDC__) && __BORLANDC__ >= 0x0630) || defined(__GNUC__) || defined(__SUNPRO_C)
+#if (defined(_MSC_VER) && _MSC_VER >= 1600) || (defined(__BORLANDC__) && __BORLANDC__ >= 0x0630) || defined(__GNUC__) || defined(__SUNPRO_C)
 #define SA_HAVE_STDINT_H
 #include <stdint.h>
 #endif
@@ -760,7 +763,7 @@ public:
 	//! Constructs new SADateTime object from standard C structure struct timeval.
 	SADateTime(const struct timeval& tmvValue);
 #endif
-#if ((__STDC_VERSION__ >= 201112L) || (__cplusplus >= 201103L) || (_MSC_VER >= 1900))
+#ifdef SA_HAVE_TIMESPEC
 	//! Constructs new SADateTime object from standard C structure struct timespec.
 	SADateTime(const struct timespec& tmvValue);
 #endif

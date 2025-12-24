@@ -21,6 +21,13 @@ set PATH=C:\mingw-w64\x86_64-8.1.0-posix-seh-rt_v6-rev0\mingw64\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
+echo --- Compile winlibs-x86_64-posix-seh-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5 version ---
+echo -----------------------------------------------------------
+set DSTDIR=..\winlibs-x86_64-posix-seh-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5
+set PATH=C:\mingw-w64\winlibs-x86_64-posix-seh-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5\mingw64\bin;%SAVE_PATH%
+call ..\..\install_build_mingw.cmd
+
+echo -----------------------------------------------------------
 echo --- Compile Borland C++ (C++Builder) XE versions x86_64 ---
 echo -----------------------------------------------------------
 set DSTDIR=..\bcc-cbxe7\x86_64
@@ -67,22 +74,6 @@ call "C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\vcvarsall.bat" x86_
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2012 x86_64 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2012\x86_64
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set LIBPATH=
-set __VSCMD_PREINIT_PATH=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86_amd64
-call ..\..\install_build_msvc.cmd
-
-
-echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2017 x86_64 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\vs2017\x86_64
@@ -94,7 +85,7 @@ set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+call "C:\Program Files (x86)\Microsoft Visual Studio\2017\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x64
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
@@ -109,7 +100,7 @@ set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+call "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x64
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
@@ -163,10 +154,10 @@ set PATH=C:\mingw-w64\i686-8.1.0-posix-dwarf-rt_v6-rev0\mingw32\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile MinGW g++ 9.2.0 version ---
+echo --- Compile winlibs-i686-posix-dwarf-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5
 echo -----------------------------------------------------------
-set DSTDIR=..\mingw-i686-9.2.0
-set PATH=C:\MinGW\9.2\bin;%SAVE_PATH%
+set DSTDIR=..\mingw-w64-i686-8.1.0-posix-dwarf-rt_v6-rev0
+set PATH=C:\mingw-w64\winlibs-i686-posix-dwarf-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5\mingw32\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
@@ -213,22 +204,6 @@ call "C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2012 x86 version ---
-echo -----------------------------------------------------------
-set DSTDIR=..\vs2012
-set PATH=%SAVE_PATH%
-set INCLUDE=
-set LIB=
-set LIBPATH=
-set __VSCMD_PREINIT_PATH=
-set WindowsSdkDir=
-set VSINSTALLDIR=
-set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio 11.0\VC\vcvarsall.bat" x86
-call ..\..\install_build_msvc.cmd
-
-
-echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2017 x86 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\vs2017
@@ -240,7 +215,7 @@ set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
+call "C:\Program Files (x86)\Microsoft Visual Studio\2017\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
@@ -255,7 +230,7 @@ set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
+call "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------

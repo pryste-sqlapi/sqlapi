@@ -327,7 +327,7 @@ SADateTime::SADateTime(const struct timeval& tmvValue/*!< A struct timeval objec
 }
 #endif
 
-#if ((__STDC_VERSION__ >= 201112L) || (__cplusplus >= 201103L) || (_MSC_VER >= 1900))
+#ifdef SA_HAVE_TIMESPEC
 SADateTime::SADateTime(const struct timespec& tmvValue/*!< A struct timespec object represents date/time value in standard C structure.*/)
 {
 #if defined(_REENTRANT) && !defined(SQLAPI_WINDOWS)
