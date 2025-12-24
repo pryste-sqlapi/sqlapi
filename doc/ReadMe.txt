@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.1
+26 December 2025
 -- SQLServer(OLEDB): Fixed SSPROP_AUTH_ACCESS_TOKEN authentication option processing (thanks Robert Povrzenic).
 -- OLEDB: DBTYPE_VARNUMERIC supported for data type like Oracle NUMERIC (thanks Vincent Thomassin-Rochon).
 -- General: Added SADateTime(struct timespec) constructor (thanks Fernand Alcatrao).
