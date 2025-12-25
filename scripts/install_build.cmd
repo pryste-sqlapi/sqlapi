@@ -28,34 +28,29 @@ set PATH=C:\mingw-w64\winlibs-x86_64-posix-seh-gcc-15.2.0-mingw-w64ucrt-13.0.0-r
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile Borland C++ (C++Builder) XE versions x86_64 ---
+echo --- Compile Borland C++ (C++Builder XE) x86_64 ---
 echo -----------------------------------------------------------
 set DSTDIR=..\bcc-cbxe7\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set DSTDIR=..\bcc-cbxe8\x86_64
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
 
-set DSTDIR=..\bcc-cb102\x86_64
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
-set DSTDIR=..\bcc-cb103\x86_64
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
+echo -----------------------------------------------------------
+echo --- Compile Borland C++ (C++Builder 10.4) x86_64 ---
+echo -----------------------------------------------------------
 set DSTDIR=..\bcc-cb104\x86_64
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
+echo -----------------------------------------------------------
+echo --- Compile Borland C++ (C++Builder 13.0) x86_64 ---
+echo -----------------------------------------------------------
+set DSTDIR=..\bcc-cb130\x86_64
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\37.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86_64 version ---
@@ -156,35 +151,31 @@ call ..\..\install_build_mingw.cmd
 echo -----------------------------------------------------------
 echo --- Compile winlibs-i686-posix-dwarf-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5
 echo -----------------------------------------------------------
-set DSTDIR=..\mingw-w64-i686-8.1.0-posix-dwarf-rt_v6-rev0
+set DSTDIR=..\winlibs-i686-posix-dwarf-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5
 set PATH=C:\mingw-w64\winlibs-i686-posix-dwarf-gcc-15.2.0-mingw-w64ucrt-13.0.0-r5\mingw32\bin;%SAVE_PATH%
 call ..\..\install_build_mingw.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile Borland C++ (C++Builder) XE versions ---
+echo --- Compile Borland C++ (C++Builder XE) x86 version ---
 echo -----------------------------------------------------------
 set DSTDIR=..\bcc-cbxe7
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set DSTDIR=..\bcc-cbxe8
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\16.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set DSTDIR=..\bcc-cb102
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
-set DSTDIR=..\bcc-cb103
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
-set PATH=%BCCDIR%\Bin;%SAVE_PATH%
-call ..\..\install_build_bcc.cmd
-
+echo -----------------------------------------------------------
+echo --- Compile Borland C++ (C++Builder 10.4) x86 version ---
+echo -----------------------------------------------------------
 set DSTDIR=..\bcc-cb104
 set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
+set PATH=%BCCDIR%\Bin;%SAVE_PATH%
+call ..\..\install_build_bcc.cmd
+
+echo -----------------------------------------------------------
+echo --- Compile Borland C++ (C++Builder 13.0) x86 version ---
+echo -----------------------------------------------------------
+set DSTDIR=..\bcc-cb130
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\37.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 

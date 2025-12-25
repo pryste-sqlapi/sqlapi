@@ -10,7 +10,8 @@ rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\18.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\19.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\20.0"
 rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\21.0"
-set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\22.0"
+rem set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\22.0"
+set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\37.0"
 PATH=%BCCDIR%\Bin
 
 rem ***********************************
@@ -30,7 +31,7 @@ rem SA_USE_BCC32C	build wilt CLANG based compiler
 rem
 rem !!! More options can be found and defined in $(SA_BUILD_OPTIONS) file
 
-set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_64BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
+set SA_OPTIONS=SA_DEFINE=SA_NO_TRIAL SA_32BIT=1 SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
 
 echo ------------------------------------------
 echo --- Building SQLAPI++ release
