@@ -1352,6 +1352,14 @@ SAString* sqlapi_value_as_string(const SAValueRead* val)
 	return new SAString(val->asString());
 }
 
+/*! Checks if the value is NULL.
+*/
+SABool_t sqlapi_value_is_null(const SAValueRead* val)
+{
+	assert(val);
+	return val->isNull() ? SA_True : SA_False;
+}
+
 /*! Returns the short value.
 
 \param val The value handle

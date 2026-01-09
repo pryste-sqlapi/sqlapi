@@ -2019,6 +2019,7 @@ SQLAPI_API size_t sqlapi_field_data_size(const SAField* field);
 SQLAPI_API int sqlapi_field_precision(const SAField* field);
 SQLAPI_API int sqlapi_field_scale(const SAField* field);
 
+SQLAPI_API SABool_t sqlapi_value_is_null(const SAValueRead* val);
 SQLAPI_API short sqlapi_value_as_short(const SAValueRead* val);
 SQLAPI_API unsigned short sqlapi_value_as_ushort(const SAValueRead* val);
 SQLAPI_API sa_int32_t sqlapi_value_as_int32(const SAValueRead* val);

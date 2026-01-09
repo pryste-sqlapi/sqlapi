@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.2
+-- General: Added C binding function sqlapi_value_is_null (thanks Aitor López de Audícana).
 
 Version 5.4.1
 26 December 2025
