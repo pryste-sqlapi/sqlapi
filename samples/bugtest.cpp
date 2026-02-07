@@ -544,12 +544,12 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
 		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!C:\\src\\sample_database.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-		con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
@@ -561,12 +561,7 @@ int main(int argc, char** argv)
 		cmd.Execute();
 		*/
 
-		string str = "delete from s_run_data_point";
-		cmd.setCommandText(_TSA(str.c_str()));
-		cmd.Execute();
-
-		cmd.setCommandText(_TSA("select f5,f6 from t1 where f1=:1"));
-		cmd.Param(1).setAsInt32() = 2;
+		cmd.setCommandText(_TSA("select * from t1"));
 
 		for (int i = 0; i < 10; ++i)
 		{

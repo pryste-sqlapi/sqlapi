@@ -154,6 +154,11 @@ void pgAPI::LoadAPI()
 	this->pg_encoding_to_char = (pg_encoding_to_char_t)SALoadLibraryFunction(m_hLibrary, "pg_encoding_to_char");
 
 	this->PQtransactionStatus = (PQtransactionStatus_t)SALoadLibraryFunction(m_hLibrary, "PQtransactionStatus");
+
+	this->PQcancelCreate = (PQcancelCreate_t)SALoadLibraryFunction(m_hLibrary, "PQcancelCreate");
+	this->PQcancelBlocking = (PQcancelBlocking_t)SALoadLibraryFunction(m_hLibrary, "PQcancelBlocking");
+	this->PQcancelErrorMessage = (PQcancelErrorMessage_t)SALoadLibraryFunction(m_hLibrary, "PQcancelErrorMessage");
+	this->PQcancelFinish = (PQcancelFinish_t)SALoadLibraryFunction(m_hLibrary, "PQcancelFinish");
 }
 
 /*virtual */
@@ -376,6 +381,11 @@ void pgAPI::LoadStaticAPI()
 	this->pg_encoding_to_char = ::pg_encoding_to_char;
 
 	this->PQtransactionStatus = ::PQtransactionStatus;
+
+	this->PQcancelCreate = ::PQcancelCreate;
+	this->PQcancelBlocking = ::PQcancelBlocking;
+	this->PQcancelErrorMessage = ::PQcancelErrorMessage;
+	this->PQcancelFinish = ::PQcancelFinish;
 #else
 	throw SAException(SA_Library_Error, SA_Library_Error_LoadLibraryFails, -1, IDS_LOAD_LIBRARY_FAILS, IDS_LOAD_STATIC_LIBRARY_ERROR);
 #endif // SA_STATIC_PGSQL
@@ -507,6 +517,11 @@ void pgAPI::ResetAPI()
 	this->pg_encoding_to_char = NULL;
 
 	this->PQtransactionStatus = NULL;
+
+	this->PQcancelCreate = NULL;
+	this->PQcancelBlocking = NULL;
+	this->PQcancelErrorMessage = NULL;
+	this->PQcancelFinish = NULL;
 }
 
 #define VAL(CH)			((CH) - '0')

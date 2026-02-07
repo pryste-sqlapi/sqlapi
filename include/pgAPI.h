@@ -170,6 +170,11 @@ typedef const char* (*pg_encoding_to_char_t)(int encoding);
 
 typedef PGTransactionStatusType (*PQtransactionStatus_t)(const PGconn* conn);
 
+typedef PGcancelConn* (*PQcancelCreate_t)(PGconn* conn);
+typedef int (*PQcancelBlocking_t)(PGcancelConn* cancelConn);
+typedef char* (*PQcancelErrorMessage_t)(const PGcancelConn* cancelconn);
+typedef void (*PQcancelFinish_t)(PGcancelConn* cancelConn);
+
 // API declarations
 class SQLAPI_API pgAPI : public IsaAPI
 {
@@ -292,6 +297,11 @@ public:
 	pg_encoding_to_char_t pg_encoding_to_char;
 
 	PQtransactionStatus_t PQtransactionStatus;
+
+	PQcancelCreate_t PQcancelCreate;
+	PQcancelBlocking_t PQcancelBlocking;
+	PQcancelErrorMessage_t PQcancelErrorMessage;
+	PQcancelFinish_t PQcancelFinish;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);

@@ -1221,7 +1221,12 @@ void IpgCursor::Prepare(
 		SA_TRACE_CMD(sPreparedStmt);
 
 		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(),
-			sPreparedStmt.GetMultiByteChars(), m_pCommand->ParamCount(), NULL);
+#ifdef SA_UNICODE_WITH_UTF8
+			sPreparedStmt.GetUTF8Chars(),
+#else
+			sPreparedStmt.GetMultiByteChars(),
+#endif
+			m_pCommand->ParamCount(), NULL);
 		if (NULL == prRes)
 		{
 			m_sPrepared.Empty();
@@ -1400,6 +1405,7 @@ void IpgCursor::Execute(
 #endif
 		}
 
+		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		m_handles.res = DBAPI().PQexecPrepared(pConH->conn, GetPreparedStatementName(),
 			m_pCommand->ParamCount(), values, NULL, NULL, 0);
 
@@ -1772,7 +1778,26 @@ void IpgCursor::Cancel()
 	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 	SAString sMsg;
 
-	if (NULL != DBAPI().PQgetCancel)
+	if (NULL != DBAPI().PQcancelCreate)
+	{
+		PGcancelConn* cancel = DBAPI().PQcancelCreate(pConH->conn);
+		if (NULL != cancel)
+		{
+			if (!DBAPI().PQcancelBlocking(cancel))
+			{
+				const char* errbuf = DBAPI().PQcancelErrorMessage(cancel);
+#ifdef SA_UNICODE_WITH_UTF8
+				sMsg.SetUTF8Chars(errbuf);
+#else
+				sMsg = errbuf;
+#endif
+				DBAPI().PQcancelFinish(cancel);
+				throw SAException(SA_DBMS_API_Error, 0, -1, sMsg);
+			}
+			DBAPI().PQcancelFinish(cancel);
+		}
+	}
+	else if (NULL != DBAPI().PQgetCancel)
 	{
 		PGcancel* cancel = DBAPI().PQgetCancel(pConH->conn);
 		if (NULL != cancel)
@@ -2064,7 +2089,11 @@ void IpgCursor::ConvertPGTupleToParams(int nTuple)
 		SADataType_t eParamType = Param.ParamType();
 
 		int iField = DBAPI().PQfnumber(m_handles.res, SA_ParamReturn == Param.ParamDirType() ?
+#ifdef SA_UNICODE_WITH_UTF
+			sProcName.GetUTF8Chars() : Param.Name().GetUTF8Chars()); 
+#else
 			sProcName.GetMultiByteChars() : Param.Name().GetMultiByteChars());
+#endif
 
 		if (iField >= 0)
 			ConvertPGTupleToValue(nTuple, iField, eParamType, Param.ParamNativeType(), ISA_ParamValue, Param);
