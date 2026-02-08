@@ -1805,7 +1805,7 @@ void IoledbCursor::SetParameterInfo(int nPlaceHolderCount,
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true) ?
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
 					(LPOLESTR)L"NVARCHAR(MAX)" : (LPOLESTR)L"DBTYPE_WVARCHAR";
 			}
 			else
@@ -1819,7 +1819,7 @@ void IoledbCursor::SetParameterInfo(int nPlaceHolderCount,
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true) ?
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
 					(LPOLESTR)L"VARCHAR(MAX)" : (LPOLESTR)L"DBTYPE_VARCHAR";
 			}
 			else
@@ -1833,7 +1833,7 @@ void IoledbCursor::SetParameterInfo(int nPlaceHolderCount,
 			if (isLongOrLob(eDataType))
 			{
 				pParamBindInfo[i].ulParamSize |= ~0;
-				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true) ?
+				pParamBindInfo[i].pwszDataSourceType = param->getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false) ?
 					(LPOLESTR)L"VARBINARY(MAX)" : (LPOLESTR)L"DBTYPE_LONGVARBINARY";
 			}
 			else
@@ -2075,7 +2075,7 @@ void IoledbCursor::Bind(
 			wTypeIn = IoledbConnection::CnvtStdToNative(
 				eDataType == SA_dtUnknown ? SA_dtString : eDataType,
 				Param.ParamPrecision(), Param.ParamScale());
-			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
+			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
 			{
 				wTypeIn = DBTYPE_IUNKNOWN; // use ISequentialStream
 			}
@@ -2160,7 +2160,7 @@ void IoledbCursor::Bind(
 					}
 					else if (isLongOrLob(eDataType))
 					{
-						if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
+						if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
 						{
 							dbbinding.pObject = &dbobject;
 							dbbinding.dwPart = DBPART_VALUE | DBPART_STATUS;
@@ -2269,7 +2269,7 @@ void IoledbCursor::Bind(
 				case SA_dtLongBinary:
 				case SA_dtBLob:
 					assert(*pobLength == sizeof(void*));
-					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
+					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
 					{
 						IoledbSequentialStream* pStream = new IoledbSequentialStream(Param);
 						*(void**)pobValue = (void*)(const void*)pStream;
@@ -2286,7 +2286,7 @@ void IoledbCursor::Bind(
 				case SA_dtLongChar:
 				case SA_dtCLob:
 					assert(*pobLength == sizeof(void*));
-					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
+					if (Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, false))
 					{
 						IoledbSequentialStream* pStream = new IoledbSequentialStream(Param);
 						*(void**)pobValue = (void*)(const void*)pStream;

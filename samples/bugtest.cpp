@@ -544,9 +544,9 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
-		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!C:\\src\\sample_database.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
+		con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!D:\\src\\SQLAPI\\Sample.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
@@ -554,12 +554,16 @@ int main(int argc, char** argv)
 		printVersion(con, "After connection:");
 
 		SACommand cmd(&con);
-		/*
-		cmd.setCommandText(_TSA("update t1 set f2=:1 where f1=1"));
-		cmd.Param(1).setLongOrLobReaderMode(SA_LongOrLobReaderManual);
-		cmd.Param(1).setAsBLob(FromFileWriter, 0x1FFFFF, "c:\\src\\in.bin");
+	
+		cmd.setOption(_TSA("UseStreamForLongOrLobParameters")) = _TSA("0");
+		cmd.setCommandText(_TSA(" INSERT INTO CYMEQPYTHONDEVICESCRIPT (EquipmentId, ComponentMask, ScriptCategory, UserScript, Favorite, ModifiedByUser, Flags, LastChange, Comments, ScriptCodeSize, ScriptCode) VALUES ('NEW_SCRIPT', 2, 0, 1, 0, 'E0760478', 0, 1769461306, 'Description', 32, :ScriptCode)"));
+
+		SAString strFieldContentSA = _TSA("TestContent");
+		SAString strFieldNameSA = _TSA("ScriptCode");
+		cmd.Param(strFieldNameSA).setAsBLob() = strFieldContentSA;
+		
 		cmd.Execute();
-		*/
+
 
 		cmd.setCommandText(_TSA("select * from t1"));
 
