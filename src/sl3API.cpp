@@ -8,7 +8,12 @@
 #ifdef SQLAPI_WINDOWS
 static const SAChar* g_sSQLiteDLLNames = _TSA("sqlite3.dll");
 #else
-static const char* g_sSQLiteDLLNames = "libsqlite3" SHARED_OBJ_EXT;
+static const char* g_sSQLiteDLLNames =
+#if defined(SQLAPI_LINUX)
+"libsqlite3" SHARED_OBJ_EXT ".0:libsqlite3" SHARED_OBJ_EXT;
+#else
+"libsqlite3" SHARED_OBJ_EXT;
+#endif
 #endif
 
 
