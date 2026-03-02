@@ -3512,15 +3512,10 @@ SAField& SACommand::Field(const SAString& sField) SQLAPI_THROW(SAException)
 
 bool SACommand::FieldExists(const SAString& sField)
 {
-	try
-	{
-		Field(sField);
-	}
-	catch (SAException&)
-	{
-		return false;
-	}
-	return true;
+	if (m_bExecuted && !m_bFieldsDescribed)
+		DescribeFields();
+
+	return NULL != m_pFields->ByName(sField);
 }
 
 /*!
