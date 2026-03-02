@@ -62,7 +62,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 Version 5.4.2
 -- General: Omit SAException processing at SACommand::FieldExists method (thanks Santiago Núñez).
--- SQLite: Added 'sqlite3.so.0' library name into Linux default "SQLITE.LIBS" option value (thanks Peter Klotz).
+-- SQLite: Added 'libsqlite3.so.0' library name into Linux default "SQLITE.LIBS" option value (thanks Peter Klotz).
 -- OLEDB: SACommand option "UseStreamForLongOrLobParameters" is turned off by default now (thanks Vincent Thomassin-Rochon).
 -- PostgreSQL: Added modern command cancelling API (thanks Björn Eggstein).
 -- PostgreSQL: Fixed special characters used in a query text for Unicode version (thanks Björn Eggstein).
