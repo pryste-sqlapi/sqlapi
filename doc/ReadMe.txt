@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.2
+6 April 2026
 -- Oracle: Fixed statement handle set to NULL after released (thanks Peter Klotz).
 -- General: Omit SAException processing at SACommand::FieldExists method (thanks Santiago Núñez).
 -- SQLite: Added 'libsqlite3.so.0' library name into Linux default "SQLITE.LIBS" option value (thanks Peter Klotz).

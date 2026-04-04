@@ -54,6 +54,16 @@ cppver="-14"
 #-------------------------------------------
 
 unset saoptions
+saoptions="SA_64BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0 SA_TOOLCHAIN_PREFIX=aarch64-linux-gnu-"
+barch=aarch64
+
+#-------------------------------------------
+cd $dstdir
+cppver="-14"
+. $srcdir/scripts/install_build.sh
+#-------------------------------------------
+
+unset saoptions
 saoptions="SA_32BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0"
 barch=i386
 
@@ -68,6 +78,16 @@ cd $dstdir
 cppver="-12"
 . $srcdir/scripts/install_build.sh
 #-------------------------------------------
+
+#-------------------------------------------
+cd $dstdir
+cppver="-14"
+. $srcdir/scripts/install_build.sh
+#-------------------------------------------
+
+unset saoptions
+saoptions="SA_32BIT=1 SA_USE_PCH=1 SA_ODBC_SQL_WCHART_CONVERT=0 SA_TOOLCHAIN_PREFIX=arm-linux-gnueabi-"
+barch=arm
 
 #-------------------------------------------
 cd $dstdir
