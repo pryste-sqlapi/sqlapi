@@ -24,12 +24,21 @@ endif
 # 64-bit version
 ifdef SA_64BIT
 CPPDEFS += -DSA_64BIT=1
-CPPFLAGS += -m64
+endif
+ifndef SA_TOOLCHAIN_PREFIX
+ifdef SA_64BIT
+ifeq "$(SQLAPI_OS)" "SQLAPI_AIX"
+CPPFLAGS += -maix64 -fPIC
+LDFLAGS += -maix64
+else
+CPPFLAGS += -m64 -fPIC
 LDFLAGS += -m64
+endif
 else
 ifdef SA_32BIT
 CPPFLAGS += -m32
 LDFLAGS += -m32
+endif
 endif
 endif
 
@@ -91,9 +100,9 @@ LDFLAGS += -isysroot $(SA_MACOSX_SYSROOT) -mmacosx-version-min=$(SA_MACOSX_MINVE
 else
 ifeq "$(SQLAPI_OS)" "SQLAPI_FREEBSD"
 CPPFLAGS += -DFREEBSD
-LIBS +=  -lc -lm -lcrypt -lcompat
+LIBS +=  -lc -lm -lcompat
 else
-LIBS +=  -lc -lm -lcrypt -ldl
+LIBS +=  -lc -lm -ldl
 endif
 endif
 

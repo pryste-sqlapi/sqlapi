@@ -65,7 +65,9 @@ endif
 # 64-bit version
 ifdef SA_64BIT
 CPPDEFS += -DSA_64BIT=1
+endif
 ifndef SA_TOOLCHAIN_PREFIX
+ifdef SA_64BIT
 ifeq "$(SQLAPI_OS)" "SQLAPI_AIX"
 CPPFLAGS += -maix64 -fPIC
 LDFLAGS += -maix64
