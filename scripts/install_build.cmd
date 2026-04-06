@@ -35,6 +35,8 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\15.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1
+set SA_SAMPLE_OPTIONS=SA_64BIT=1
 
 echo -----------------------------------------------------------
 echo --- Compile Borland C++ (C++Builder 10.4) x86_64 ---
@@ -179,7 +181,7 @@ set BCCDIR="C:\Program Files (x86)\Embarcadero\Studio\37.0"
 set PATH=%BCCDIR%\Bin;%SAVE_PATH%
 call ..\..\install_build_bcc.cmd
 
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1 SA_USE_PCH=1 
 
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2010 x86 version ---
@@ -242,7 +244,7 @@ call ..\..\install_build_msvc.cmd
 echo -----------------------------------------------------------
 echo --- Compile Microsoft Visual Studio 2022 x86 version ---
 echo -----------------------------------------------------------
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1 SA_USE_CLR=1
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1 SA_USE_PCH=1 SA_USE_CLR=1
 set DSTDIR=..\vs2022clr
 set PATH=%SAVE_PATH%
 set INCLUDE=
