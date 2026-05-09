@@ -546,47 +546,45 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
-		con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!D:\\src\\SQLAPI\\Sample.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
+		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!D:\\src\\SQLAPI\\Sample.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-		//con.Connect(_TSA("localhost@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("Server=tcp:127.0.0.1,1433;Database=test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
-		SACommand cmd(&con);
+		SACommand cmd(&con, _TSA("delete from t1"));
+		cmd.Execute();
 	
-		cmd.setOption(_TSA("UseStreamForLongOrLobParameters")) = _TSA("0");
-		cmd.setCommandText(_TSA(" INSERT INTO CYMEQPYTHONDEVICESCRIPT (EquipmentId, ComponentMask, ScriptCategory, UserScript, Favorite, ModifiedByUser, Flags, LastChange, Comments, ScriptCodeSize, ScriptCode) VALUES ('NEW_SCRIPT', 2, 0, 1, 0, 'E0760478', 0, 1769461306, 'Description', 32, :ScriptCode)"));
-
-		SAString strFieldContentSA = _TSA("TestContent");
-		SAString strFieldNameSA = _TSA("ScriptCode");
-		cmd.Param(strFieldNameSA).setAsBLob() = strFieldContentSA;
+		cmd.setCommandText(_TSA("insert into t1(f2, f3) values(:1, :2)"));
+		cmd.Param(1).setAsLongChar() = SAString(_TSA('Ü'), 5000);
+		cmd.Param(2).setAsCLob() = SAString(_TSA('Ф'), 5000);
 		
 		cmd.Execute();
 
-
 		cmd.setCommandText(_TSA("select * from t1"));
 
-		for (int i = 0; i < 10; ++i)
+		//for (int i = 0; i < 10; ++i)
 		{
-			printf("Execute %d\n", i + 1);
+			//printf("Execute %d\n", i + 1);
 			cmd.Execute();
 
 			if (cmd.isResultSet())
 			{
 				for (int j = 0; j < 3 && cmd.FetchNext(); ++j)
 				{
-					printf("Fetched %d - %d\n", i, j);
+					//printf("Fetched %d - %d\n", i, j);
 					for (int k = 1; k <= cmd.FieldCount(); ++k)
 					{
 						SAField& f = cmd.Field(k);
 						printf("%s = %s\n", f.Name().GetMultiByteChars(),
 							f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
 					}
-					cmd.Cancel();
+					//cmd.Cancel();
 				}
 
-				cmd.UnExecute();
+				//cmd.UnExecute();
 			}
 		}
 

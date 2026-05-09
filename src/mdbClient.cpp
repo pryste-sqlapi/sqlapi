@@ -1935,6 +1935,7 @@ public:
 	virtual unsigned int decimals() { return this->current->decimals; }
 	virtual unsigned int flags() { return this->current->flags; }
 	virtual char* name() { return this->current->name; }
+	virtual unsigned int charsetnr() { return this->current->charsetnr; }
 
 	virtual void advance() { ++this->current; }
 
@@ -1973,13 +1974,14 @@ void ImdbCursor::DescribeFields(
 		unsigned long length = fieldIter->length();
 		unsigned int decimals = fieldIter->decimals();
 		unsigned int flags = fieldIter->flags();
+		unsigned int charsetnr = fieldIter->charsetnr();
 		SAString name;
 #ifdef SA_UNICODE_WITH_UTF8
 		name.SetUTF8Chars(fieldIter->name());
 #else
 		name = SAString(fieldIter->name());
 #endif
-		if (getOptionValue(SACMD_OPTION_MARIADB_IGNORE_BINARY_FLAG, false))
+		if (63u != charsetnr)
 		{
 			flags &= ~BINARY_FLAG;
 		}
@@ -3191,13 +3193,14 @@ void ImdbCursor::DescribeFields_Stmt(
 		unsigned long length = fieldIter->length();
 		unsigned int decimals = fieldIter->decimals();
 		unsigned int flags = fieldIter->flags();
+		unsigned int charsetnr = fieldIter->charsetnr();
 		SAString name;
 #ifdef SA_UNICODE_WITH_UTF8
 		name.SetUTF8Chars(fieldIter->name());
 #else
 		name = SAString(fieldIter->name());
 #endif
-		if (getOptionValue(SACMD_OPTION_MARIADB_IGNORE_BINARY_FLAG, false))
+		if (63u != charsetnr)
 		{
 			flags &= ~BINARY_FLAG;
 		}

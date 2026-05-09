@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.3
+-- MySQL/MariaDB: Fixed binary flag detecton for text/LOB fields, removed "IgnoreFieldBinaryFlag" option (thanks Gilles Vollant).
 
 Version 5.4.2
 6 April 2026
