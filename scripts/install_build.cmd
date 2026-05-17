@@ -116,10 +116,9 @@ call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2022 x86_64 version ---
+echo --- Compile Microsoft Visual Studio 2026 x86_64 version ---
 echo -----------------------------------------------------------
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1 SA_USE_CLR=1
-set DSTDIR=..\vs2022clr\x86_64
+set DSTDIR=..\vs2026\x86_64
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
@@ -128,7 +127,38 @@ set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+call ..\..\install_build_msvc.cmd
+
+echo -----------------------------------------------------------
+echo --- Compile Microsoft Visual Studio 2026 arm64 version ---
+echo -----------------------------------------------------------
+set DSTDIR=..\vs2026\arm64
+set PATH=%SAVE_PATH%
+set INCLUDE=
+set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
+set WindowsSdkDir=
+set VSINSTALLDIR=
+set VCToolsVersion=
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x64_arm64
+call ..\..\install_build_msvc.cmd
+
+echo -----------------------------------------------------------
+echo --- Compile Microsoft Visual Studio 2026 x86_64 version ---
+echo -----------------------------------------------------------
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_64BIT=1 SA_USE_PCH=1 SA_USE_CLR=1
+set DSTDIR=..\vs2026clr\x86_64
+set PATH=%SAVE_PATH%
+set INCLUDE=
+set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
+set WindowsSdkDir=
+set VSINSTALLDIR=
+set VCToolsVersion=
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
 call ..\..\install_build_msvc.cmd
 
 set SA_OPTIONS=%SA_OPTIONS_BASE%
@@ -242,10 +272,9 @@ call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build
 call ..\..\install_build_msvc.cmd
 
 echo -----------------------------------------------------------
-echo --- Compile Microsoft Visual Studio 2022 x86 version ---
+echo --- Compile Microsoft Visual Studio 2026 x86 version ---
 echo -----------------------------------------------------------
-set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1 SA_USE_PCH=1 SA_USE_CLR=1
-set DSTDIR=..\vs2022clr
+set DSTDIR=..\vs2026
 set PATH=%SAVE_PATH%
 set INCLUDE=
 set LIB=
@@ -254,7 +283,23 @@ set __VSCMD_PREINIT_PATH=
 set WindowsSdkDir=
 set VSINSTALLDIR=
 set VCToolsVersion=
-call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
+call ..\..\install_build_msvc.cmd
+
+echo -----------------------------------------------------------
+echo --- Compile Microsoft Visual Studio 2026 x86 version ---
+echo -----------------------------------------------------------
+set SA_OPTIONS=%SA_OPTIONS_BASE% SA_32BIT=1 SA_USE_PCH=1 SA_USE_CLR=1
+set DSTDIR=..\vs2026clr
+set PATH=%SAVE_PATH%
+set INCLUDE=
+set LIB=
+set LIBPATH=
+set __VSCMD_PREINIT_PATH=
+set WindowsSdkDir=
+set VSINSTALLDIR=
+set VCToolsVersion=
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 call ..\..\install_build_msvc.cmd
 
 

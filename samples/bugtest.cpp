@@ -26,7 +26,6 @@
 
 #include <vector>
 #include <thread>
-
 typedef struct {
 	SAString data;
 	size_t offset;
@@ -183,205 +182,6 @@ void IntoFileReader(
 }
 
 //#include "Scrollable_Cursor.cpp"
-//#include "step3.cpp"
-
-void t1FetchAll(SACommand& cmd) {
-	printf("\nStart fetching table t1\n");
-
-	cmd.setCommandText("select f2 from t1 order by f1");
-	cmd.Execute();
-
-	while (cmd.FetchNext())
-	{
-		printf("%s\n", cmd.Field(1).asString().GetMultiByteChars());
-	}
-
-	printf("End fetching table t1\n");
-}
-
-int main2()
-{
-	SAOptions saOptions;
-	const SAString saStringOption("TheOption");
-	const SAString saStringValue("TheValue");
-
-	saOptions.setOption(saStringOption) = saStringValue;
-
-	using Options = std::vector<std::pair<SAString, SAString>>;
-	const Options options{
-		{ "UseSessionPool", "1" },
-		{ "UseSessionPool_Timeout", "10000" },
-		{ "UseSessionPool_Min", "10" },
-		{ "UseSessionPool_Max", "100" },
-		{ "UseSessionPool_Incr", "10" },
-	};
-
-	for (const Options::value_type& option : options)
-		saOptions.setOption(option.first) = option.second;
-
-	const auto& threadFunction = [&saOptions, &saStringOption](std::uint64_t counter)
-		{
-			std::cout << "Run thread #" << counter << std::endl;
-			saOptions.Option(saStringOption);
-		};
-
-	std::vector<std::thread> threads;
-	for (std::uint64_t i = 0; i < 350; ++i)
-		threads.emplace_back(threadFunction, i);
-
-	for (std::uint64_t i = 0; i < threads.size(); ++i)
-		threads[i].join();
-
-	return 0;
-}
-
-int main3(int argc, char* argv[]) {
-	SAConnection con;
-	try {
-		con.Connect(_TSA("c:\\temp\\test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
-
-		{
-			SACommand sqlCreate(&con, _TSA("CREATE TABLE IF NOT EXISTS fetch (a VARCHAR(32), b VARCHAR(32))"));
-			sqlCreate.Execute();
-			con.Commit();
-		}
-
-		{
-			SACommand sqlDrop(&con, _TSA("DELETE FROM fetch"));
-			sqlDrop.Execute();
-			con.Commit();
-		}
-
-		{
-			SACommand sqlInsert(&con, _TSA("INSERT INTO fetch (a,b) VALUES (:1, :2)"));
-			sqlInsert << _TSA("a1") << _TSA("b1");
-			sqlInsert.Execute();
-			sqlInsert << _TSA("a2") << _TSA("b2");
-			sqlInsert.Execute();
-			con.Commit();
-		}
-
-		{
-			SACommand sqlQuery(&con, _TSA("SELECT a, b FROM fetch ORDER BY a ASC, b ASC"));
-			sqlQuery.Execute();
-			while (sqlQuery.FetchNext()) {
-				SAString aValue = sqlQuery[1].asString();
-				SAString bValue = sqlQuery[2].asString();
-				std::cout << "AValue: "
-					<< std::string(aValue.GetMultiByteChars(),
-						aValue.GetLength()) << "; BValue: "
-					<< std::string(bValue.GetMultiByteChars(),
-						bValue.GetLength()) << std::endl;
-			}
-		}
-
-	}
-	catch (SAException& x) {
-		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-	}
-
-	return 1;
-}
-
-void test1()
-{
-	SAConnection con;
-	try
-	{
-		con.Connect(_TSA("D:\\BullMT4PluginKeyManagerSimple.db"),
-			_TSA(""), _TSA(""), SA_SQLite_Client);
-		SACommand cmd(&con, _TSA("select * from MT4Plugins"));
-		cmd.Execute();
-
-		while (cmd.FetchNext()) {
-			for (int i = 1; i <= cmd.FieldCount(); ++i)
-			{
-				printf(i > 1 ? ", %s = %s" : "%s = %s",
-					cmd.Field(i).Name().GetMultiByteChars(),
-					cmd.Field(i).asString().GetMultiByteChars());
-			}
-			printf("\n");
-		}
-	}
-	catch (SAException& x)
-	{
-		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-	}
-}
-
-void Ora_Fetch_Cursor(SACommand& cmd, int stage)
-{
-	for (int s = 1; s < stage; ++s) printf(" ");
-
-	printf("START CURSOR #%d\n", stage);
-
-	try
-	{
-		if (cmd.isResultSet())
-		{
-			//cmd.setOption(SACMD_PREFETCH_ROWS) = _TSA("5");
-			while (cmd.FetchNext())
-			{
-				for (int i = 1; i <= cmd.FieldCount(); ++i)
-				{
-					SAField& f = cmd.Field(i);
-					if (SA_dtCursor == f.FieldType())
-					{
-						SACommand* cur = f.asCursor();
-						if (NULL == cur)
-						{
-							for (int s = 1; s < stage; ++s) printf(" ");
-
-							printf("NULL result set\n");
-						}
-						else
-							Ora_Fetch_Cursor(*cur, stage + 1);
-					}
-					else
-					{
-						for (int s = 1; s < stage; ++s) printf(" ");
-
-						printf("VAL #%d: %s\n",
-							i, f.asString().GetMultiByteChars());
-					}
-				}
-			}
-		}
-		else
-		{
-			for (int s = 1; s < stage; ++s) printf(" ");
-
-			printf("Empty result set\n");
-		}
-	}
-	catch (SAException& x)
-	{
-		for (int s = 1; s < stage; ++s) printf(" ");
-
-		printf("ERROR: %s\n", x.ErrText().GetMultiByteChars());
-	}
-
-	for (int s = 1; s < stage; ++s) printf(" ");
-
-	printf("END CURSOR #%d\n", stage);
-}
-
-using namespace std;
-
-void test_connect(SAPI& api, int i)
-{
-	try
-	{
-		SAConnection con(&api);
-		cout << "Connection " << i << "...";
-		con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"));
-		cout << "OK" << endl;
-	}
-	catch (SAException& x)
-	{
-		printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
-	}
-}
 
 void sqlapi_trace(
 	SATraceInfo_t traceInfo, //!< Tracing into label.
@@ -398,6 +198,8 @@ void sqlapi_trace(
 #define HIWORD(x) (((sa_int32_t)x >> 16) & 0x0000FFFF)
 #define LOWORD(x) ((sa_int32_t)(0x0000FFFF & x))
 #endif
+
+using namespace std;
 
 void printVersion(SAConnection& con, const char* remark)
 {
@@ -544,49 +346,66 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
 		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!D:\\src\\SQLAPI\\Sample.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		con.Connect(_TSA("Server=tcp:127.0.0.1,1433;Database=test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
-		SACommand cmd(&con, _TSA("delete from t1"));
-		cmd.Execute();
-	
-		cmd.setCommandText(_TSA("insert into t1(f2, f3) values(:1, :2)"));
-		cmd.Param(1).setAsLongChar() = SAString(_TSA('Ü'), 5000);
-		cmd.Param(2).setAsCLob() = SAString(_TSA('Ф'), 5000);
-		
-		cmd.Execute();
-
-		cmd.setCommandText(_TSA("select * from t1"));
-
-		//for (int i = 0; i < 10; ++i)
-		{
-			//printf("Execute %d\n", i + 1);
-			cmd.Execute();
-
-			if (cmd.isResultSet())
+		const auto& threadFunction = [&con](uint64_t counter)
 			{
-				for (int j = 0; j < 3 && cmd.FetchNext(); ++j)
-				{
-					//printf("Fetched %d - %d\n", i, j);
-					for (int k = 1; k <= cmd.FieldCount(); ++k)
-					{
-						SAField& f = cmd.Field(k);
-						printf("%s = %s\n", f.Name().GetMultiByteChars(),
-							f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
-					}
-					//cmd.Cancel();
-				}
+				SACommand cmd(&con, _TSA("delete from t1"));
+				cmd.Execute();
+				cmd.setCommandText(_TSA("insert into t1(t2, t3) values(:1, :2)"));
+				printf("Removed %ld\n", counter);
 
-				//cmd.UnExecute();
-			}
-		}
+				for (int i = 0; i < 100; ++i)
+				{
+					SAString s; s.Format(_TSA("New row %d"), i);
+					cmd.Param(1).setAsString() = s;
+					cmd.Param(2).setAsBytes() = SAString(_TSA('x'), i * 2);
+
+					cmd.Execute();
+				}
+				printf("Inserted %ld\n", counter);
+
+				for (int i = 0; i < 100; ++i)
+				{
+					SACommand query(&con, _TSA("select * from t1"));
+
+					//printf("Execute %d\n", i + 1);
+					query.Execute();
+
+					if (query.isResultSet())
+					{
+						while (query.FetchNext())
+						{
+							//printf("Fetched %d - %d\n", i, j);
+							for (int k = 1; k <= query.FieldCount(); ++k)
+							{
+								SAField& f = query.Field(k);
+								//printf("%s = %s\n", f.Name().GetMultiByteChars(),
+								//	f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
+							}
+							//cmd.Cancel();
+						}
+
+						//cmd.UnExecute();
+					}
+
+					printf("Selected %ld - %d\n", counter, i);
+				}
+			};
+
+		std::vector<std::thread> threads;
+		for (std::uint64_t i = 0; i < 10; ++i)
+			threads.emplace_back(threadFunction, i);
+
+		for (std::uint64_t i = 0; i < threads.size(); ++i)
+			threads[i].join();
 
 		printf("OK\n");
 	}

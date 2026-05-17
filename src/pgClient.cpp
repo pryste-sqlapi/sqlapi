@@ -21,7 +21,7 @@ class IpgConnection : public ISAConnection
 {
 	friend class IpgCursor;
 
-	SAMutex m_pgExecMutex;
+	mutable SAMutex m_pgExecMutex;
 	pgConnectionHandles m_handles;
 
 	int m_nServerVersion;
@@ -120,25 +120,24 @@ public:
 		const void* pInternal);
 };
 
-void IpgConnection::ExecuteImmediate(const char* sStmt, bool lock/* = true*/)
+void IpgConnection::ExecuteImmediate(const char* sStmt, bool lock)
 {
 	PGresult* pPGresult = NULL;
 
 	try
 	{
+		SA_TRACE_CMDC(SAString(sStmt));
+	
 		if (lock)
 		{
 			SACriticalSectionScope scope(&m_pgExecMutex);
-			SA_TRACE_CMDC(SAString(sStmt));
+		
 			pPGresult = DBAPI().PQexec(m_handles.conn, sStmt);
-			DBAPI().Check(pPGresult);
 		}
 		else
-		{
-			SA_TRACE_CMDC(SAString(sStmt));
 			pPGresult = DBAPI().PQexec(m_handles.conn, sStmt);
-			DBAPI().Check(pPGresult);
-		}
+	
+		DBAPI().Check(pPGresult);
 
 		if (pPGresult)
 			DBAPI().PQclear(pPGresult);
@@ -809,6 +808,8 @@ bool IpgConnection::IsConnected() const
 /*virtual */
 bool IpgConnection::IsAlive() const
 {
+	SACriticalSectionScope scope(&m_pgExecMutex);
+
 	return CONNECTION_OK == DBAPI().PQstatus(m_handles.conn);
 }
 
@@ -819,6 +820,8 @@ void IpgConnection::Connect(
 	const SAString& sPassword,
 	saConnectionHandler_t fHandler)
 {
+	SACriticalSectionScope scope(&m_pgExecMutex);
+
 	assert(m_handles.conn == NULL);
 
 	// dbstring as: [server_name][@][dbname][;options]
@@ -826,7 +829,7 @@ void IpgConnection::Connect(
 	// for connection to server without dbname use 'server_name@'
 
 	SAString sServerName, sDatabase, sHost, sPort, sMsg, sOptions;
-	
+
 	size_t iPos = sDBString.Find(_TSA("postgresql://"));
 	if (0 == iPos)
 	{
@@ -940,6 +943,8 @@ void IpgConnection::Connect(
 /*virtual */
 void IpgConnection::Disconnect()
 {
+	SACriticalSectionScope scope(&m_pgExecMutex);
+
 	assert(m_handles.conn != NULL);
 
 	DBAPI().PQfinish(m_handles.conn);
@@ -949,6 +954,8 @@ void IpgConnection::Disconnect()
 /*virtual */
 void IpgConnection::Destroy()
 {
+	SACriticalSectionScope scope(&m_pgExecMutex);
+
 	assert(m_handles.conn != NULL);
 
 	DBAPI().PQfinish(m_handles.conn);
@@ -967,6 +974,7 @@ void IpgConnection::Reset()
 void IpgConnection::StartTransactionIndirectly()
 {
 	SACriticalSectionScope scope(&m_pgExecMutex);
+
 	if (!m_bTransactionStarted && m_pSAConnection->AutoCommit() == SA_AutoCommitOff)
 	{
 		ExecuteImmediate("BEGIN", false);
@@ -1220,6 +1228,8 @@ void IpgCursor::Prepare(
 
 		SA_TRACE_CMD(sPreparedStmt);
 
+		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
 		PGresult* prRes = DBAPI().PQprepare(pConH->conn, GetPreparedStatementName(),
 #ifdef SA_UNICODE_WITH_UTF8
 			sPreparedStmt.GetUTF8Chars(),
@@ -1406,6 +1416,7 @@ void IpgCursor::Execute(
 		}
 
 		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
 		m_handles.res = DBAPI().PQexecPrepared(pConH->conn, GetPreparedStatementName(),
 			m_pCommand->ParamCount(), values, NULL, NULL, 0);
 
@@ -1470,6 +1481,7 @@ void IpgCursor::Execute(
 		try
 		{
 			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
 			SA_TRACE_CMD(SAString(sBoundStmt));
 			m_handles.res = DBAPI().PQexec(pConH->conn,
 #ifdef SA_UNICODE_WITH_UTF8
@@ -1599,6 +1611,8 @@ void IpgCursor::BindBLob(SAParam& Param, SAString& sBoundStmt)
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)
 		Connection().ExecuteImmediate("BEGIN");
 
+	SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
 	Oid blobOid = DBAPI().lo_creat(pConH->conn, INV_READ | INV_WRITE);
 	int fd = DBAPI().lo_open(pConH->conn, blobOid, INV_WRITE);
 
@@ -1648,6 +1662,8 @@ SAString IpgConnection::EscapeString(const char* szString)
 
 	if (NULL != DBAPI().PQescapeStringConn)
 	{
+		SACriticalSectionScope scope(&m_pgExecMutex);
+
 		assert(m_handles.conn != NULL);
 
 		int error = 0;
@@ -1694,6 +1710,8 @@ char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 {
 	if (NULL != DBAPI().PQescapeByteaConn)
 	{
+		SACriticalSectionScope scope(&m_pgExecMutex);
+
 		assert(m_handles.conn != NULL);
 
 		size_t from_length = nBufLen, to_length = 0l;
@@ -1775,7 +1793,9 @@ char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 /*virtual */
 void IpgCursor::Cancel()
 {
-	pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
+	SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+	pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
 	SAString sMsg;
 
 	if (NULL != DBAPI().PQcancelCreate)
@@ -2056,8 +2076,12 @@ void IpgCursor::ConvertPGTupleToValue(int nTuple, int iField, SADataType_t eType
 		cursor->m_eLastFetchType = EFTYP_NONE;
 
 		SAString sBoundStmt = _TSA("FETCH ") + m_sRowsToPrefetch + _TSA(" FROM ") + cursor->m_sCursor;
-		cursor->m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-		Check(cursor->m_handles.res);
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+			cursor->m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+			Check(cursor->m_handles.res);
+		}
 
 		if (NULL != cursor->m_handles.res && PGRES_TUPLES_OK == DBAPI().PQresultStatus(cursor->m_handles.res))
 		{
@@ -2090,7 +2114,7 @@ void IpgCursor::ConvertPGTupleToParams(int nTuple)
 
 		int iField = DBAPI().PQfnumber(m_handles.res, SA_ParamReturn == Param.ParamDirType() ?
 #ifdef SA_UNICODE_WITH_UTF
-			sProcName.GetUTF8Chars() : Param.Name().GetUTF8Chars()); 
+			sProcName.GetUTF8Chars() : Param.Name().GetUTF8Chars());
 #else
 			sProcName.GetMultiByteChars() : Param.Name().GetMultiByteChars());
 #endif
@@ -2129,15 +2153,20 @@ bool IpgCursor::FetchNext()
 		SAString sBoundStmt = _TSA("FETCH FORWARD ") + m_sRowsToPrefetch + _TSA(" FROM ") + m_sCursor;
 		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
-		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		if (m_handles.res)
 		{
 			DBAPI().PQclear(m_handles.res);
 			m_handles.res = NULL;
 		}
+		
 		SA_TRACE_CMD(SAString(sBoundStmt));
-		m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-		Check(m_handles.res);
+
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+			m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+			Check(m_handles.res);
+		}
 
 		if (PGRES_TUPLES_OK == DBAPI().PQresultStatus(m_handles.res))
 		{
@@ -2176,17 +2205,22 @@ bool IpgCursor::FetchPrior()
 	else if (!m_sCursor.IsEmpty())
 	{
 		SAString sBoundStmt = _TSA("FETCH BACKWARD ") + m_sRowsToPrefetch + _TSA(" FROM ") + m_sCursor;
-		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
 
-		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		if (m_handles.res)
 		{
 			DBAPI().PQclear(m_handles.res);
 			m_handles.res = NULL;
 		}
+
 		SA_TRACE_CMD(SAString(sBoundStmt));
-		m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-		Check(m_handles.res);
+
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+			m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+			Check(m_handles.res);
+		}
 
 		m_bResultSetCanBe = true;
 		m_nCurrentTuple = 0; // first tuple
@@ -2218,17 +2252,22 @@ bool IpgCursor::FetchFirst()
 	if (!m_sCursor.IsEmpty())
 	{
 		SAString sBoundStmt = _TSA("FETCH FIRST FROM ") + m_sCursor;
-		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
 
-		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 		if (m_handles.res)
 		{
 			DBAPI().PQclear(m_handles.res);
 			m_handles.res = NULL;
 		}
+
 		SA_TRACE_CMD(SAString(sBoundStmt));
-		m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-		Check(m_handles.res);
+
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+			m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+			Check(m_handles.res);
+		}
 
 		m_bResultSetCanBe = true;
 		m_nCurrentTuple = 0; // first tuple
@@ -2267,15 +2306,20 @@ bool IpgCursor::FetchLast()
 		SAString sBoundStmt = _TSA("FETCH LAST FROM ") + m_sCursor;
 		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
 
-		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
-		SA_TRACE_CMD(SAString(sBoundStmt));
 		if (m_handles.res)
 		{
 			DBAPI().PQclear(m_handles.res);
 			m_handles.res = NULL;
 		}
-		m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-		Check(m_handles.res);
+
+		SA_TRACE_CMD(SAString(sBoundStmt));
+
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+			m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+			Check(m_handles.res);
+		}
 
 		m_bResultSetCanBe = true;
 		m_nCurrentTuple = 0; // first tuple
@@ -2314,17 +2358,22 @@ bool IpgCursor::FetchPos(int offset, bool Relative/* = false*/)
 		SAString sBoundStmt;
 		sBoundStmt.Format(SAString(Relative ? _TSA("MOVE RELATIVE %d FROM ") : _TSA("MOVE ABSOLUTE %d FROM ")) + m_sCursor,
 			offset >= 0 ? (offset - 1) : (offset + 1));
-		pgConnectionHandles* pConH = (pgConnectionHandles*)m_pCommand->Connection()->NativeHandles();
+		pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
 
-		SACriticalSectionScope scope(&Connection().m_pgExecMutex);
-		SA_TRACE_CMD(SAString(sBoundStmt));
 		if (m_handles.res)
 		{
 			DBAPI().PQclear(m_handles.res);
 			m_handles.res = NULL;
 		}
-		m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
-		Check(m_handles.res);
+
+		SA_TRACE_CMD(SAString(sBoundStmt));
+
+		{
+			SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
+			m_handles.res = DBAPI().PQexec(pConH->conn, sBoundStmt.GetMultiByteChars());
+			Check(m_handles.res);
+		}
 
 		m_bResultSetCanBe = true;
 		m_nCurrentTuple = m_nTuplesCount = 0; // first tuple
@@ -2557,9 +2606,11 @@ void IpgCursor::ReadBLOB(
 	Oid blobOid = *((Oid*)vr.m_pScalar);
 	const SAConnection* pSAConnection = m_pCommand->Connection();
 
+	SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+
 	// Start transaction if not started
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)
-		Connection().ExecuteImmediate("BEGIN");
+		Connection().ExecuteImmediate("BEGIN", false);
 
 	int fd = DBAPI().lo_open(pConH->conn, blobOid, INV_READ);
 	if (fd < 0)
@@ -2613,7 +2664,7 @@ void IpgCursor::ReadBLOB(
 
 	// End transaction, if we have previously started it
 	if (pSAConnection->AutoCommit() != SA_AutoCommitOff)
-		Connection().ExecuteImmediate("END");
+		Connection().ExecuteImmediate("END", false);
 }
 
 /*virtual */
