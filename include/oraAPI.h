@@ -472,6 +472,8 @@ public:
     OCICPool *poolhp;
     OraText *poolName;
     sb4 poolNameLen;
+
+	void Reset(oraAPI& api);
 };
 
 class SQLAPI_API oraConnectionPools
@@ -507,6 +509,8 @@ public:
 	OCISPool* poolhp;
 	OraText* poolName;
 	ub4 poolNameLen;
+
+	void Reset(oraAPI& api, OCIError* errph);
 };
 
 class SQLAPI_API oraSessionPools
@@ -667,7 +671,7 @@ public:
 
 	OCIEnv		*m_pOCIEnv;
 
-	oraConnectionPools connecionPools;
+	oraConnectionPools connectionPools;
 
 	oraSessionPools sessionPools;
 

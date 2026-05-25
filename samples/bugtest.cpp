@@ -221,7 +221,7 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
-	SAConnection con;
+	//SAConnection con;
 
 	try
 	{
@@ -351,52 +351,63 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-		cout << "Connected." << endl;
-		printVersion(con, "After connection:");
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
-		const auto& threadFunction = [&con](uint64_t counter)
+		const auto& threadFunction = [](uint64_t counter)
 			{
-				SACommand cmd(&con, _TSA("delete from t1"));
-				cmd.Execute();
-				cmd.setCommandText(_TSA("insert into t1(t2, t3) values(:1, :2)"));
-				printf("Removed %ld\n", counter);
-
-				for (int i = 0; i < 100; ++i)
+				try
 				{
-					SAString s; s.Format(_TSA("New row %d"), i);
-					cmd.Param(1).setAsString() = s;
-					cmd.Param(2).setAsBytes() = SAString(_TSA('x'), i * 2);
+					SAConnection con;
+					con.setOption(_TSA("UseConnectionPool")) = _TSA("1");
+					con.Connect(_TSA("localhost/free"), _TSA("pcodefr_user"), _TSA("pcodefreaov"), SA_Oracle_Client);
+					cout << "Connected." << endl;
+					printVersion(con, "After connection:");
 
+					SACommand cmd(&con, _TSA("delete from t1"));
 					cmd.Execute();
-				}
-				printf("Inserted %ld\n", counter);
+					cmd.setCommandText(_TSA("insert into t1(t2, t3) values(:1, :2)"));
+					printf("Removed %ld\n", counter);
 
-				for (int i = 0; i < 100; ++i)
-				{
-					SACommand query(&con, _TSA("select * from t1"));
-
-					//printf("Execute %d\n", i + 1);
-					query.Execute();
-
-					if (query.isResultSet())
+					for (int i = 0; i < 100; ++i)
 					{
-						while (query.FetchNext())
+						SAString s; s.Format(_TSA("New row %d"), i);
+						cmd.Param(1).setAsString() = s;
+						cmd.Param(2).setAsBytes() = SAString(_TSA('x'), i * 2);
+
+						cmd.Execute();
+					}
+					printf("Inserted %ld\n", counter);
+
+					for (int i = 0; i < 100; ++i)
+					{
+						SACommand query(&con, _TSA("select * from t1"));
+
+						//printf("Execute %d\n", i + 1);
+						query.Execute();
+
+						if (query.isResultSet())
 						{
-							//printf("Fetched %d - %d\n", i, j);
-							for (int k = 1; k <= query.FieldCount(); ++k)
+							while (query.FetchNext())
 							{
-								SAField& f = query.Field(k);
-								//printf("%s = %s\n", f.Name().GetMultiByteChars(),
-								//	f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
+								//printf("Fetched %d - %d\n", i, j);
+								for (int k = 1; k <= query.FieldCount(); ++k)
+								{
+									SAField& f = query.Field(k);
+									//printf("%s = %s\n", f.Name().GetMultiByteChars(),
+									//	f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
+								}
+								//cmd.Cancel();
 							}
-							//cmd.Cancel();
+
+							//cmd.UnExecute();
 						}
 
-						//cmd.UnExecute();
+						printf("Selected %ld - %d\n", counter, i);
 					}
-
-					printf("Selected %ld - %d\n", counter, i);
+				}
+				catch (SAException& x)
+				{
+					printf("ERROR:\n%s\n", x.ErrText().GetMultiByteChars());
 				}
 			};
 

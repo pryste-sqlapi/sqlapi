@@ -20,7 +20,19 @@ static const char* g_sORA8DLLNames = "libclntsh" SHARED_OBJ_EXT;
 //////////////////////////////////////////////////////////////////////
 
 oraConnectionPool::oraConnectionPool() : poolhp(NULL), poolName(NULL), poolNameLen(0)
+{}
+
+void oraConnectionPool::Reset(oraAPI& api)
 {
+	if (NULL != poolhp)
+	{
+		api.OCIConnectionPoolDestroy(poolhp, NULL, OCI_DEFAULT);
+		api.OCIHandleFree(poolhp, OCI_HTYPE_CPOOL);
+	}
+
+	poolhp = NULL;
+	poolName = NULL;
+	poolNameLen = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -50,15 +62,7 @@ void oraConnectionPools::Close(oraAPI& api)
 {
 	for (int i = 0; i < m_nCount; ++i)
 	{
-		if (NULL != m_pPools[i]->poolhp)
-		{
-			api.OCIConnectionPoolDestroy(m_pPools[i]->poolhp, NULL, OCI_DEFAULT);
-			api.OCIHandleFree(m_pPools[i]->poolhp, OCI_HTYPE_CPOOL);
-		}
-
-		m_pPools[i]->poolhp = NULL;
-		m_pPools[i]->poolName = NULL;
-		m_pPools[i]->poolNameLen = 0;
+		m_pPools[i]->Reset(api);
 		delete m_pPools[i];
 	}
 
@@ -72,7 +76,19 @@ void oraConnectionPools::Close(oraAPI& api)
 //////////////////////////////////////////////////////////////////////
 
 oraSessionPool::oraSessionPool() : poolhp(NULL), poolName(NULL), poolNameLen(0)
+{}
+
+void oraSessionPool::Reset(oraAPI& api, OCIError* errph)
 {
+	if (NULL != poolhp)
+	{
+		api.OCISessionPoolDestroy(poolhp, errph, OCI_DEFAULT);
+		api.OCIHandleFree(poolhp, OCI_HTYPE_SPOOL);
+	}
+
+	poolhp = NULL;
+	poolName = NULL;
+	poolNameLen = 0;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -100,21 +116,12 @@ oraSessionPool& oraSessionPools::operator[](int poolIndex)
 
 void oraSessionPools::Close(oraAPI& api)
 {
-
 	OCIError* errph;
 	api.OCIHandleAlloc(api.m_pOCIEnv, (dvoid**)&errph, OCI_HTYPE_ERROR, 0, (dvoid**)0);
 
 	for (int i = 0; i < m_nCount; ++i)
 	{
-		if (NULL != m_pPools[i]->poolhp)
-		{
-			api.OCISessionPoolDestroy(m_pPools[i]->poolhp, errph, OCI_DEFAULT);
-			api.OCIHandleFree(m_pPools[i]->poolhp, OCI_HTYPE_SPOOL);
-		}
-
-		m_pPools[i]->poolhp = NULL;
-		m_pPools[i]->poolName = NULL;
-		m_pPools[i]->poolNameLen = 0;
+		m_pPools[i]->Reset(api, errph);
 		delete m_pPools[i];
 	}
 
@@ -270,7 +277,7 @@ void oraAPI::LoadAPI()
 	this->OCIConnectionPoolCreate = (OCIConnectionPoolCreate_t)SALoadLibraryFunction(m_hLibrary, "OCIConnectionPoolCreate");
 	this->OCIConnectionPoolDestroy = (OCIConnectionPoolDestroy_t)SALoadLibraryFunction(m_hLibrary, "OCIConnectionPoolDestroy");
 
-    // Session Pooling
+	// Session Pooling
 	this->OCISessionPoolCreate = (OCISessionPoolCreate_t)SALoadLibraryFunction(m_hLibrary, "OCISessionPoolCreate");
 	this->OCISessionPoolDestroy = (OCISessionPoolDestroy_t)SALoadLibraryFunction(m_hLibrary, "OCISessionPoolDestroy");
 	this->OCISessionGet = (OCISessionGet_t)SALoadLibraryFunction(m_hLibrary, "OCISessionGet");
@@ -498,11 +505,11 @@ void oraAPI::ResetAPI()
 	this->OCIConnectionPoolCreate = NULL;
 	this->OCIConnectionPoolDestroy = NULL;
 
-    // Session Pooling
-    this->OCISessionPoolCreate = NULL;
-    this->OCISessionPoolDestroy = NULL;
-    this->OCISessionGet = NULL;
-    this->OCISessionRelease = NULL;
+	// Session Pooling
+	this->OCISessionPoolCreate = NULL;
+	this->OCISessionPoolDestroy = NULL;
+	this->OCISessionGet = NULL;
+	this->OCISessionRelease = NULL;
 
 	// Direct Path
 	this->OCIDirPathAbort = NULL;
@@ -636,11 +643,11 @@ void oraAPI::LoadStaticAPI()
 	this->OCIConnectionPoolCreate = ::OCIConnectionPoolCreate;
 	this->OCIConnectionPoolDestroy = ::OCIConnectionPoolDestroy;
 
-    // Session Pooling
-    this->OCISessionPoolCreate = ::OCISessionPoolCreate;
-    this->OCISessionPoolDestroy = ::OCISessionPoolDestroy;
-    this->OCISessionGet = ::OCISessionGet;
-    this->OCISessionRelease = ::OCISessionRelease;
+	// Session Pooling
+	this->OCISessionPoolCreate = ::OCISessionPoolCreate;
+	this->OCISessionPoolDestroy = ::OCISessionPoolDestroy;
+	this->OCISessionGet = ::OCISessionGet;
+	this->OCISessionRelease = ::OCISessionRelease;
 
 	// Direct Path
 	this->OCIDirPathAbort = ::OCIDirPathAbort;
@@ -715,7 +722,7 @@ void oraAPI::UnInitEnv()
 {
 	assert(m_pOCIEnv != NULL);
 
-	connecionPools.Close(*this);
+	connectionPools.Close(*this);
 
 	sessionPools.Close(*this);
 
@@ -1037,7 +1044,7 @@ void oraAPI::Check(const SAString& sCommandText, sword status, dvoid* hndlp, ub4
 	{
 		char buf[512];
 		ret = this->OCIErrorGet(hndlp, recordno, (text*)NULL, &errcode,
-			(text*)buf, (ub4) sizeof(buf), type);
+			(text*)buf, (ub4)sizeof(buf), type);
 
 		if (ret == OCI_SUCCESS)
 		{
@@ -1050,7 +1057,7 @@ void oraAPI::Check(const SAString& sCommandText, sword status, dvoid* hndlp, ub4
 			if (strncmp(buf, "ORA-", 4))
 			{
 				ret = this->OCIErrorGet(hndlp, recordno, (text*)NULL, &errcode,
-					(text*)bufWide, (ub4) sizeof(bufWide), type);
+					(text*)bufWide, (ub4)sizeof(bufWide), type);
 				if (ret == OCI_SUCCESS)
 				{
 					main_errcode = errcode;

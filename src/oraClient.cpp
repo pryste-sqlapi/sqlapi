@@ -293,6 +293,8 @@ void IoraConnection::Connect(const SAString& sDBString,
 	short bSessionBegin = 0;
 
 	OCISession* pOCISession = NULL;
+	int poolIndex = 0;
+	bool bUseConnectionPool = false;
 
 	try
 	{
@@ -301,7 +303,7 @@ void IoraConnection::Connect(const SAString& sDBString,
 				OCI_HTYPE_ERROR, 0, (dvoid**)0),
 			getOCIEnv(), OCI_HTYPE_ENV);
 
-		int poolIndex = getOptionValue(_TSA("UseSessionPool"), 0);
+		poolIndex = getOptionValue(_TSA("UseSessionPool"), 0);
 		if (NULL != DBAPI().OCISessionPoolCreate && poolIndex > 0)
 		{
 			{
@@ -310,40 +312,48 @@ void IoraConnection::Connect(const SAString& sDBString,
 
 				if (NULL == DBAPI().sessionPools[poolIndex].poolhp)
 				{
-					DBAPI().Check(DBAPI().OCIHandleAlloc((void*)getOCIEnv(),
-						(dvoid**)&DBAPI().sessionPools[poolIndex].poolhp, OCI_HTYPE_SPOOL,
-						(size_t)0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+					try
+					{
+						DBAPI().Check(DBAPI().OCIHandleAlloc((void*)getOCIEnv(),
+							(dvoid**)&DBAPI().sessionPools[poolIndex].poolhp, OCI_HTYPE_SPOOL,
+							(size_t)0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
 
-					int timeout = getOptionValue(_TSA("UseSessionPool_Timeout"), 0);
-					if (timeout != 0)
-						DBAPI().Check(DBAPI().OCIAttrSet(DBAPI().sessionPools[poolIndex].poolhp,
-							OCI_HTYPE_SPOOL, (dvoid*)&timeout, (ub4)0, OCI_ATTR_SPOOL_TIMEOUT, m_handles.m_pOCIError),
-							m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+						int timeout = getOptionValue(_TSA("UseSessionPool_Timeout"), 0);
+						if (timeout != 0)
+							DBAPI().Check(DBAPI().OCIAttrSet(DBAPI().sessionPools[poolIndex].poolhp,
+								OCI_HTYPE_SPOOL, (dvoid*)&timeout, (ub4)0, OCI_ATTR_SPOOL_TIMEOUT, m_handles.m_pOCIError),
+								m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 
-					ub4 sessMin = getOptionValue(_TSA("UseSessionPool_Min"), 10);
-					ub4 sessMax = getOptionValue(_TSA("UseSessionPool_Max"), 100);
-					ub4 sessIncr = getOptionValue(_TSA("UseSessionPool_Incr"), 10);
+						ub4 sessMin = getOptionValue(_TSA("UseSessionPool_Min"), 10);
+						ub4 sessMax = getOptionValue(_TSA("UseSessionPool_Max"), 100);
+						ub4 sessIncr = getOptionValue(_TSA("UseSessionPool_Incr"), 10);
 
 #ifdef SA_UNICODE
-					if (DBAPI().UseUCS2())
-						DBAPI().Check(DBAPI().OCISessionPoolCreate(getOCIEnv(), m_handles.m_pOCIError,
-							DBAPI().sessionPools[poolIndex].poolhp,
-							&DBAPI().sessionPools[poolIndex].poolName, &DBAPI().sessionPools[poolIndex].poolNameLen,
-							(const OraText*)sDBString.GetUTF16Chars(), (ub4)sDBString.GetUTF16CharsLength() * sizeof(utext),
-							sessMin, sessMax, sessIncr,
-							(OraText*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
-							(OraText*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
-							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-					else
+						if (DBAPI().UseUCS2())
+							DBAPI().Check(DBAPI().OCISessionPoolCreate(getOCIEnv(), m_handles.m_pOCIError,
+								DBAPI().sessionPools[poolIndex].poolhp,
+								&DBAPI().sessionPools[poolIndex].poolName, &DBAPI().sessionPools[poolIndex].poolNameLen,
+								(const OraText*)sDBString.GetUTF16Chars(), (ub4)sDBString.GetUTF16CharsLength() * sizeof(utext),
+								sessMin, sessMax, sessIncr,
+								(OraText*)sUserID.GetUTF16Chars(), (ub4)sUserID.GetUTF16CharsLength() * sizeof(utext),
+								(OraText*)sPassword.GetUTF16Chars(), (ub4)sPassword.GetUTF16CharsLength() * sizeof(utext),
+								OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+						else
 #endif
-						DBAPI().Check(DBAPI().OCISessionPoolCreate(getOCIEnv(), m_handles.m_pOCIError,
-							DBAPI().sessionPools[poolIndex].poolhp,
-							&DBAPI().sessionPools[poolIndex].poolName, &DBAPI().sessionPools[poolIndex].poolNameLen,
-							(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
-							sessMin, sessMax, sessIncr,
-							(OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
-							(OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
-							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+							DBAPI().Check(DBAPI().OCISessionPoolCreate(getOCIEnv(), m_handles.m_pOCIError,
+								DBAPI().sessionPools[poolIndex].poolhp,
+								&DBAPI().sessionPools[poolIndex].poolName, &DBAPI().sessionPools[poolIndex].poolNameLen,
+								(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
+								sessMin, sessMax, sessIncr,
+								(OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
+								(OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
+								OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					}
+					catch (SAException& xPoll)
+					{
+						DBAPI().sessionPools[poolIndex].Reset(DBAPI(), m_handles.m_pOCIError);
+						throw xPoll;
+					}
 				}
 
 				DBAPI().Check(DBAPI().OCIHandleAlloc(getOCIEnv(),
@@ -393,7 +403,7 @@ void IoraConnection::Connect(const SAString& sDBString,
 		else
 		{
 			poolIndex = getOptionValue(_TSA("UseConnectionPool"), 0);
-			bool bUseConnectionPool = NULL != DBAPI().OCIConnectionPoolCreate && poolIndex > 0;
+			bUseConnectionPool = NULL != DBAPI().OCIConnectionPoolCreate && poolIndex > 0;
 
 			DBAPI().Check(
 				DBAPI().OCIHandleAlloc(getOCIEnv(),
@@ -412,43 +422,51 @@ void IoraConnection::Connect(const SAString& sDBString,
 			{
 				SACriticalSectionScope scope(&OCIEnvMutex);
 
-				if (NULL == DBAPI().connecionPools[poolIndex].poolhp)
+				if (NULL == DBAPI().connectionPools[poolIndex].poolhp)
 				{
-					DBAPI().Check(DBAPI().OCIHandleAlloc((void*)getOCIEnv(),
-						(void**)&DBAPI().connecionPools[poolIndex].poolhp, OCI_HTYPE_CPOOL,
-						(size_t)0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
+					try
+					{
+						DBAPI().Check(DBAPI().OCIHandleAlloc((void*)getOCIEnv(),
+							(void**)&DBAPI().connectionPools[poolIndex].poolhp, OCI_HTYPE_CPOOL,
+							(size_t)0, (dvoid**)0), getOCIEnv(), OCI_HTYPE_ENV);
 
-					ub4 connMin = getOptionValue(_TSA("UseConnectionPool_MinConn"), 10);
-					ub4 connMax = getOptionValue(_TSA("UseConnectionPool_MaxConn"), 100);
-					ub4 connIncr = getOptionValue(_TSA("UseConnectionPool_ConnIncr"), 10);
+						ub4 connMin = getOptionValue(_TSA("UseConnectionPool_MinConn"), 10);
+						ub4 connMax = getOptionValue(_TSA("UseConnectionPool_MaxConn"), 100);
+						ub4 connIncr = getOptionValue(_TSA("UseConnectionPool_ConnIncr"), 10);
 
 #ifdef SA_UNICODE
-					if (DBAPI().UseUCS2())
-						DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
-							m_handles.m_pOCIError, DBAPI().connecionPools[poolIndex].poolhp,
-							&DBAPI().connecionPools[poolIndex].poolName, &DBAPI().connecionPools[poolIndex].poolNameLen,
-							(const OraText*)sDBString.GetUTF16Chars(), (sb4)sDBString.GetUTF16CharsLength() * sizeof(utext),
-							connMin, connMax, connIncr,
-							(const OraText*)sUserID.GetUTF16Chars(), (sb4)sUserID.GetUTF16CharsLength() * sizeof(utext),
-							(const OraText*)sPassword.GetUTF16Chars(), (sb4)sPassword.GetUTF16CharsLength() * sizeof(utext),
-							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
-					else
+						if (DBAPI().UseUCS2())
+							DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
+								m_handles.m_pOCIError, DBAPI().connectionPools[poolIndex].poolhp,
+								&DBAPI().connectionPools[poolIndex].poolName, &DBAPI().connectionPools[poolIndex].poolNameLen,
+								(const OraText*)sDBString.GetUTF16Chars(), (sb4)sDBString.GetUTF16CharsLength() * sizeof(utext),
+								connMin, connMax, connIncr,
+								(const OraText*)sUserID.GetUTF16Chars(), (sb4)sUserID.GetUTF16CharsLength() * sizeof(utext),
+								(const OraText*)sPassword.GetUTF16Chars(), (sb4)sPassword.GetUTF16CharsLength() * sizeof(utext),
+								OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+						else
 #endif
-						DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
-							m_handles.m_pOCIError, DBAPI().connecionPools[poolIndex].poolhp,
-							&DBAPI().connecionPools[poolIndex].poolName, &DBAPI().connecionPools[poolIndex].poolNameLen,
-							(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
-							connMin, connMax, connIncr,
-							(const OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
-							(const OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
-							OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+							DBAPI().Check(DBAPI().OCIConnectionPoolCreate(getOCIEnv(),
+								m_handles.m_pOCIError, DBAPI().connectionPools[poolIndex].poolhp,
+								&DBAPI().connectionPools[poolIndex].poolName, &DBAPI().connectionPools[poolIndex].poolNameLen,
+								(const OraText*)sDBString.GetMultiByteChars(), (sb4)sDBString.GetLength(),
+								connMin, connMax, connIncr,
+								(const OraText*)sUserID.GetMultiByteChars(), (sb4)sUserID.GetLength(),
+								(const OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
+								OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
+					}
+					catch (SAException& xPool)
+					{
+						DBAPI().connectionPools[poolIndex].Reset(DBAPI());
+						throw xPool;
+					}
 				}
 			}
 
 			if (bUseConnectionPool)
 			{
 				DBAPI().Check(DBAPI().OCIServerAttach(m_handles.m_pOCIServer, m_handles.m_pOCIError,
-					(CONST text*)DBAPI().connecionPools[poolIndex].poolName, DBAPI().connecionPools[poolIndex].poolNameLen,
+					(CONST text*)DBAPI().connectionPools[poolIndex].poolName, DBAPI().connectionPools[poolIndex].poolNameLen,
 					OCI_CPOOL), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 			}
 
