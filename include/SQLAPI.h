@@ -1016,14 +1016,14 @@ public:
 	//! Returns the database server connection status for a particular connection object.
 	bool isAlive() const;
 	//! Opens the connection to a data source.
-	void Connect(
+	virtual void Connect(
 		const SAString& sDBString,
 		const SAString& sUserID,
 		const SAString& sPassword,
 		SAClient_t eSAClient = SA_Client_NotSpecified,
 		saConnectionHandler_t fHandler = NULL) SQLAPI_THROW(SAException);
 	//! Disconnects the connection from the database.
-	void Disconnect() SQLAPI_THROW(SAException);
+	virtual void Disconnect() SQLAPI_THROW(SAException);
 	//! Destroys a broken connection.
 	void Destroy();
 	//! Clears all DBMS related handles and structures but doesn't destroy them.
@@ -1038,9 +1038,9 @@ public:
 	//! Returns the auto commit mode set.
 	SAAutoCommit_t AutoCommit() const;
 	//! Commits transactions.
-	void Commit() SQLAPI_THROW(SAException);
+	virtual void Commit() SQLAPI_THROW(SAException);
 	//! Roll's back to last commit.
-	void Rollback() SQLAPI_THROW(SAException);
+	virtual void Rollback() SQLAPI_THROW(SAException);
 
 	//! Returns a string value of a specific command option.
 	virtual SAString Option(const SAString& sOptionName) const;
@@ -1166,7 +1166,7 @@ public:
 	//! Tests whether the specified SACommand object is executed.
 	virtual bool isExecuted();
 	//! Destroys the result set opened with the specified SACommand object.
-	void UnExecute() SQLAPI_THROW(SAException);
+	virtual void UnExecute() SQLAPI_THROW(SAException);
 	//! Closes the specified SACommand object.
 	virtual void Close() SQLAPI_THROW(SAException);
 	//! Destroys the command.
@@ -1175,7 +1175,7 @@ public:
 	virtual void Reset();
 
 	//! Sets the command text.
-	void setCommandText(
+	virtual void setCommandText(
 		const SAString& sSQL, //!< A SAString object represents command text string (an SQL statement or a stored procedure name).
 		SACommandType_t eCmdType = SA_CmdUnknown //!< The type of the command.
 	);
@@ -1202,7 +1202,7 @@ public:
 	//! Fetches the specified row from a result set.
 	bool FetchPos(int offset, bool Relative = false) SQLAPI_THROW(SAException);
 	//! Attempts to cancel the pending result set, or current statement execution.
-	void Cancel() SQLAPI_THROW(SAException);
+	virtual void Cancel() SQLAPI_THROW(SAException);
 
 	//!@{
 	//! Creates parameter associated with the specified command.
@@ -1228,9 +1228,9 @@ public:
 	//! Returns the SAParam object by index in the parameters array.
 	SAParam& ParamByIndex(int i);
 	//! Returns the command parameter specified by its position.
-	SAParam& Param(int nParamByID);
+	virtual SAParam& Param(int nParamByID);
 	//! Returns the command parameter specified by its name.
-	SAParam& Param(const SAString& sParamByName);
+	virtual SAParam& Param(const SAString& sParamByName);
 	//! Binds input variables.
 	//!@{
 	SACommand& operator << (const SAPos& pos);
