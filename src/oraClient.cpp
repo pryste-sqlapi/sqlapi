@@ -349,10 +349,10 @@ void IoraConnection::Connect(const SAString& sDBString,
 								(OraText*)sPassword.GetMultiByteChars(), (sb4)sPassword.GetLength(),
 								OCI_DEFAULT), m_handles.m_pOCIError, OCI_HTYPE_ERROR);
 					}
-					catch (SAException& xPoll)
+					catch (SAException& xPool)
 					{
 						DBAPI().sessionPools[poolIndex].Reset(DBAPI(), m_handles.m_pOCIError);
-						throw xPoll;
+						throw xPool;
 					}
 				}
 

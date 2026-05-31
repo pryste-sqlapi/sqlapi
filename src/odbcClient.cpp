@@ -32,6 +32,7 @@ typedef SAChar SA_ODBC_SQL_NUMERIC_STRUCT[1024];
 #define SA_OPT_ODBC_ADD_LONGTEXTBUFSPACE		_TSA("ODBCAddLongTextBufferSpace")
 #define SA_OPT_ODBC_DISABLE_LONG_LENGTH_QUERY	_TSA("ODBCDisableLongLengthQuery")
 #define SA_OPT_ODBC_OMIT_SQL_FREE_STMT			_TSA("ODBCOmitSQLFreeStmt")
+#define SA_OPT_ODBC_MAP_LOB_TO_STR				_TSA("ODBCMapLobToStringOrBytes")
 
 //////////////////////////////////////////////////////////////////////
 // IodbcConnection Class
@@ -60,7 +61,7 @@ class IodbcConnection : public ISAConnection
 		SQLULEN nPrec,
 		int nScale);
 	static SQLSMALLINT CnvtStdToNative(
-		SADataType_t eDataType, int nativeType);
+		SADataType_t eDataType, int nativeType, bool mapLobToStr);
 	static SQLSMALLINT CnvtStdToNativeValueType(
 		SADataType_t eDataType);
 
@@ -153,8 +154,7 @@ IodbcConnection::IodbcConnection(
 }
 
 IodbcConnection::~IodbcConnection()
-{
-}
+{}
 
 odbcAPI& IodbcConnection::DBAPI() const
 {
@@ -799,8 +799,7 @@ IodbcCursor::IodbcCursor(
 
 /*virtual */
 IodbcCursor::~IodbcCursor()
-{
-}
+{}
 
 odbcAPI& IodbcCursor::DBAPI() const
 {
@@ -1076,10 +1075,12 @@ SQLSMALLINT IodbcConnection::CnvtStdToNativeValueType(SADataType_t eDataType)
 }
 
 /*static */
-SQLSMALLINT IodbcConnection::CnvtStdToNative(SADataType_t eDataType, int nativeType)
+SQLSMALLINT IodbcConnection::CnvtStdToNative(SADataType_t eDataType, int nativeType, bool mapLobToStr)
 {
-	SQLSMALLINT dbtype;
+	if (mapLobToStr && SA_dtCLob == eDataType)
+		eDataType = SA_dtString;
 
+	SQLSMALLINT dbtype;
 	switch (eDataType)
 	{
 	case SA_dtUnknown:
@@ -1130,8 +1131,10 @@ SQLSMALLINT IodbcConnection::CnvtStdToNative(SADataType_t eDataType, int nativeT
 		dbtype = SQL_BINARY;
 		break;
 	case SA_dtLongBinary:
-	case SA_dtBLob:
 		dbtype = SQL_LONGVARBINARY;
+		break;
+	case SA_dtBLob:
+		dbtype = mapLobToStr ? SQL_VARBINARY : SQL_LONGVARBINARY;
 		break;
 	case SA_dtLongChar:
 	case SA_dtCLob: // ???
@@ -1494,7 +1497,8 @@ void IodbcCursor::Bind(
 		// SA_dtUnknown can be used to bind NULL
 		// but some type should be set in that case as well
 		SQLSMALLINT ParameterType = IodbcConnection::CnvtStdToNative(
-			eParamType == SA_dtUnknown ? SA_dtString : eParamType, Param.ParamNativeType());
+			eParamType == SA_dtUnknown ? SA_dtString : eParamType,
+			Param.ParamNativeType(), getOptionValue(SA_OPT_ODBC_MAP_LOB_TO_STR, false));
 		SQLSMALLINT ValueType = IodbcConnection::CnvtStdToNativeValueType(
 			eDataType == SA_dtUnknown ? SA_dtString : eDataType);
 
@@ -1692,14 +1696,15 @@ void IodbcCursor::Bind(
 
 		if (isLongOrLob(eDataType))
 		{
+			ColumnSize = isLob(eDataType) && getOptionValue(_TSA("ODBCMapLobToStringOrBytes"), false) ? 0
+				: (IodbcConnection::MaxLongAtExecSize / ((eDataType == SA_dtLongChar || eDataType == SA_dtCLob) ? sizeof(SAChar) : 1));
 			Check(DBAPI().SQLBindParameter(
 				m_handles.m_hstmt,
 				(SQLUSMALLINT)(i + 1),
 				InputOutputType,
 				ValueType,
 				ParameterType,
-				IodbcConnection::MaxLongAtExecSize /
-				((eDataType == SA_dtLongChar || eDataType == SA_dtCLob) ? sizeof(SAChar) : 1), // ColumnSize
+				ColumnSize,
 				0, // DecimalDigits
 				&Param,	// ParameterValuePtr - context
 				0, // Buffer length
@@ -2985,8 +2990,7 @@ void IodbcConnection::CnvtNumericToInternal(
 
 odbcExternalConnection::odbcExternalConnection(SAConnection* pCon, SQLHENV/* henv*/, SQLHDBC hdbc) :
 	m_bAttached(false), m_pCon(pCon), m_hdbc(hdbc)
-{
-}
+{}
 
 void odbcExternalConnection::Attach()
 {

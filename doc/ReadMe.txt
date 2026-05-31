@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.3
+-- ODBC: Added option 'ODBCMapLobToStringOrBytes' that allows to bind VARCHAR/VARBINARY(MAX) input parameters (thanks Jan Peeters).
 -- Oracle: Fixed possible crashing when a session- or connection-pooling failed (thanks Christian Maurer).
 -- PostgreSQL: Fixed connection handle locking in a multi-threaded environment (thanks to Björn Eggstein).
 -- MySQL/MariaDB: Fixed binary flag detecton for text/LOB fields, removed "IgnoreFieldBinaryFlag" option (thanks Gilles Vollant).
