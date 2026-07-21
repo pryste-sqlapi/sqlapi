@@ -2468,9 +2468,18 @@ void SACommand::ParseInputMarkers(
 					CurChar = *CurPos;
 					if (CurChar && sa_tcschr(Literals, CurChar))
 					{
-						Literal = !Literal;
 						if (CurPos == StartPos + 1)
+						{
 							EmbeddedLiteral = true;
+							Literal = !Literal;
+						}
+						else if (Literal)
+						{
+							Literal = 0;
+							++CurPos;
+							CurChar = *CurPos;
+							break;
+						}
 					}
 				}
 				if (EmbeddedLiteral)

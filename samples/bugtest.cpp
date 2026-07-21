@@ -421,13 +421,16 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.Connect(_TSA("localhost/free"), _TSA("pcodefr_user"), _TSA("pcodefreaov"), SA_Oracle_Client);
 		//con.Connect(_TSA("tcp:127.0.0.1,1433@test3;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		con.Connect(_TSA("DSN=MSSQL;Database=test3;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("DSN=MSSQL;Database=test3;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
+		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("TEST"), _TSA("db2inst1"), _TSA("password"), SA_DB2_Client);
 
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
-		SACommand cmd(&con, _TSA("delete from t1"));
+		//SACommand cmd(&con, _TSA("delete from t1"));
+		SACommand cmd(&con, _TSA("UPDATE tbl_my_table SET column_1=:'1column_2' 'column_2'='value_2' WHERE id=1"));
+		int x = cmd.ParamCount();
 		cmd.setOption(_TSA("ODBCMapLobToStringOrBytes")) = _TSA("1");
 		cmd.Execute();
 		cmd.setCommandText(_TSA("insert into t1(f3) values(:1)"));

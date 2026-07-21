@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.3
+-- General: Fixed command parameters parsing for complex cases with literals (thanks Peter Klotz). 
 -- General: More SAConnection/SACommand public methods became virtual (thanks Christian Schmitz).
 -- ODBC: Added option 'ODBCMapLobToStringOrBytes' that allows to bind VARCHAR/VARBINARY(MAX) input parameters (thanks Jan Peeters).
 -- Oracle: Fixed possible crashing when a session- or connection-pooling failed (thanks Christian Maurer).
