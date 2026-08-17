@@ -174,8 +174,7 @@ IssOleDbSequentialStream::IssOleDbSequentialStream(SAParam& param) : param(param
 }
 
 IssOleDbSequentialStream::~IssOleDbSequentialStream()
-{
-}
+{}
 
 /*virtual */
 ULONG STDMETHODCALLTYPE IssOleDbSequentialStream::AddRef()
@@ -268,19 +267,18 @@ class IssOleDbConnection : public ISAConnection
 		BYTE bPrecision,
 		BYTE& bScale,	// can be adjusted by SQLAPI++ if not set by SQL Server
 		DBCOLUMNFLAGS dwFlags);
-	static DBTYPE CnvtStdToNative(
-		SADataType_t eDataType);
+	static DBTYPE CnvtStdToNative(SADataType_t eDataType, int nativeType, SAValueRead* pValue);
 
 	static void CnvtNumericToInternal(
 		const SANumeric& numeric,
 		DB_NUMERIC& Internal);
 	static void CnvtInternalToDateTime(
 		SADateTime& date_time,
-		const DBTIMESTAMP& Internal,
+		const DBTIMESTAMPOFFSET& Internal,
 		int nNativeDataType);
 	static void CnvtDateTimeToInternal(
 		const SADateTime& date_time,
-		DBTIMESTAMP& Internal);
+		DBTIMESTAMPOFFSET& Internal, DBLENGTH dLength);
 
 	void Commit(BOOL fRetaining);
 	void Rollback(BOOL fRetaining);
@@ -505,8 +503,7 @@ SADataType_t IssOleDbConnection::CnvtNativeToStd(
 }
 
 /*static */
-DBTYPE IssOleDbConnection::CnvtStdToNative(
-	SADataType_t eDataType)
+DBTYPE IssOleDbConnection::CnvtStdToNative(SADataType_t eDataType, int nativeType, SAValueRead* pValue)
 {
 	DBTYPE wType = 0;
 
@@ -545,7 +542,11 @@ DBTYPE IssOleDbConnection::CnvtStdToNative(
 		break;
 	case SA_dtDateTime:
 		// The DBTIMESTAMP typedef defined in OLEDB.H header file.
-		wType = DBTYPE_DBTIMESTAMP;
+		if (nativeType == DBTYPE_DBTIMESTAMPOFFSET ||
+			(NULL != pValue && !pValue->isNull() && !pValue->asDateTime().Timezone().IsEmpty()))
+			wType = DBTYPE_DBTIMESTAMPOFFSET;
+		else
+			wType = DBTYPE_DBTIMESTAMP;
 		break;
 	case SA_dtString:	// let SQL Server make multi-byte/Unicode conversions if needed
 #ifdef SA_UNICODE
@@ -587,8 +588,7 @@ IssOleDbConnection::IssOleDbConnection(
 }
 
 IssOleDbConnection::~IssOleDbConnection()
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // IssOleDbCursor Class
@@ -794,16 +794,14 @@ void IssOleDbConnection::CnvtInternalToDateTime(
 	int	nInternalSize,
 	int nNativeDataType)
 {
-	assert((size_t)nInternalSize == sizeof(DBTIMESTAMP));
-	if ((size_t)nInternalSize != sizeof(DBTIMESTAMP))
-		return;
-	CnvtInternalToDateTime(date_time, *(const DBTIMESTAMP*)pInternal, nNativeDataType);
+	if ((size_t)nInternalSize == sizeof(DBTIMESTAMPOFFSET) || (size_t)nInternalSize == sizeof(DBTIMESTAMP))
+		CnvtInternalToDateTime(date_time, *(const DBTIMESTAMPOFFSET*)pInternal, nNativeDataType);
 }
 
 /*static */
 void IssOleDbConnection::CnvtInternalToDateTime(
 	SADateTime& date_time,
-	const DBTIMESTAMP& Internal,
+	const DBTIMESTAMPOFFSET& Internal,
 	int nNativeDataType)
 {
 	switch (nNativeDataType)
@@ -825,6 +823,20 @@ void IssOleDbConnection::CnvtInternalToDateTime(
 		break;
 
 	case DBTYPE_DBTIMESTAMPOFFSET:
+		date_time = SADateTime(
+			(int)Internal.year,
+			(int)Internal.month,
+			(int)Internal.day,
+			(int)Internal.hour,
+			(int)Internal.minute,
+			(int)Internal.second,
+			(unsigned int)Internal.fraction);
+
+		date_time.Timezone().Format(_TSA("%") SA_FMT_STR _TSA("%02hd:%02hd"),
+			(Internal.timezone_hour < 0 || Internal.timezone_minute < 0) ? _TSA("-") : _TSA("+"),
+			abs(Internal.timezone_hour), abs(Internal.timezone_minute));
+		break;
+
 	case DBTYPE_DBTIMESTAMP:
 	default:
 		date_time = SADateTime(
@@ -851,7 +863,7 @@ void IssOleDbConnection::CnvtInternalToInterval(
 /*static */
 void IssOleDbConnection::CnvtDateTimeToInternal(
 	const SADateTime& date_time,
-	DBTIMESTAMP& Internal)
+	DBTIMESTAMPOFFSET& Internal, DBLENGTH dLength)
 {
 	SADateTime dt = SADateTime::currentDateTime();
 
@@ -864,6 +876,17 @@ void IssOleDbConnection::CnvtDateTimeToInternal(
 	Internal.second = (USHORT)date_time.GetSecond();
 
 	Internal.fraction = (ULONG)date_time.Fraction();
+
+	SAString tz = date_time.Timezone();
+	if (!tz.IsEmpty() && dLength >= sizeof(DBTIMESTAMPOFFSET))
+	{
+		int sign = (tz[0] == _TSA('-')) ? -1 : 1;
+		Internal.timezone_hour = (SHORT)(sign * sa_tstoi(tz.Mid(1, 2)));
+		if (tz.GetLength() < 6)
+			Internal.timezone_minute = 0;
+		else
+			Internal.timezone_minute = (SHORT)(sign * sa_tstoi(tz.Mid(4, 2)));
+	}
 }
 
 /*virtual */
@@ -2242,7 +2265,7 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 
 		SADataType_t eDataType = param->DataType();
 		switch (IssOleDbConnection::CnvtStdToNative(
-			eDataType == SA_dtUnknown ? SA_dtString : eDataType))
+			eDataType == SA_dtUnknown ? SA_dtString : eDataType, param->ParamNativeType(), param))
 		{
 		case DBTYPE_BOOL:
 			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_BOOL";
@@ -2278,6 +2301,10 @@ void IssOleDbCursor::SetParameterInfo(int nPlaceHolderCount,
 		case DBTYPE_DBTIMESTAMP:
 			// The DBTIMESTAMP typedef defined in OLEDB.H header file.
 			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_DBTIMESTAMP";
+			break;
+		case DBTYPE_DBTIMESTAMPOFFSET:
+			// The DBTIMESTAMPOFFSET typedef defined in msoledbsql.h header file.
+			pParamBindInfo[i].pwszDataSourceType = (LPOLESTR)L"DBTYPE_DBTIMESTAMPOFFSET";
 			break;
 		case DBTYPE_WSTR:
 			if (isLongOrLob(eDataType))
@@ -2551,7 +2578,7 @@ void IssOleDbCursor::Bind(
 			pBindIn = pDBBINDING++;
 			// some type should be set for input (even if Unknown, to bind NULL)
 			wTypeIn = IssOleDbConnection::CnvtStdToNative(
-				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+				eDataType == SA_dtUnknown ? SA_dtString : eDataType, Param.ParamNativeType(), &Param);
 			if (isLongOrLob(eDataType) && Param.getOptionValue(SAPAR_OPTION_OLEDB_USE_STREAM, true))
 			{
 				wTypeIn = DBTYPE_IUNKNOWN; // use ISequentialStream
@@ -2562,13 +2589,13 @@ void IssOleDbCursor::Bind(
 			if (isLongOrLob(eParamType))
 				wTypeOut = DBTYPE_IUNKNOWN; // use ISequentialStream
 			else
-				wTypeOut = IssOleDbConnection::CnvtStdToNative(eParamType);
+				wTypeOut = IssOleDbConnection::CnvtStdToNative(eParamType, Param.ParamNativeType(), &Param);
 			break;
 		case SA_ParamInputOutput:
 			pBindIn = pDBBINDING++;
 			// some type should be set for input (even if Unknown, to bind NULL)
 			wTypeIn = IssOleDbConnection::CnvtStdToNative(
-				eDataType == SA_dtUnknown ? SA_dtString : eDataType);
+				eDataType == SA_dtUnknown ? SA_dtString : eDataType, Param.ParamNativeType(), &Param);
 			if (isLongOrLob(eParamType))
 			{
 				pBindOut = pDBBINDING++;
@@ -2577,12 +2604,12 @@ void IssOleDbCursor::Bind(
 			else
 			{
 				pBindOut = pDBBINDING++;
-				wTypeOut = IssOleDbConnection::CnvtStdToNative(eParamType);
+				wTypeOut = IssOleDbConnection::CnvtStdToNative(eParamType, Param.ParamNativeType(), &Param);
 			}
 			break;
 		case SA_ParamReturn:
 			pBindOut = pDBBINDING++;
-			wTypeOut = IssOleDbConnection::CnvtStdToNative(eParamType);
+			wTypeOut = IssOleDbConnection::CnvtStdToNative(eParamType, Param.ParamNativeType(), &Param);
 			break;
 		default:
 			assert(false);
@@ -2627,7 +2654,7 @@ void IssOleDbCursor::Bind(
 				if (pBindAll[iBind] == pBindIn)
 				{
 					dbbinding.wType = wTypeIn;
-					if (DBTYPE_NUMERIC == (dbbinding.wType & DBTYPE_NUMERIC))
+					if (DBTYPE_NUMERIC == (dbbinding.wType & 0xFF))
 					{
 						dbbinding.bPrecision = sa_max(Param.asNumeric().precision,
 							(BYTE)(Param.ParamPrecision() > 0 ? Param.ParamPrecision() : 0));
@@ -2650,12 +2677,12 @@ void IssOleDbCursor::Bind(
 				else if (pBindAll[iBind] == pBindOut)
 				{
 					dbbinding.wType = wTypeOut;
-					if (DBTYPE_IUNKNOWN == (dbbinding.wType & DBTYPE_IUNKNOWN))
+					if (DBTYPE_IUNKNOWN == (dbbinding.wType & 0xFF))
 					{
 						dbbinding.pObject = &dbobject;
 						dbbinding.bPrecision = 255;
 					}
-					else if (DBTYPE_NUMERIC == (dbbinding.wType & DBTYPE_NUMERIC))
+					else if (DBTYPE_NUMERIC == (dbbinding.wType & 0xFF))
 					{
 						dbbinding.bPrecision = (BYTE)Param.ParamPrecision();
 						dbbinding.bScale = (BYTE)Param.ParamScale();
@@ -2725,10 +2752,10 @@ void IssOleDbCursor::Bind(
 						*(DB_NUMERIC*)pobValue);
 					break;
 				case SA_dtDateTime:
-					assert(*pobLength == sizeof(DBTIMESTAMP));
+					assert(*pobLength == sizeof(DBTIMESTAMP) || *pobLength == sizeof(DBTIMESTAMPOFFSET));
 					IssOleDbConnection::CnvtDateTimeToInternal(
 						Param.asDateTime(),
-						*(DBTIMESTAMP*)pobValue);
+						*(DBTIMESTAMPOFFSET*)pobValue, *pobLength);
 					break;
 				case SA_dtString:
 					// here multi-byte or Unicode data can be bound
@@ -3337,7 +3364,8 @@ size_t IssOleDbCursor::InputBufferSize(
 		case SA_dtNumeric:
 			return sizeof(DB_NUMERIC);
 		case SA_dtDateTime:
-			return sizeof(DBTIMESTAMP);
+			return Param.asDateTime().Timezone().IsEmpty() ?
+				sizeof(DBTIMESTAMP) : sizeof(DBTIMESTAMPOFFSET);
 		case SA_dtString:
 			// Under Unicode build we bind Unicode strings directly (in SQLOLEDB)
 			// without converting them to multi-byte before binding.
@@ -3367,7 +3395,7 @@ size_t IssOleDbCursor::OutputBufferSize(
 	case SA_dtNumeric:
 		return sizeof(DB_NUMERIC);
 	case SA_dtDateTime:
-		return sizeof(DBTIMESTAMP);
+		return sizeof(DBTIMESTAMPOFFSET);
 	case SA_dtString:
 		// 1) Always allocate space for NULL (+1).
 		// 2) Under Unicode build we will receive strings in Unicode,
@@ -3424,7 +3452,7 @@ void IssOleDbCursor::SetFieldBuffer(
 	DBBINDINGColData.eParamIO = DBPARAMIO_NOTPARAM;
 	DBBINDINGColData.cbMaxLen = nValueSize;
 	DBBINDINGColData.dwFlags = 0;
-	DBBINDINGColData.wType = IssOleDbConnection::CnvtStdToNative(Field.FieldType());
+	DBBINDINGColData.wType = IssOleDbConnection::CnvtStdToNative(Field.FieldType(), Field.FieldNativeType(), &Field);
 	if (Connection().CompactEdition())
 	{
 		// correct wType for SQLServer CE
@@ -3992,7 +4020,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 			pIConverter = &Multibyte2UnicodeConverter;
 			// in the worst case each byte can represent a Unicode character
 			nCnvtLongSizeMax = nLongSize * sizeof(wchar_t);
-	}
+		}
 #else	// !SA_UNICODE
 		if (wType == DBTYPE_WSTR || wType == DBTYPE_XML)
 		{
@@ -4106,7 +4134,7 @@ void IssOleDbCursor::ReadLongOrLOB(
 			pIAccessor->Release();
 			pIAccessor = NULL;
 		}
-}
+	}
 	catch (SAException&) // try to clean-up
 	{
 		if (NULL != pISequentialStream)
@@ -4768,7 +4796,7 @@ void ssOleDbAPI::InitializeClient(const SAOptions* pOptions)
 				CheckHRESULT(hr); // don't worry S_FALSE doesn't throw an exception.
 		}
 #endif
-}
+	}
 }
 
 /*virtual */
