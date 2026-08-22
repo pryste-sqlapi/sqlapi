@@ -20,7 +20,6 @@
 #ifndef SQLAPI_WINDOWS 
 #define SQLAPI_WINDOWS
 #endif
-#include <windows.h>
 #endif
 
 #if !defined(SQLAPI_WINDOWS) || defined (CYGWIN)
