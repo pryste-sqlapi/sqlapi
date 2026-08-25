@@ -738,21 +738,21 @@ void IpgConnection::CnvtDateTimeToInternal(
 	}
 	else if (tz.GetAt(0) == _TSA('-') || tz.GetAt(0) == _TSA('+'))
 	{
-		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d")SA_FMT_STR,
+		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d%")SA_FMT_STR,
 			date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
 			date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
 			date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
 			date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
-			date_time.Fraction() / 1000, tz.GetMultiByteChars());
+			date_time.Fraction() / 1000, (const SAChar*)tz);
 	}
 	else
 	{
-		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d ")SA_FMT_STR,
+		sInternal.Format(_TSA("%.4d-%.2d-%.2d %.2d:%.2d:%.2d.%.6d %")SA_FMT_STR,
 			date_time.hasDate() ? date_time.GetYear() : dt.GetYear(),
 			date_time.hasDate() ? date_time.GetMonth() : dt.GetMonth(),
 			date_time.hasDate() ? date_time.GetDay() : dt.GetDay(),
 			date_time.GetHour(), date_time.GetMinute(), date_time.GetSecond(),
-			date_time.Fraction() / 1000, tz.GetMultiByteChars());
+			date_time.Fraction() / 1000, (const SAChar*)tz);
 	}
 }
 
