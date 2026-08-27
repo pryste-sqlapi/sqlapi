@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.3
+1 September 2026
 -- General: Removed windows.h header inclusion from SQLAPI.h header (thanks Christian Maurer).
 -- SQLServer(OLEDB): Support for date/time timezone information added (thanks Kevin Kusche).
 -- General: Fixed command parameters parsing for complex cases with literals (thanks Peter Klotz). 
