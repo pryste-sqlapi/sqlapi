@@ -2096,7 +2096,7 @@ SQLAPI_API SABool_t sqlapi_datetime_has_time(const SADateTime* dt);
 
 #define SQLAPI_VER_MAJOR	5
 #define SQLAPI_VER_MINOR	4
-#define SQLAPI_VER_BUILD	3
+#define SQLAPI_VER_BUILD	4
 #define SQLAPI_VER_REVISION	1
 #define SQLAPI_VERSION ( (0UL | ((SQLAPI_VER_MAJOR) << 24) | ((SQLAPI_VER_MINOR) << 16) | ((SQLAPI_VER_BUILD) <<  8) | (SQLAPI_VER_REVISION)) )
 

@@ -423,6 +423,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
+		con.setOption(_TSA("SQL_COPT_SS_BCP")) = _TSA("SQL_BCP_ON");
 		con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA("TEST"), _TSA("db2inst1"), _TSA("password"), SA_DB2_Client);
