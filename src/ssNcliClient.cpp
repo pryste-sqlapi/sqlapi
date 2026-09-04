@@ -472,12 +472,12 @@ void IssNCliConnection::Connect(
 	assert(DBAPI().m_hevn);	// allocated in InitializeClient
 	assert(!m_handles.m_hdbc);
 
-	SQLHDBC	hdbc = NULL;
+	m_handles.m_hdbc = SQL_NULL_HDBC;
 	ACCESSTOKEN* pAccToken = NULL;
 
 	try
 	{
-		DBAPI().AllocConnectionHandle(&hdbc);
+		DBAPI().AllocConnectionHandle(&m_handles.m_hdbc);
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PreConnectHandler);
@@ -495,7 +495,7 @@ void IssNCliConnection::Connect(
 			// 2009-02-18: someone who needs this functionality should define
 			// this option because some drivers can crash.
 			if (pVal != (SQLPOINTER)-1)
-				DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_ODBC_CURSORS, pVal, 0);
+				DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_ODBC_CURSORS, pVal, 0);
 		}
 
 		/* This doesn't work!
@@ -511,21 +511,14 @@ void IssNCliConnection::Connect(
 		if (!sOption.IsEmpty())
 		{
 			SQLUINTEGER attrVal = (SQLUINTEGER)sa_tstol((const SAChar*)sOption);
-			DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_LOGIN_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
+			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
 		}
 
 		sOption = m_pSAConnection->Option(_TSA("SQL_COPT_SS_PRESERVE_CURSORS"));
 		if (!sOption.IsEmpty())
 		{
 			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(0 == sOption.CompareNoCase(_TSA("SQL_PC_ON")) ? SQL_PC_ON : SQL_PC_OFF);
-			DBAPI().SQLSetConnectAttrW(hdbc, SQL_COPT_SS_PRESERVE_CURSORS, attrVal, 0);
-		}
-
-		sOption = m_pSAConnection->Option(_TSA("SQL_COPT_SS_BCP"));
-		if (!sOption.IsEmpty())
-		{
-			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(0 == sOption.CompareNoCase(_TSA("SQL_BCP_ON")) ? SQL_BCP_ON : SQL_BCP_ON);
-			Check(DBAPI().SQLSetConnectAttrW(hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, hdbc);
+			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_COPT_SS_PRESERVE_CURSORS, attrVal, 0);
 		}
 
 		// connection string like:
@@ -595,7 +588,7 @@ void IssNCliConnection::Connect(
 				pAccToken->data[i] = accessToken[j];
 				pAccToken->data[i + 1] = 0;
 			}
-			DBAPI().SQLSetConnectAttrW(hdbc, SQL_COPT_SS_ACCESS_TOKEN, (SQLPOINTER)pAccToken, SQL_IS_POINTER);
+			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_COPT_SS_ACCESS_TOKEN, (SQLPOINTER)pAccToken, SQL_IS_POINTER);
 		}
 
 		if (iPosRest != SIZE_MAX)
@@ -628,14 +621,11 @@ void IssNCliConnection::Connect(
 		if (!sOption.IsEmpty())
 			hWnd = (SQLHWND)SA_INT_TO_PTR(sa_tcstoul((const SAChar*)sOption, NULL, 16));
 		Check(DBAPI().SQLDriverConnectW(
-			hdbc, hWnd,
+			m_handles.m_hdbc, hWnd,
 			(SQLWCHAR*)sConnectString.GetUTF16Chars(), SQL_NTS,
 			OutConnectionString, 1024, &StringLength2,
 			uDriverCompletion),
-			SQL_HANDLE_DBC, hdbc);
-
-		m_handles.m_hdbc = hdbc;
-		hdbc = SQL_NULL_HDBC;
+			SQL_HANDLE_DBC, m_handles.m_hdbc);
 
 		if (StringLength2 > 0)
 		{
@@ -671,9 +661,10 @@ void IssNCliConnection::Connect(
 	catch (SAException&)
 	{
 		// clean up
-		if (hdbc)
+		if (m_handles.m_hdbc)
 		{
-			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
+			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc);
+			m_handles.m_hdbc = SQL_NULL_HDBC;
 		}
 
 		if (pAccToken)

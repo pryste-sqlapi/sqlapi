@@ -171,9 +171,9 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg|x64'">
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc SA_64BIT=1 OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic safe_clean all</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>nmake /f Makefile.mvc SA_64BIT=1 OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic safe_clean all</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /f Makefile.mvc SA_64BIT=1 OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic safe_clean</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc SA_64BIT=1 OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile safe_clean all</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc SA_64BIT=1 OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile safe_clean all</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc SA_64BIT=1 OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile safe_clean</NMakeCleanCommandLine>
     <NMakeOutput>..\bin\sqltestd.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
@@ -261,13 +261,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dbg U|x64'">
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
-    <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean</NMakeCleanCommandLine>
+    <NMakeReBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile safe_clean all</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile safe_clean</NMakeCleanCommandLine>
     <NMakeOutput>..\bin\sqltestud.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;SA_UNICODE;UNICODE;_UNICODE;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir);$(SolutionDir)\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
     <IncludePath>$(SolutionDir)\include;$(IncludePath)</IncludePath>
-    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 safe_clean all</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>nmake /f Makefile.mvc OBJS=bugtest.obj CFG=debug CFG_LINK=dynamic SA_UNICODE=1 SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile safe_clean all</NMakeBuildCommandLine>
   </PropertyGroup>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
@@ -309,6 +309,7 @@
     <ClCompile Include="test.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="BUILD_OPTIONS.Makefile" />
     <None Include="Makefile.bccx" />
     <None Include="sqltest_bcc.bat" />
     <None Include="sqltest_mingw.bat" />
