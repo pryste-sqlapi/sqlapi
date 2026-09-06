@@ -324,12 +324,10 @@ void IasaConnection::Connect(
 
 	assert(NULL == m_handles.pDb);
 
-	a_sqlany_connection* pDb = NULL;
-
 	try
 	{
-		pDb = DBAPI().sqlany_new_connection();
-		if (NULL == pDb)
+		m_handles.pDb = DBAPI().sqlany_new_connection();
+		if (NULL == m_handles.pDb)
 		{
 			throw SAException(SA_DBMS_API_Error, -1, -1, _TSA("sqlany_new_connection failed."));
 		}
@@ -349,21 +347,18 @@ void IasaConnection::Connect(
 
 		sConnectString += sDBString;
 
-		if (!DBAPI().sqlany_connect(pDb, sConnectString.GetMultiByteChars()))
-			Check(pDb);
-
-		m_handles.pDb = pDb;
-		pDb = NULL;
+		if (!DBAPI().sqlany_connect(m_handles.pDb, sConnectString.GetMultiByteChars()))
+			Check(m_handles.pDb);
 
 		if (NULL != fHandler)
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
 	}
 	catch (SAException&)
 	{
-		if (pDb)
+		if (m_handles.pDb)
 		{
 			DBAPI().sqlany_free_connection(m_handles.pDb);
-			pDb = NULL;
+			m_handles.pDb = NULL;
 		}
 
 		throw;

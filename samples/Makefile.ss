@@ -70,6 +70,10 @@ endif
 
 LIBS += -lc -lm -ldl
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 ifeq "$(CFG_LINK)" "dynamic"
 LIBS += -lsqlapi$(SQLAPI_UNICODE_SUFFIX)$(SQLAPI_DEBUG_SUFFIX)
 SQLAPI_LINK_SUFFIX=

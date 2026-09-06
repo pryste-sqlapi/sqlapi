@@ -33,6 +33,10 @@ LDFLAGS += -q32
 endif
 endif
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 ifndef CFG
 CFG=release
 $(warning SQLAPI: Build "release" configuration)

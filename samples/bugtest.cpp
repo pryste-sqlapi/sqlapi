@@ -426,23 +426,23 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
-		con.setOption(_TSA("SQL_COPT_SS_BCP")) = _TSA("SQL_BCP_ON");
-		//con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client,
-			[](SAConnection& con, SAConnectionHandlerType_t eHandlerType) {
-				if (eHandlerType == SAConnectionHandlerType_t::SA_PreConnectHandler && con.Client() == SA_ODBC_Client)
-				{
-					odbcAPI* pAPI = (odbcAPI*)con.NativeAPI();
-					odbcConnectionHandles* pConHandles = (odbcConnectionHandles*)con.NativeHandles();
+con.setOption(_TSA("SQL_COPT_SS_BCP")) = _TSA("SQL_BCP_ON");
+//con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client,
+	[](SAConnection& con, SAConnectionHandlerType_t eHandlerType) {
+		if (eHandlerType == SAConnectionHandlerType_t::SA_PreConnectHandler && con.Client() == SA_ODBC_Client)
+		{
+			odbcAPI* pAPI = (odbcAPI*)con.NativeAPI();
+			odbcConnectionHandles* pConHandles = (odbcConnectionHandles*)con.NativeHandles();
 
-					SAString sOption = con.Option(_TSA("SQL_COPT_SS_BCP"));
-					if (!sOption.IsEmpty())
-					{
-						void* attrVal = (void*)(0 == sOption.CompareNoCase(_TSA("SQL_BCP_ON")) ? SQL_BCP_ON : SQL_BCP_ON);
-						pAPI->Check(pAPI->SQLSetConnectAttrW(pConHandles->m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, pConHandles->m_hdbc);
-					}
-				}
-			});
+			SAString sOption = con.Option(_TSA("SQL_COPT_SS_BCP"));
+			if (!sOption.IsEmpty())
+			{
+				void* attrVal = (void*)(0 == sOption.CompareNoCase(_TSA("SQL_BCP_ON")) ? SQL_BCP_ON : SQL_BCP_ON);
+				pAPI->Check(pAPI->SQLSetConnectAttrW(pConHandles->m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, pConHandles->m_hdbc);
+			}
+		}
+	});
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA("TEST"), _TSA("db2inst1"), _TSA("password"), SA_DB2_Client);
 
@@ -466,19 +466,19 @@ int main(int argc, char** argv)
 			}
 		}
 
-		odbcAPI* pAPI = (odbcAPI*)con.NativeAPI();
-		odbcConnectionHandles* pConHandles = (odbcConnectionHandles*)con.NativeHandles();
+odbcAPI* pAPI = (odbcAPI*)con.NativeAPI();
+odbcConnectionHandles* pConHandles = (odbcConnectionHandles*)con.NativeHandles();
 
-		RETCODE ret = bcp_init(pConHandles->m_hdbc, _TSA("t1"), _TSA("bcp_t1.out"), _TSA("bcp_t1.err"), DB_OUT);
-		if (SUCCEED != ret)
-			pAPI->Check(SQL_ERROR, SQL_HANDLE_DBC, pConHandles->m_hdbc);
+RETCODE ret = bcp_init(pConHandles->m_hdbc, _TSA("t1"), _TSA("bcp_t1.out"), _TSA("bcp_t1.err"), DB_OUT);
+if (SUCCEED != ret)
+	pAPI->Check(SQL_ERROR, SQL_HANDLE_DBC, pConHandles->m_hdbc);
 
-		DBINT dbOut;
-		ret = bcp_exec(pConHandles->m_hdbc, &dbOut);
-		if (SUCCEED != ret)
-			pAPI->Check(SQL_ERROR, SQL_HANDLE_DBC, pConHandles->m_hdbc);
+DBINT dbOut;
+ret = bcp_exec(pConHandles->m_hdbc, &dbOut);
+if (SUCCEED != ret)
+	pAPI->Check(SQL_ERROR, SQL_HANDLE_DBC, pConHandles->m_hdbc);
 
-		printf("OK\n");
+printf("OK\n");
 	}
 	catch (SAException& x)
 	{

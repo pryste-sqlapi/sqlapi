@@ -43,6 +43,10 @@ CFG_LINK=dynamic
 $(warning SQLAPI: Use "dynamic" configuration)
 endif
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 ifeq "$(CFG)" "release"
 CPPFLAGS += -O2
 #-fno-strict-aliasing

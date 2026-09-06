@@ -23,6 +23,10 @@ CFG_LINK=dynamic
 $(warning SQLAPI: Use "dynamic" configuration)
 endif
 
+ifdef SA_BUILD_OPTIONS
+include $(SA_BUILD_OPTIONS)
+endif
+
 # 64-bit version
 ifdef SA_64BIT
 CPPDEFS += -DSA_64BIT=1

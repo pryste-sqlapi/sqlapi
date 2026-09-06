@@ -363,12 +363,10 @@ void Idb2Connection::Connect(
 	assert(DBAPI().m_hevn);
 	assert(!m_handles.m_hdbc);
 
-	SQLHDBC hdbc = SQL_NULL_HDBC;
-
 	try
 	{
 		DBAPI().Check(DBAPI().SQLAllocHandle(SQL_HANDLE_DBC, DBAPI().m_hevn,
-			&hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
+			&m_handles.m_hdbc), SQL_HANDLE_ENV, DBAPI().m_hevn);
 
 
 		if( NULL != fHandler )
@@ -390,16 +388,13 @@ void Idb2Connection::Connect(
 			s += sPassword;
 		}
 
-		DBAPI().Check(DBAPI().SQLDriverConnect(hdbc, NULL,
+		DBAPI().Check(DBAPI().SQLDriverConnect(m_handles.m_hdbc, NULL,
 #ifdef SA_UNICODE
 			(SQLTCHAR *)s.GetUTF16Chars(),
 #else
 			(SQLTCHAR *)(const SAChar*)s,
 #endif
-			SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT), SQL_HANDLE_DBC, hdbc);
-
-		m_handles.m_hdbc = hdbc;
-		hdbc = SQL_NULL_HDBC;
+			SQL_NTS, NULL, 0, 0, SQL_DRIVER_NOPROMPT), SQL_HANDLE_DBC, m_handles.m_hdbc);
 
 		if( NULL != fHandler )
 			fHandler(*m_pSAConnection, SA_PostConnectHandler);
@@ -407,10 +402,10 @@ void Idb2Connection::Connect(
 	catch(SAException &)
 	{
 		// clean up
-		if(SQL_NULL_HDBC != hdbc)
+		if (SQL_NULL_HDBC != m_handles.m_hdbc)
 		{
-			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, hdbc);
-			hdbc = SQL_NULL_HDBC;
+			DBAPI().SQLFreeHandle(SQL_HANDLE_DBC, m_handles.m_hdbc);
+			m_handles.m_hdbc = SQL_NULL_HDBC;
 		}
 
 		throw;

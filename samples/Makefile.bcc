@@ -11,6 +11,10 @@ INCLUDES = $(INCLUDES) -I../include -I$(BCCDIR)\Include
 LDFLAGS = -x -V4.0 -Gn -Gi
 SA_LIBC=
 
+!IFDEF SA_BUILD_OPTIONS
+!INCLUDE $(SA_BUILD_OPTIONS)
+!ENDIF
+
 !IF "$(CFG)" != "release" && "$(CFG)" != "debug"
 CFG=release
 !MESSAGE SQLAPI: Build "release" configuration

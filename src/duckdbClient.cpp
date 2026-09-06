@@ -313,9 +313,6 @@ void IduckdbConnection::Connect(
 
 	try
 	{
-		if (NULL != fHandler)
-			fHandler(*m_pSAConnection, SA_PreConnectHandler);
-
 		// dbstring as filename of empty (in-memory DB)
 		Check(DBAPI().duckdb_open(sDBString.IsEmpty() ? NULL :
 #ifdef SA_UNICODE
@@ -323,7 +320,10 @@ void IduckdbConnection::Connect(
 #else
 			sDBString.GetMultiByteChars(),
 #endif
-			& m_handles.db));
+			&m_handles.db));
+
+		if (NULL != fHandler)
+			fHandler(*m_pSAConnection, SA_PreConnectHandler);
 
 		Check(DBAPI().duckdb_connect(m_handles.db, &m_handles.conn));
 
