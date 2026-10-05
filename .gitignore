@@ -53,3 +53,5 @@ bin
 /scripts/databases/db2/database
 /scripts/sqlapi-build/output
 /scripts/databases/ora23free/oradata
+/scripts/databases/ora18ex/oradata/dbconfig/XE
+/scripts/databases/ora18ex/oradata/XE
