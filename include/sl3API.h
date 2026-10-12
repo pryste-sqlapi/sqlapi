@@ -279,6 +279,9 @@ public:
 	sqlite3_shutdown_t sqlite3_shutdown;
 
 	sqlite3_changes64_t sqlite3_changes64;
+	sqlite3_bind_parameter_count_t sqlite3_bind_parameter_count;
+	sqlite3_bind_parameter_name_t sqlite3_bind_parameter_name;
+	sqlite3_get_autocommit_t sqlite3_get_autocommit;
 
 public:
 	virtual void InitializeClient(const SAOptions *pOptions);

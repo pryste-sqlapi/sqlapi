@@ -105,6 +105,9 @@ void sl3API::LoadAPI()
 	this->sqlite3_interrupt = (sqlite3_interrupt_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_interrupt"); SALibraryFunctionAssert(this->sqlite3_interrupt != NULL, _TSA("sqlite3_interrupt"));
 	this->sqlite3_changes = (sqlite3_changes_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_changes"); SALibraryFunctionAssert(this->sqlite3_changes != NULL, _TSA("sqlite3_changes"));
 	this->sqlite3_changes64 = (sqlite3_changes64_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_changes64");
+	this->sqlite3_bind_parameter_count = (sqlite3_bind_parameter_count_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_bind_parameter_count"); SALibraryFunctionAssert(this->sqlite3_bind_parameter_count != NULL, _TSA("sqlite3_bind_parameter_count"));
+	this->sqlite3_bind_parameter_name = (sqlite3_bind_parameter_name_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_bind_parameter_name"); SALibraryFunctionAssert(this->sqlite3_bind_parameter_name != NULL, _TSA("sqlite3_bind_parameter_name"));
+	this->sqlite3_get_autocommit = (sqlite3_get_autocommit_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_get_autocommit"); SALibraryFunctionAssert(this->sqlite3_get_autocommit != NULL, _TSA("sqlite3_get_autocommit"));
 	this->sqlite3_column_int64 = (sqlite3_column_int64_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_column_int64"); SALibraryFunctionAssert(this->sqlite3_column_int64 != NULL, _TSA("sqlite3_column_int64"));
 	this->sqlite3_column_double = (sqlite3_column_double_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_column_double"); SALibraryFunctionAssert(this->sqlite3_column_double != NULL, _TSA("sqlite3_column_double"));
 	this->sqlite3_column_blob = (sqlite3_column_blob_t)SALoadLibraryFunction(m_hLibrary, "sqlite3_column_blob"); SALibraryFunctionAssert(this->sqlite3_column_blob != NULL, _TSA("sqlite3_column_blob"));
@@ -310,6 +313,9 @@ void sl3API::ResetAPI()
 	this->sqlite3_shutdown = NULL;
 
 	this->sqlite3_changes64 = NULL;
+	this->sqlite3_bind_parameter_count = NULL;
+	this->sqlite3_bind_parameter_name = NULL;
+	this->sqlite3_get_autocommit = NULL;
 }
 
 /*virtual */
@@ -381,6 +387,9 @@ void sl3API::LoadStaticAPI()
 	this->sqlite3_interrupt = ::sqlite3_interrupt;
 	this->sqlite3_changes = ::sqlite3_changes;
 	this->sqlite3_changes64 = ::sqlite3_changes64;
+	this->sqlite3_bind_parameter_count = ::sqlite3_bind_parameter_count;
+	this->sqlite3_bind_parameter_name = ::sqlite3_bind_parameter_name;
+	this->sqlite3_get_autocommit = ::sqlite3_get_autocommit;
 	this->sqlite3_column_int64 = ::sqlite3_column_int64;
 	this->sqlite3_column_double = ::sqlite3_column_double;
 	this->sqlite3_column_blob = ::sqlite3_column_blob;

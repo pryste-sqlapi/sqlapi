@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.4
+-- SQLite: Added API functions sqlite3_bind_parameter_count, sqlite3_bind_parameter_name, sqlite3_get_autocommit (thanks Peter Klotz).
 
 Version 5.4.3
 1 September 2026
