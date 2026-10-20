@@ -498,21 +498,21 @@ void IssNCliConnection::Connect(
 				DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_ODBC_CURSORS, pVal, 0);
 		}
 
+		sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_LOGIN_TIMEOUT"));
+		if (!sOption.IsEmpty())
+		{
+			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
+			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, attrVal, SQL_IS_UINTEGER);
+		}
+
 		/* This doesn't work!
 		sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_CONNECTION_TIMEOUT"));
 		if (!sOption.IsEmpty())
 		{
-			SQLUINTEGER attrVal = (SQLUINTEGER)sa_tol((const SAChar*)sOption);
-			DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_CONNECTION_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
+			SQLUINTEGER attrVal = (SQLPOINTER)SA_INT_TO_PTR(sa_tstoi((const SAChar*)sOption));
+			DBAPI().SQLSetConnectAttrW(hdbc, SQL_ATTR_CONNECTION_TIMEOUT, attrVal, SQL_IS_UINTEGER);
 		}
 		*/
-
-		sOption = m_pSAConnection->Option(_TSA("SQL_ATTR_LOGIN_TIMEOUT"));
-		if (!sOption.IsEmpty())
-		{
-			SQLUINTEGER attrVal = (SQLUINTEGER)sa_tstol((const SAChar*)sOption);
-			DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, &attrVal, SQL_IS_UINTEGER);
-		}
 
 		sOption = m_pSAConnection->Option(_TSA("SQL_COPT_SS_PRESERVE_CURSORS"));
 		if (!sOption.IsEmpty())
