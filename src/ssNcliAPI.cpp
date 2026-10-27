@@ -436,6 +436,8 @@ void ssNCliAPI::InitEnv()
 	assert(!m_hevn);
 	Check(this->SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &m_hevn), SQL_HANDLE_ENV, m_hevn);
 	assert(m_hevn);
+
+	this->SQLSetEnvAttr(m_hevn, SQL_ATTR_ODBC_VERSION, SQLPOINTER(SQL_OV_ODBC3), 0);
 }
 
 void ssNCliAPI::UnInitEnv()

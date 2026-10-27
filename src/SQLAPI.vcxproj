@@ -239,8 +239,10 @@
     <ClInclude Include="..\include\ss_linux\msodbcsql.h" />
     <ClInclude Include="..\include\ss_linux\sql.h" />
     <ClInclude Include="..\include\ss_linux\sqlext.h" />
+    <ClInclude Include="..\include\ss_linux\sqlspi.h" />
     <ClInclude Include="..\include\ss_linux\sqltypes.h" />
     <ClInclude Include="..\include\ss_linux\sqlucode.h" />
+    <ClInclude Include="..\include\ss_linux\unixodbc.h" />
     <ClInclude Include="..\include\ss_linux\unixodbc_conf.h" />
     <ClInclude Include="..\include\ss_linux\uodbc_extras.h" />
     <ClInclude Include="..\include\ss_linux\uodbc_stats.h" />

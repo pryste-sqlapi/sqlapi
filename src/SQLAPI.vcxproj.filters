@@ -444,6 +444,12 @@
       <Filter>include</Filter>
     </ClInclude>
     <ClInclude Include="oledbClient.h" />
+    <ClInclude Include="..\include\ss_linux\sqlspi.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ss_linux\unixodbc.h">
+      <Filter>include\ss_linux</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SQLAPI.rc" />
