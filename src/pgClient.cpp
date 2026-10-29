@@ -1282,7 +1282,7 @@ void IpgCursor::UnExecute()
 		m_handles.res = NULL;
 	}
 
-	DeallocatePrepared();
+	// DeallocatePrepared();
 
 	CloseCursor();
 
