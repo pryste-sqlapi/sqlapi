@@ -285,6 +285,10 @@ void threads_test()
 
 int main(int argc, char** argv)
 {
+	SAString s;
+	s.Format(_TSA("c%p"), &s);
+	printf("Result: %s\n", s.GetMultiByteChars());
+
 	//SAGlobals::SetTraceFunction(SATraceInfo_t::SA_Trace_QueryText, sqlapi_trace, NULL);
 
 #if defined(_DEBUG) && defined(WIN32)
@@ -439,7 +443,7 @@ con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("
 			if (!sOption.IsEmpty())
 			{
 				void* attrVal = (void*)(0 == sOption.CompareNoCase(_TSA("SQL_BCP_ON")) ? SQL_BCP_ON : SQL_BCP_ON);
-				pAPI->Check(::SQLSetConnectAttr(pConHandles->m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, pConHandles->m_hdbc);
+				pAPI->Check(pAPI->SQLSetConnectAttr(pConHandles->m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, pConHandles->m_hdbc);
 			}
 		}
 	});

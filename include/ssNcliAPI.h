@@ -592,7 +592,7 @@ protected:
 	void LoadAPI();
 	void LoadStaticAPI();
 
-	void InitEnv();
+	void InitEnv(const SAOptions* pOptions);
 	void UnInitEnv();
 
 	ssMsgCallbackData msgCallbackData;

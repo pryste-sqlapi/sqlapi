@@ -493,7 +493,7 @@ bool IpgCursor::UseLargeObject() const
 const char* IpgCursor::GetPreparedStatementName()
 {
 	if (m_sPrepared.IsEmpty())
-		m_sPrepared.Format(_TSA("s%08X"), this);
+		m_sPrepared.Format(_TSA("s%p"), this);
 	return m_sPrepared.GetMultiByteChars();
 }
 
@@ -1172,6 +1172,7 @@ void IpgCursor::Reset()
 {
 	m_handles.res = NULL;
 
+	m_sPrepared.Empty();
 	m_sCursor.Empty();
 	m_sRowsToPrefetch.Empty();
 	m_nCurrentTuple = m_nTuplesCount = 0;

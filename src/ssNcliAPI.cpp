@@ -11,13 +11,13 @@
 #ifdef SQLAPI_WINDOWS
 static const SAChar* g_sssNCliDLLNames = _TSA("msodbcsql18.dll;msodbcsql17.dll;msodbcsql13.dll;msodbcsql11.dll;sqlncli11.dll;sqlncli10.dll;sqlncli.dll;sqlsrv32.dll");
 #else
-static const SAChar* g_sssNCliDLLNames = 
+static const SAChar* g_sssNCliDLLNames =
 #if defined(SQLAPI_OSX)
 _TSA("libmsodbcsql.18" SHARED_OBJ_EXT ":libmsodbcsql.17" SHARED_OBJ_EXT
 #else
-_TSA("libmsodbcsql-18" SHARED_OBJ_EXT ":libmsodbcsql-17" SHARED_OBJ_EXT
+	_TSA("libmsodbcsql-18" SHARED_OBJ_EXT ":libmsodbcsql-17" SHARED_OBJ_EXT
 #endif
-":libmsodbcsql" SHARED_OBJ_EXT);
+		":libmsodbcsql" SHARED_OBJ_EXT);
 #endif
 
 //////////////////////////////////////////////////////////////////////
@@ -97,7 +97,7 @@ void ssNCliAPI::LoadAPI()
 }
 
 /*virtual */
-void ssNCliAPI::InitializeClient(const SAOptions *pOptions)
+void ssNCliAPI::InitializeClient(const SAOptions* pOptions)
 {
 	SACriticalSectionScope scope(&m_loaderMutex);
 
@@ -138,7 +138,7 @@ void ssNCliAPI::InitializeClient(const SAOptions *pOptions)
 	}
 
 	if (!m_hevn)
-		InitEnv();
+		InitEnv(pOptions);
 }
 
 /*virtual */
@@ -248,7 +248,7 @@ void ssNCliAPI::Check(
 				fMsgHandler(sCode, sMsg, pMsgAddInfo);
 			}
 		}
-		
+
 		if (NULL != msgCallbackData.fHandler)
 		{
 			while (ReadDiagRec(HandleType, Handle, i++, NativeError, sCode, sMsg))
@@ -261,12 +261,12 @@ void ssNCliAPI::Check(
 	}
 
 	SAException* pNested = NULL;
-	
+
 	while (ReadDiagRec(HandleType, Handle, i++, NativeError2, sCode, sMsg))
 	{
 		if (sMessage.GetLength() > 0)
 			pNested = new SAException(pNested, SA_DBMS_API_Error, NativeError, sCommandText, -1, sMessage);
-		
+
 		NativeError = NativeError2;
 		sMessage = sCode + _TSA(" ") + sMsg;
 	}
@@ -431,13 +431,20 @@ void ssNCliAPI::LoadStaticAPI()
 #endif
 }
 
-void ssNCliAPI::InitEnv()
+void ssNCliAPI::InitEnv(const SAOptions* pOptions)
 {
 	assert(!m_hevn);
 	Check(this->SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &m_hevn), SQL_HANDLE_ENV, m_hevn);
 	assert(m_hevn);
 
-	this->SQLSetEnvAttr(m_hevn, SQL_ATTR_ODBC_VERSION, SQLPOINTER(SQL_OV_ODBC3), 0);
+	SAString sVersion = pOptions->Option(_TSA("SQL_ATTR_ODBC_VERSION"));
+	if (!sVersion.IsEmpty())
+	{
+		this->SQLSetEnvAttr(m_hevn, SQL_ATTR_ODBC_VERSION,
+			0 == sVersion.CompareNoCase(_TSA("SQL_OV_ODBC3")) ? SQLPOINTER(SQL_OV_ODBC3) :
+			0 == sVersion.CompareNoCase(_TSA("SQL_OV_ODBC2")) ? SQLPOINTER(SQL_OV_ODBC2) :
+			(SQLPOINTER(SQL_OV_ODBC3_80)), 0);
+	}
 }
 
 void ssNCliAPI::UnInitEnv()
