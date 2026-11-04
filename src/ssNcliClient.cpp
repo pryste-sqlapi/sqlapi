@@ -525,7 +525,7 @@ void IssNCliConnection::Connect(
 		if (!sOption.IsEmpty())
 		{
 			SQLPOINTER attrVal = (SQLPOINTER)SA_INT_TO_PTR(0 == sOption.CompareNoCase(_TSA("SQL_BCP_ON")) ? SQL_BCP_ON : SQL_BCP_OFF);
-			Check(DBAPI().SQLSetConnectAttr(m_handles.m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER),
+			Check(DBAPI().SQLSetConnectAttrW(m_handles.m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER),
 				SQL_HANDLE_DBC, m_handles.m_hdbc);
 		}
 

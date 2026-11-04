@@ -437,8 +437,8 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 con.setOption(_TSA("SQL_COPT_SS_BCP")) = _TSA("SQL_BCP_ON");
-con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client,
-//con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client,
+con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+/*con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client,
 	[](SAConnection& con, SAConnectionHandlerType_t eHandlerType) {
 		if (eHandlerType == SAConnectionHandlerType_t::SA_PreConnectHandler && con.Client() == SA_ODBC_Client)
 		{
@@ -449,10 +449,11 @@ con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("
 			if (!sOption.IsEmpty())
 			{
 				void* attrVal = (void*)(0 == sOption.CompareNoCase(_TSA("SQL_BCP_ON")) ? SQL_BCP_ON : SQL_BCP_ON);
-				pAPI->Check(pAPI->SQLSetConnectAttr(pConHandles->m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, pConHandles->m_hdbc);
+				pAPI->Check(pAPI->SQLSetConnectAttrW(pConHandles->m_hdbc, SQL_COPT_SS_BCP, attrVal, SQL_IS_INTEGER), SQL_HANDLE_DBC, pConHandles->m_hdbc);
 			}
 		}
 	});
+	*/
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA("TEST"), _TSA("db2inst1"), _TSA("password"), SA_DB2_Client);
 
@@ -479,6 +480,7 @@ con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("
 		ssNCliAPI* pAPI = (ssNCliAPI*)con.NativeAPI();
 		ssNCliConnectionHandles* pConHandles = (ssNCliConnectionHandles*)con.NativeHandles();
 
+		/*
 		RETCODE ret = bcp_initW(pConHandles->m_hdbc, _TSA("t1"), _TSA("bcp_t1.out"), _TSA("bcp_t1.err"), DB_OUT);
 		if (SUCCEED != ret)
 			pAPI->Check(SQL_ERROR, SQL_HANDLE_DBC, pConHandles->m_hdbc);
@@ -487,6 +489,7 @@ con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("
 		ret = bcp_exec(pConHandles->m_hdbc, &dbOut);
 		if (SUCCEED != ret)
 			pAPI->Check(SQL_ERROR, SQL_HANDLE_DBC, pConHandles->m_hdbc);
+			*/
 
 		printf("OK\n");
 	}
