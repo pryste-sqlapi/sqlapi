@@ -588,6 +588,8 @@ public:
 	size_t GetUTF16CharsLength() const;
 	//! Assigns the UTF16 data into SAString object.
 	void SetUTF16Chars(const void* szSrc, size_t nSrcLen = SIZE_MAX);
+	//! Overwrites all data characters with zeros.
+	void Wipe();
 	//! @}
 
 	// Implementation

@@ -285,15 +285,21 @@ void threads_test()
 
 int main(int argc, char** argv)
 {
-	SAString s;
-	s.Format(_TSA("c%p"), &s);
-	printf("Result: %s\n", s.GetMultiByteChars());
-
-	//SAGlobals::SetTraceFunction(SATraceInfo_t::SA_Trace_QueryText, sqlapi_trace, NULL);
-
 #if defined(_DEBUG) && defined(WIN32)
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif
+
+	{
+		SAString s;
+		s.Format(_TSA("c%p"), &s);
+		printf("Result: %s, Length: %lld\n", s.GetMultiByteChars(), s.GetMultiByteCharsLength());
+		s.Wipe();
+		printf("Wipe Result: %s, Length: %lld\n", s.GetMultiByteChars(), s.GetMultiByteCharsLength());
+		s = _TSA("test.test");
+		printf("Assign Result: %s, Length: %lld\n", s.GetMultiByteChars(), s.GetMultiByteCharsLength());
+	}
+
+	//SAGlobals::SetTraceFunction(SATraceInfo_t::SA_Trace_QueryText, sqlapi_trace, NULL);
 
 	setlocale(LC_ALL, "");
 

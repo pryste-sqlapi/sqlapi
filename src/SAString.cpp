@@ -2705,6 +2705,29 @@ size_t SAString::GetWideCharsLength() const
 #endif
 }
 
+void SAString::Wipe()
+{
+	SACriticalSectionScope csConvert(GetData()->pConverterMutex);
+
+#ifdef SA_UNICODE
+	if (GetData()->pUTF8Data)
+		memset(GetData()->pUTF8Data->data(), 0, GetData()->pUTF8Data->nDataLength + 1);
+#endif
+#ifndef SQLAPI_WINDOWS
+	if (GetData()->pUTF16Data)
+		memset(GetData()->pUTF16Data->data(), 0, (GetData()->pUTF16Data->nDataLength + 1) * sizeof(UTF16));
+#endif
+
+	for (size_t i = 0; i < GetData()->nDataLength + 1; ++i)
+		m_pchData[i] = _TSA('\0');
+
+	// if a conversion has been made already, it is not valid any more
+	if (GetData()->pConvertedData)
+	{
+		for (size_t i = 0; i < GetData()->pConvertedData->nDataLength + 1; ++i)
+			GetData()->pConvertedData->data()[i] = 0;
+	}
+}
 
 //////////////////////////////////////////////////////////////////////
 // SABytes Class
@@ -2712,8 +2735,7 @@ size_t SAString::GetWideCharsLength() const
 SABytes::SABytes(
 	const SAString& sData) :
 	SAString(sData)
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SALongOrLob Class
@@ -2724,8 +2746,7 @@ SALongOrLob::SALongOrLob(
 	m_fnWriter(NULL),
 	m_nWriterPieceSize(0),
 	m_pAddlData(NULL)
-{
-}
+{}
 
 SALongOrLob::SALongOrLob(
 	saLongOrLobWriter_t fnWriter,
@@ -2734,8 +2755,7 @@ SALongOrLob::SALongOrLob(
 	m_fnWriter(fnWriter),
 	m_nWriterPieceSize(nWriterPieceSize),
 	m_pAddlData(pAddlData)
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SALongBinary Class
@@ -2743,16 +2763,14 @@ SALongOrLob::SALongOrLob(
 SALongBinary::SALongBinary(
 	const SAString& sData) :
 	SALongOrLob(sData)
-{
-}
+{}
 
 SALongBinary::SALongBinary(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
 	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SALongChar Class
@@ -2760,16 +2778,14 @@ SALongBinary::SALongBinary(
 SALongChar::SALongChar(
 	const SAString& sData) :
 	SALongOrLob(sData)
-{
-}
+{}
 
 SALongChar::SALongChar(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
 	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SABlob Class
@@ -2777,16 +2793,14 @@ SALongChar::SALongChar(
 SABLob::SABLob(
 	const SAString& sData) :
 	SALongOrLob(sData)
-{
-}
+{}
 
 SABLob::SABLob(
 	saLongOrLobWriter_t fnWriter,
 	size_t nWriterPieceSize,
 	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SACLob Class
@@ -2794,13 +2808,11 @@ SABLob::SABLob(
 SACLob::SACLob(
 	const SAString& sData) :
 	SALongOrLob(sData)
-{
-}
+{}
 
 SACLob::SACLob(
 	saLongOrLobWriter_t fnWriter,
 	unsigned int nWriterPieceSize,
 	void* pAddlData) :
 	SALongOrLob(fnWriter, nWriterPieceSize, pAddlData)
-{
-}
+{}
