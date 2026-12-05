@@ -449,10 +449,12 @@ int main(int argc, char** argv)
 
 		SACommand cmd(&con);
 		cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
-		cmd.setCommandText(_TSA("select f2, f3 from t1"));
+		cmd.setCommandText(_TSA("select f2, :param11 from t1 where f1=:param1 or f1=1"));
 		
 		for (int i = 0; i < 10; ++i)
 		{
+			cmd.Param(_TSA("param1")).setAsLong() = i;
+			cmd.Param(_TSA("param11")).setAsLong() = i * 10;
 			printf("Execute %d\n", i + 1);
 
 			cmd.Execute();

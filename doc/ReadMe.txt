@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.4
+-- PosrgeSQL: Fixed bug and memory leak with prepared statement parameters (thanks Kevin Kusche).
 -- General: Added SAString::Wipe() method that allows to wipe the string data buffers (thanks Christian Schmitz).
 -- PostreSQL: Fixed issues with prepared statements / "UsePrepared" option (thanks David K. Chough).
 -- SQLServer(ODBC): Added options SQL_ATTR_ODBC_VERSION and SQL_COPT_SS_BCP (thanks Benjamin Venken).

@@ -127,16 +127,16 @@ void IpgConnection::ExecuteImmediate(const char* sStmt, bool lock)
 	try
 	{
 		SA_TRACE_CMDC(SAString(sStmt));
-	
+
 		if (lock)
 		{
 			SACriticalSectionScope scope(&m_pgExecMutex);
-		
+
 			pPGresult = DBAPI().PQexec(m_handles.conn, sStmt);
 		}
 		else
 			pPGresult = DBAPI().PQexec(m_handles.conn, sStmt);
-	
+
 		DBAPI().Check(pPGresult);
 
 		if (pPGresult)
@@ -291,8 +291,7 @@ IpgConnection::IpgConnection(
 }
 
 IpgConnection::~IpgConnection()
-{
-}
+{}
 
 pgAPI& IpgConnection::DBAPI() const
 {
@@ -308,12 +307,10 @@ pgAPI& IpgConnection::DBAPI() const
 //////////////////////////////////////////////////////////////////////
 
 IpgClient::IpgClient()
-{
-}
+{}
 
 IpgClient::~IpgClient()
-{
-}
+{}
 
 /*virtual */
 IsaAPI* IpgClient::QueryAPIInterface(SAOptions* /*pOptions*/)
@@ -466,8 +463,7 @@ IpgCursor::IpgCursor(
 
 /*virtual */
 IpgCursor::~IpgCursor()
-{
-}
+{}
 
 IpgConnection& IpgCursor::Connection() const
 {
@@ -1196,7 +1192,8 @@ void IpgCursor::Prepare(
 
 		SAString sPreparedStmt, sOrigin = eCmdType == SA_CmdStoredProc ? m_sProcCmd : sStmt;
 		size_t nPos = 0l;
-		int i;
+		int i, nParam;
+		SAString sMarker;
 		switch (eCmdType)
 		{
 		case SA_CmdSQLStmt:
@@ -1204,8 +1201,12 @@ void IpgCursor::Prepare(
 			// replace bind variables with '?' place holder
 			for (i = 0; i < nPlaceHolderCount; i++)
 			{
+				const SAParam* pParam = ppPlaceHolders[i]->getParam();				
+				for (nParam = 0; nParam < m_pCommand->ParamCount() && &m_pCommand->ParamByIndex(nParam) != pParam; ++nParam);
+				assert(nParam < m_pCommand->ParamCount());
+				sMarker.Format(_TSA("$%d"), nParam + 1);
 				sPreparedStmt += sOrigin.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
-				sPreparedStmt += _TSA("$") + ppPlaceHolders[i]->getParam()->Name();
+				sPreparedStmt += sMarker;
 				nPos = ppPlaceHolders[i]->getEnd() + 1;
 			}
 			// copy tail
@@ -1217,14 +1218,6 @@ void IpgCursor::Prepare(
 			break;
 		default:
 			assert(false);
-		}
-
-		// Don't use binary params - we don't know param types when the statement prepared!
-		for (i = 0; i < m_pCommand->ParamCount(); ++i)
-		{
-			const SAParam& p = m_pCommand->ParamByIndex(i);
-			SAString s; s.Format(_TSA("$%d"), i + 1);
-			sPreparedStmt.Replace(_TSA("$") + p.Name(), s);
 		}
 
 		SA_TRACE_CMD(sPreparedStmt);
@@ -1421,6 +1414,7 @@ void IpgCursor::Execute(
 		m_handles.res = DBAPI().PQexecPrepared(pConH->conn, GetPreparedStatementName(),
 			m_pCommand->ParamCount(), values, NULL, NULL, 0);
 
+		delete[] values;
 		delete[] stringValues;
 	}
 	else
@@ -2159,7 +2153,7 @@ bool IpgCursor::FetchNext()
 			DBAPI().PQclear(m_handles.res);
 			m_handles.res = NULL;
 		}
-		
+
 		SA_TRACE_CMD(SAString(sBoundStmt));
 
 		{
