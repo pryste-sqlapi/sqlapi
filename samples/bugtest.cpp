@@ -447,7 +447,38 @@ int main(int argc, char** argv)
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
-		SACommand cmd(&con);
+SACommand cmd(&con);
+
+cmd.setCommandText("echo_result_tester", SA_CmdStoredProc);
+cmd.Execute();
+
+SAParam* p = &cmd.Param(_T("outint"));
+printf("%s = %s\n", p->Name().GetMultiByteChars(),
+	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
+p = &cmd.Param(_T("outbig"));
+printf("%s = %s\n", p->Name().GetMultiByteChars(),
+	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
+p = &cmd.Param(_T("outChar"));
+printf("%s = %s\n", p->Name().GetMultiByteChars(),
+	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
+p = &cmd.Param(_T("outvarchar"));
+printf("%s = %s\n", p->Name().GetMultiByteChars(),
+	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
+
+		if (cmd.isResultSet())
+		{
+			while (cmd.FetchNext())
+			{
+				for (int k = 1; k <= cmd.FieldCount(); ++k)
+				{
+					SAField& f = cmd.Field(k);
+					printf("%s = %s\n", f.Name().GetMultiByteChars(),
+						f.isNull() ? "NULL" : f.asString().GetMultiByteChars());
+				}
+			}
+		}
+
+		/*
 		cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
 		cmd.setCommandText(_TSA("select f2, :param11 from t1 where f1=:param1 or f1=1"));
 		
@@ -468,7 +499,7 @@ int main(int argc, char** argv)
 				}
 			}
 		}
-
+		*/
 
 		printf("OK\n");
 	}
