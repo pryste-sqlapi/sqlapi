@@ -1387,6 +1387,7 @@ void IpgCursor::Execute(
 	int nPlaceHolderCount,
 	saPlaceHolder** ppPlaceHolders)
 {
+	boolean hasOutputParams = false;
 	m_nCurrentTuple = 0;
 	m_nTuplesCount = 0;
 	m_eLastFetchType = EFTYP_NONE;
@@ -1401,7 +1402,11 @@ void IpgCursor::Execute(
 		SAString* stringValues = new SAString[m_pCommand->ParamCount()];
 		for (int i = 0; i < m_pCommand->ParamCount(); ++i)
 		{
-			values[i] = (char*)GetParamTextString(m_pCommand->ParamByIndex(i), stringValues[i], false)
+			SAParam& Param = m_pCommand->ParamByIndex(i);
+
+			hasOutputParams |= Param.isOutput() || SA_ParamReturn == Param.ParamDirType();
+
+			values[i] = (char*)GetParamTextString(Param, stringValues[i], false)
 #ifdef SA_UNICODE_WITH_UTF8
 				.GetUTF8Chars();
 #else
@@ -1427,6 +1432,8 @@ void IpgCursor::Execute(
 		for (int i = 0; i < nPlaceHolderCount; ++i)
 		{
 			SAParam& Param = *ppPlaceHolders[i]->getParam();
+			
+			hasOutputParams |= Param.isOutput() || SA_ParamReturn == Param.ParamDirType();
 
 			sBoundStmt += sOriginalStmst.Mid(nPos, ppPlaceHolders[i]->getStart() - nPos);
 
@@ -1515,7 +1522,9 @@ void IpgCursor::Execute(
 		PGRES_TUPLES_OK == DBAPI().PQresultStatus(m_handles.res))
 	{
 		m_nTuplesCount = DBAPI().PQntuples(m_handles.res);
-		if (m_pCommand->CommandType() == SA_CmdStoredProc && m_nCurrentTuple <= m_nTuplesCount)
+
+		// if we have output params and stored proc, convert first tuple to output params
+		if (m_pCommand->CommandType() == SA_CmdStoredProc && hasOutputParams && m_nCurrentTuple <= m_nTuplesCount)
 		{
 			// convert output params
 			ConvertPGTupleToParams(m_nCurrentTuple++);
@@ -2667,7 +2676,7 @@ void IpgCursor::DescribeParamSP()
 {
 	SAString sCmdText = m_pCommand->CommandText();
 	SAString sProcName, sCatalogName, sSchemaName;
-	bool isProcedure = false;
+	bool isProcedure = false, skipOutput = false;
 	size_t n = sCmdText.ReverseFind(_TSA('.'));
 	if (SIZE_MAX == n)
 		sProcName = sCmdText;
@@ -2703,11 +2712,18 @@ where upper(routine_name) = upper(:1) and upper(routine_schema) = upper(:2)"));
 		if (!cmd[4].isNull())
 		{
 			Oid nNativeType = cmd[4].asUInt32();
-			int len = 0, prec = 0, scale = 0;
 
-			m_pCommand->CreateParam(_TSA("RETURN_VALUE"),
-				IpgConnection::CnvtNativeToStd(nNativeType, 0, 0, len, prec, scale, false),
-				nNativeType, len, prec, scale, SA_ParamReturn);
+			// max general type OID is 16384 but we skip all output arguments also when the function returns RECORDOID!
+			if (RECORDOID == nNativeType || nNativeType > 16384)
+				skipOutput = true;
+			else
+			{
+				int len = 0, prec = 0, scale = 0;
+
+				m_pCommand->CreateParam(_TSA("RETURN_VALUE"),
+					IpgConnection::CnvtNativeToStd(nNativeType, 0, 0, len, prec, scale, false),
+					nNativeType, len, prec, scale, SA_ParamReturn);
+			}
 		}
 	}
 
@@ -2729,16 +2745,19 @@ order by ordinal_position"));
 		int len = 0, prec = 0, scale = 0;
 		SAParamDirType_t paramDirType = 0 == sParamMode.CompareNoCase(_TSA("IN")) ? SA_ParamInput :
 			(0 == sParamMode.CompareNoCase(_TSA("OUT")) ? SA_ParamOutput : SA_ParamInputOutput);
-
-		m_pCommand->CreateParam(sParamName,
-			IpgConnection::CnvtNativeToStd(oidType, 0, 0, len, prec, scale, false),
-			oidType, len, prec, scale, paramDirType);
-
-		if (SA_ParamOutput != paramDirType)
+		
+		if (!skipOutput || SA_ParamInput == paramDirType)
 		{
-			if (!sParamList.IsEmpty())
-				sParamList += _TSA(",");
-			sParamList += _TSA(":") + sParamName;
+			m_pCommand->CreateParam(sParamName,
+				IpgConnection::CnvtNativeToStd(oidType, 0, 0, len, prec, scale, false),
+				oidType, len, prec, scale, paramDirType);
+
+			if (SA_ParamOutput != paramDirType)
+			{
+				if (!sParamList.IsEmpty())
+					sParamList += _TSA(",");
+				sParamList += _TSA(":") + sParamName;
+			}
 		}
 	}
 

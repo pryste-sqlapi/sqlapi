@@ -61,9 +61,10 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.4
--- PosrgeSQL: Fixed bug and memory leak with prepared statement parameters (thanks Kevin Kusche).
+-- PostgreSQL: Fixed function result set processing with 'RETURN QUERY ...' (thanks thanks Mike Moening).
+-- PostgreSQL: Fixed bug and memory leak with prepared statement parameters (thanks Kevin Kusche).
 -- General: Added SAString::Wipe() method that allows to wipe the string data buffers (thanks Christian Schmitz).
--- PostreSQL: Fixed issues with prepared statements / "UsePrepared" option (thanks David K. Chough).
+-- PostgreSQL: Fixed issues with prepared statements / "UsePrepared" option (thanks David K. Chough).
 -- SQLServer(ODBC): Added options SQL_ATTR_ODBC_VERSION and SQL_COPT_SS_BCP (thanks Benjamin Venken).
 -- SQLServer(ODBC): Fixed SQL_ATTR_LOGIN_TIMEOUT attribute setter (thanks Stefan Floeren).
 -- SQLite: Added API functions sqlite3_bind_parameter_count, sqlite3_bind_parameter_name, sqlite3_get_autocommit (thanks Peter Klotz).

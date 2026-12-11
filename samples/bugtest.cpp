@@ -447,23 +447,12 @@ int main(int argc, char** argv)
 		cout << "Connected." << endl;
 		printVersion(con, "After connection:");
 
-SACommand cmd(&con);
+		SACommand cmd(&con);
 
-cmd.setCommandText("echo_result_tester", SA_CmdStoredProc);
-cmd.Execute();
+		cmd.setCommandText("echo_result_tester3", SA_CmdStoredProc);
+		cmd.Param(_TSA("parVal")).setAsLong() = 1;
+		cmd.Execute();
 
-SAParam* p = &cmd.Param(_T("outint"));
-printf("%s = %s\n", p->Name().GetMultiByteChars(),
-	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
-p = &cmd.Param(_T("outbig"));
-printf("%s = %s\n", p->Name().GetMultiByteChars(),
-	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
-p = &cmd.Param(_T("outChar"));
-printf("%s = %s\n", p->Name().GetMultiByteChars(),
-	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
-p = &cmd.Param(_T("outvarchar"));
-printf("%s = %s\n", p->Name().GetMultiByteChars(),
-	p->isNull() ? "NULL" : p->asString().GetMultiByteChars());
 
 		if (cmd.isResultSet())
 		{

@@ -16,7 +16,8 @@ rem call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxil
 rem call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
 rem call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" x86
 rem call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
-call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x86_arm64
+rem call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x86_arm64
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" amd64
 
 rem ***********************************
 rem Special build configuration defines
@@ -29,7 +30,7 @@ rem OBJS		specify test program object file (sqltest.obj by default)
 
 rem set SA_CPPDEFS=/DSA_USE_STL=1
 
-set SA_OPTIONS=SA_UNICODE=1 OBJS=OLEDB_native.obj
+set SA_OPTIONS=SA_UNICODE=1 OBJS=main.obj
 
 echo ------------------------
 echo --- Building release ---
