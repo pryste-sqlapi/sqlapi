@@ -691,7 +691,7 @@ unsigned int& SADateTime::Fraction()
 	return m_nFraction;
 }
 
-const SAChar* SADateTime::Timezone() const
+const SAString& SADateTime::Timezone() const
 {
 	return m_timezone;
 }

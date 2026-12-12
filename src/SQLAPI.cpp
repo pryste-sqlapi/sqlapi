@@ -4422,22 +4422,17 @@ sa_uint64_t SAValueRead::asUInt64() const
 		return (sa_uint64_t)d;
 	}
 	case SA_dtBytes:
-		assert(false);	// do not convert to long from bytes
-		break;
+		// do not convert to long from bytes
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 	case SA_dtBLob:
 	case SA_dtCLob:
-		assert(false);	// do not convert to long from Lob
-		break;
+		// do not convert to long from Lob
 	case SA_dtCursor:
-		assert(false);
-		break;
 	case SA_dtUnknown:
-		assert(false);
-		break;
 	default:
 		assert(false);	// unknown type
+		break;
 	}
 
 	return 0;
@@ -4513,64 +4508,68 @@ double& SAValue::setAsDouble()
 	return *(double*)m_pScalar;
 }
 
-SANumeric SAValueRead::asNumeric() const
+const SANumeric& SAValueRead::asNumeric() const
 {
 	if (isNull())
-		return (double)0;
-
-	// we need this becasue 64-bit integer precision is more the 'double'
-	switch (m_eDataType)
 	{
-	case SA_dtUInt64:
-		*m_pNumeric = asUInt64();
+		*m_pNumeric = (double)0;
 		return *m_pNumeric;
-
-	case SA_dtInt64:
-		*m_pNumeric = asInt64();
-		return *m_pNumeric;
-
-	default:
-		break;
 	}
 
 	switch (m_eDataType)
 	{
-		// all scalar types are converted to SANumeric through double
-		SAValueConvertScalar(double)
-
+	case SA_dtBool:
+		*m_pNumeric = (double) * (bool*)m_pScalar;
+		break;
+	case SA_dtShort: 
+		*m_pNumeric = (double) * (short*)m_pScalar;
+		break;
+	case SA_dtUShort: 
+		*m_pNumeric = (double) * (unsigned short*)m_pScalar;
+		break;
+	case SA_dtInt32:
+		*m_pNumeric = (double) * (sa_int32_t*)m_pScalar;
+		break;
+	case SA_dtUInt32: 
+		*m_pNumeric = (double) * (sa_uint32_t*)m_pScalar;
+		break;
+	case SA_dtDouble: 
+		*m_pNumeric = (double) * (double*)m_pScalar;
+		break;
+	case SA_dtUInt64:
+		*m_pNumeric = asUInt64();
+		break;
+	case SA_dtInt64:
+		*m_pNumeric = asInt64();
+		break;
 	case SA_dtNumeric:
 		return *m_pNumeric;
 	case SA_dtDateTime:
-		return (double)*m_pDateTime;
+		*m_pNumeric = (double)*m_pDateTime;
+		break;
 	case SA_dtInterval:
-		return (double)*m_pInterval;
+		*m_pNumeric = (double)*m_pInterval;
+		break;
 	case SA_dtString:
 		// try to convert from const SAChar*
-	{
-		SANumeric num;
-		num = *m_pString;
-		return num;
-	}
-	case SA_dtBytes:
-		assert(false);	// do not convert to SANumeric from bytes
+		*m_pNumeric = *m_pString;
 		break;
+	case SA_dtBytes:
+		// do not convert to SANumeric from bytes
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 	case SA_dtBLob:
 	case SA_dtCLob:
-		assert(false);	// do not convert to SANumeric from Lob
-		break;
+		// do not convert to SANumeric from Lob
 	case SA_dtCursor:
-		assert(false);
-		break;
 	case SA_dtUnknown:
-		assert(false);
-		break;
 	default:
 		assert(false);	// unknown type
+		*m_pNumeric = (double)0;
+		break;
 	}
 
-	return (double)0;
+	return *m_pNumeric;
 }
 
 SANumeric& SAValue::setAsNumeric()
@@ -4604,36 +4603,26 @@ bool SAValueRead::asBool() const
 		return *(sa_uint64_t*)m_pScalar != 0;
 	case SA_dtDouble:
 		return *(double*)m_pScalar != 0;
-
 	case SA_dtNumeric:
 		return ((double)(*m_pNumeric) != 0.0);
-
 	case SA_dtDateTime:
-		assert(false); // do not convert to bool from date/time
-		break;
+		// do not convert to bool from date/time
 	case SA_dtInterval:
-		assert(false); // do not convert to bool from date interval
-		break;
+		// do not convert to bool from date interval
 	case SA_dtString:
-		assert(false); // do not convert to bool from string
-		break;
+		// do not convert to bool from string
 	case SA_dtBytes:
-		assert(false); // do not convert to bool from bytes
-		break;
+		// do not convert to bool from bytes
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 	case SA_dtBLob:
 	case SA_dtCLob:
-		assert(false);	// do not convert to bool from Lob
-		break;
+		// do not convert to bool from Lob
 	case SA_dtCursor:
-		assert(false);
-		break;
 	case SA_dtUnknown:
-		assert(false);
-		break;
 	default:
 		assert(false);	// unknown type
+		break;
 	}
 
 	return false;
@@ -4647,12 +4636,13 @@ bool& SAValue::setAsBool()
 	return *(bool*)m_pScalar;
 }
 
-SADateTime SAValueRead::asDateTime() const
+const SADateTime& SAValueRead::asDateTime() const
 {
-	SADateTime dt;
-
 	if (isNull())
-		return dt;
+	{
+		*m_pDateTime = SADateTime();
+		return *m_pDateTime;
+	}
 
 	switch (m_eDataType)
 	{
@@ -4665,32 +4655,33 @@ SADateTime SAValueRead::asDateTime() const
 	case SA_dtUInt64:
 	case SA_dtDouble:
 	case SA_dtNumeric:
-		return SADateTime(asDouble()); // convert scalar type to double first -> date/time
+		*m_pDateTime = SADateTime(asDouble()); // convert scalar type to double first -> date/time
+		break;
 	case SA_dtDateTime:
 		return *m_pDateTime;
 	case SA_dtInterval:
-		return (SADateTime::currentDateTimeWithFraction() + *m_pInterval);
+		*m_pDateTime = (SADateTime::currentDateTimeWithFraction() + *m_pInterval);
+		break;
 	case SA_dtString:
 	case SA_dtLongChar:
 	case SA_dtCLob:
-		dt.ParseString(asString());
+		m_pDateTime->ParseString(asString());
 		break;
 	case SA_dtBytes:
 	case SA_dtLongBinary:
 	case SA_dtBLob:
-		dt.ParseString(asBytes());
+		m_pDateTime->ParseString(asBytes());
 		break;
 	case SA_dtCursor:
-		assert(false);
-		break;
 	case SA_dtUnknown:
-		assert(false); // do not convert to date/time from unknow type
-		break;
+		// do not convert to date/time from unknow type
 	default:
 		assert(false); // unknown type
+		*m_pDateTime = SADateTime();
+		break;
 	}
 
-	return dt;
+	return *m_pDateTime;
 }
 
 SADateTime& SAValue::setAsDateTime()
@@ -4701,12 +4692,13 @@ SADateTime& SAValue::setAsDateTime()
 	return *m_pDateTime;
 }
 
-SAInterval SAValueRead::asInterval() const
+const SAInterval& SAValueRead::asInterval() const
 {
-	SAInterval interval;
-
 	if (isNull())
-		return interval;
+	{
+		*m_pInterval = SAInterval();
+		return *m_pInterval;
+	}
 
 	switch (m_eDataType)
 	{
@@ -4719,30 +4711,30 @@ SAInterval SAValueRead::asInterval() const
 	case SA_dtUInt64:
 	case SA_dtDouble:
 	case SA_dtNumeric:
-		return SAInterval(asDouble());
+		*m_pInterval = SAInterval(asDouble());
+		break;
 	case SA_dtDateTime:
-		return (*m_pDateTime - SADateTime(0.0));
+		*m_pInterval = (*m_pDateTime - SADateTime(0.0));
+		break;
 	case SA_dtInterval:
 		return *m_pInterval;
 	case SA_dtString:
 	case SA_dtBytes:
-		assert(false);	// do not convert to date/time from string
+		// do not convert to date/time from string
 	case SA_dtLongBinary:
 	case SA_dtLongChar:
 	case SA_dtBLob:
 	case SA_dtCLob:
-		assert(false);	// do not convert to date/time from Blob
+		// do not convert to date/time from Blob
 	case SA_dtCursor:
-		assert(false);
-		break;
 	case SA_dtUnknown:
-		assert(false);	// do not convert to date/time from NULL
-		break;
 	default:
 		assert(false);	// unknown type
+		*m_pInterval = SAInterval();
+		break;
 	}
 
-	return interval;
+	return *m_pInterval;
 }
 
 SAInterval& SAValue::setAsInterval()
@@ -4753,62 +4745,62 @@ SAInterval& SAValue::setAsInterval()
 	return *m_pInterval;
 }
 
-SAString SAValueRead::asString() const
+const SAString& SAValueRead::asString() const
 {
+	m_ConversionBuffer.Empty();
+
 	if (isNull())
-		return SAString();
+		return m_ConversionBuffer;
 
 	size_t nLenInBytes;
-	SAString s;
 
 	switch (m_eDataType)
 	{
 	case SA_dtBool:
-		if (*(bool*)m_pScalar)
-			return _TSA("TRUE");
-		return _TSA("FALSE");
+		m_ConversionBuffer = (*(bool*)m_pScalar) ? _TSA("TRUE") : _TSA("FALSE");
+		break;
 	case SA_dtShort:
-		s.Format(_TSA("%hd"), *(short*)m_pScalar);
-		return s;
+		m_ConversionBuffer.Format(_TSA("%hd"), *(short*)m_pScalar);
+		break;
 	case SA_dtUShort:
-		s.Format(_TSA("%hu"), *(unsigned short*)m_pScalar);
-		return s;
+		m_ConversionBuffer.Format(_TSA("%hu"), *(unsigned short*)m_pScalar);
+		break;
 	case SA_dtInt32:
-		s.Format(_TSA("%d"), *(sa_int32_t*)m_pScalar);
-		return s;
+		m_ConversionBuffer.Format(_TSA("%d"), *(sa_int32_t*)m_pScalar);
+		break;
 	case SA_dtUInt32:
-		s.Format(_TSA("%u"), *(sa_uint32_t*)m_pScalar);
-		return s;
+		m_ConversionBuffer.Format(_TSA("%u"), *(sa_uint32_t*)m_pScalar);
+		break;
 	case SA_dtInt64:
-		s.Format(
+		m_ConversionBuffer.Format(
 #ifdef __BORLANDC__
 			_TSA("%Ld")
 #else
 			_TSA("%lld")
 #endif
 			, *(sa_int64_t*)m_pScalar);
-		return s;
+		break;
 	case SA_dtUInt64:
-		s.Format(
+		m_ConversionBuffer.Format(
 #ifdef __BORLANDC__
 			_TSA("%Lu")
 #else
 			_TSA("%llu")
 #endif
 			, *(sa_uint64_t*)m_pScalar);
-		return s;
+		break;
 	case SA_dtDouble:	// 15-17 is the maximum precision of double
-		s.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), *(double*)m_pScalar);
-		return s;
+		m_ConversionBuffer.Format(_TSA("%.*g"), SAGlobals::doubleConvertPrecision(), *(double*)m_pScalar);
+		break;
 	case SA_dtNumeric:
-		s = m_pNumeric->operator SAString();
-		return s;
+		m_ConversionBuffer = m_pNumeric->operator SAString();
+		break;
 	case SA_dtDateTime:
-		s = m_pDateTime->operator SAString();
-		return s;
+		m_ConversionBuffer = m_pDateTime->operator SAString();
+		break;
 	case SA_dtInterval:
-		s = m_pInterval->operator SAString();
-		return s;
+		m_ConversionBuffer = m_pInterval->operator SAString();
+		break;
 	case SA_dtString:
 	case SA_dtLongChar:
 	case SA_dtCLob:
@@ -4820,9 +4812,9 @@ SAString SAValueRead::asString() const
 		nLenInBytes = m_pString->GetBinaryLength();
 		if (nLenInBytes)
 		{
-			s = sa_bin2hex((const void*)*m_pString, nLenInBytes);
+			m_ConversionBuffer = sa_bin2hex((const void*)*m_pString, nLenInBytes);
 		}
-		return s;
+		break;
 	case SA_dtCursor:
 		assert(false);
 		break;
@@ -4833,7 +4825,7 @@ SAString SAValueRead::asString() const
 		assert(false);	// unknown type
 	}
 
-	return SAString();
+	return m_ConversionBuffer;
 }
 
 SAString& SAValue::setAsString()
@@ -4844,35 +4836,48 @@ SAString& SAValue::setAsString()
 	return *m_pString;
 }
 
-SAString SAValueRead::asBytes() const
+const SAString& SAValueRead::asBytes() const
 {
+	m_ConversionBuffer.Empty();
+
 	if (isNull())
-		return SAString(_TSA(""));
+		return m_ConversionBuffer;
 
 	switch (m_eDataType)
 	{
 	case SA_dtBool:
-		return SAString((const void*)m_pScalar, (int)sizeof(bool));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(bool));
+		break;
 	case SA_dtShort:
-		return SAString((const void*)m_pScalar, (int)sizeof(short));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(short));
+		break;
 	case SA_dtUShort:
-		return SAString((const void*)m_pScalar, (int)sizeof(unsigned short));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(unsigned short));
+		break;
 	case SA_dtInt32:
-		return SAString((const void*)m_pScalar, (int)sizeof(sa_int32_t));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(sa_int32_t));
+		break;
 	case SA_dtUInt32:
-		return SAString((const void*)m_pScalar, (int)sizeof(sa_uint32_t));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(sa_uint32_t));
+		break;
 	case SA_dtInt64:
-		return SAString((const void*)m_pScalar, (int)sizeof(sa_int64_t));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(sa_int64_t));
+		break;
 	case SA_dtUInt64:
-		return SAString((const void*)m_pScalar, (int)sizeof(sa_uint64_t));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(sa_uint64_t));
+		break;
 	case SA_dtDouble:
-		return SAString((const void*)m_pScalar, (int)sizeof(double));
+		m_ConversionBuffer = SAString((const void*)m_pScalar, (int)sizeof(double));
+		break;
 	case SA_dtNumeric:
-		return SAString((const void*)m_pNumeric, (int)sizeof(SANumeric));
+		m_ConversionBuffer = SAString((const void*)m_pNumeric, (int)sizeof(SANumeric));
+		break;
 	case SA_dtDateTime:
-		return SAString((const void*)m_pDateTime, (int)sizeof(SADateTime));
+		m_ConversionBuffer = SAString((const void*)m_pDateTime, (int)sizeof(SADateTime));
+		break;
 	case SA_dtInterval:
-		return SAString((const void*)m_pInterval, (int)sizeof(SAInterval));
+		m_ConversionBuffer = SAString((const void*)m_pInterval, (int)sizeof(SAInterval));
+		break;
 	case SA_dtString:
 	case SA_dtBytes:
 	case SA_dtLongBinary:
@@ -4890,7 +4895,7 @@ SAString SAValueRead::asBytes() const
 		assert(false);	// unknown type
 	}
 
-	return SAString(_TSA(""));
+	return m_ConversionBuffer;
 }
 
 SAString& SAValue::setAsBytes()
@@ -4901,10 +4906,12 @@ SAString& SAValue::setAsBytes()
 	return *m_pString;
 }
 
-SAString SAValueRead::asLongOrLob() const
+const SAString& SAValueRead::asLongOrLob() const
 {
+	m_ConversionBuffer.Empty();
+
 	if (isNull())
-		return SAString(_TSA(""));
+		return m_ConversionBuffer;
 
 	SAString s;
 	switch (m_eDataType)
@@ -4945,25 +4952,25 @@ SAString SAValueRead::asLongOrLob() const
 		assert(false);	// unknown type
 	}
 
-	return SAString(_TSA(""));
+	return m_ConversionBuffer;
 }
 
-SAString SAValueRead::asLongBinary() const
+const SAString& SAValueRead::asLongBinary() const
 {
 	return asLongOrLob();
 }
 
-SAString SAValueRead::asLongChar() const
+const SAString& SAValueRead::asLongChar() const
 {
 	return asLongOrLob();
 }
 
-SAString SAValueRead::asBLob() const
+const SAString& SAValueRead::asBLob() const
 {
 	return asLongOrLob();
 }
 
-SAString SAValueRead::asCLob() const
+const SAString& SAValueRead::asCLob() const
 {
 	return asLongOrLob();
 }
@@ -5008,22 +5015,22 @@ SAValueRead::operator double() const
 	return asDouble();
 }
 
-SAValueRead::operator SADateTime() const
+SAValueRead::operator const SADateTime&() const
 {
 	return asDateTime();
 }
 
-SAValueRead::operator SANumeric() const
+SAValueRead::operator const SANumeric&() const
 {
 	return asNumeric();
 }
 
-SAValueRead::operator SAInterval() const
+SAValueRead::operator const SAInterval&() const
 {
 	return asInterval();
 }
 
-SAValueRead::operator SAString() const
+SAValueRead::operator const SAString&() const
 {
 	return asString();
 }

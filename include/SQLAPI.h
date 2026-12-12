@@ -818,7 +818,7 @@ public:
 	//! Returns a reference to the timezone represented by the value of this SADateTime object. 
 	SAString& Timezone();
 	//! Returns a value of the timezone from this SADateTime object. 
-	const SAChar* Timezone() const;
+	const SAString& Timezone() const;
 
 #ifndef UNDER_CE
 	//! Sets the standard C structure struct timeval to the value this SADateTime object represents.
@@ -1330,7 +1330,7 @@ protected:
 		SAPieceType_t ePieceType,
 		unsigned char*& pBuf,
 		size_t nPieceLen);
-	SAString asLongOrLob() const;
+	const SAString& asLongOrLob() const;
 
 protected:
 	SADataType_t	m_eDataType;
@@ -1371,6 +1371,8 @@ private:
 	SAString	m_InternalString;
 	// Cursor
 	SACommand	m_InternalCursor;
+	// used for data convertion between different types
+	mutable SAString m_ConversionBuffer;
 
 public:
 	//! Initializes the object with specified data type.
@@ -1404,21 +1406,21 @@ public:
 	double asDouble() const;
 
 	// numeric
-	SANumeric asNumeric() const;
+	const SANumeric& asNumeric() const;
 
 	// date/time
-	SADateTime asDateTime() const;
+	const SADateTime& asDateTime() const;
 
 	// Interval
-	SAInterval asInterval() const;
+	const SAInterval& asInterval() const;
 
 	// variable length types
-	SAString asString() const;
-	SAString asBytes() const;
-	SAString asLongBinary() const;
-	SAString asLongChar() const;
-	SAString asBLob() const;
-	SAString asCLob() const;
+	const SAString& asString() const;
+	const SAString& asBytes() const;
+	const SAString& asLongBinary() const;
+	const SAString& asLongChar() const;
+	const SAString& asBLob() const;
+	const SAString& asCLob() const;
 
 	// cursor
 	SACommand* asCursor() const;
@@ -1441,10 +1443,10 @@ public:
 	operator sa_int64_t() const;
 	operator sa_uint64_t() const;
 	operator double() const;
-	operator SANumeric() const;
-	operator SADateTime() const;
-	operator SAInterval() const;
-	operator SAString() const;
+	operator const SANumeric&() const;
+	operator const SADateTime&() const;
+	operator const SAInterval&() const;
+	operator const SAString&() const;
 	operator SACommand* () const;
 	//! \}
 
@@ -2098,8 +2100,8 @@ SQLAPI_API SABool_t sqlapi_datetime_has_time(const SADateTime* dt);
 #endif
 
 #define SQLAPI_VER_MAJOR	5
-#define SQLAPI_VER_MINOR	4
-#define SQLAPI_VER_BUILD	4
+#define SQLAPI_VER_MINOR	5
+#define SQLAPI_VER_BUILD	0
 #define SQLAPI_VER_REVISION	1
 #define SQLAPI_VERSION ( (0UL | ((SQLAPI_VER_MAJOR) << 24) | ((SQLAPI_VER_MINOR) << 16) | ((SQLAPI_VER_BUILD) <<  8) | (SQLAPI_VER_REVISION)) )
 

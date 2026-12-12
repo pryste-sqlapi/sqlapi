@@ -290,6 +290,9 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
+	SADateTime dt = SADateTime::currentDateTimeWithFraction();
+	dt.Timezone() = _TSA("123456789");
+
 	SAConnection con;
 
 	try
@@ -467,7 +470,7 @@ int main(int argc, char** argv)
 				}
 			}
 		}
-		*/
+
 
 		cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
 		cmd.setCommandText(_TSA("select f2, :param11 from t1 where f1=:param1 or f1=1"));
@@ -492,7 +495,7 @@ int main(int argc, char** argv)
 
 		cmd.setCommandText(_TSA("select f2, :param11 from t2 where f1=:param1 or f1=1"));
 		cmd.Execute();
-
+		*/
 		printf("OK\n");
 	}
 	catch (SAException& x)

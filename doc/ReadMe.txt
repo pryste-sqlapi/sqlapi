@@ -1,5 +1,5 @@
 ﻿****************************************************************
-               Welcome to SQLAPI++ Library 5.4.4
+               Welcome to SQLAPI++ Library 5.5.0
 ****************************************************************
 
 1. INTRODUCTION
@@ -60,7 +60,8 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
-Version 5.4.4
+Version 5.5.0
+-- General: Omit temporary SAString, SANumeric, SADateTime, SAInterval objects using with SAValueRead methods.
 -- General: Omit temporary SAString object using for SAException::ErrText().
 -- PostgreSQL: Fixed function result set processing with 'RETURN QUERY ...' (thanks thanks Mike Moening).
 -- PostgreSQL: Fixed bug and memory leak with prepared statement parameters (thanks Kevin Kusche).
