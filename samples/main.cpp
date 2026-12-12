@@ -22,10 +22,12 @@ int main(int argv, char *argc[])
     {
         const char* pszBadErrText = x.ErrText().GetUTF8Chars();
 
-        printf("Connection Failed  NativeError(%d) Error: %s\n", x.ErrNativeCode(), x.ErrText().GetUTF8Chars());
-
         SAString sMsg = x.ErrText();
         printf("Connection Failed  NativeError(%d) Error: %s\n", x.ErrNativeCode(), sMsg.GetUTF8Chars());
+
+        printf("\n\n-------------------\n\n");
+
+        printf("Connection Failed  NativeError(%d) Error: %s\n", x.ErrNativeCode(), x.ErrText().GetUTF8Chars());
 
         //SAException* pDBException = new SAException(x);  //Copy the exception and pass it up to the caller.
 

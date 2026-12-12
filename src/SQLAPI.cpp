@@ -228,7 +228,7 @@ We use class to avoid namespace using
 This function sets the way the Library resources freed.
 
 \remarks
-No any Library resources is unallocated automatically (related to global and 
+No any Library resources is unallocated automatically (related to global and
 hidden SAPI objects) at once this function is called.
 
 SAGlobals::UnInitialize method should be called then.
@@ -891,9 +891,9 @@ SAField* saFields::ByName(const SAString& sName) const
 {
 #ifdef	SA_USE_STL
 #ifdef SA_UNICODE
-		std::wstring
+	std::wstring
 #else
-		std::string
+	std::string
 #endif
 		key = (const SAChar*)sName;
 	std::transform(key.begin(), key.end(), key.begin(), ::toupper);
@@ -913,7 +913,7 @@ SAField* saFields::ByName(const SAString& sName) const
 			return m_ppFields[i];
 	}
 #endif
-	
+
 	for (int i = 0; i < m_nFieldCount; i++)
 	{
 		size_t nPos = m_ppFields[i]->Name().Find(_TSA('.'));
@@ -947,8 +947,7 @@ SAPos::SAPos(int nByID)
 
 SAPos::SAPos(const SAString& sByName) :
 	m_sName(sByName)
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SAPI Class
@@ -1134,7 +1133,7 @@ int SAPI::ClientVersion() const SQLAPI_THROW(SAException)
 {
 	if (!m_pISAPI)
 		throw SAException(SA_Library_Error, SA_Library_Error_ClientNotSet, -1, IDS_CLIENT_NOT_SET);
-	
+
 	return m_pISAPI->GetClientVersion();
 }
 
@@ -1241,7 +1240,7 @@ void SAPI::setAutoUnInitialize(bool bVal)
 This method must be called within each application thread to initialize thread-specific resources.
 
 This method prepares DBMS API for using with an application thread if it's needed.
-For MySQL, MariaDB it calls mysql_thread_init function. 
+For MySQL, MariaDB it calls mysql_thread_init function.
 For SQL Server(OLEDB) it initializes OLE/COM subsystem.
 \see SAPI::ThreadEnd
 */
@@ -1384,7 +1383,7 @@ SAConnection::~SAConnection()
 	{
 		// DO NOTHING
 	}
-		
+
 	delete m_pCommandsMutex;
 }
 
@@ -1711,9 +1710,9 @@ void SAConnection::Disconnect() SQLAPI_THROW(SAException)
 
 	// now actually disconnect
 	pISAConnection->Disconnect();
-	
+
 	m_eAutoCommit = SA_AutoCommitUnknown;
-	m_eIsolationLevel = SA_LevelUnknown;	
+	m_eIsolationLevel = SA_LevelUnknown;
 }
 
 /*!
@@ -2047,8 +2046,8 @@ void SACommand::Init()
 A reference to a SAParam object.
 
 \remarks
-Normally you should not create parameters by yourself. The Library automatically 
-detects whether the command has parameters in terms of the command text and 
+Normally you should not create parameters by yourself. The Library automatically
+detects whether the command has parameters in terms of the command text and
 implicitly creates a set of SAParam objects.
 
 Nevertheless, if you call SACommand::CreateParam explicitly you have to delete
@@ -2149,7 +2148,7 @@ void SACommand::UnDescribeParams()
 \remarks
 The method destroys all parameters either created automatically by the Library or by user.
 
-Normally you should not create and delete parameters by yourself. The Library 
+Normally you should not create and delete parameters by yourself. The Library
 automatically detects whether the command has parameters, implicitly creates a set
 of SAParam objects and then deletes them in SACommand destructor.
 
@@ -2299,7 +2298,7 @@ void SACommand::Open() SQLAPI_THROW(SAException)
 /*!
 Tests whether the specified SACommand object is opened.
 
-\returns		
+\returns
 Returns true if the SACommand object is opened; otherwise false.
 
 \see SACommand::Open SACommand::Close
@@ -2345,7 +2344,7 @@ Closes the specified SACommand object without throwing SAException
 \remarks
 The method closes the command explicitly like SACommand::Close but doesn't throw SAException.
 
-\see SACommand::isOpened SACommand::Open SACommand::Close 
+\see SACommand::isOpened SACommand::Open SACommand::Close
 */
 void SACommand::Destroy()
 {
@@ -2575,7 +2574,7 @@ void SACommand::UnSetCommandText()
 The SAString object represents the command text.
 
 \remarks
-Use the method to return the command text declared in SACommand constructor or 
+Use the method to return the command text declared in SACommand constructor or
 setCommandText method.
 
 \see SACommand::setCommandText SACommand::CommandType SAString
@@ -2638,7 +2637,7 @@ void SACommand::UnPrepare()
 Use the method to set the command text. Command text can also be set in
 SACommand constructor.
 
-It's not necessary to set a command type explicitly, because it is defined 
+It's not necessary to set a command type explicitly, because it is defined
 automatically in terms of command text string. But if you still have any reason
 to do it, use one of the SACommandType_t constants. To get command type use
 CommandType method.
@@ -2661,7 +2660,7 @@ void SACommand::setCommandText(
 The method compiles the command, but does not execute it. The method detects
 syntax errors in command text and verifies the existence of database objects.
 
-Execute method calls SACommand::Prepare method implicitly if needed, 
+Execute method calls SACommand::Prepare method implicitly if needed,
 therefore you don't have to call it explicitly.
 
 \see SACommand::Execute
@@ -2690,8 +2689,8 @@ void SACommand::Prepare() SQLAPI_THROW(SAException)
 /*!
 \remarks
 Use the method to execute the query or stored procedure specified in the command
-text. Execute method calls SACommand::Prepare method implicitly if needed. 
-If the command has input parameters, they should be bound before calling 
+text. Execute method calls SACommand::Prepare method implicitly if needed.
+If the command has input parameters, they should be bound before calling
 SACommand::Execute method. Input parameters represented by SAParam object.
 To bind input variables assign a value to SAParam object returning by
 SACommand::Param or SACommand::ParamByIndex methods or bind input variables
@@ -2700,7 +2699,7 @@ using stream operator <<.
 A command (an SQL statement or procedure) can have a result set after executing.
 To check whether a result set exists use SACommand::isResultSet method. If result
 set exists, a set of SAField objects is created after command execution. Rows from
-the result set can be fetched one by one using SACommand::FetchNext method. To 
+the result set can be fetched one by one using SACommand::FetchNext method. To
 get field description or value use Field method.
 
 Output parameters represented by SAParam objects. They are available after command
@@ -3023,7 +3022,7 @@ on error) and then returns the specified parameter.
 Passing a negative value of index or a value greater or equal than the value returned by
 SACommand::ParamParamCount method will result in a failed assertion.
 
-SAParam object contains full information about a parameter: name, type, size, etc. Values 
+SAParam object contains full information about a parameter: name, type, size, etc. Values
 for the input parameters can be assigned to SAParam object or supplied by operator << .
 
 \see SACommand::CreateParam SACommand::Param SACommand::ParamCount SAParam
@@ -3043,7 +3042,7 @@ SAParam& SACommand::ParamByIndex(int i)	// zero based index of C array
 The command parameter specified by its position.
 
 \param nParamByID
-A position of parameter specified in the command text. Normally position is 
+A position of parameter specified in the command text. Normally position is
 a number stated in the command text after a colon (for example, 1 for :1, 5 for :5).
 
 \returns
@@ -3060,7 +3059,7 @@ and then returns the specified parameter.
 Passing a value of name or position which does not specified in the command text will
 throw an exception.
 
-SAParam object contains full information about a parameter: name, type, size, etc. Values 
+SAParam object contains full information about a parameter: name, type, size, etc. Values
 for the input parameters can be assigned to SAParam object or supplied by operator << .
 
 \see SACommand::CreateParam SACommand::ParamByIndex SACommand::ParamCount SAParam
@@ -3441,7 +3440,7 @@ void SACommand::DescribeFields() SQLAPI_THROW(SAException)
 /*!
 \remarks
 The method returns the number of fields created implicitly after the command
-execution if a result set exists. 
+execution if a result set exists.
 
 A field is represented by SAField object. You can get field value and description
 using Field method or operator [ ] .
@@ -3656,10 +3655,11 @@ SAException::SAException(
 	const SAString& sCommandText,
 	int nErrPos,
 	const SAString& sMsg) :
+	nReserved(0),
 	m_sMsg(sMsg),
-	m_sCommandText(sCommandText)
+	m_sCommandText(sCommandText),
+	m_pErrText(NULL)
 {
-	nReserved = 0;
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
 	m_eErrorClass = eError;
@@ -3672,9 +3672,10 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAString& sMsg) :
-	m_sMsg(sMsg)
+	nReserved(0),
+	m_sMsg(sMsg),
+	m_pErrText(NULL)
 {
-	nReserved = 0;
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
 	m_eErrorClass = eError;
@@ -3686,9 +3687,10 @@ SAException::SAException(
 	SAErrorClass_t eError,
 	int nNativeError,
 	int nErrPos,
-	const SAChar* lpszFormat, ...)
+	const SAChar* lpszFormat, ...) :
+	nReserved(0),
+	m_pErrText(NULL)
 {
-	nReserved = 0;
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
 	m_eErrorClass = eError;
@@ -3705,13 +3707,14 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAString& sMsg) :
-	m_sMsg(sMsg)
+	nReserved(0),
+	m_sMsg(sMsg),
+	m_pNested(NULL),
+	m_pErrText(NULL)
 {
-	nReserved = 0;
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
 	m_eErrorClass = eError;
-	m_pNested = NULL;
 }
 
 SAException::SAException(
@@ -3720,14 +3723,15 @@ SAException::SAException(
 	const SAString& sCommandText,
 	int nErrPos,
 	const SAString& sMsg) :
+	nReserved(0),
 	m_sMsg(sMsg),
-	m_sCommandText(sCommandText)
+	m_sCommandText(sCommandText),
+	m_pNested(NULL),
+	m_pErrText(NULL)
 {
-	nReserved = 0;
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
 	m_eErrorClass = eError;
-	m_pNested = NULL;
 }
 
 SAException::SAException(
@@ -3738,7 +3742,8 @@ SAException::SAException(
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
-	m_pNested(NULL)
+	m_pNested(NULL),
+	m_pErrText(NULL)
 {
 	va_list argList;
 	va_start(argList, lpszFormat);
@@ -3756,7 +3761,8 @@ SAException::SAException(
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
 	m_sCommandText(sCommandText),
-	m_pNested(NULL)
+	m_pNested(NULL),
+	m_pErrText(NULL)
 {
 	va_list argList;
 	va_start(argList, lpszFormat);
@@ -3772,6 +3778,7 @@ SAException::SAException(const SAException& other) : m_sMsg(other.m_sMsg), m_sCo
 	m_eErrorClass = other.m_eErrorClass;
 
 	m_pNested = NULL == other.m_pNested ? NULL : new SAException(*other.m_pNested);
+	m_pErrText = NULL;
 }
 
 SAException& SAException::operator=(const SAException& other)
@@ -3797,6 +3804,9 @@ SAException::~SAException()
 {
 	if (NULL != m_pNested)
 		delete m_pNested;
+
+	if (NULL != m_pErrText)
+		delete m_pErrText;
 }
 
 /*!
@@ -3902,7 +3912,7 @@ returns Library-defined error text. If error class is DBMS API error the SAExcep
 an error text gotten from DBMS Server or Client. If error class is User-defined error the SAException::ErrMessage
 method returns an error text specified by user (see SAException::throwUserException method).
 */
-SAString SAException::ErrMessage() const
+const SAString& SAException::ErrMessage() const
 {
 	return m_sMsg;
 }
@@ -3914,7 +3924,7 @@ Related SQL command text or empty string.
 \remarks
 When an error occured during a command execution the actual SQL command is saved inot SAException objects.
 */
-SAString SAException::CommandText() const
+const SAString& SAException::CommandText() const
 {
 	return m_sCommandText;
 }
@@ -3926,18 +3936,26 @@ A string of the exception description. Includes descriptions for all exception r
 \remarks
 To get the single exception message call SAException::ErrMessage method.
 */
-SAString SAException::ErrText() const
+const SAString& SAException::ErrText() const
 {
-	SAString sText(m_sMsg);
 	const SAException* pNested = NestedException();
-
-	while (NULL != pNested)
+	if (NULL != pNested)
 	{
-		sText += _TSA("\n") + pNested->ErrMessage();
-		pNested = pNested->NestedException();
+		if (NULL == m_pErrText)
+			m_pErrText = new SAString(ErrMessage());
+		else
+			*m_pErrText = ErrMessage();
+
+		do
+		{
+			*m_pErrText += _TSA("\n") + pNested->ErrMessage();
+			pNested = pNested->NestedException();
+		} while (NULL != pNested);
+
+		return *m_pErrText;
 	}
 
-	return sText;
+	return ErrMessage();
 }
 
 /*!
@@ -3955,13 +3973,11 @@ const SAException* SAException::NestedException() const
 
 SAUserException::SAUserException(int nUserCode, const SAString& sMsg) :
 	SAException(SA_UserGenerated_Error, nUserCode, -1, sMsg)
-{
-}
+{}
 
 /*virtual */
 SAUserException::~SAUserException()
-{
-}
+{}
 
 //////////////////////////////////////////////////////////////////////
 // SAValue Class
@@ -4057,8 +4073,7 @@ SAValue::SAValue(SADataType_t eDataType) :
 	m_pWriterBuf(NULL),
 	m_nWriterAlloc(0),
 	m_nWriterWritten(0)
-{
-}
+{}
 
 SAValue::~SAValue()
 {
@@ -4766,18 +4781,18 @@ SAString SAValueRead::asString() const
 	case SA_dtInt64:
 		s.Format(
 #ifdef __BORLANDC__
-		_TSA("%Ld")
+			_TSA("%Ld")
 #else
-		_TSA("%lld")
+			_TSA("%lld")
 #endif
-			, * (sa_int64_t*)m_pScalar);
+			, *(sa_int64_t*)m_pScalar);
 		return s;
 	case SA_dtUInt64:
 		s.Format(
 #ifdef __BORLANDC__
-		_TSA("%Lu")
+			_TSA("%Lu")
 #else
-		_TSA("%llu")
+			_TSA("%llu")
 #endif
 			, *(sa_uint64_t*)m_pScalar);
 		return s;
@@ -5192,7 +5207,7 @@ size_t SAValue::InvokeWriter(
 {
 	assert(!isNull());
 
-	size_t nSize = sa_min(m_nWriterSize ? m_nWriterSize : 
+	size_t nSize = sa_min(m_nWriterSize ? m_nWriterSize :
 		(m_fnWriter == NULL ? sa_max(m_pString->GetBinaryLength(), (size_t)0x1) : MIN_DATA_BUFFER_SIZE), nCallerMaxSize);
 #ifdef SA_UNICODE
 	if (nSize > 0)
@@ -5210,7 +5225,7 @@ size_t SAValue::InvokeWriter(
 		m_nWriterAlloc = nSize;
 	}
 	pBuf = m_pWriterBuf;
-	
+
 	size_t nWritten = 0l;
 	if (m_fnWriter == NULL)	// use internal buffer
 	{
@@ -5297,13 +5312,11 @@ SAParam::SAParam(
 	m_nParamPrecision(nParamPrecision),
 	m_nParamScale(nParamScale),
 	m_eDirType(eDirType)
-{
-}
+{}
 
 /*virtual */
 SAParam::~SAParam()
-{
-}
+{}
 
 /*!
 After a command execution all output parameters are updated by their values, including Long and
@@ -5501,13 +5514,11 @@ SAField::SAField(
 	m_nFieldPrecision(nFieldPrecision),
 	m_nFieldScale(nFieldScale),
 	m_bFieldRequired(bFieldRequired)
-{
-}
+{}
 
 /*virtual */
 SAField::~SAField()
-{
-}
+{}
 
 /*!
 When you call SACommand::FetchNext method (after a command execution) all fields are updated by their values,

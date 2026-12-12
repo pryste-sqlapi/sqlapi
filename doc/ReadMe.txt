@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.4.4
+-- General: Omit temporary SAString object using for SAException::ErrText().
 -- PostgreSQL: Fixed function result set processing with 'RETURN QUERY ...' (thanks thanks Mike Moening).
 -- PostgreSQL: Fixed bug and memory leak with prepared statement parameters (thanks Kevin Kusche).
 -- General: Added SAString::Wipe() method that allows to wipe the string data buffers (thanks Christian Schmitz).

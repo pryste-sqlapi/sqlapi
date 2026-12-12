@@ -424,7 +424,7 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 		//con.setOption(_TSA("SQL_COPT_SS_BCP")) = _TSA("SQL_BCP_ON");
-		//con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
 		/*con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client,
 			[](SAConnection& con, SAConnectionHandlerType_t eHandlerType) {
 				if (eHandlerType == SAConnectionHandlerType_t::SA_PreConnectHandler && con.Client() == SA_ODBC_Client)
@@ -441,7 +441,7 @@ int main(int argc, char** argv)
 				}
 			});
 			*/
-		con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
+		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 		//con.Connect(_TSA("TEST"), _TSA("db2inst1"), _TSA("password"), SA_DB2_Client);
 
 		cout << "Connected." << endl;
@@ -449,6 +449,7 @@ int main(int argc, char** argv)
 
 		SACommand cmd(&con);
 
+		/*
 		cmd.setCommandText("echo_result_tester3", SA_CmdStoredProc);
 		cmd.Param(_TSA("parVal")).setAsLong() = 1;
 		cmd.Execute();
@@ -466,8 +467,8 @@ int main(int argc, char** argv)
 				}
 			}
 		}
+		*/
 
-		/*
 		cmd.setOption(_TSA("UsePrepared")) = _TSA("1");
 		cmd.setCommandText(_TSA("select f2, :param11 from t1 where f1=:param1 or f1=1"));
 		
@@ -488,7 +489,9 @@ int main(int argc, char** argv)
 				}
 			}
 		}
-		*/
+
+		cmd.setCommandText(_TSA("select f2, :param11 from t2 where f1=:param1 or f1=1"));
+		cmd.Execute();
 
 		printf("OK\n");
 	}

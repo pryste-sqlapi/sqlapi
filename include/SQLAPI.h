@@ -424,7 +424,7 @@ public:
 
 	//! \name String concatenation
 	//! @{
-	
+
 	//! Concatenates from another SAString.
 	const SAString& operator+=(const SAString& string);
 	//! Concatenates a single character.
@@ -642,8 +642,7 @@ bool SQLAPI_API operator>=(const SAChar* s1, const SAString& s2);
 
 //! Defines a specific empty/NULL data class for SACommand \<\< operator.
 class SQLAPI_API SANull
-{
-};
+{};
 
 #define SA_NUMERIC_MANTISSA_SIZE 32 // up to 78 digits
 //! Provides support for manipulating NUMERIC values.
@@ -843,7 +842,7 @@ public:
 	SADateTime& operator-=(SAInterval interval);
 	SAInterval operator-(const SADateTime& dt) const;
 	//!@}
-	
+
 	SADateTime& operator=(const SADateTime& dtSrc);
 };
 
@@ -1224,7 +1223,7 @@ public:
 		int	nParamPrecision, //!< An integer value represents parameter's value precision
 		int	nParamScale, //!< An integer value represents parameter's value scale
 		SAParamDirType_t eDirType //!< Type of the parameter
-	); 
+	);
 	//!@}
 	//! Destroys all parameters associated with the specified command.
 	void DestroyParams();
@@ -1828,9 +1827,9 @@ public:
 	SAErrorClass_t ErrClass() const; //!< Returns a class of error.
 	int ErrNativeCode() const; //!< Returns a native code associated with current error. 
 	int ErrPos() const; //!< Returns an error position in SQL statement.
-	SAString ErrMessage() const; //!< Returns an error message.
-	SAString ErrText() const; //!< Returns a full error text (with nested SAException error messages).
-	SAString CommandText() const;//!< Returns an error related command.
+	const SAString& ErrMessage() const; //!< Returns an error message.
+	const SAString& ErrText() const; //!< Returns a full error text (with nested SAException error messages).
+	const SAString& CommandText() const;//!< Returns an error related command.
 	const SAException* NestedException() const; //!< Returns a nested SAException pointer.
 
 #ifdef SQLAPI_EXCEPTION_HAS_CUSTOM_MEMBERS
@@ -1846,7 +1845,9 @@ protected:
 	int				m_nErrPos;
 	SAString		m_sMsg;
 	SAString		m_sCommandText;
+	mutable SAString* m_pErrText;
 	SAException* m_pNested;
+
 
 	int	nReserved;
 };
@@ -1908,7 +1909,7 @@ public:
 	static void SetTraceFunction(SATraceInfo_t traceInfo, SATraceFunction_t traceFunc, void* pData);
 
 	//! Can be used for the tuning the default double conversion precision.
-	static int & doubleConvertPrecision();
+	static int& doubleConvertPrecision();
 
 	//! Can be used for the tuning the default long/LOB data writer buffer size.
 	static size_t& minDataBufferSize();
@@ -1955,7 +1956,7 @@ SQLAPI_API SABool_t sqlapi_has_error(const SAException* error);
 
 SQLAPI_API SAPI* sqlapi_alloc_api();
 SQLAPI_API void sqlapi_free_api(SAPI** papi);
-SQLAPI_API void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar *szValue);
+SQLAPI_API void sqlapi_set_api_option(SAPI* api, const SAChar* szOption, const SAChar* szValue);
 SQLAPI_API SAErrorClass_t sqlapi_init(SAPI* api, SAClient_t type, SAException* err);
 
 SQLAPI_API SAConnection* sqlapi_alloc_connection(SAPI* api);
