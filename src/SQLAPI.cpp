@@ -3708,8 +3708,8 @@ SAException::SAException(
 	int nErrPos,
 	const SAString& sMsg) :
 	m_sMsg(sMsg),
-	m_pNested(NULL),
 	m_pErrText(NULL),
+	m_pNested(NULL),
 	nReserved(0)
 {
 	m_nErrPos = nErrPos;
@@ -3725,8 +3725,8 @@ SAException::SAException(
 	const SAString& sMsg) :
 	m_sMsg(sMsg),
 	m_sCommandText(sCommandText),
-	m_pNested(NULL),
 	m_pErrText(NULL),
+	m_pNested(NULL),
 	nReserved(0)
 {
 	m_nErrPos = nErrPos;
@@ -3742,8 +3742,9 @@ SAException::SAException(
 	m_eErrorClass(eError),
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
+	m_pErrText(NULL),
 	m_pNested(NULL),
-	m_pErrText(NULL)
+	nReserved(0)
 {
 	va_list argList;
 	va_start(argList, lpszFormat);
@@ -3761,8 +3762,9 @@ SAException::SAException(
 	m_nNativeError(nNativeError),
 	m_nErrPos(nErrPos),
 	m_sCommandText(sCommandText),
+	m_pErrText(NULL),
 	m_pNested(NULL),
-	m_pErrText(NULL)
+	nReserved(0)
 {
 	va_list argList;
 	va_start(argList, lpszFormat);
