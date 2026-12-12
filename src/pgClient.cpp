@@ -1387,7 +1387,7 @@ void IpgCursor::Execute(
 	int nPlaceHolderCount,
 	saPlaceHolder** ppPlaceHolders)
 {
-	boolean hasOutputParams = false;
+	bool hasOutputParams = false;
 	m_nCurrentTuple = 0;
 	m_nTuplesCount = 0;
 	m_eLastFetchType = EFTYP_NONE;
@@ -1524,7 +1524,7 @@ void IpgCursor::Execute(
 		m_nTuplesCount = DBAPI().PQntuples(m_handles.res);
 
 		// if we have output params and stored proc, convert first tuple to output params
-		if (m_pCommand->CommandType() == SA_CmdStoredProc && hasOutputParams && m_nCurrentTuple <= m_nTuplesCount)
+		if (hasOutputParams && m_pCommand->CommandType() == SA_CmdStoredProc && m_nCurrentTuple <= m_nTuplesCount)
 		{
 			// convert output params
 			ConvertPGTupleToParams(m_nCurrentTuple++);

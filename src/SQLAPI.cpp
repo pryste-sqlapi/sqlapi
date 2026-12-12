@@ -3655,10 +3655,10 @@ SAException::SAException(
 	const SAString& sCommandText,
 	int nErrPos,
 	const SAString& sMsg) :
-	nReserved(0),
 	m_sMsg(sMsg),
 	m_sCommandText(sCommandText),
-	m_pErrText(NULL)
+	m_pErrText(NULL),
+	nReserved(0)
 {
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
@@ -3672,9 +3672,9 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAString& sMsg) :
-	nReserved(0),
 	m_sMsg(sMsg),
-	m_pErrText(NULL)
+	m_pErrText(NULL),
+	nReserved(0)
 {
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
@@ -3688,8 +3688,8 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAChar* lpszFormat, ...) :
-	nReserved(0),
-	m_pErrText(NULL)
+	m_pErrText(NULL),
+	nReserved(0)
 {
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
@@ -3707,10 +3707,10 @@ SAException::SAException(
 	int nNativeError,
 	int nErrPos,
 	const SAString& sMsg) :
-	nReserved(0),
 	m_sMsg(sMsg),
 	m_pNested(NULL),
-	m_pErrText(NULL)
+	m_pErrText(NULL),
+	nReserved(0)
 {
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
@@ -3723,11 +3723,11 @@ SAException::SAException(
 	const SAString& sCommandText,
 	int nErrPos,
 	const SAString& sMsg) :
-	nReserved(0),
 	m_sMsg(sMsg),
 	m_sCommandText(sCommandText),
 	m_pNested(NULL),
-	m_pErrText(NULL)
+	m_pErrText(NULL),
+	nReserved(0)
 {
 	m_nErrPos = nErrPos;
 	m_nNativeError = nNativeError;
@@ -3770,9 +3770,8 @@ SAException::SAException(
 	va_end(argList);
 }
 
-SAException::SAException(const SAException& other) : m_sMsg(other.m_sMsg), m_sCommandText(other.m_sCommandText)
+SAException::SAException(const SAException& other) : m_sMsg(other.m_sMsg), m_sCommandText(other.m_sCommandText), nReserved(0)
 {
-	nReserved = 0;
 	m_nErrPos = other.m_nErrPos;
 	m_nNativeError = other.m_nNativeError;
 	m_eErrorClass = other.m_eErrorClass;
