@@ -290,9 +290,6 @@ int main(int argc, char** argv)
 
 	setlocale(LC_ALL, "");
 
-	SADateTime dt = SADateTime::currentDateTimeWithFraction();
-	dt.Timezone() = _TSA("123456789");
-
 	SAConnection con;
 
 	try
@@ -319,33 +316,19 @@ int main(int argc, char** argv)
 
 		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlsrv32.dll");
 
-		//con.Connect(_TSA("server=demo12"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("server=demo17"), _TSA("DBA"), _TSA("sql"), SA_SQLAnywhere_Client);
 		//con.Connect(_TSA("ol_ids_1410"), _TSA("informix"), _TSA("java"), SA_Informix_Client);
-		//con.Connect(_TSA("bedlam-wx\\sql2017,49805@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);		
-		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
-		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
-		//con.Connect(_TSA("bedlam-m\\sql2014en@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
+	
 		//con.Connect(_TSA("Driver=SQLite3 ODBC Driver;Database=d:\\sqlite.db;"), _TSA(""), _TSA(""), SA_ODBC_Client);
-		//con.Connect(_TSA("ora111"), _TSA("sys"), _TSA("java"), SA_Oracle_Client);
-		//con.Connect(_TSA("ora1221"), _TSA(""), _TSA(""), SA_Oracle_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
 
 		//con.setOption(_TSA("CS_SEC_ENCRYPTION")) = _TSA("CS_TRUE");
-		//api.setClient(SA_Sybase_Client);
-		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java1970"), SA_Sybase_Client);
+		//con.Connect(_TSA("xxx@master"), _TSA("sa"), _TSA("java"), SA_Sybase_Client);
 
 		//con.Connect(_TSA("SAMPLE"), _TSA("db2admin"), _TSA("java"), SA_DB2_Client);
 		//con.Connect(_TSA("DSN=SAMPLE;TraceFileName=d:\\db2.log;Trace=1;TraceFlush=1"), _TSA(""), _TSA(""), SA_DB2_Client);
 
 		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
 		//con.Connect(_TSA("localhost/ibxe3:d:/Test_xe3.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-
-		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-		//con.Connect(_TSA("localhost:d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-		//con.Connect(_TSA("xnet://d:/Firebird/3.0.2-x64/test.gdb"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);
-
-		//SAString sVer = con.ServerVersionString();
 
 		//con.setOption(SACON_OPTION_APPNAME) = _TSA("SQLAPI");
 		//con.Connect(_TSA("localhost@test2"), _TSA("admin"), _TSA("admin"), SA_CubeSQL_Client);
@@ -354,8 +337,6 @@ int main(int argc, char** argv)
 
 		//con.setAutoCommit(SAAutoCommit_t::SA_AutoCommitOff);
 		//con.setOption(_TSA("MYSQL.LIBS")) = _TSA("D:\\mysql\\5.7.18-winx64\\lib\\libMySQL.dll");
-		//long x = con.ClientVersion();
-
 		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 
 		//con.setOption(_TSA("SQLNCLI.LIBS")) = _TSA("sqlncli11.dll");
@@ -364,50 +345,8 @@ int main(int argc, char** argv)
 		//con.Connect(_TSA("SQL2014EN"), _TSA(""), _TSA(""), SA_ODBC_Client);
 		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
 		//con.Connect(_TSA("bedlam-m\\sql2017@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);
-		//con.Connect(_TSA("kdx"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 
-		//con.setOption(_TSA("LIBPQ.LIBS")) = _TSA("sqlite3.dll");
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-
-		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-		//con.Connect(_TSA("d:/test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
-
-		//con.Connect(_TSA("localhost@license"), _TSA("LICENSE_USER"), _TSA("LICENSE_USER"), SA_MySQL_Client);
-
-		//con.setOption(_TSA("OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE")) = _TSA("2000");
-		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_LENGTH")) = _TSA("1");
-		//con.setOption(_TSA("OCI_ATTR_LOBPREFETCH_SIZE")) = _TSA("4000");
-		//con.Connect(_TSA("localhost/kdx"), _TSA("PCODEFR_OWNER"), _TSA("pcodefreaov"), SA_Oracle_Client);
-
-		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
-		//con.setOption(_TSA("UseAPI")) = ("OLEDB");
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLNCLI11");
-		//con.setOption(_TSA("SSPROP_AUTH_MODE")) = _TSA("ActiveDirectoryIntegrated");
-		//con.setOption("SSPROP_INIT_TRUST_SERVER_CERTIFICATE") = _TSA("VARIANT_TRUE");
-		//con.Connect(_TSA("bedlam-m\\SQL2019@test"), _TSA(""), _TSA(""), SA_SQLServer_Client);			
-		//con.Connect(_TSA("TEST"), _TSA(""), _TSA(""), SA_DB2_Client);
-
-		//con.setOption(_TSA("IBASE.LIBS")) = _TSA("fbclient.dll");
-		//con.Connect(_TSA("localhost:employee"), _TSA("SYSDBA"), _TSA("masterkey"), SA_InterBase_Client);			
-
-		//con.setOption(_TSA("OLEDBProvider")) = _TSA("MSOLEDBSQL19");
-		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
-		//con.Connect(_TSA("localhost@test"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		//con.Connect(_TSA("MSSQL22"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client);
-		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$"), SA_Oracle_Client);
-		//con.Connect(_TSA("test"), _TSA("sysdba"), _TSA("masterkey"), SA_InterBase_Client);
-		//con.Connect(_TSA("localhost@test"), _TSA("root"), _TSA(""), SA_MariaDB_Client);
-		//con.setOption(_TSA("NLS_CHAR")) = _TSA("ZHS16GBK");
-		//con.Connect(_TSA("localhost/KDX"), _TSA("STRATEGIE_OWNER"), _TSA("strategieeaov"), SA_Oracle_Client);
-
-		//con.Connect(_TSA("localhost@test"), _TSA("ßüäö"), _TSA("java"), SA_PostgreSQL_Client);
-
-		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java$$$"), SA_Oracle_Client);
-		//con.Connect(_TSA("test.db"), _TSA(""), _TSA(""), SA_SQLite_Client);
-
-		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("bedlam-m,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		//con.setOption(_TSA("MYSQL_OPT_CONNECT_TIMEOUT")) = _TSA("3");
 		//con.Connect(_TSA("localhost,13306@test"), _TSA("root"), _TSA(""), SA_MySQL_Client);
 		//con.Connect(_TSA("localhost@test"), _TSA("postgres"), _TSA("java"), SA_PostgreSQL_Client);
@@ -415,20 +354,19 @@ int main(int argc, char** argv)
 		//con.setOption(_TSA("ODBCUseNumeric")) = _TSA("1");
 		//con.setOption(_TSA("ODBCUseBigint")) = _TSA("1");
 		//con.Connect(_TSA("MSAccess"), _TSA(""), _TSA(""), SA_ODBC_Client);
-		//con.Connect(_TSA("server=bedlam"), _TSA("sa"), _TSA("java1970"), SA_SQLAnywhere_Client);
+
 		//con.Connect(_TSA("localhost/XEPDB1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("Microsoft.ACE.OLEDB.16.0");
 		//con.Connect(_TSA("Microsoft.ACE.OLEDB.12.0!D:\\src\\SQLAPI\\Sample.accdb@"), _TSA("Admin"), _TSA(""), SA_OLEDB_Client);
 		//con.Connect(_TSA("OraOLEDB.Oracle!localhost/freepdb1@"), _TSA("yas"), _TSA("java"), SA_OLEDB_Client);
 		//con.Connect(_TSA("localhost/freepdb1"), _TSA("yas"), _TSA("java"), SA_Oracle_Client);
-		//con.Connect(_TSA("localhost/free"), _TSA("pcodefr_user"), _TSA("pcodefreaov"), SA_Oracle_Client);
-		//con.Connect(_TSA("tcp:127.0.0.1,1433@test3;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
+		//con.Connect(_TSA("tcp:127.0.0.1,1433@test3;Encrypt=Optional"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
 		//con.setOption(_TSA("UseAPI")) = _TSA("OLEDB");
 		//con.setOption(_TSA("OLEDBProvider")) = _TSA("SQLOLEDB");
 		//con.setOption(_TSA("SSPROP_INIT_ENCRYPT")) = _TSA("no");
 		//con.setOption(_TSA("SQL_COPT_SS_BCP")) = _TSA("SQL_BCP_ON");
-		con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_SQLServer_Client);
-		/*con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("Java_1970"), SA_ODBC_Client,
+		con.Connect(_TSA("tcp:127.0.0.1,1433@test;Encrypt=Optional"), _TSA("sa"), _TSA("java"), SA_SQLServer_Client);
+		/*con.Connect(_TSA("DSN=MSSQL;Encrypt=Optional"), _TSA("sa"), _TSA("java"), SA_ODBC_Client,
 			[](SAConnection& con, SAConnectionHandlerType_t eHandlerType) {
 				if (eHandlerType == SAConnectionHandlerType_t::SA_PreConnectHandler && con.Client() == SA_ODBC_Client)
 				{
