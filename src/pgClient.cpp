@@ -1797,7 +1797,8 @@ char* IpgConnection::byte2string(const void* pByte, size_t nBufLen)
 /*virtual */
 void IpgCursor::Cancel()
 {
-	SACriticalSectionScope scope(&Connection().m_pgExecMutex);
+	// With mutex locked, we can not cancel query because PQcancel() will wait for mutex to be released and deadlock will occur.
+	// SACriticalSectionScope scope(&Connection().m_pgExecMutex);
 
 	pgConnectionHandles* pConH = (pgConnectionHandles*)Connection().NativeHandles();
 	SAString sMsg;

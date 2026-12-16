@@ -61,6 +61,7 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 3. LATEST CHANGES
 
 Version 5.5.0
+-- PostgreSQL: Fixed deadlock when SACommand::Cancel() called - removed mutex locking (thanks Ruedi Gloor).
 -- General: Omit temporary SAString, SANumeric, SADateTime, SAInterval objects using with SAValueRead methods.
 -- General: Omit temporary SAString object using for SAException::ErrText().
 -- PostgreSQL: Fixed function result set processing with 'RETURN QUERY ...' (thanks thanks Mike Moening).
