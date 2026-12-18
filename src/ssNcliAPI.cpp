@@ -20,6 +20,11 @@ _TSA("libmsodbcsql.18" SHARED_OBJ_EXT ":libmsodbcsql.17" SHARED_OBJ_EXT
 		":libmsodbcsql" SHARED_OBJ_EXT);
 #endif
 
+// For some old headers
+#ifndef SQL_OV_ODBC3_80
+#define SQL_OV_ODBC3_80                         380UL
+#endif
+
 //////////////////////////////////////////////////////////////////////
 // ssNCliAPI Class
 //////////////////////////////////////////////////////////////////////

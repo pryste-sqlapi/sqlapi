@@ -880,7 +880,7 @@ void IssOleDbConnection::CnvtDateTimeToInternal(
 	SAString tz = date_time.Timezone();
 	if (!tz.IsEmpty() && dLength >= sizeof(DBTIMESTAMPOFFSET))
 	{
-		int sign = (tz[0] == _TSA('-')) ? -1 : 1;
+		int sign = (tz.GetAt(0) == _TSA('-')) ? -1 : 1;
 		Internal.timezone_hour = (SHORT)(sign * sa_tstoi(tz.Mid(1, 2)));
 		if (tz.GetLength() < 6)
 			Internal.timezone_minute = 0;

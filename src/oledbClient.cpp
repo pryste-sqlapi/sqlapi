@@ -508,13 +508,13 @@ void IoledbClient::UnInitialize()
 }
 
 /*virtual */
-IsaAPI* IoledbClient::QueryAPIInterface(SAOptions* pOptions)
+IsaAPI* IoledbClient::QueryAPIInterface(SAOptions* /*pOptions*/)
 {
 	return new oledbAPI();
 }
 
 /*virtual */
-SAPI* IoledbClient::QueryGlobalAPI(SAOptions* pOptions)
+SAPI* IoledbClient::QueryGlobalAPI(SAOptions* /*pOptions*/)
 {
 	return &m_globalOLEDB;
 }
