@@ -16,11 +16,6 @@ CFG_LINK=dynamic
 $(warning SQLAPI: Use "dynamic" configuration)
 endif
 
-ifndef SA_DEFINE
-SA_DEFINE=SA_TRIAL
-$(warning SQLAPI: WARNING!!! Use trial compile flag)
-endif
-
 CC = $(SA_TOOLCHAIN_PREFIX)gcc
 CPP = $(SA_TOOLCHAIN_PREFIX)g++
 AR = $(SA_TOOLCHAIN_PREFIX)ar
@@ -34,7 +29,10 @@ include $(SA_BUILD_OPTIONS)
 endif
 
 SA_INCLUDES = -I../include
-CPPDEFS += -D$(SA_DEFINE) -D_WIN32 -DWIN32 -D_WINDOWS
+CPPDEFS += -D_WIN32 -DWIN32 -D_WINDOWS
+ifneq ($(SA_DEFINE),)
+CPPDEFS += -D$(SA_DEFINE)
+endif
 CPPFLAGS = -Wall -m32 -mwin32
 LDFLAGS = $(SA_LDFLAGS)
 

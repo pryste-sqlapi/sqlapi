@@ -48,7 +48,6 @@ node_modules/
 bin
 /src/osdep.#00
 /scripts/databases/ora21ex/oradata
-/sqlapi_trial_gcc-5.2.4b1-oraclelinux8-amd64.tar.gz
 /sqlapi-cppcheck-build-dir
 /scripts/databases/db2/database
 /scripts/sqlapi-build/output

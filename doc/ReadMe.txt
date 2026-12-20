@@ -1498,9 +1498,3 @@ Version 1.1.1
 Version 1.0.1
 19 June 2000
 - General: the first version released
-
-4. ORDERING (for trial version only)
-If you like SQLAPI++ Library and you want to receive the registered version
-you should purchase SQLAPI++ Personal license for EVERY developer, 
-or one Sile (Site+) license for all developers in your company.
-Visit http://www.sqlapi.com/Order for more information.
