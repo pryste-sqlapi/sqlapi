@@ -16,11 +16,6 @@ CFG_LINK=dynamic
 $(waning SQLAPI: Use "dynamic" configuration)
 endif
 
-ifndef SA_DEFINE
-SA_DEFINE=SA_TRIAL
-$(waning SQLAPI: WARNING!!! Use trial compile flag)
-endif
-
 CPP = CC
 CC = cc
 LIBS =
@@ -32,7 +27,10 @@ include $(SA_BUILD_OPTIONS)
 endif
 
 SA_INCLUDES = -I../include
-CPPDEFS += -D$(SQLAPI_OS) -D$(SA_DEFINE) -DSBSTDCALL=""
+CPPDEFS += -D$(SQLAPI_OS) -DSBSTDCALL=""
+ifneq ($(SA_DEFINE),)
+CPPDEFS += -D$(SA_DEFINE)
+endif
 CPPFLAGS = +w
 LDFLAGS = $(SA_LDFLAGS)
 

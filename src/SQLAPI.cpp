@@ -166,56 +166,6 @@ struct sa_Commands
 	sa_Commands* Next;
 };
 
-#if !defined(SA_NO_TRIAL)
-
-const SAChar* sTrialText =
-_TSA("Thank you for trying SQLAPI++ Library.\n")
-_TSA("\n")
-_TSA("This version is for evaluation purpose only.\n")
-_TSA("You can register SQLAPI++ using online registration service.\n")
-_TSA("\n")
-_TSA("For additional information visit:\n")
-_TSA("    SQLAPI++ Home (http://www.sqlapi.com)\n")
-_TSA("For help on using the Library e-mail to:\n")
-_TSA("    howto@sqlapi.com");
-
-const SAChar* sTrialCaption =
-_TSA("SQLAPI++ Registration Reminder");
-
-static void CheckTrial()
-{
-#ifdef SA_TIME_LIMITED_TRIAL
-	SADateTime dtValid(2002, 4, 4, 0, 0, 0);
-	time_t valid = mktime(&dtValid.operator tm & ());
-
-	time_t now;
-	time(&now);
-
-	if (now < valid)
-		return;
-#endif
-
-	static bool bCheckedTrial = false;
-	if (!bCheckedTrial)
-	{
-#ifdef SQLAPI_WINDOWS
-		::MessageBox(NULL,
-			sTrialText,
-			sTrialCaption, 0);
-		bCheckedTrial = true;
-#else	// never set bCheckedTrial = true; in Linux/Unix
-		srand((unsigned)time(NULL));
-		int nRand = rand();
-		if (nRand % 5 == 0)
-			SAException::throwUserException(-1, _TSA("Trial version exception:\n%") SA_FMT_STR, sTrialText);
-		SAString s(sTrialText);
-		sa_tprintf(_TSA("%") SA_FMT_STR _TSA("\n\n"), (const SAChar*)s);
-#endif	// SQLAPI_WINDOWS
-	}
-}
-
-#endif	// !defined(SA_NO_TRIAL)
-
 //////////////////////////////////////////////////////////////////////
 // SAGlobals Class
 //////////////////////////////////////////////////////////////////////
@@ -1680,10 +1630,6 @@ void SAConnection::Connect(
 
 	// now actually connect
 	pISAConnection->Connect(sDBString, sUserID, sPassword, fHandler);
-
-#if !defined(SA_NO_TRIAL)
-	CheckTrial();
-#endif	// !defined(SA_NO_TRIAL)
 }
 
 /*!

@@ -19,12 +19,6 @@ CFG_LINK=dynamic
 !MESSAGE
 !ENDIF 
 
-!IF "$(SA_DEFINE)" == ""
-SA_DEFINE=SA_TRIAL
-!MESSAGE SQLAPI: WARNING!!! Use trial compile flag
-!MESSAGE
-!ENDIF
-
 !IF "$(CFG_LINK)" == "static"
 SA_LIBC = libcgcrtl.a libcgstl.a 
 !ELSE
@@ -49,7 +43,10 @@ LIBS = $(LIBS) $(SA_LIBC)
 SA_INCLUDE_SUFFIX=_linux
 
 SA_INCLUDES = -I../include
-CPPDEFS=$(CPPDEFS) -D$(SA_DEFINE) -DSQLAPI_MACOSX
+CPPDEFS=$(CPPDEFS) -DSQLAPI_MACOSX
+!IF "$(SA_DEFINE)" != ""
+CPPDEFS=$(CPPDEFS) -D$(SA_DEFINE)
+!ENDIF
 CPPFLAGS = -w -a8 -tD
 LDFLAGS = -x -r -Gn $(SA_LDFLAGS)
 
