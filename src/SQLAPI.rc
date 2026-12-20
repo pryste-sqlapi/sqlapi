@@ -13,7 +13,7 @@ BEGIN
    VALUE "FileDescription", "SQLAPI http://www.sqlapi.com/\0"
    VALUE "FileVersion", "5.5.0.1\0"
    VALUE "InternalName", "SQLAPI\0"
-   VALUE "LegalCopyright", "(c) 2000-2026 Eugene Prystupa\0"
+   VALUE "LegalCopyright", "(c) 2000-2026 Eugene Prystupa and Sergey Chumakov. MIT License\0"
    VALUE "OriginalFilename", "sqlapi.dll\0"
    VALUE "ProductName", "SQLAPI\0"
    VALUE "ProductVersion", "5.5.0.1\0"

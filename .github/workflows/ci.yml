@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux gcc (${{ matrix.link }}${{ matrix.unicode && ', unicode' || '' }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { link: dynamic, unicode: false }
+          - { link: static, unicode: true }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        working-directory: src
+        run: >
+          make -j"$(nproc)" SA_CLIENT_ALL=1 SA_64BIT=1 SA_USE_PTHREAD=1
+          CFG=release CFG_LINK=${{ matrix.link }}
+          ${{ matrix.unicode && 'SA_UNICODE=1' || '' }}
+          all
+
+  macos:
+    name: macOS clang
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        working-directory: src
+        run: >
+          make -f Makefile.clang -j"$(sysctl -n hw.ncpu)" SQLAPI_OS=SQLAPI_OSX
+          SA_CLIENT_ALL=1 CFG=release CFG_LINK=dynamic
+          all
+
+  windows:
+    name: Windows MSVC (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x64
+          if errorlevel 1 exit /b 1
+          cd src
+          nmake /nologo /f Makefile.mvc SA_CLIENT_ALL=1 SA_64BIT=1 SA_UNICODE=1 CFG=release CFG_LINK=dynamic all
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo mv gitleaks /usr/local/bin/
+          rm gitleaks.tar.gz
+      - name: Scan every commit
+        run: gitleaks git --redact --verbose --exit-code 1 .
