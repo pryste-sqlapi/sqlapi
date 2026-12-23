@@ -58,16 +58,16 @@ The makefiles and build scripts are in [`src/`](src/). Pass build options on the
 ```sh
 # Linux, all databases, 64-bit, release, shared library
 cd src
-make SA_CLIENT_ALL=1 SA_64BIT=1 CFG=release CFG_LINK=dynamic
+make SA_64BIT=1 CFG=release CFG_LINK=dynamic
 
 # macOS
-make -f Makefile.clang SQLAPI_OS=SQLAPI_OSX SA_CLIENT_ALL=1 CFG=release
+make -f Makefile.clang SQLAPI_OS=SQLAPI_OSX CFG=release
 ```
 
 ```bat
 rem Windows, Visual Studio developer command prompt
 cd src
-nmake /f Makefile.mvc SA_CLIENT_ALL=1 SA_64BIT=1 CFG=release CFG_LINK=dynamic
+nmake /f Makefile.mvc SA_64BIT=1 CFG=release CFG_LINK=dynamic
 ```
 
 Ready-made scripts for each compiler are in `src/` as well (`sqlapi_gcc`,

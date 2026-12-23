@@ -31,7 +31,7 @@
 #export SA_CPPFLAGS="-frtti -fexceptions --sysroot=$SYSROOT"
 #export SA_LDFLAGS=-L/opt/android-ndk-r10c/sources/cxx-stl/gnu-libstdc++/4.9/libs/armeabi
 #export SA_LIBS=-lsupc++
-#SA_OPTIONS="SA_CLIENT_ALL=1 SA_DEFINE=SA_NO_TRIAL SA_USE_PTHREAD=1 SA_TOOLCHAIN_PREFIX=$TOOLCHAIN_PREFIX"
+#SA_OPTIONS="SA_USE_PTHREAD=1 SA_TOOLCHAIN_PREFIX=$TOOLCHAIN_PREFIX"
 
 # GNU make required
 GMAKE=make

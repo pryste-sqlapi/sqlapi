@@ -53,4 +53,4 @@ bin
 /scripts/sqlapi-build/output
 /scripts/databases/ora23free/oradata
 /scripts/databases/ora18ex/oradata
-*.h
+/vendors/**/*.h

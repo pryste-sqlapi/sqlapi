@@ -7,39 +7,39 @@ endif
 
 ifdef SA_CLIENT_IBASE
 SA_CLI_DEFS += -DSQLAPI_ibClient
-SA_INCLUDES_IBASE = -I../include/ibase
+SA_INCLUDES_IBASE = -I$(SA_INCLUDES_IBASE_DIR)
 SA_OBJS += ib5API.obj ibClient.obj
 endif
 
 ifdef SA_CLIENT_SQLBASE
 SA_CLI_DEFS += -DSQLAPI_sbClient
-SA_INCLUDES_SQLBASE = -I../include/sqlbase
+SA_INCLUDES_SQLBASE = -I$(SA_INCLUDES_SQLBASE_DIR)
 SA_OBJS += sbAPI.obj sbClient.obj
 endif
 
 ifdef SA_CLIENT_ODBC
 SA_CLI_DEFS += -DSQLAPI_odbcClient
-SA_INCLUDES_ODBC += -I../include/odbc$(SA_INCLUDE_SUFFIX)
+SA_INCLUDES_ODBC += -I$(SA_INCLUDES_ODBC_DIR)
 SA_OBJS += odbcAPI.obj odbcClient.obj
 ifdef SA_STATIC_ODBC
 SA_CLI_DEFS += -DSA_STATIC_ODBC
-LIBS += -lodbc
+LIBS += -L$(SA_STATIC_ODBC_DIR) -lodbc
 endif
 endif
 
 ifdef SA_CLIENT_ORACLE
 SA_CLI_DEFS += -DSQLAPI_oraClient
-SA_INCLUDES_ORACLE = -I../include/ora$(SA_INCLUDE_SUFFIX)
+SA_INCLUDES_ORACLE = -I$(SA_INCLUDES_ORACLE_DIR)
 SA_OBJS += oraAPI.obj oraClient.obj
 ifdef SA_STATIC_ORACLE
 SA_CLI_DEFS += -DSA_STATIC_ORACLE
-LIBS += -lclntsh
+LIBS += -L$(SA_STATIC_ORACLE_DIR) -lclntsh
 endif
 endif
 
 ifdef SA_CLIENT_MSSQL
 SA_CLI_DEFS += -DSQLAPI_ssClient
-SA_INCLUDES_MSSQL = -I../include/ss$(SA_INCLUDE_SUFFIX)
+SA_INCLUDES_MSSQL = -I$(SA_INCLUDES_MSSQL_DIR)
 SA_OBJS += ssClient.obj
 ifdef SA_NO_OLEDB
 CPPDEFS += -DSA_NO_OLEDB
@@ -52,7 +52,7 @@ else
 SA_OBJS += ssNcliAPI.obj ssNcliClient.obj
 ifdef SA_STATIC_MSSQL
 SA_CLI_DEFS += -DSA_STATIC_MSSQL
-LIBS += -lmsodbcsql
+LIBS += -L$(SA_STATIC_MSSQL_DIR) -lmsodbcsql
 endif
 endif
 endif
@@ -60,21 +60,22 @@ endif
 ifdef SA_CLIENT_INFORMIX
 SA_CLI_DEFS += -DSQLAPI_infClient
 ifdef SA_32BIT
-SA_INCLUDES_INFORMIX += -I../include/informix/x32
+SA_INCLUDES_INFORMIX_DIR += 32x
+SA_STATIC_INFORMIX_DIR += 32x
 endif
-SA_INCLUDES_INFORMIX += -I../include/informix
+SA_INCLUDES_INFORMIX += -I$(SA_INCLUDES_INFORMIX_DIR)
 SA_OBJS += infAPI.obj infClient.obj
 ifdef SA_STATIC_INFORMIX
-LIBS += -liclit09b
+LIBS += -L$(SA_STATIC_INFORMIX_DIR) -liclit09b
 endif
 endif
 
 ifdef SA_CLIENT_DB2
 SA_CLI_DEFS += -DSQLAPI_db2Client
-SA_INCLUDES_DB2 += -I../include/db2$(SA_INCLUDE_SUFFIX)
+SA_INCLUDES_DB2 += -I$(SA_INCLUDES_DB2_DIR)
 SA_OBJS += db2API.obj db2Client.obj
 ifdef SA_STATIC_DB2
-LIBS += -ldb2
+LIBS += -L$(SA_STATIC_DB2_DIR) -ldb2
 endif
 endif
 
@@ -83,47 +84,47 @@ SA_CLI_DEFS += -DSQLAPI_sybClient
 ifndef SA_SYBASE_LARGE_IDENTIFIERS
 SA_CLI_DEFS += -DCS_NO_LARGE_IDENTIFIERS
 endif
-SA_INCLUDES_SYBASE += -I../include/sybase
+SA_INCLUDES_SYBASE += -I$(SA_INCLUDES_SYBASE_DIR)
 SA_OBJS += sybAPI.obj sybClient.obj
 ifdef SA_STATIC_SYBASE
 SA_CLI_DEFS += -DSA_STATIC_SYBASE
-LIBS += -lsybcs -lsybct
+LIBS += -L$(SA_STATIC_SYBASE_DIR) -lsybcs -lsybct
 endif
 endif
 
 ifdef SA_CLIENT_MYSQL
 SA_CLI_DEFS += -DSQLAPI_myClient
-SA_INCLUDES_MYSQL = -I../include/mysql
+SA_INCLUDES_MYSQL = -I$(SA_INCLUDES_MYSQL_DIR)
 SA_OBJS += myAPI.obj myClient.obj
 ifdef SA_STATIC_MYSQL
 SA_CLI_DEFS += -DSA_STATIC_MYSQL
-LIBS += -lmysqlclient
+LIBS += -L$(SA_STATIC_MYSQL_DIR) -lmysqlclient
 endif
 endif
 
 ifdef SA_CLIENT_MARIADB
 SA_CLI_DEFS += -DSQLAPI_mdbClient
-SA_INCLUDES_MARIADB = -I../include/mariadb
+SA_INCLUDES_MARIADB = -I$(SA_INCLUDES_MARIADB_DIR)
 SA_OBJS += mdbAPI.obj mdbClient.obj
 ifdef SA_STATIC_MARIADB
 SA_CLI_DEFS += -DSA_STATIC_MARIADB
-LIBS += -lmariadbclient
+LIBS += -L$(SA_STATIC_MARIADBL_DIR) -lmariadbclient
 endif
 endif
 
 ifdef SA_CLIENT_PGSQL
 SA_CLI_DEFS += -DSQLAPI_pgClient
-SA_INCLUDES_PGSQL = -I../include/pgsql
+SA_INCLUDES_PGSQL = -I$(SA_INCLUDES_PGSQL_DIR)
 SA_OBJS += pgAPI.obj pgClient.obj
 ifdef SA_STATIC_PGSQL
 SA_CLI_DEFS += -DSA_STATIC_PGSQL
-LIBS += -lpq
+LIBS += -L$(SA_STATIC_PGSQL_DIR) -lpq
 endif
 endif
 
 ifdef SA_CLIENT_SQLITE
 SA_CLI_DEFS += -DSQLAPI_slClient
-SA_INCLUDES_SQLITE = -I../include/sqlite
+SA_INCLUDES_SQLITE = -I$(SA_INCLUDES_SQLITE_DIR)
 SA_OBJS += sl3API.obj sl3Client.obj
 ifdef SA_STATIC_SQLITE
 SA_CLI_DEFS += -DSA_STATIC_SQLITE
@@ -133,16 +134,16 @@ endif
 
 ifdef SA_CLIENT_ASA
 SA_CLI_DEFS += -DSQLAPI_asaClient
-SA_INCLUDES_ASA = -I../include/asa
+SA_INCLUDES_ASA = -I$(SA_INCLUDES_ASA_DIR)
 SA_OBJS += asaAPI.obj asaClient.obj
 ifdef SA_STATIC_ASA
-LIBS += -ldbcapi
+LIBS += -L$(SA_STATIC_ASA_DIR) -ldbcapi
 endif
 endif
 
 ifdef SA_CLIENT_CUBESQL
 SA_CLI_DEFS += -DSQLAPI_cubeSqlClient
-SA_INCLUDES_CUBESQL = -I../include/cubesql
+SA_INCLUDES_CUBESQL = -I$(SA_INCLUDES_CUBESQL_DIR)
 SA_OBJS += cubeSqlAPI.obj cubeSqlClient.obj
 ifdef SA_STATIC_CUBESQL
 ifndef SA_CUBESQL_SRCDIR
@@ -156,7 +157,7 @@ endif
 
 ifdef SA_CLIENT_DUCKDB
 SA_CLI_DEFS += -DSQLAPI_duckdbClient
-SA_INCLUDES_DUCKDB = -I../include/duckdb
+SA_INCLUDES_DUCKDB = -I$(SA_INCLUDES_DUCKDB_DIR)
 SA_OBJS += duckdbAPI.obj duckdbClient.obj
 endif
 

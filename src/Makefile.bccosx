@@ -25,9 +25,13 @@ SA_LIBC = libcgcrtl.a libcgstl.a
 SA_LIBC = libcgcrtl.dylib libcgstl.dylib
 !ENDIF
 
-!IFDEF SA_BUILD_OPTIONS
-!INCLUDE $(SA_BUILD_OPTIONS)
+SA_INCLUDE_SUFFIX=linux
+
+!IFNDEF SA_BUILD_OPTIONS
+!MESSAGE SQLAPI: Use BUILD_OPTIONS.Makefile
+SA_BUILD_OPTIONS=BUILD_OPTIONS.Makefile
 !ENDIF
+!INCLUDE $(SA_BUILD_OPTIONS)
 
 !IFDEF SA_RUNTIME
 !IF "$(SA_RUNTIME)" == "static"
@@ -39,8 +43,6 @@ SA_LIBC = libcgcrtl.dylib libcgstl.dylib
 !ENDIF
 !ENDIF
 LIBS = $(LIBS) $(SA_LIBC)
-
-SA_INCLUDE_SUFFIX=_linux
 
 SA_INCLUDES = -I../include
 CPPDEFS=$(CPPDEFS) -DSQLAPI_MACOSX

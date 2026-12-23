@@ -1,0 +1,14 @@
+@echo off
+
+set SDK_URL=https://download.oracle.com/otn_software/nt/instantclient/2326400/instantclient-sdk-windows.x64-23.26.4.0.0.zip
+
+curl %SDK_URL% --output oci.zip
+
+unzip -o oci.zip -d tmp
+cd tmp
+for /r %%d in (*.h) do move "%%d" ..\include
+for /r %%d in (*.lib) do move "%%d" ..\lib
+cd ..
+rmdir /q /s tmp
+del /q /s oci.zip
+
