@@ -4,8 +4,9 @@ set SDK_URL=https://download.oracle.com/otn_software/nt/instantclient/2326400/in
 
 curl %SDK_URL% --output oci.zip
 
-unzip -o oci.zip -d tmp
+mkdir tmp
 cd tmp
+tar -xf ../oci.zip
 for /r %%d in (*.h) do move "%%d" ..\include
 for /r %%d in (*.lib) do move "%%d" ..\lib
 cd ..
