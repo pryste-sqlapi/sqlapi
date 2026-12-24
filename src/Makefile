@@ -9,6 +9,7 @@ SQLAPI_OS=SQLAPI_LINUX
 #SQLAPI_OS=SQLAPI_AIX
 #SQLAPI_OS=SQLAPI_HPUX
 #SQLAPI_OS=SQLAPI_OSX
+$(warning SQLAPI: Build for $(SQLAPI_OS))
 endif
 
 ifndef CFG
@@ -168,6 +169,7 @@ SQLAPI_DEBUG_SUFFIX=d
 endif
 
 SA_NO_OLEDB=1
+undefine SA_CLIENT_OLEDB
 
 include build/Makefile.DBMS_GNU
 

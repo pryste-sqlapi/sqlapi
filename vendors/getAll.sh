@@ -7,3 +7,7 @@ cd ../..
 cd mssql/linux
 sh getSDK.sh
 cd ../..
+
+cd odbc/linux
+sh getSDK.sh
+cd ../..

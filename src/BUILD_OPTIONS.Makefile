@@ -12,7 +12,7 @@ SA_INCLUDES_IBASE_DIR=../vendors/ibase/include
 
 # Build ODBC support
 # ***********************************
-#SA_CLIENT_ODBC=1
+SA_CLIENT_ODBC=1
 SA_INCLUDES_ODBC_DIR=../vendors/odbc/$(SA_INCLUDE_SUFFIX)/include
 # SA_ODBC_SQL_WCHART_CONVERT (0|1) user UTF-16 or wchar_t for SQLWCHAR data type (Linux/Unix)
 SA_ODBC_SQL_WCHART_CONVERT=0
@@ -136,7 +136,7 @@ SA_INCLUDES_DUCKDB_DIR=../vendors/duckdb/include
 
 # Build OLEDB support
 # ***********************************
-#SA_CLIENT_OLEDB=1
+SA_CLIENT_OLEDB=1
 
 # Common build options
 # ***********************************
