@@ -100,5 +100,3 @@ Third-party files keep their own licenses:
 
 - `src/utf8.c`, `src/utf8.h`: Copyright (c) 2007 Alexey Vatchenko, ISC-style
   license (see the file headers).
-- `include/<database>/`: client API headers published by the database vendors,
-  under their own terms.
