@@ -23,7 +23,7 @@ SA_ODBC_SQL_WCHART_CONVERT=0
 
 # Build Oracle support
 # ***********************************
-#SA_CLIENT_ORACLE=1
+SA_CLIENT_ORACLE=1
 SA_INCLUDES_ORACLE_DIR=../vendors/oracle/$(SA_INCLUDE_SUFFIX)/include
 # ***********************************
 # Link with Oracle OCI

@@ -25,6 +25,10 @@ jobs:
           - { link: static, unicode: true }
     steps:
       - uses: actions/checkout@v5
+      - name: Get vendors headers
+        working-directory: vendors
+        run: >
+          sh getAll.sh
       - name: Build
         working-directory: src
         run: >
@@ -41,6 +45,10 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Get vendors headers
+        working-directory: vendors
+        run: >
+          sh getAll.sh
       - name: Build
         working-directory: src
         run: >
@@ -56,6 +64,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Get vendors headers
+        shell: cmd
+        working-directory: vendors
+        run: |
+          call getAll.cmd
       - name: Build
         shell: cmd
         run: |
