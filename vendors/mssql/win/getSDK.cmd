@@ -3,8 +3,8 @@
 set SDK_URL=https://go.microsoft.com/fwlink/?linkid=2378279
 set SDK_OLEDB_URL=https://go.microsoft.com/fwlink/?linkid=2389952
 
-curl -L %SDK_URL% --output msodbcsql.msi
-curl -L %SDK_OLEDB_URL% --output msoledbsql.msi
+curl -s -L %SDK_URL% --output msodbcsql.msi
+curl -s -L %SDK_OLEDB_URL% --output msoledbsql.msi
 
 mkdir tmp
 

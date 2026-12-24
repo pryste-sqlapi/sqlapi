@@ -2,7 +2,7 @@
 
 set SDK_URL=https://dlm.mariadb.com/Connectors/c/connector-c-3.4.12/windows-amd64/mariadb-connector-c-3.4.12-win64.msi
 
-curl -L %SDK_URL% --output mariadb.msi
+curl -s -L %SDK_URL% --output mariadb.msi
 
 mkdir tmp
 

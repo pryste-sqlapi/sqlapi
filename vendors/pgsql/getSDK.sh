@@ -2,7 +2,7 @@
 
 export SDK_URL="https://sbp.enterprisedb.com/getfile.jsp?fileid=1260821"
 
-curl -L $SDK_URL -o pgsql.zip
+curl -s -L $SDK_URL -o pgsql.zip
 
 unzip -qq -o pgsql.zip pgsql/include/libpq-fe.h pgsql/include/postgres_ext.h pgsql/include/libpq/libpq-fs.h pgsql/lib/libpq.lib -d tmp
 

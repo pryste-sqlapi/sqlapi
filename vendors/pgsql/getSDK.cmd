@@ -2,7 +2,7 @@
 
 set SDK_URL=https://sbp.enterprisedb.com/getfile.jsp?fileid=1260821
 
-curl -L %SDK_URL% --output pgsql.zip
+curl -s -L %SDK_URL% --output pgsql.zip
 
 mkdir tmp
 cd tmp

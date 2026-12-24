@@ -107,7 +107,7 @@ SA_INCLUDES_PGSQL_DIR=../vendors/pgsql/include
 
 # Build SQLite support
 # ***********************************
-#SA_CLIENT_SQLITE=1
+SA_CLIENT_SQLITE=1
 SA_INCLUDES_SQLITE_DIR=../vendors/sqlite/include
 # Link with SQLite library
 #SA_STATIC_SQLITE=1

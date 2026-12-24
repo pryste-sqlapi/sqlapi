@@ -2,7 +2,7 @@
 
 export SDK_URL="http://ftp.de.debian.org/debian/pool/main/libi/libiodbc2/libiodbc2-dev_3.52.16-6_amd64.deb"
 
-curl $SDK_URL -o odbc.deb
+curl -s -L $SDK_URL -o odbc.deb
 
 mkdir tmp
 cd tmp

@@ -23,3 +23,7 @@ cd ..
 cd mysql
 sh getSDK.sh
 cd ..
+
+cd sqlite
+sh getSDK.sh
+cd ..

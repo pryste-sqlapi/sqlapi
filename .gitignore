@@ -54,4 +54,4 @@ bin
 /scripts/databases/ora23free/oradata
 /scripts/databases/ora18ex/oradata
 /vendors/**/*.h
-/vendors/sqlite/lib/shell.c
+/vendors/**/*.c

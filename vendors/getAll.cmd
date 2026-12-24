@@ -19,3 +19,7 @@ cd ..
 cd mysql
 call getSDK.cmd
 cd ..
+
+cd sqlite
+call getSDK.cmd
+cd ..

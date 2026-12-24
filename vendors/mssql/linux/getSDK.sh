@@ -3,8 +3,8 @@
 export SDK_URL="https://packages.microsoft.com/debian/13/prod/pool/main/m/msodbcsql18/msodbcsql18_18.7.2.1-1_amd64.deb"
 export ODBC_SDK="http://ftp.de.debian.org/debian/pool/main/u/unixodbc/unixodbc-dev_2.3.14-2_amd64.deb"
 
-curl $SDK_URL -o msodbcsql.deb
-curl $ODBC_SDK -o odbc.deb
+curl -s -L $SDK_URL -o msodbcsql.deb
+curl -s -L $ODBC_SDK -o odbc.deb
 
 mkdir tmp
 cd tmp
