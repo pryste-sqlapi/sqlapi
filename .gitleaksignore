@@ -1,12 +1,12 @@
 # gitleaks false positives, reviewed 2026-12-19: identifiers, not secrets
 # Makefiles: SA_API_SRC_SUFFIX= / SA_INCLUDE_SUFFIX=_win matched generic-api-key
-03fe0a40b0a6cb1aa92574fc746fbfbe63a2a06b:src/Makefile.bcc:generic-api-key:75
-03fe0a40b0a6cb1aa92574fc746fbfbe63a2a06b:src/Makefile.icl:generic-api-key:45
-03fe0a40b0a6cb1aa92574fc746fbfbe63a2a06b:src/Makefile.mingw-tool:generic-api-key:30
-03fe0a40b0a6cb1aa92574fc746fbfbe63a2a06b:src/Makefile.mingw:generic-api-key:30
-03fe0a40b0a6cb1aa92574fc746fbfbe63a2a06b:src/Makefile.mvc:generic-api-key:45
+961d48a9cdb43df0d3349001e1b95d5b42d132a0:src/Makefile.bcc:generic-api-key:75
+961d48a9cdb43df0d3349001e1b95d5b42d132a0:src/Makefile.icl:generic-api-key:45
+961d48a9cdb43df0d3349001e1b95d5b42d132a0:src/Makefile.mingw-tool:generic-api-key:30
+961d48a9cdb43df0d3349001e1b95d5b42d132a0:src/Makefile.mingw:generic-api-key:30
+961d48a9cdb43df0d3349001e1b95d5b42d132a0:src/Makefile.mvc:generic-api-key:45
 # Bundled SQLite amalgamation: sqlite3_api-> macros and FTS5_AVERAGES_ROWID
-75e8db86f77355e53064525bea63369cabe1c45c:src/sqlite3.c:generic-api-key:140707
-75e8db86f77355e53064525bea63369cabe1c45c:src/sqlite3.c:generic-api-key:140863
-75e8db86f77355e53064525bea63369cabe1c45c:src/sqlite3.c:generic-api-key:140955
-75e8db86f77355e53064525bea63369cabe1c45c:src/sqlite3.c:generic-api-key:255991
+61fd563c7e4e29ac563c43f3cf751e20d6e6954e:src/sqlite3.c:generic-api-key:140707
+61fd563c7e4e29ac563c43f3cf751e20d6e6954e:src/sqlite3.c:generic-api-key:140863
+61fd563c7e4e29ac563c43f3cf751e20d6e6954e:src/sqlite3.c:generic-api-key:140955
+61fd563c7e4e29ac563c43f3cf751e20d6e6954e:src/sqlite3.c:generic-api-key:255991
