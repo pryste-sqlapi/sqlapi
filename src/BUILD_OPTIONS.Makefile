@@ -81,7 +81,7 @@ SA_INCLUDES_SYBASE_DIR=../vendors/sybase/include
 
 # Build MySQL support
 # ***********************************
-#SA_CLIENT_MYSQL=1
+SA_CLIENT_MYSQL=1
 SA_INCLUDES_MYSQL_DIR=../vendors/mysql/include
 # Cache MySQL/MariaDB connection credentials for KILL command  
 SA_MYSQL_CACHE_KILL_CRED=1
