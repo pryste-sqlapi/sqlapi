@@ -37,7 +37,7 @@ SA_INCLUDES_SQLBASE_DIR=../vendors/sqlbase/include
 
 # Build MS SQLServer support
 # ***********************************
-#SA_CLIENT_MSSQL=1
+SA_CLIENT_MSSQL=1
 SA_INCLUDES_MSSQL_DIR=../vendors/mssql/$(SA_INCLUDE_SUFFIX)/include
 # Disable MSSQL OLEDB client
 #SA_NO_OLEDB=1
