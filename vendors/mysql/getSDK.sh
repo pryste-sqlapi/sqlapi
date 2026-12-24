@@ -1,8 +1,8 @@
 #!/bin/sh
 
-set SDK_URL=https://dev.mysql.com/get/Downloads/MySQL-26.10/mysql-26.10.0.1-winx64.zip
+export SDK_URL="https://dev.mysql.com/get/Downloads/MySQL-26.10/mysql-26.10.0.1-winx64.zip"
 
-curl -L %SDK_URL% --output mysql.zip
+curl -L $SDK_URL -o mysql.zip
 
 unzip -qq -o mysql.zip *.h *.lib -d tmp
 
