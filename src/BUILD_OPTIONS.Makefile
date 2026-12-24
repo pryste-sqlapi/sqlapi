@@ -122,7 +122,7 @@ SA_INCLUDES_ASA_DIR=../vendors/asa/include
 
 # Build CubeSQL  support
 # ***********************************
-#SA_CLIENT_CUBESQL=1
+SA_CLIENT_CUBESQL=1
 SA_INCLUDES_CUBESQL_DIR=../vendors/cubesql/include
 # Link with CubeSQL library
 #SA_STATIC_CUBESQL=1

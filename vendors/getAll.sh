@@ -27,3 +27,7 @@ cd ..
 cd sqlite
 sh getSDK.sh
 cd ..
+
+cd cubesql
+sh getSDK.sh
+cd ..

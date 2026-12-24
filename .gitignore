@@ -38,20 +38,15 @@ node_modules/
 /samples/out/build/x64-Debug
 /samples/Debug
 /samples/out/build/x64-Debug (default)
-/sqlapi_src-5.0.7.zip
 /samples/Dbg U
-/serverless/site/.serverless
 *.idb
 **/sqltests
 /samples/Unicode.txt
 /bin/Unicode.txt
 bin
 /src/osdep.#00
-/scripts/databases/ora21ex/oradata
 /sqlapi-cppcheck-build-dir
-/scripts/databases/db2/database
-/scripts/sqlapi-build/output
-/scripts/databases/ora23free/oradata
-/scripts/databases/ora18ex/oradata
+
 /vendors/**/*.h
 /vendors/**/*.c
+/vendors/**/*.zip

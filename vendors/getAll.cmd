@@ -23,3 +23,7 @@ cd ..
 cd sqlite
 call getSDK.cmd
 cd ..
+
+cd cubesql
+call getSDK.cmd
+cd ..
