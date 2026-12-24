@@ -161,7 +161,7 @@ SA_INCLUDES_DUCKDB = -I$(SA_INCLUDES_DUCKDB_DIR)
 SA_OBJS += duckdbAPI.obj duckdbClient.obj
 endif
 
-ifdef SA_CLIENT_OLEDB
+ifeq ($(SA_CLIENT_OLEDB),1)
 SA_CLI_DEFS += -DSQLAPI_oledbClient
 SA_INCLUDES_OLEDB =
 SA_OBJS += oledbClient.obj

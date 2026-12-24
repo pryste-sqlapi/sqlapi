@@ -119,7 +119,7 @@ endif
 
 SA_NO_OLEDB=1
 SA_NO_SQLNCLI=1
-undefine SA_CLIENT_OLEDB
+SA_CLIENT_OLEDB=0
 
 include build/Makefile.DBMS_GNU
 

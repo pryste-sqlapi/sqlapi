@@ -7,7 +7,7 @@ osdep.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH_CREATE) $(SA_INCLUDES) osdep.cpp
 
 oledbClient.obj:
-	$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_OLEDB) $(SA_INCLUDES) oledbClient.cpp
+	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_OLEDB) $(SA_INCLUDES) oledbClient.cpp
 
 duckdbAPI.obj:
 	@$(COMPILE_CPP)$@ $(CPPFLAGS_PCH) $(SA_INCLUDES_DUCKDB) $(SA_INCLUDES) duckdbAPI.cpp
