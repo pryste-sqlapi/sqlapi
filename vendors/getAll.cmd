@@ -16,3 +16,6 @@ cd pgsql
 call getSDK.cmd
 cd ..
 
+cd mysql
+call getSDK.cmd
+cd ..

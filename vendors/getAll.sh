@@ -20,3 +20,6 @@ cd pgsql
 sh getSDK.sh
 cd ..
 
+cd mysql
+sh getSDK.sh
+cd ..
