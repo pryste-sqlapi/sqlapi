@@ -7,12 +7,12 @@
 
 # Build InterBase/Firebird support
 # ***********************************
-SA_CLIENT_IBASE=1
+#SA_CLIENT_IBASE=1
 SA_INCLUDES_IBASE_DIR=../vendors/ibase/include
 
 # Build ODBC support
 # ***********************************
-SA_CLIENT_ODBC=1
+#SA_CLIENT_ODBC=1
 SA_INCLUDES_ODBC_DIR=../vendors/odbc/$(SA_INCLUDE_SUFFIX)/include
 # SA_ODBC_SQL_WCHART_CONVERT (0|1) user UTF-16 or wchar_t for SQLWCHAR data type (Linux/Unix)
 SA_ODBC_SQL_WCHART_CONVERT=0
@@ -23,7 +23,7 @@ SA_ODBC_SQL_WCHART_CONVERT=0
 
 # Build Oracle support
 # ***********************************
-SA_CLIENT_ORACLE=1
+#SA_CLIENT_ORACLE=1
 SA_INCLUDES_ORACLE_DIR=../vendors/oracle/$(SA_INCLUDE_SUFFIX)/include
 # ***********************************
 # Link with Oracle OCI
@@ -32,12 +32,12 @@ SA_INCLUDES_ORACLE_DIR=../vendors/oracle/$(SA_INCLUDE_SUFFIX)/include
 
 # Build SQLBase support
 # ***********************************
-SA_CLIENT_SQLBASE=1
+#SA_CLIENT_SQLBASE=1
 SA_INCLUDES_SQLBASE_DIR=../vendors/sqlbase/include
 
 # Build MS SQLServer support
 # ***********************************
-SA_CLIENT_MSSQL=1
+#SA_CLIENT_MSSQL=1
 SA_INCLUDES_MSSQL_DIR=../vendors/mssql/$(SA_INCLUDE_SUFFIX)/include
 # Disable MSSQL OLEDB client
 #SA_NO_OLEDB=1
@@ -50,7 +50,7 @@ SA_INCLUDES_MSSQL_DIR=../vendors/mssql/$(SA_INCLUDE_SUFFIX)/include
 
 # Build Informix support
 # ***********************************
-SA_CLIENT_INFORMIX=1
+#SA_CLIENT_INFORMIX=1
 SA_INCLUDES_INFORMIX_DIR=../vendors/informix/include
 # Special option for 64-bit ODBC types used with Informix
 #SA_INFORMIX_ODBC64=1
@@ -61,7 +61,7 @@ SA_INCLUDES_INFORMIX_DIR=../vendors/informix/include
 
 # Build DB2 support
 # ***********************************
-SA_CLIENT_DB2=1
+#SA_CLIENT_DB2=1
 SA_INCLUDES_DB2_DIR=../vendors/db2/$(SA_INCLUDE_SUFFIX)/include
 # Special option for 64-bit ODBC types used with DB2
 #SA_DB2_ODBC64=1
@@ -71,7 +71,7 @@ SA_INCLUDES_DB2_DIR=../vendors/db2/$(SA_INCLUDE_SUFFIX)/include
 
 # Build Sybase ASE support
 # ***********************************
-SA_CLIENT_SYBASE=1
+#SA_CLIENT_SYBASE=1
 SA_INCLUDES_SYBASE_DIR=../vendors/sybase/include
 # Turn off OCS compatibility mode
 #SA_SYBASE_LARGE_IDENTIFIERS=1
@@ -81,7 +81,7 @@ SA_INCLUDES_SYBASE_DIR=../vendors/sybase/include
 
 # Build MySQL support
 # ***********************************
-SA_CLIENT_MYSQL=1
+#SA_CLIENT_MYSQL=1
 SA_INCLUDES_MYSQL_DIR=../vendors/mysql/include
 # Cache MySQL/MariaDB connection credentials for KILL command  
 SA_MYSQL_CACHE_KILL_CRED=1
@@ -91,7 +91,7 @@ SA_MYSQL_CACHE_KILL_CRED=1
 
 # Build MariaDB support
 # ***********************************
-SA_CLIENT_MARIADB=1
+#SA_CLIENT_MARIADB=1
 SA_INCLUDES_MARIADB_DIR=../vendors/mariadb/include
 # Link with MariaDB Client library
 #SA_STATIC_MARIADB=1
@@ -99,7 +99,7 @@ SA_INCLUDES_MARIADB_DIR=../vendors/mariadb/include
 
 # Build PostgreSQL support
 # ***********************************
-SA_CLIENT_PGSQL=1
+#SA_CLIENT_PGSQL=1
 SA_INCLUDES_PGSQL_DIR=../vendors/pgsql/include
 # Link with PostgreSQL libpq
 #SA_STATIC_PGSQL=1
@@ -107,14 +107,14 @@ SA_INCLUDES_PGSQL_DIR=../vendors/pgsql/include
 
 # Build SQLite support
 # ***********************************
-SA_CLIENT_SQLITE=1
+#SA_CLIENT_SQLITE=1
 SA_INCLUDES_SQLITE_DIR=../vendors/sqlite/include
 # Link with SQLite library
 #SA_STATIC_SQLITE=1
 
 # Build SQL Anywhere  support
 # ***********************************
-SA_CLIENT_ASA=1
+#SA_CLIENT_ASA=1
 SA_INCLUDES_ASA_DIR=../vendors/asa/include
 # Link with SQLite library
 #SA_STATIC_ASA=1
@@ -122,7 +122,7 @@ SA_INCLUDES_ASA_DIR=../vendors/asa/include
 
 # Build CubeSQL  support
 # ***********************************
-SA_CLIENT_CUBESQL=1
+#SA_CLIENT_CUBESQL=1
 SA_INCLUDES_CUBESQL_DIR=../vendors/cubesql/include
 # Link with CubeSQL library
 #SA_STATIC_CUBESQL=1
@@ -131,7 +131,7 @@ SA_INCLUDES_CUBESQL_DIR=../vendors/cubesql/include
 
 # Build DuckDB support
 # ***********************************
-SA_CLIENT_DUCKDB=1
+#SA_CLIENT_DUCKDB=1
 SA_INCLUDES_DUCKDB_DIR=../vendors/duckdb/include
 
 # Build OLEDB support

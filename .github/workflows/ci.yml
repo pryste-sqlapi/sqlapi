@@ -28,7 +28,7 @@ jobs:
       - name: Build
         working-directory: src
         run: >
-          make -j"$(nproc)" SA_CLIENT_ALL=1 SA_64BIT=1 SA_USE_PTHREAD=1
+          make -j"$(nproc)" SA_64BIT=1 SA_USE_PTHREAD=1
           CFG=release CFG_LINK=${{ matrix.link }}
           ${{ matrix.unicode && 'SA_UNICODE=1' || '' }}
           all
@@ -45,7 +45,7 @@ jobs:
         working-directory: src
         run: >
           make -f Makefile.clang -j"$(sysctl -n hw.ncpu)" SQLAPI_OS=SQLAPI_OSX
-          SA_CLIENT_ALL=1 CFG=release CFG_LINK=dynamic
+          CFG=release CFG_LINK=dynamic
           all
       - name: Check the library was built
         working-directory: src
@@ -62,7 +62,7 @@ jobs:
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x64
           if errorlevel 1 exit /b 1
           cd src
-          nmake /nologo /f Makefile.mvc SA_CLIENT_ALL=1 SA_64BIT=1 SA_UNICODE=1 CFG=release CFG_LINK=dynamic all
+          nmake /nologo /f Makefile.mvc SA_64BIT=1 SA_UNICODE=1 CFG=release CFG_LINK=dynamic all
       - name: Check the library was built
         shell: cmd
         run: dir /s /b sqlapi*.dll
