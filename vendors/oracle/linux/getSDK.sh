@@ -5,7 +5,7 @@ export SDK_URL="https://download.oracle.com/otn_software/linux/instantclient/232
 curl $SDK_URL -o oci.zip
 
 unzip -o oci.zip -d tmp
-for f in `find ./tmp -name *.h`; do mv -f $f ../include/; done
+for f in `find ./tmp -name *.h`; do mv -f $f ./include/; done
 rm -rf tmp
 rm -f oci.zip
 
