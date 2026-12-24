@@ -11,3 +11,12 @@ cd ../..
 cd odbc/linux
 sh getSDK.sh
 cd ../..
+
+cd mariadb/linux
+sh getSDK.sh
+cd ../..
+
+cd pgsql
+sh getSDK.sh
+cd ..
+

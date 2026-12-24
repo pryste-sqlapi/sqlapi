@@ -27,7 +27,7 @@ SA_INCLUDES_MYSQL_DIR=../vendors/mysql/include
 SA_MYSQL_CACHE_KILL_CRED=1
 
 SA_CLIENT_MARIADB=1
-SA_INCLUDES_MARIADB_DIR=../vendors/mariadb/include
+SA_INCLUDES_MARIADB_DIR=../vendors/mariadb/$(SA_INCLUDE_SUFFIX)/include
 
 SA_CLIENT_PGSQL=1
 SA_INCLUDES_PGSQL_DIR=../vendors/pgsql/include

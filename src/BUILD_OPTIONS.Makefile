@@ -91,15 +91,15 @@ SA_MYSQL_CACHE_KILL_CRED=1
 
 # Build MariaDB support
 # ***********************************
-#SA_CLIENT_MARIADB=1
-SA_INCLUDES_MARIADB_DIR=../vendors/mariadb/include
+SA_CLIENT_MARIADB=1
+SA_INCLUDES_MARIADB_DIR=../vendors/mariadb/$(SA_INCLUDE_SUFFIX)/include
 # Link with MariaDB Client library
 #SA_STATIC_MARIADB=1
 #SA_STATIC_MARIADBL_DIR=../vendors/mariadb/$(SA_INCLUDE_SUFFIX)/lib
 
 # Build PostgreSQL support
 # ***********************************
-#SA_CLIENT_PGSQL=1
+SA_CLIENT_PGSQL=1
 SA_INCLUDES_PGSQL_DIR=../vendors/pgsql/include
 # Link with PostgreSQL libpq
 #SA_STATIC_PGSQL=1
