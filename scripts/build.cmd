@@ -1,13 +1,38 @@
 @echo off
 
-udate +"Start time: %%H:%%M:%%S"
+call settings.cmd
 
-call build_pro.cmd > build_pro.log 2>&1
+echo ----------------------------------
+echo --- Install distribution files ---
+echo ----------------------------------
 
-call build_trial.cmd > build_trial.log 2>&1
+set MDSTDIR=.\SQLAPI
+if exist %MDSTDIR% rmdir /s /q %MDSTDIR%
 
-call build_pro_srconly.cmd > build_pro_srconly.log 2>&1
+set DSTDIR=.\SQLAPI\include
+set SRCDIR=..\include
+call install_headers.cmd
 
-udate +"End time: %%H:%%M:%%S"
+set DSTDIR=.\SQLAPI\src
+set SRCDIR=..\src
+call install_sources.cmd
 
-pause
+set DSTDIR=.\SQLAPI\samples
+set SRCDIR=..\samples
+call install_samples.cmd
+
+set DSTDIR=.\SQLAPI
+copy ..\doc\*.* %DSTDIR%\
+mkdir %DSTDIR%\bin
+mkdir %DSTDIR%\lib
+copy ..\lib\index.txt %DSTDIR%\lib\index.txt
+copy ..\bin\index.txt %DSTDIR%\bin\index.txt
+
+set SA_OPTIONS_BASE=SA_DEFINE=SA_NO_TRIAL SA_CLIENT_ALL=1
+call install_build.cmd
+
+set SUBVER=
+set SRCDIR=.\SQLAPI
+set DSTDIR=..\
+call create_archive.cmd
+

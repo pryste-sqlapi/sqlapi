@@ -49,14 +49,12 @@ echo make and install sqlapi $satrial libs $archdir
 unset saoptions
 #-------------------------------------------
 
-# remove sources from trial version
-rm -rf $dstdir/src
 
 # create distribution
 cd $dstdir
 cd ..
-tar -cf $srcdir/sqlapi_trial-${SQLAPI_VERSION}_${arch_suffix}.tar ./SQLAPI
-compress $srcdir/sqlapi_trial-${SQLAPI_VERSION}_${arch_suffix}.tar
+tar -cf $srcdir/sqlapi-${SQLAPI_VERSION}_${arch_suffix}.tar ./SQLAPI
+compress $srcdir/sqlapi-${SQLAPI_VERSION}_${arch_suffix}.tar
 
 cd $srcdir
 rm -rf tmp
