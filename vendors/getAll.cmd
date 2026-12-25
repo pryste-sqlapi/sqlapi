@@ -27,3 +27,7 @@ cd ..
 cd cubesql
 call getSDK.cmd
 cd ..
+
+cd duckdb
+call getSDK.cmd
+cd ..

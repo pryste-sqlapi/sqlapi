@@ -31,3 +31,7 @@ cd ..
 cd cubesql
 sh getSDK.sh
 cd ..
+
+cd duckdb
+sh getSDK.sh
+cd ..

@@ -131,7 +131,7 @@ SA_INCLUDES_CUBESQL_DIR=../vendors/cubesql/include
 
 # Build DuckDB support
 # ***********************************
-#SA_CLIENT_DUCKDB=1
+SA_CLIENT_DUCKDB=1
 SA_INCLUDES_DUCKDB_DIR=../vendors/duckdb/include
 
 # Build OLEDB support
