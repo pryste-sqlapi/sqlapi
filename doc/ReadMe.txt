@@ -11,7 +11,7 @@ product itself.
 Files under 'SQLAPI' folder after unpacking the SQLAPI++ self-extracting archive:
 
 ReadMe.txt 		- this file
-license.txt		- SQLAPI++ license agreement and warranty
+license.txt		- SQLAPI++ license (MIT)
 bin\*.*			- SQLAPI++ DLL and sample binaries (read more at bin\index.txt)
 lib\*.*			- dynamic and static librares (read more at lib\index.txt)
 include\*.h		- public include files
@@ -21,7 +21,7 @@ vs????\*		- SQLAPI++ precompiled binaries for Microsoft Visual Studio 2005 (x86 
 MinGW-?.?\*		- SQLAPI++ precompiled binaries for MinGW g++ (x86 and x86-64)
 bcc-cb?\*		- SQLAPI++ precompiled binaries for Embarcadero RAD Studio (x86 and x86-64)
 
-These files are only for registered SQLAPI++ version:
+Source files:
 
 src\*.cpp		- SQLAPI++ sources
 src\*.h			- SQLAPI++ private headers
@@ -40,7 +40,7 @@ The same is true for Borland/Embarcadero and MinGW binaries.
 2b. INSTALLATION (Linux/Unix version)
 Files after the installation:
 ReadMe.txt		- this file
-license.txt		- SQLAPI++ license agreement and warranty
+license.txt		- SQLAPI++ license (MIT)
 bin\*			- simple executable to test database connection
 doc\*.*			- SQLAPI++ documentation in HTML format
 examples\*.cpp		- SQLAPI++ steps
@@ -48,7 +48,7 @@ include\*.h		- public include files
 lib\*.*			- shared and static SQLAPI++ libraries
 binaries[-g++-?.?][-i386/-amd64].tar.gz	    - archives of SQLAPI++ binaries compiled with different g++ versions (x86 and amd64)
 
-These files are only for registered SQLAPI++ version:
+Source files:
 src\*.cpp		- SQLAPI++ sources
 src\*.h			- SQLAPI++ private headers
 src\Makefile		- SQLAPI++ makefile for GNU make
