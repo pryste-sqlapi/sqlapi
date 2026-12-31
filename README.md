@@ -52,12 +52,18 @@ and in the [tutorial](https://www.sqlapi.com/HowTo/).
 
 ## Building
 
-The makefiles and build scripts are in [`src/`](src/). Pass build options on the
-`make` (or `nmake`) command line:
+The build needs the header files of each database's client SDK. They are not in
+this repository: the scripts in [`vendors/`](vendors/) download them from the
+vendors, under the vendors' own licenses. Run the script once, then build in
+[`src/`](src/):
 
 ```sh
-# Linux, all databases, 64-bit, release, shared library
-cd src
+# Linux and macOS: download the SDK headers
+cd vendors
+sh getAll.sh
+cd ../src
+
+# Linux, 64-bit, release, shared library
 make SA_64BIT=1 CFG=release CFG_LINK=dynamic
 
 # macOS
@@ -66,13 +72,21 @@ make -f Makefile.clang SQLAPI_OS=SQLAPI_OSX CFG=release
 
 ```bat
 rem Windows, Visual Studio developer command prompt
-cd src
+cd vendors
+call getAll.cmd
+cd ..\src
 nmake /f Makefile.mvc SA_64BIT=1 CFG=release CFG_LINK=dynamic
 ```
 
+[`src/BUILD_OPTIONS.Makefile`](src/BUILD_OPTIONS.Makefile) lists the databases to
+build and where their headers are. To leave a database out, comment out its
+`SA_CLIENT_...=1` line. InterBase/Firebird, SQLBase, Informix, DB2, Sybase ASE and
+SQL Anywhere are off by default, and `getAll` does not download their SDKs: get the
+SDK yourself, put its headers in the folder named in that file, and uncomment the
+line.
+
 Ready-made scripts for each compiler are in `src/` as well (`sqlapi_gcc`,
-`sqlapi_msvc.bat`, `sqlapi_mingw.bat`, `sqlapi_bcc.bat`, …), and
-[`src/BUILD_OPTIONS.Makefile`](src/BUILD_OPTIONS.Makefile) describes every option.
+`sqlapi_msvc.bat`, `sqlapi_mingw.bat`, `sqlapi_bcc.bat`, …).
 See [Building SQLAPI++](https://www.sqlapi.com/ApiDoc/build-lib/) and
 [Compiling & Linking](https://www.sqlapi.com/ApiDoc/build-app/) for details.
 
@@ -95,6 +109,11 @@ email support at support@sqlapi.com until that period ends.
 ## License
 
 SQLAPI++ is released under the [MIT License](LICENSE).
+
+The MIT License also applies to the earlier versions tagged in this repository
+(5.0.0 to 5.5.0). It replaces the shareware license in their `doc/license.txt`.
+Those tags no longer include the database SDK headers, so you need to supply them
+to build an old version.
 
 Third-party files keep their own licenses:
 
