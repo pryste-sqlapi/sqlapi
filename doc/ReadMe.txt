@@ -60,6 +60,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
+Version 5.5.1
+-- DuckDB, cubeSQL: Fixed fractional seconds when a date/time string does not have exactly three fraction digits.
+
 Version 5.5.0
 24 December 2026
 -- PostgreSQL: Fixed deadlock when SACommand::Cancel() called - removed mutex locking (thanks Ruedi Gloor).

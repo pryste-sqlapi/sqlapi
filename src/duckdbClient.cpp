@@ -506,30 +506,40 @@ bool IduckdbConnection::CnvtInternalToInterval(SAInterval& dt, duckdb_interval& 
 bool IduckdbConnection::CnvtInternalToDateTime(SADateTime& dt, const SAString& sVal)
 {
 	const char* szVal = sVal.GetMultiByteChars();
-	int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, ss = 0, n =
+	// fraction of a second, scaled to nanoseconds by the number of digits
+	unsigned int nFraction = 0;
+	const char* szFraction = strchr(szVal, '.');
+	if (szFraction)
+	{
+		++szFraction;
+		for (unsigned int m = 100000000; isdigit((unsigned char)*szFraction); ++szFraction, m /= 10)
+			nFraction += (*szFraction - '0') * m;
+	}
+
+	int year = 0, month = 0, day = 0, hour = 0, minute = 0, sec = 0, n =
 #ifdef __STDC_LIB_EXT1__
-		sscanf_s(szVal, "%d-%d-%d %d:%d:%d.%d",
-			&year, &month, &day, &hour, &minute, &sec, &ss);
+		sscanf_s(szVal, "%d-%d-%d %d:%d:%d",
+			&year, &month, &day, &hour, &minute, &sec);
 #else
-		sscanf(szVal, "%d-%d-%d %d:%d:%d.%d",
-			&year, &month, &day, &hour, &minute, &sec, &ss);
+		sscanf(szVal, "%d-%d-%d %d:%d:%d",
+			&year, &month, &day, &hour, &minute, &sec);
 #endif
 	if (n < 3) // time only?
 	{
 #ifdef __STDC_LIB_EXT1__
-		n = sscanf_s(szVal, "%d:%d:%d.%d", &hour, &minute, &sec, &ss);
+		n = sscanf_s(szVal, "%d:%d:%d", &hour, &minute, &sec);
 #else
-		n = sscanf(szVal, "%d:%d:%d.%d", &hour, &minute, &sec, &ss);
+		n = sscanf(szVal, "%d:%d:%d", &hour, &minute, &sec);
 #endif
 		if (n >= 2)
-			dt = SADateTime(hour, minute, sec, ss * 1000000);
+			dt = SADateTime(hour, minute, sec, nFraction);
 		else
 			return false;
 	}
 	else if (n == 3) // date only
 		dt = SADateTime(year, month, day);
 	else // datetime
-		dt = SADateTime(year, month, day, hour, minute, sec, ss * 1000000);
+		dt = SADateTime(year, month, day, hour, minute, sec, nFraction);
 
 	return true;
 }
