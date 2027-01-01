@@ -244,7 +244,7 @@ bool SANumeric::setFromExpString(const SAString &sVal)
 
 	SAString sSign;
 	SAString sInt;
-	if (sVal.Left(1).GetAt(0) == _TSA('-'))
+	if (sVal.Left(1).GetAt(0) == _TSA('-') || sVal.Left(1).GetAt(0) == _TSA('+'))
 	{
 		sSign = sVal.Left(1);
 		sInt = sVal.Mid(1, p - 1);
@@ -261,20 +261,16 @@ bool SANumeric::setFromExpString(const SAString &sVal)
 
 	size_t Precision = sResult.GetLength();
 
-	if (nExp10 + 1 >= 0)
+	int nPoint = (int)sInt.GetLength() + nExp10;	// decimal point position in sResult
+	if (nPoint >= 0)
 	{
-		if ((size_t)(nExp10 + 1) < Precision)
-		{
-			sResult.Insert(nExp10 + 1, _TSA('.'));
-		}
+		if ((size_t)nPoint < Precision)
+			sResult.Insert(nPoint, _TSA('.'));
 		else
-		{
-			size_t Scale = sDec.GetLength();
-			sResult += SAString(_TSA('0'), nExp10 - Scale);
-		}
+			sResult += SAString(_TSA('0'), (size_t)nPoint - Precision);
 	}
 	else
-		sResult = _TSA('.') + SAString(_TSA('0'), -(nExp10 + 1)) + sResult;
+		sResult = _TSA('.') + SAString(_TSA('0'), -nPoint) + sResult;
 
 	return setFromPlainString(sSign + sResult);
 }
