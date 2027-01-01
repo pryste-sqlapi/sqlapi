@@ -344,9 +344,9 @@ SANumeric &SANumeric::operator=(const SAChar *sVal)
 	sValue.TrimRight();
 
 	if (sa_tcschr(sVal, _TSA('e')) || sa_tcschr(sVal, _TSA('E')))
-		bResult = setFromExpString(sVal);
+		bResult = setFromExpString(sValue);
 	else
-		bResult = setFromPlainString(sVal);
+		bResult = setFromPlainString(sValue);
 
 	if (!bResult)
 	{
