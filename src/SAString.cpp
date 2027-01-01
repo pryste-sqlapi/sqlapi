@@ -444,10 +444,11 @@ void SAString::CopyBeforeWrite()
 {
 	if (GetData()->nRefs > 1)
 	{
+		// keep our reference until the data is copied, other threads can release theirs
 		SAStringData* pData = GetData();
-		Release();
 		AllocBuffer(pData->nDataLength);
 		memcpy(m_pchData, pData->data(), (pData->nDataLength + 1) * sizeof(SAChar));
+		Release(pData);
 	}
 	// start of SAString special
 	else
