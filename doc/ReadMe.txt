@@ -60,6 +60,9 @@ We recommend to recompile the SQLAPI++ binaries on platform it should be used.
 
 3. LATEST CHANGES
 
+Version 5.5.1
+-- General: Fixed SANumeric conversion from exponent strings with more or less than one digit before the decimal point.
+
 Version 5.5.0
 24 December 2026
 -- PostgreSQL: Fixed deadlock when SACommand::Cancel() called - removed mutex locking (thanks Ruedi Gloor).
